@@ -186,7 +186,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_update_ambience(delta)
-	if state.is_empty():
+	if state.is_empty() or GameState.is_paused:
 		return
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
 	if active and not _flames.is_empty():
@@ -490,6 +490,8 @@ func return_to_checkpoint() -> bool:
 	if not active or not is_instance_valid(leader):
 		return false
 	_teleport(leader, _checkpoint_position(), GameState.player_controller, _checkpoint_yaw())
+	if is_instance_valid(story):
+		story.down_guide()
 	# An undefeated Ash Horn is back at full health by his fires, waiting, for a clean retry.
 	if not boss_defeated:
 		_reset_boss()
@@ -906,6 +908,10 @@ func serialize() -> Dictionary:
 		"mouth_position": CampaignSave.pack_position(mouth_position),
 		"mouth_yaw": snappedf(mouth_yaw, 0.0001),
 	}
+	if is_instance_valid(story) and story.beat == "joined":
+		block["story_lessons"] = story.lessons.duplicate()
+		if active and story.holding and is_instance_valid(story.companion):
+			block["guide_post"] = CampaignSave.pack_position(story.companion.global_position)
 	if block.rise_remaining > 0.0:
 		block["rise_at"] = CampaignSave.pack_position(_boss.global_position)
 	return block
@@ -987,6 +993,8 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 	var beat := str(saved.get("story_beat", ""))
 	if beat in ["prologue", "wake", "joined"]:
 		start_story(beat)
+		if is_instance_valid(story):
+			story.restore_party(saved)
 
 
 func reset() -> void:
@@ -1172,6 +1180,8 @@ func process_cave_animal(actor: CharacterBody3D, delta: float) -> void:
 		return
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
 	if is_instance_valid(leader):
+		if is_instance_valid(story):
+			story.scout(actor)
 		Foes.tick(self, actor, leader, delta)
 
 

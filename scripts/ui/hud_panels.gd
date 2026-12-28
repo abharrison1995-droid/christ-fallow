@@ -2027,6 +2027,11 @@ static func update_squad_status(hud: Control) -> void:
 	if not is_instance_valid(commands):
 		return
 	var report: Dictionary = commands.get_squad_status()
+	var cavern := GameState.opening_cavern()
+	var personal: bool = is_instance_valid(cavern) and is_instance_valid(cavern.story) and cavern.story.beat == "joined" and commands.selected_warrior_class < 0 and report.selected_count == 0
+	if personal:
+		report["order"] = GameData.SquadOrder.HOLD if cavern.story.holding else GameData.SquadOrder.FOLLOW
+		report["caption"] = "Kou-ugh · Hold" if cavern.story.holding else "Kou-ugh · Follow"
 	var selected_short := "All"
 	for index in HUDDrawers.SQUAD_CLASS_SPECS.size():
 		var spec: Dictionary = HUDDrawers.SQUAD_CLASS_SPECS[index]
@@ -2046,6 +2051,9 @@ static func update_squad_status(hud: Control) -> void:
 		# The pill stays short enough for the slim slab; the order caption shows in its tooltip and the open Warband.
 		hud._order_strip_btn.text = "Warband · %s (%d)  [G] %s" % [selected_short, sel_count, arrow]
 		hud._order_strip_btn.tooltip_text = "%s — Squads & Tactical Orders [G]" % caption
+		if personal:
+			hud._order_strip_btn.text = "Party · Kou-ugh  [%s] %s" % [Preferences.keybind_text("orders"), arrow]
+			hud._order_strip_btn.tooltip_text = caption + " · Follow to regroup, or Hold position."
 	hud._squad_status.text = report["caption"]
 	var rally_point: Variant = report["rally_point"]
 	hud._squad_status.tooltip_text = "Rally near %.0f E, %.0f S" % [rally_point.x, rally_point.z] if rally_point is Vector3 else ""

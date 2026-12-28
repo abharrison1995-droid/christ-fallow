@@ -597,6 +597,11 @@ func order_for_slot(slot: int, order: int) -> bool:
 	var actor := commander(slot)
 	if not is_instance_valid(actor) or not game_active or campaign_finished or not GameData.SQUAD_ORDER_NAMES.has(order) or spectating_battle():
 		return false
+	if slot == 1 and not is_paused and not is_custom_battle():
+		var hollow := opening_cavern()
+		if is_instance_valid(hollow) and is_instance_valid(hollow.story) and combat_command_system.selected_warrior_class < 0:
+			if hollow.story.give_order(order) and combat_command_system.get_squad_status().get("selected_count", -1) == 0:
+				return true
 	combat_command_system.for_slot(slot).issue_player_order(order)
 	if slot == 1:
 		note_awakening_order()

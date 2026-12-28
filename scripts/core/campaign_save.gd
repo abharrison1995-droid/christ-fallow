@@ -598,6 +598,11 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"mouth_position": mouth if mouth is Vector3 else Vector3.INF,
 		"mouth_yaw": yaw if is_finite(yaw) else 0.0,
 	}
+	if result.story_beat == "joined":
+		result["story_lessons"] = _opening_ids(cavern.get("story_lessons", []))
+		var post: Variant = _position(cavern.get("guide_post", []))
+		if result.active and post is Vector3 and post.is_finite():
+			result["guide_post"] = post
 	if cavern.has("rise_at"):
 		result["rise_at"] = _position(cavern.rise_at)
 	if (raw_hp is float or raw_hp is int) and is_finite(float(raw_hp)) and float(raw_hp) > 0.0:

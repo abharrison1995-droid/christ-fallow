@@ -12,6 +12,9 @@ var elapsed := 0.0
 var companion: Node3D
 var trail: Array[Vector3] = []
 var recovery := 0.0
+var holding := false
+var regrouping := false
+var lessons: Array[String] = []
 var filming := false
 var original: Camera3D
 var camera: Camera3D
@@ -188,6 +191,7 @@ func _process(delta: float) -> void:
 	if not filming:
 		if beat == "joined" and not GameState.is_paused:
 			_follow(delta)
+			_route()
 		return
 	# A cold Continue mounts an empty terrain renderer. Keep its bounded stream ticking
 	# behind the loading screen without advancing the world or its actors.
@@ -275,7 +279,7 @@ func _join() -> void:
 		_spawn_guide()
 	beat = "joined"
 	restore()
-	cavern._show_lesson("movement")
+	teach("party")
 
 
 func restore() -> void:
@@ -305,16 +309,80 @@ func _exit_tree() -> void:
 	restore()
 
 
-# Follow actual traversed points. A downed guide or a disconnected route rejoins at safe leader feet.
+func teach(id: String) -> void:
+	if id in lessons or GameState.is_paused or not cavern.active:
+		return
+	var hud: Control = GameState.hud_controller
+	if is_instance_valid(hud) and not hud.blocks_world_input():
+		lessons.append(id)
+		cavern._show_lesson(id)
+
+
+func _route() -> void:
+	if not cavern.active or cavern.checkpoint >= 2 or not GameState.game_active:
+		return
+	var local: Vector3 = chief.global_position - cavern.INTERIOR_ORIGIN
+	if local.z < 27.0 or GameState.player_controller.is_foot_airborne():
+		return
+	if local.z < 58.0 and local.z > 52.0:
+		teach("travel")
+	elif local.z <= 52.0 and local.z > 43.0 and cavern.gathered.is_empty():
+		teach("gather")
+	elif local.distance_to(cavern.CACHE_POINT) < 5.0 and not cavern.cache_taken:
+		teach("gear")
+	elif local.distance_to(cavern.CACHE_POINT) < 4.5 and cavern.cache_taken:
+		teach("guard")
+	elif local.distance_to(cavern.Layout.LIP) < 5.0:
+		if not chief.is_crouching:
+			teach("crouch")
+		elif cavern.spears_taken and local.z < 31.0 and GameState.ammo.spears > 0:
+			teach("throw")
+
+
+# Kou-ugh spots nearby threats. The player still has to make every damaging contact.
+func scout(actor: Node3D) -> void:
+	if beat != "joined" or holding or recovery > 0.0 or not is_instance_valid(companion):
+		return
+	if actor.has_meta("guide_spotted") or actor.global_position.distance_to(companion.global_position) > 8.0:
+		return
+	if not cavern.has_line_of_sight(actor, chief):
+		return
+	actor.set_meta("guide_spotted", true)
+	GameState.push_log("Kou-ugh spots a %s. Watch for the wind-up." % str(actor.animal_name).to_lower(), "warning")
+
+
+func restore_party(saved: Dictionary) -> void:
+	for id: String in saved.get("story_lessons", []):
+		if id in ["party", "travel", "gather", "gear", "guard", "crouch", "throw"]:
+			lessons.append(id)
+	var post: Vector3 = saved.get("guide_post", Vector3.INF)
+	if beat == "joined" and cavern.active and cavern.is_valid_saved_actor_position(post):
+		companion.global_position = cavern._safe_interior_position(post)
+		holding = true
+
+
+func give_order(order: int) -> bool:
+	if beat != "joined" or order not in [GameData.SquadOrder.FOLLOW, GameData.SquadOrder.HOLD]:
+		return false
+	holding = order == GameData.SquadOrder.HOLD
+	regrouping = not holding
+	trail.clear()
+	GameState.push_log("Kou-ugh · Hold position" if holding else "Kou-ugh · Regroup and follow", "info")
+	return true
+
+
 func down_guide() -> void:
 	if beat == "joined":
+		holding = false
 		recovery = 3.0
 		trail.clear()
 
 
+# Follow traversed points. A downed guide or a disconnected route rejoins at the leader.
 func _follow(delta: float) -> void:
 	if not is_instance_valid(companion):
 		_spawn_guide()
+		holding = false
 	var at := chief.global_position
 	if recovery > 0:
 		recovery = maxf(0, recovery - delta)
@@ -323,19 +391,37 @@ func _follow(delta: float) -> void:
 			return
 		companion.global_position = at
 	var distance := companion.global_position.distance_to(at)
+	# The cave and valley are separate spaces. A transition always regroups the party.
+	if distance > 500.0:
+		holding = false
+	if holding:
+		companion.update_action("STALK_CROUCH" if _under_lip() else "ELDER_IDLE", 0.0, delta, false)
+		return
 	if distance > 9.0 or trail.size() > 48:
 		trail.clear()
 		companion.global_position = at
 	if trail.is_empty() or trail.back().distance_to(at) >= 0.28:
 		trail.append(at)
 	var speed := 0.0
-	if trail.size() > 5:
+	if regrouping and distance < 1.65:
+		regrouping = false
+		trail.clear()
+	if trail.size() > 5 or (regrouping and not trail.is_empty()):
 		var point: Vector3 = trail.front()
-		var flat := Vector3(point.x, companion.global_position.y, point.z)
-		if flat.distance_to(companion.global_position) > 0.01:
-			companion.look_at(flat)
+		# look_at compares absolute positions approximately. At the remote cave origin
+		# it can reject distinct centimetre steps. Calculate yaw from the displacement.
+		var step := point - companion.global_position
+		if step.x * step.x + step.z * step.z > 0.0001:
+			companion.rotation.y = atan2(-step.x, -step.z)
 		speed = clampf(distance * 1.9, 2.1, 7.0)
 		companion.global_position = companion.global_position.move_toward(point, speed * delta)
-		if companion.global_position.is_equal_approx(point):
+		if companion.global_position.distance_squared_to(point) < 0.0001:
 			trail.pop_front()
-	companion.update_action("ELDER_WALK" if speed > 0 else "ELDER_IDLE", speed, delta, false)
+	var pose := "ELDER_WALK" if speed > 0 else "ELDER_IDLE"
+	if _under_lip():
+		pose = "STALK_CROUCH_WALK" if speed > 0 else "STALK_CROUCH"
+	companion.update_action(pose, speed, delta, false)
+
+
+func _under_lip() -> bool:
+	return cavern.active and companion.global_position.distance_to(cavern.INTERIOR_ORIGIN + cavern.Layout.LIP) < 3.1
