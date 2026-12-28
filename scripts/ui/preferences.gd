@@ -9,7 +9,7 @@ const PATH := "user://ui_preferences.cfg"
 const DEFAULTS := {
 	"coop_token": "",
 	"fullscreen": false, "brightness": 1.25, "psx": true,
-	"ui_scale": 1.0, "reduced_motion": false, "master": 0.85, "ambience": 0.65,
+	"fp_fov": 84.0, "ui_scale": 1.0, "reduced_motion": false, "master": 0.85, "ambience": 0.65,
 	"weather": 0.65, "music": 0.70, "sfx": 0.80, "music_on": true, "weather_on": true,
 	"new_campaign_map_fog": true, "gore": Gore.REDUCED,
 	"map_legend_collapsed": false, "radar_range_m": 150.0, "auto_daily_report": true,
@@ -28,6 +28,7 @@ const DEFAULT_KEYBINDS := {
 	"crouch": KEY_CTRL,
 	"pov_toggle": KEY_Z,
 	"combat_look": KEY_J,
+	"target_lock": KEY_V,
 	"javelin": KEY_F,
 	"held_shot": KEY_Y,
 	"blessing": KEY_Q,
@@ -74,6 +75,7 @@ const KEYBIND_ORDER := [
 	["interact", "Interact / Grab Right (Hold)"],
 	["torch", "Toggle Cave Torch"],
 	["pov_toggle", "First-Person POV Toggle"],
+	["target_lock", "Target lock / release"],
 	["combat_look", "Mouse Look / Cursor Toggle"],
 	["javelin", "Throw Rock / Javelin"],
 	["held_shot", "Draw / Wind / Throw (MMB)"],
@@ -126,6 +128,7 @@ func _ready() -> void:
 			if int(_keybinds.get("roll", 0)) == KEY_SPACE:
 				_keybinds["roll"] = KEY_C
 	# Existing remaps take priority over fallback resolution.
+	_resolve_binding("target_lock", [KEY_V, KEY_R, KEY_F8, KEY_SLASH])
 	_resolve_binding("pack", [KEY_K, KEY_SEMICOLON, KEY_F6])
 	_resolve_binding("held_shot", [KEY_Y, KEY_BRACKETRIGHT, KEY_PERIOD, KEY_F7])
 	_resolve_binding("arm_left", [KEY_U, KEY_BRACKETLEFT, KEY_COMMA, KEY_F6])
@@ -224,6 +227,7 @@ func save() -> bool:
 func _normalize(key: String, value: Variant) -> Variant:
 	match key:
 		"brightness": return clampf(value, 1.0, 1.5)
+		"fp_fov": return clampf(value, 70.0, 100.0) if is_finite(float(value)) else 84.0
 		"ui_scale": return clampf(value, 0.9, 1.1)
 		"gore": return clampi(value, Gore.OFF, Gore.FULL)
 		"master", "ambience", "weather", "music", "sfx": return clampf(value, 0.0, 1.0)

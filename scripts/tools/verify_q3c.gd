@@ -171,6 +171,8 @@ func _exercise() -> void:
 	for enemy in enemies:
 		enemy.take_damage(99999.0, leader, 0)
 	await frames(10)
+	check(_game.arena_bout.get("verdict") == true and not _game.is_paused and _shell._battle_session._banner == null, "Winning hit remains live before verdict")
+	await frames(155)
 	var session: Node = _shell._battle_session
 	if not check(is_instance_valid(session._banner), "Practice victory screen"):
 		return
@@ -182,7 +184,9 @@ func _exercise() -> void:
 	var rival: Node = _game.arena_bout.opponent_nodes[0]
 	_game.get_faction_leader(0).take_damage(99999.0, rival, 5)
 	await frames(8)
-	check(session.results.get("winner") == 1 and not _game.is_testing_combat(), "Knockout ends rematch")
+	check(_game.arena_bout.get("verdict") == false and session._banner == null, "Knockout fall precedes results")
+	await frames(155)
+	check(session.results.get("winner") == 1 and not _game.is_paused and _game.get_faction_leader(0).has_meta("arena_down"), "Knockout ends rematch")
 	press(session._banner, "Back to Builder")
 	await frames(8)
 	check(_shell._page != null and _shell._page.config == chosen, "Return to practice builder")

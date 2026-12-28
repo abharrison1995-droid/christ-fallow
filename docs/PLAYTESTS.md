@@ -241,6 +241,8 @@ The agent uses these so the queue never stops. Confirm or change each one during
 
 ## Feedback
 
+**28 December 2026 · P8 K1j combat-feel pilot, owner feedback.** The new feel was good. Wide hooks took the fist out of first-person view. Alex requested a wider view, target lock in both perspectives and live arena results that show the final blow and fall while allowing the winner to walk. The revised pilot awaits hands-on review.
+
 Copy this block once per session:
 
 ```text

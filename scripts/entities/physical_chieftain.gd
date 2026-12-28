@@ -51,6 +51,8 @@ func advance(p, delta: float, input: bool) -> void:
 		moved = displacement > 0.30 or (walk_stopped and displacement > 0.01)
 	_previous_root = u.global_position
 	if b.steps == 0 or handoff != carried or moved or b._unit_prev_pos.distance_to(u.global_position) > 0.75:
+		var was_carried := carried
+		var pre_vel := Vector3(u.velocity.x, 0.0, u.velocity.z)
 		_eye_offset = Vector3.ZERO
 		carried = handoff
 		if b.recovery == null:
@@ -61,6 +63,24 @@ func advance(p, delta: float, input: bool) -> void:
 			b.reset_to_targets()
 			b._unit_prev_pos = u.global_position
 			floor_contact(b, not carried)
+			# Preserve sensible horizontal momentum across jump landings and roll exits instead of stopping dead.
+			if was_carried and not carried and not moved and not u.knocked_down and not u.is_staggered() and not p.is_mounted():
+				var held_dir: Vector3 = p._held_direction() if input else Vector3.ZERO
+				var cap_spd: float = p.ground_target_speed(input, held_dir)
+				var carry := Vector3.ZERO
+				var pre_spd := pre_vel.length()
+				if not held_dir.is_zero_approx() and pre_spd > 0.05:
+					var align := (pre_vel / pre_spd).dot(held_dir)
+					if align > 0.0:
+						carry = held_dir * minf(pre_spd * lerpf(0.55, 0.98, align), cap_spd)
+				elif held_dir.is_zero_approx() and pre_spd > 0.05:
+					carry = pre_vel.limit_length(cap_spd * 0.28)
+				if not carry.is_zero_approx():
+					_command = carry
+					desired = carry
+					b.seed_horizontal_velocity(carry)
+					u.velocity.x = carry.x
+					u.velocity.z = carry.z
 	if u.knocked_down:
 		_grace = 1.0
 		_command = Vector3.ZERO
@@ -433,6 +453,29 @@ func pose(b, facing: Basis) -> void:
 			if not stopped_now:
 				hand_target += hand_vel.limit_length(12.0) * LEAD_DT
 			b.apply_arm_ik(side, hand_target, pole_b, 1.0, true, true)
+	elif is_instance_valid(GameState.player_controller):
+		var def_solid: RefCounted = GameState.player_controller._chieftain_combat.solid
+		if def_solid != null and not def_solid.k1j and def_solid.weapon_id == "UNARMED" and def_solid.any_active() and def_solid.twist_enabled:
+			# Whole-body boxing rotation for default unarmed jabs & sweeping hooks (driven purely by live fist yaw/depth/arc).
+			var turn := 0.0
+			var lean := 0.0
+			var depth_max := float(GeometryData.spec_for("UNARMED")["thrust_depth_m"])
+			for side in 2:
+				if not def_solid.is_arm_active(side):
+					continue
+				var sign_x := 1.0 if side == 1 else -1.0
+				var drive := clampf(float(def_solid.cur_depth[side]) / maxf(depth_max, 0.01), 0.0, 1.0)
+				var yaw: float = float(def_solid.cur_yaw[side])
+				var hook: float = float(def_solid.cur_hook[side])
+				# Wind-up rotates the torso toward the punching side; inward sweep/jab snaps Spine + Chest across the target.
+				turn += sign_x * drive * 0.28 - yaw * lerpf(0.24, 0.56, hook)
+				lean = maxf(lean, drive * 0.20 + hook * 0.10)
+			var twist_ang := clampf(turn, -0.58, 0.58)
+			var bend_ang := clampf(lean, 0.0, 0.30)
+			var right_axis := facing.x.normalized()
+			b.goals[b._i_spine] = Quaternion(Vector3.UP, twist_ang * 0.38) * Quaternion(right_axis, -bend_ang * 0.38) * b.goals[b._i_spine]
+			b.goals[b._i_chest] = Quaternion(Vector3.UP, twist_ang) * Quaternion(right_axis, -bend_ang) * b.goals[b._i_chest]
+			b._dirty_mask |= (1 << b._i_spine) | (1 << b._i_chest)
 	for side in 2:
 		if not holding(side):
 			continue

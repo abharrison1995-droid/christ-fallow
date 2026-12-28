@@ -180,7 +180,7 @@ func _run() -> void:
 	await physics_frames(2)
 	await frames(2)
 	check(pc.is_first_person == true, "Z enters First-Person POV")
-	check(is_equal_approx(pc.camera.fov, 72.0) and is_equal_approx(pc.camera.near, 0.08), "First-Person POV uses 72 degree FOV and 0.08 m near clip")
+	check(is_equal_approx(pc.camera.fov, 84.0) and is_equal_approx(pc.camera.near, 0.08), "First-Person POV uses 84 degree FOV and 0.08 m near clip")
 	check(hud._pov_btn.text == "POV: 1st  Z" and hud._pov_btn.button_pressed, "HUD POV button updates to POV: 1st  Z")
 	check(hud._fp_reticle.visible, "First-Person center reticle appears in HUD")
 	check(leader.is_first_person_hidden(), "Leader third-person meshes switch to shadow-only occlusion mode")
@@ -451,7 +451,7 @@ func _run() -> void:
 	wheel(MOUSE_BUTTON_WHEEL_UP, root.get_visible_rect().size * 0.5)
 	await physics_frames(2)
 	await frames(2)
-	check(pc.is_first_person and is_equal_approx(pc.camera.fov, 72.0), "Scroll Up at 5.5m close zoom re-enters First-Person POV")
+	check(pc.is_first_person and is_equal_approx(pc.camera.fov, 84.0), "Scroll Up at 5.5m close zoom re-enters First-Person POV")
 	var first_pivot: Node3D = pc._fp_viewmodel._right_pivot
 	key(KEY_J)
 	click_at(hud._pov_btn.get_global_rect().get_center())
@@ -484,6 +484,22 @@ func _arms_attached(vm: Node3D) -> bool:
 	for right: bool in [true, false]:
 		var arm: MeshInstance3D = vm._right_upper if right else vm._left_upper
 		var elbow: Vector3 = vm.elbow_position(right)
+		if "--thumb-pilot" in OS.get_cmdline_user_args() and vm.thumb_pilot != null:
+			var rig: Skeleton3D = vm.thumb_pilot.skeleton
+			var suffix := ".R" if right else ".L"
+			var top := rig.get_bone_global_pose(rig.find_bone("UpperArm" + suffix))
+			var joint := rig.get_bone_global_pose(rig.find_bone("LowerArm" + suffix))
+			var hand := rig.get_bone_global_pose(rig.find_bone("Hand" + suffix))
+			var pivot: Node3D = vm._right_pivot if right else vm._left_pivot
+			if not vm.thumb_pilot.visible or arm.visible or pivot.get_node("Fist").visible:
+				return false
+			if top.origin.z < 0.08 or not top.is_finite() or not joint.is_finite() or not hand.is_finite():
+				return false
+			if (top * (Vector3.UP * 0.31)).distance_to(elbow) > 0.01 or joint.origin.distance_to(elbow) > 0.01:
+				return false
+			if hand.origin.distance_to(pivot.position) > 0.001 or (joint * (Vector3.UP * 0.255)).distance_to(hand.origin) > 0.01:
+				return false
+			continue
 		if arm == null or not arm.visible or not elbow.is_finite():
 			return false
 		var lower: Vector3 = arm.transform * Vector3(0.0, 0.5, 0.0)

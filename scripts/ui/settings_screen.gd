@@ -16,6 +16,7 @@ func _ready() -> void:
 	content.add_child(tabs)
 	_rows = _tab(tabs, "Display")
 	_toggle("Fullscreen", "fullscreen")
+	_slider("First-person field of view", "fp_fov", 70.0, 100.0, 1.0)
 	_slider("Interface scale", "ui_scale", 0.9, 1.1, 0.05)
 	_slider("World brightness", "brightness", 1.0, 1.5, 0.05)
 	_toggle("PSX world filter", "psx")
@@ -203,12 +204,12 @@ func _slider(caption: String, key: String, minimum: float, maximum: float, step:
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.tooltip_text = caption
 	row.add_child(slider)
-	var value_label := Look.label("%d%%" % roundi(slider.value * 100.0), &"QuietLabel")
+	var value_label := Look.label("%d°" % roundi(slider.value) if key == "fp_fov" else "%d%%" % roundi(slider.value * 100.0), &"QuietLabel")
 	value_label.custom_minimum_size.x = 48
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(value_label)
 	slider.value_changed.connect(func(value: float):
-		value_label.text = "%d%%" % roundi(value * 100.0)
+		value_label.text = "%d°" % roundi(value) if key == "fp_fov" else "%d%%" % roundi(value * 100.0)
 		Preferences.set_value(key, value)
 	)
 

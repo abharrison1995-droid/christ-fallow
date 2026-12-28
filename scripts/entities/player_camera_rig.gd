@@ -61,7 +61,7 @@ static func _apply_first_person(controller: Node, enabled: bool, from_scroll: bo
 	if controller.is_first_person:
 		controller._saved_third_person_dist = clampf(controller.target_cam_distance, 5.5, 42.0)
 		controller.fp_pitch = -6.0
-		controller.camera.fov = 72.0
+		controller.camera.fov = Preferences.get_value("fp_fov")
 		controller.camera.near = 0.08
 		GameState.push_log("First-person mouse look active. Press [%s] for the cursor." % Preferences.keybind_text("combat_look"), "info")
 	else:
@@ -108,6 +108,9 @@ static func _update_camera(controller: Node, delta: float) -> void:
 	var cave: Node = controller._cave_expedition() if controller.has_method("_cave_expedition") else null
 	var in_cave: bool = is_instance_valid(cave) and cave.is_active()
 	if controller.is_first_person:
+		var fov: float = Preferences.get_value("fp_fov")
+		if not is_equal_approx(camera.fov, fov):
+			camera.fov = fov
 		var yaw_r := deg_to_rad(controller.cam_yaw)
 		var horiz_fwd := Vector3(-sin(yaw_r), 0.0, -cos(yaw_r))
 		var airborne: bool = controller.is_airborne()
@@ -137,6 +140,17 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		var eye_pos: Vector3 = leader_unit.global_position + Vector3(0.0, eye_h + bob_y, 0.0) + horiz_fwd * fwd_offset
 		if is_instance_valid(leader_unit._physical_body) and controller.physical_melee_enabled:
 			eye_pos = controller._physical_chief.eye(leader_unit._physical_body, eye_pos - Vector3.UP * bob_y, delta, reduced_motion)
+		# Shift the actual eye behind the close guard. Preserve world-space contact
+		# and stop short of walls instead of pulling the fist onto the screen.
+		if controller.k1j_enabled and not mounted and leader_unit.get_equipped_weapon_id() == "UNARMED":
+			var rear := eye_pos - horiz_fwd * 0.32
+			var ray := PhysicsRayQueryParameters3D.create(eye_pos, rear, 3 | 16 | OverhaulMotion.CAMERA_OCCLUDER_LAYER, [leader_unit.get_rid()])
+			var hit: Dictionary = camera.get_world_3d().direct_space_state.intersect_ray(ray)
+			if in_cave:
+				var rock: Dictionary = cave.rock_hit(eye_pos, rear)
+				if not rock.is_empty() and (hit.is_empty() or eye_pos.distance_to(rock.position) < eye_pos.distance_to(hit.position)):
+					hit = rock
+			eye_pos = rear if hit.is_empty() else eye_pos - horiz_fwd * maxf(0.0, eye_pos.distance_to(hit.position) - 0.13)
 		if nav != null and not in_cave:
 			eye_pos.y = maxf(eye_pos.y, nav.ground(eye_pos).y + 0.20)
 		camera_pivot.global_position = eye_pos
@@ -149,6 +163,14 @@ static func _update_camera(controller: Node, delta: float) -> void:
 			camera.rotate_object_local(Vector3.BACK, controller._mounted_animal.flight.camera_roll())
 		elif roll > 0.0 and not reduced_motion:
 			camera.rotate_object_local(Vector3.BACK, roll * 0.13)
+		if not reduced_motion and not airborne and controller._chieftain_combat != null:
+			var punch: float = controller._chieftain_combat.impact_recoil()
+			if punch > 0.0:
+				var punch_scale := 0.70 if controller._chieftain_combat.impact_kind == "GLANCE" else 1.0
+				var k := minf(punch * punch_scale, 1.35)
+				camera.position = camera.basis.z * (k * 0.012)
+				camera.rotate_object_local(Vector3.RIGHT, deg_to_rad(k * 1.15))
+				camera.rotate_object_local(Vector3.BACK, deg_to_rad(-k * 0.95 * controller._chieftain_combat.impact_side))
 		if fp_viewmodel.has_stale_gear(leader_unit):
 			fp_viewmodel.setup_for_leader(leader_unit)
 			fp_viewmodel.set_torch_lit(in_cave and cave.torch_lit == true)
@@ -195,13 +217,20 @@ static func _update_camera(controller: Node, delta: float) -> void:
 	if low_boom:
 		eff_pitch = minf(eff_pitch, 13.0)
 	var yaw_r := deg_to_rad(controller.cam_yaw)
+	var finish: Dictionary = GameState.arena_bout
+	if finish.has("orbit") and not controller.is_spectating_arena:
+		# A side view separates the fallen opponent from the winner without rotating movement input.
+		yaw_r += float(finish.orbit) * smoothstep(0.52, 1.36, finish.finish_time)
 	var pitch_r := deg_to_rad(eff_pitch)
 	var orbit_offset := Vector3(
 		sin(yaw_r) * cos(pitch_r) * controller.cam_distance,
 		sin(pitch_r) * controller.cam_distance,
 		cos(yaw_r) * cos(pitch_r) * controller.cam_distance
 	)
-	var weapon_shoulder: bool = controller.physical_melee_enabled and controller.has_solid_melee_weapon_out()
+	var wid: String = leader_unit.get_equipped_weapon_id()
+	if wid.is_empty():
+		wid = "UNARMED"
+	var weapon_shoulder: bool = controller.physical_melee_enabled and WeaponGeometry.is_melee(wid)
 	var combat_look: bool = (controller.third_person_combat_look or weapon_shoulder) and not controller.is_spectating_arena and not controller.is_build_mode and not controller.is_mounted()
 	var shoulder := Vector3(cos(yaw_r), 0.0, -sin(yaw_r))
 	var offset := orbit_offset + (shoulder * COMBAT_SHOULDER_M if combat_look else Vector3.ZERO)

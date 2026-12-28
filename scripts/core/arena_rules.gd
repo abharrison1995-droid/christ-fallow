@@ -1,6 +1,7 @@
 extends RefCounted
 ## Grand Arena rules, bout tiers, eligibility checks, spawning, leashing, and rewards.
 
+const Finish = preload("res://scripts/core/arena_finish.gd")
 const TRANSIT_PATH := "res://scripts/systems/cave_interior_common.gd"
 const SANDBOX_PATH := "res://scripts/core/combat_sandbox.gd"
 const Grand = preload("res://scripts/core/grand_bouts.gd")
@@ -217,6 +218,8 @@ static func is_in_bout(entity: Node) -> bool:
 
 static func allows_attack(attacker: Node, target: Node) -> bool:
 	if not is_instance_valid(target) or not target.is_inside_tree() or target.is_queued_for_deletion():
+		return false
+	if target.has_meta("arena_finished") or (is_instance_valid(attacker) and attacker.has_meta("arena_finished")):
 		return false
 	if is_combatant(attacker):
 		return is_opponent(target)
@@ -611,6 +614,19 @@ static func _find_unit_by_id(game_state, uid: int) -> Node:
 	return null
 
 
+# Only earlier eliminations leave the ring. Keep the final fall in view.
+static func retire_if_supported(state, fighter: Node) -> void:
+	var bout: Dictionary = state.arena_bout
+	for uid in bout.get("combatant_ids", []):
+		if uid != fighter.unit_id and is_combatant(_find_unit_by_id(state, uid)):
+			if bout.return_points.has(fighter.unit_id):
+				fighter.global_position = bout.return_points[fighter.unit_id]
+				if not bout.has("retired"):
+					bout.retired = []
+				bout.retired.append(fighter.unit_id)
+			return
+
+
 static func _is_combatant_ko(fighter: Node) -> bool:
 	if fighter == null or not is_instance_valid(fighter) or fighter.is_queued_for_deletion():
 		return true
@@ -663,6 +679,12 @@ static func tick_bout(game_state, delta: float) -> void:
 		return
 
 	var bout: Dictionary = game_state.arena_bout
+	if bout.has("verdict"):
+		Finish.tick(game_state, delta)
+		var winner = game_state.get_faction_leader(0)
+		if bout.verdict and is_instance_valid(winner) and is_combatant(winner):
+			_leash_to_pit(winner, bout.arena_pos, bout.radius)
+		return
 	bout["elapsed"] = float(bout.get("elapsed", 0.0)) + delta
 	var arena_pos: Vector3 = bout.get("arena_pos", Vector3.ZERO)
 
@@ -688,12 +710,16 @@ static func tick_bout(game_state, delta: float) -> void:
 			_clear_references_to_opponents(game_state, [retired])
 			_remove_opponent(retired)
 
+	var fighters: Array = []
 	var active_combatants := 0
 	var c_ids: Array = bout.get("combatant_ids", [])
 	for raw_id in c_ids:
 		var fighter: Node = _find_unit_by_id(game_state, int(raw_id))
 		if fighter == null:
 			continue
+		if raw_id in bout.get("retired", []):
+			continue
+		fighters.append(fighter)
 		if _is_combatant_ko(fighter):
 			if is_combatant(fighter):
 				fighter.set("is_arena_combatant", false)
@@ -703,10 +729,8 @@ static func tick_bout(game_state, delta: float) -> void:
 		_leash_to_pit(fighter as Node3D, arena_pos, bout.get("radius", RING_LEASH_RADIUS))
 		game_state.spatial_index.update_unit(fighter as Node3D)
 
-	if living_opponents <= 0:
-		resolve_bout(game_state, true)
-	elif active_combatants <= 0:
-		resolve_bout(game_state, false)
+	if living_opponents <= 0 or active_combatants <= 0:
+		Finish.begin(game_state, living_opponents <= 0, fighters)
 
 
 static func _clear_references_to_opponents(game_state, opp_nodes: Array) -> void:
@@ -724,7 +748,8 @@ static func _clear_references_to_opponents(game_state, opp_nodes: Array) -> void
 static func forfeit_bout(game_state) -> void:
 	if game_state == null or not game_state.is_arena_bout_active():
 		return
-	resolve_bout(game_state, false, true)
+	var bout: Dictionary = game_state.arena_bout
+	resolve_bout(game_state, bout.get("verdict", false), not bout.has("verdict"))
 
 
 static func _remove_opponent(opp: Node3D) -> void:
@@ -765,6 +790,8 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 	for opp in opp_nodes:
 		if not is_instance_valid(opp) or opp.is_queued_for_deletion():
 			continue
+		opp.remove_meta("arena_finished")
+		opp.remove_meta("arena_down")
 		if opp.get("is_dead") != true:
 			_remove_opponent(opp)
 
@@ -788,7 +815,12 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 		var fighter: Node = _find_unit_by_id(game_state, int(raw_id))
 		if fighter == null:
 			continue
+		if fighter.has_meta("arena_down") and is_instance_valid(fighter._physical_body):
+			game_state.physical_tiers.demote_unit(fighter)
+		fighter.remove_meta("arena_finished")
+		fighter.remove_meta("arena_down")
 		fighter.set("is_arena_combatant", false)
+		fighter._update_hp_bar()
 		fighter.clear_combat_target()
 		if bout.return_points.has(int(raw_id)):
 			if fighter.is_player_controlled:
@@ -812,6 +844,7 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 	var pc: Variant = game_state.player_controller
 	if is_instance_valid(pc):
 		pc.set_arena_spectate(false)
+	Finish.release(game_state, bout)
 
 	if sandbox:
 		game_state.push_log("Practice ended. Equipment restored." if forfeited else ("Practice won." if player_won else "Practice knockout."), "info")

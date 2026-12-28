@@ -128,10 +128,12 @@ func _physics_process(delta: float) -> void:
 		var outcome_id: int = GameState.custom_battle.sandbox_result
 		results = {"winner": outcome_id}
 		GameState.custom_battle.winner = outcome_id
-		GameState.set_manual_pause(true)
-		_battle.process_mode = Node.PROCESS_MODE_DISABLED
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		_show_banner(outcome_id)
+		var verdict := preload("res://scripts/ui/arena_result.gd").new()
+		_banner = verdict
+		add_child(verdict)
+		verdict.show_verdict("Practice won" if outcome_id == 0 else "Practice knockout", {
+			"Rematch": _restart.bind(true), "Back to Builder": _restart.bind(false), "Back to Title": return_to_title
+		})
 		return
 	var left := GameState.get_faction_leader(0)
 	var right := GameState.get_faction_leader(1)

@@ -957,6 +957,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if _wound_visuals != null and _wound_visuals.count > 0:
 		_wound_visuals.expire(GameState.wound_visual_time)
+	if has_meta("arena_finished"):
+		if is_dead or has_meta("arena_down"):
+			_death_timer = 5.0
+			_process_dead_wildlife(delta)
+		return
 	if is_dead:
 		_process_dead_wildlife(delta)
 		return

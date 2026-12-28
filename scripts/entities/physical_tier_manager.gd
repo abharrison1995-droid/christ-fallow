@@ -310,7 +310,7 @@ func _is_eligible_body(u: Node3D) -> bool:
 		return false
 	if not u.visible or not u.is_physics_processing():
 		return false
-	if u.has_meta("opening_boss") or u.has_meta("opening_captive"):
+	if u.has_meta("arena_down") or u.has_meta("opening_boss") or u.has_meta("opening_captive"):
 		return false
 	if not u.cave_kin_id.is_empty():
 		return false

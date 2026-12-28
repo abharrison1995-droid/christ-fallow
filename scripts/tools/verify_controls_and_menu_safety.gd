@@ -119,14 +119,18 @@ func _run() -> void:
 	_check("[C] Roll" in hud._mobility_label.text and "[Space] Jump" in hud._mobility_label.text,
 		"Vitals mobility hint shows [C] Roll and [Space] Jump")
 
-	# Verify Shift+Tab does not open Tribe Hub, Tab opens & closes it, and V/R open nothing and K opens the pack.
+	# Verify Shift+Tab does not open Tribe Hub, Tab opens & closes it, and V/R open no drawers and K opens the pack.
 	_tap(KEY_TAB, true)
 	await _frames(2)
 	_check(not hud._drawer_panel.visible, "Shift+Tab does not toggle Tribe Hub")
 	for retired_key: Key in [KEY_V, KEY_R]:
 		_tap(retired_key)
 		await _frames(2)
-		_check(not hud._drawer_panel.visible, "Retired key %s does not open any drawer" % OS.get_keycode_string(retired_key))
+		_check(not hud._drawer_panel.visible, "Former drawer key %s does not open any drawer" % OS.get_keycode_string(retired_key))
+		if pc.target_lock.engaged():
+			_tap(KEY_V)
+			await _frames(2)
+			_check(not pc.target_lock.engaged(), "V releases nearby target before cursor-mode checks")
 
 	_tap(KEY_TAB)
 	await _frames(2)

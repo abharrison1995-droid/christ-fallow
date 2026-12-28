@@ -54,6 +54,7 @@ var hit_ids: Dictionary = {}
 var impact_kind := ""
 var impact_age := INF
 var impact_strength := 1.0
+var impact_side := 1.0
 var guard_impact_kind := ""
 var guard_impact_age := INF
 var contact_closed := false
@@ -80,6 +81,7 @@ func reset() -> void:
 	impact_kind = ""
 	impact_age = INF
 	impact_strength = 1.0
+	impact_side = 1.0
 	guard_impact_kind = ""
 	guard_impact_age = INF
 	released_cock = 0.0
@@ -164,6 +166,7 @@ func release(definition: Dictionary, base_damage: float) -> void:
 	impact_kind = ""
 	impact_age = INF
 	impact_strength = 1.0
+	impact_side = 1.0
 
 
 func active() -> bool:
@@ -239,18 +242,21 @@ func advance_swing(delta: float) -> void:
 
 ## HIT and GUARDED strike a body. ROCK and WOOD stop the blade: contact closes and the arm recoils.
 ## Strength scales the hit-stop and recoil, so a bare fist on a trunk lands lighter than a club.
-func register_impact(kind: String, strength: float = 1.0) -> void:
+func register_impact(kind: String, strength: float = 1.0, side_sign: float = 1.0) -> void:
 	impact_kind = kind
 	impact_age = 0.0
 	impact_strength = clampf(strength, 0.1, 1.5)
+	impact_side = 1.0 if side_sign >= 0.0 else -1.0
 	if kind == "ROCK":
 		contact_closed = true
 		hitstop_remaining = HITSTOP_SECONDS * 0.6 * impact_strength
 	elif kind == "WOOD":
 		contact_closed = true
 		hitstop_remaining = HITSTOP_SECONDS * 0.8 * impact_strength
+	elif kind == "GLANCE":
+		hitstop_remaining = HITSTOP_SECONDS * 0.35
 	else:
-		hitstop_remaining = HITSTOP_SECONDS
+		hitstop_remaining = HITSTOP_SECONDS * clampf(impact_strength, 0.45, 1.35)
 
 
 func advance_feedback(delta: float) -> void:

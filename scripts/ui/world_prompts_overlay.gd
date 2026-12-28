@@ -219,7 +219,7 @@ func _collect_overworld_entries(camera: Camera3D, vp_size: Vector2, cam_pos: Vec
 	if GameState.units_container != null:
 		for u_node: Node in GameState.units_container.get_children():
 			var u := u_node as Node3D
-			if not is_instance_valid(u) or not u.visible or u.get("is_dead") == true:
+			if not is_instance_valid(u) or not u.visible or u.has_meta("arena_finished") or u.get("is_dead") == true:
 				continue
 			if u.get("_first_person_hidden") == true:
 				continue
@@ -326,7 +326,7 @@ func _collect_overworld_entries(camera: Camera3D, vp_size: Vector2, cam_pos: Vec
 	if GameState.wildlife_container != null:
 		for w_node: Node in GameState.wildlife_container.get_children():
 			var w := w_node as Node3D
-			if not is_instance_valid(w) or not w.visible or w.get("is_dead") == true:
+			if not is_instance_valid(w) or not w.visible or w.has_meta("arena_finished") or w.get("is_dead") == true:
 				continue
 			if int(w.get("rider_unit_id")) != 0:
 				continue
@@ -739,6 +739,9 @@ func _draw_canvas() -> void:
 	var font_bold: Font = Look.body_bold_font()
 	var font_reg: Font = Look.body_font()
 
+	var player = GameState.player_controller
+	if is_instance_valid(player) and player.target_lock.engaged():
+		player.target_lock.draw(_canvas, player.camera)
 	# 1. Draw nameplates
 	_plate_rects.clear()
 	_cap_rects.clear()

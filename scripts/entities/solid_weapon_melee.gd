@@ -63,12 +63,14 @@ var weapon_id := "UNARMED"
 var aim_yaw: Array[float] = [-0.26, 0.26]
 var aim_pitch: Array[float] = [0.04, 0.04]
 var thrust_depth: Array[float] = [0.0, 0.0]
+var hook_arc: Array[float] = [0.0, 0.0]
 
 ## Physical spherical-arc arm state (yaw, pitch, depth & their velocities) so fast swings follow a
 ## true full-reach arc around the shoulder rather than cutting chords across the torso.
 var cur_yaw: Array[float] = [-0.26, 0.26]
 var cur_pitch: Array[float] = [0.04, 0.04]
 var cur_depth: Array[float] = [0.0, 0.0]
+var cur_hook: Array[float] = [0.0, 0.0]
 var vel_yaw: Array[float] = [0.0, 0.0]
 var vel_pitch: Array[float] = [0.0, 0.0]
 var vel_depth: Array[float] = [0.0, 0.0]
@@ -165,9 +167,11 @@ func reset_aim() -> void:
 	aim_yaw = [-0.26, 0.26]
 	aim_pitch = [0.04, 0.04]
 	thrust_depth = [0.0, 0.0]
+	hook_arc = [0.0, 0.0]
 	cur_yaw = [-0.26, 0.26]
 	cur_pitch = [0.04, 0.04]
 	cur_depth = [0.0, 0.0]
+	cur_hook = [0.0, 0.0]
 	vel_yaw = [0.0, 0.0]
 	vel_pitch = [0.0, 0.0]
 	vel_depth = [0.0, 0.0]
@@ -229,12 +233,16 @@ func set_arm(side: int, pressed: bool, current_weapon_id: String = "") -> void:
 			aim_yaw[side] = 0.10 if side == 1 else -0.10
 			aim_pitch[side] = 0.04
 			thrust_depth[side] = 0.0
+			hook_arc[side] = 0.0
+			cur_hook[side] = 0.0
 		if two_handed:
 			# Align left hand with right arm's aim when taking the two-hand haft grip.
 			aim_yaw[0] = aim_yaw[1]
 			aim_pitch[0] = aim_pitch[1]
 			thrust_depth[0] = thrust_depth[1]
 	else:
+		hook_arc[side] = 0.0
+		cur_hook[side] = 0.0
 		vel_yaw[side] = 0.0
 		vel_pitch[side] = 0.0
 		vel_depth[side] = 0.0
@@ -330,6 +338,8 @@ func release_all() -> void:
 	thrust_held = false
 	point_drive = false
 	for s in 2:
+		hook_arc[s] = 0.0
+		cur_hook[s] = 0.0
 		vel_yaw[s] = 0.0
 		vel_pitch[s] = 0.0
 		vel_depth[s] = 0.0
@@ -445,21 +455,29 @@ func drag(relative: Vector2) -> void:
 			# Pushing mouse forward (relative.y < 0) thrusts the spear forward along the shaft line.
 			thrust_depth[s] = clampf(thrust_depth[s] - relative.y * THRUST_DEPTH_SENS, -0.24, depth_max)
 		elif weapon_id == "UNARMED":
-			# Straight pushes extend along the centre line. A sideways
-			# wind-up instead chambers a short arc around the shoulder.
+			# Straight/diagonal pushes extend cleanly along the aimed line without locking pitch or yaw to one rail.
+			# Lateral wind-ups and sweeps drive a wide curved boxing hook arc purely from live mouse motion.
 			var sign_x := 1.0 if s == 1 else -1.0
 			var inward := -relative.x * sign_x
 			if absf(relative.y) >= absf(relative.x):
-				thrust_depth[s] = clampf(thrust_depth[s] - relative.y * 0.0025, -0.04, depth_max)
-				var extension := maxf(thrust_depth[s], 0.0) / depth_max
-				var line := sign_x * lerpf(0.10, -0.15, extension)
-				aim_yaw[s] = move_toward(aim_yaw[s], line, absf(relative.y) * 0.006) + relative.x * 0.002
-				aim_pitch[s] = 0.04 + extension * 0.09
+				thrust_depth[s] = clampf(thrust_depth[s] - relative.y * 0.0034, -0.09, depth_max)
+				var extension := maxf(thrust_depth[s], 0.0) / maxf(depth_max, 0.01)
+				var line := sign_x * lerpf(0.10, -0.14, extension)
+				aim_yaw[s] = clampf(move_toward(aim_yaw[s], line, absf(relative.y) * 0.0028) + relative.x * 0.0036, -YAW_LIMIT, YAW_LIMIT)
+				aim_pitch[s] = clampf(move_toward(aim_pitch[s], 0.04 + extension * 0.10, absf(relative.y) * 0.0014) - relative.y * 0.0012, -0.48, 0.56)
+				hook_arc[s] = move_toward(hook_arc[s], 0.0, absf(relative.y) * 0.008)
 			else:
-				thrust_depth[s] = clampf(thrust_depth[s] + inward * 0.00145, -0.065, depth_max)
-				var angle := aim_yaw[s] * sign_x - inward * 0.0054
-				aim_yaw[s] = sign_x * clampf(angle, -0.50, 1.12)
-				aim_pitch[s] = clampf(aim_pitch[s] - relative.y * 0.001, -0.5, 0.62)
+				var angle := aim_yaw[s] * sign_x - inward * 0.0062
+				aim_yaw[s] = sign_x * clampf(angle, -0.56, 1.16)
+				aim_pitch[s] = clampf(aim_pitch[s] - relative.y * 0.0028, -0.52, 0.62)
+				if inward < 0.0:
+					# Outward lateral mouse chambers the hook wide & back.
+					thrust_depth[s] = clampf(thrust_depth[s] + inward * 0.0014, -0.09, depth_max)
+					hook_arc[s] = move_toward(hook_arc[s], 1.0, absf(relative.x) * 0.013)
+				else:
+					# Inward horizontal mouse sweeps the hook powerfully across the target arc.
+					thrust_depth[s] = clampf(thrust_depth[s] + inward * 0.0019, -0.09, depth_max)
+					hook_arc[s] = move_toward(hook_arc[s], 1.0, inward * 0.011)
 		else:
 			aim_yaw[s] = clampf(aim_yaw[s] + relative.x * MOUSE_YAW_SENS, -YAW_LIMIT, YAW_LIMIT)
 			aim_pitch[s] = clampf(aim_pitch[s] - relative.y * MOUSE_PITCH_SENS, PITCH_MIN, PITCH_MAX)
@@ -667,7 +685,7 @@ func _anchor_frame(p, c, side: int) -> Dictionary:
 	}
 
 
-func _pose_at_angles(side: int, spec: Dictionary, is_fp: bool, yaw: float, pitch: float, depth: float) -> Dictionary:
+func _pose_at_angles(side: int, spec: Dictionary, is_fp: bool, yaw: float, pitch: float, depth: float, hook: float = 0.0) -> Dictionary:
 	var dir := Vector3.FORWARD.rotated(Vector3.RIGHT, pitch).rotated(Vector3.UP, -yaw).normalized()
 	var is_fist := bool(spec["is_fist"])
 	var tip_ahead := float(spec["tip_ahead_m"])
@@ -684,9 +702,14 @@ func _pose_at_angles(side: int, spec: Dictionary, is_fp: bool, yaw: float, pitch
 			hand_goal = base_hand + Vector3(yaw * 0.24, pitch * 0.20, -0.06) + dir * (0.12 + depth)
 		elif is_fist:
 			var drive := clampf(depth / float(spec["thrust_depth_m"]), 0.0, 1.0)
-			var reach := lerpf(0.265, reach_fp, drive) + minf(depth, 0.0) * 0.50
-			hand_goal = base_hand + dir * reach
-			hand_goal += Vector3(-sign_x * drive * 0.055, lerpf(0.115, 0.060, drive), 0)
+			var reach := lerpf(0.265, reach_fp, drive) + minf(depth, 0.0) * 0.55
+			var hook_bow := maxf(0.0, cos(yaw * 1.15)) * 0.095 * hook
+			var hook_wind := maxf(0.0, yaw * sign_x - 0.20) * 0.075 * hook
+			var hook_wrap := maxf(0.0, -yaw * sign_x) * 0.035 * hook
+			hand_goal = base_hand + dir * (reach + hook_bow)
+			hand_goal += Vector3(-sign_x * (drive * 0.060 + hook_wrap) + sign_x * hook_wind,
+				lerpf(0.115, 0.065, drive) + 0.022 * hook, 0.0)
+			hand_goal.z = minf(hand_goal.z, -0.22)
 		else:
 			var lateral := sin(yaw) * 0.26
 			var vertical := sin(pitch) * 0.22
@@ -716,9 +739,12 @@ func _pose_at_angles(side: int, spec: Dictionary, is_fp: bool, yaw: float, pitch
 		tip_goal_tp = hand_goal_tp + dir * tip_ahead
 	elif is_fist:
 		var drive := clampf(depth / float(spec["thrust_depth_m"]), 0.0, 1.0)
-		hand_goal_tp = dir * (lerpf(0.24, arm_reach, drive) + minf(depth, 0.0))
-		hand_goal_tp.y += lerpf(0.135, 0.075, drive)
-		hand_goal_tp.x -= sign_x * drive * 0.06
+		var hook_bow_tp := maxf(0.0, cos(yaw * 1.15)) * 0.09 * hook
+		var hook_wind_tp := maxf(0.0, yaw * sign_x - 0.20) * 0.07 * hook
+		var hook_wrap_tp := maxf(0.0, -yaw * sign_x) * 0.035 * hook
+		hand_goal_tp = dir * (lerpf(0.24, arm_reach, drive) + minf(depth, 0.0) + hook_bow_tp)
+		hand_goal_tp.y += lerpf(0.135, 0.075, drive) + 0.022 * hook
+		hand_goal_tp.x += -sign_x * (drive * 0.060 + hook_wrap_tp) + sign_x * hook_wind_tp
 		tip_goal_tp = hand_goal_tp + dir * tip_ahead
 	else:
 		# Two-hand grip brings the rear right hand close to the chest/hip so Hand.L reaches the forward
@@ -746,7 +772,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	var basis: Basis = frame["basis"]
 	var is_fp: bool = frame["fp"]
 
-	var goals := _pose_at_angles(side, spec, is_fp, aim_yaw[side], aim_pitch[side], thrust_depth[side])
+	var goals := _pose_at_angles(side, spec, is_fp, aim_yaw[side], aim_pitch[side], thrust_depth[side], hook_arc[side])
 	var tip_goal: Vector3 = goals["tip"]
 	var tip_len: float = float(goals["tip_len"])
 	var butt_len: float = float(goals["butt_len"])
@@ -756,6 +782,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 		cur_yaw[side] = aim_yaw[side]
 		cur_pitch[side] = aim_pitch[side]
 		cur_depth[side] = thrust_depth[side]
+		cur_hook[side] = hook_arc[side]
 		vel_yaw[side] = 0.0
 		vel_pitch[side] = 0.0
 		vel_depth[side] = 0.0
@@ -786,7 +813,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	var prev_tip := world_tip[side]
 	# Contact may translate the whole shaft back to a surface. Its correction
 	# must never become attack velocity on the following frame.
-	var previous_pose := _pose_at_angles(side, spec, is_fp, cur_yaw[side], cur_pitch[side], cur_depth[side])
+	var previous_pose := _pose_at_angles(side, spec, is_fp, cur_yaw[side], cur_pitch[side], cur_depth[side], cur_hook[side])
 	var prev_tip_loc: Vector3 = previous_pose["tip"]
 	var prev_hand_loc: Vector3 = previous_pose["hand"]
 	prev_world_grip[side] = prev_grip
@@ -800,10 +827,11 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 		grip_speed_mult *= 0.68
 	var thrust_mult := float(spec["thrust_speed_mult"]) if _thrusting(side) else 1.0
 	var rate_scale := speed_level_mult * grip_speed_mult * thrust_mult * lerpf(0.66, 1.0, stamina_ratio)
+	var is_unarmed := eff_id == "UNARMED"
 	var ang_cap := float(spec["arm_speed_cap"]) * rate_scale
 	var ang_accel := (float(spec["accel_rate"]) / maxf(tip_len, 0.42)) * rate_scale
-	var depth_cap := float(spec["hand_speed_cap"]) * 0.72 * rate_scale
-	var depth_accel := float(spec["accel_rate"]) * rate_scale * (2.4 if _thrusting(side) else 1.0)
+	var depth_cap := float(spec["hand_speed_cap"]) * (0.92 if is_unarmed else 0.72) * rate_scale
+	var depth_accel := float(spec["accel_rate"]) * rate_scale * (2.4 if _thrusting(side) else (1.75 if is_unarmed else 1.0))
 
 	var dyaw := aim_yaw[side] - cur_yaw[side]
 	var dpitch := aim_pitch[side] - cur_pitch[side]
@@ -811,7 +839,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	var ang_dist := ang_err.length()
 	var desired_ang_vel := Vector2.ZERO
 	if ang_dist > 0.0004:
-		var brake_ang := minf(ang_cap, ang_dist * 18.0)
+		var brake_ang := minf(ang_cap, ang_dist * (24.0 if is_unarmed else 18.0))
 		desired_ang_vel = (ang_err / ang_dist) * brake_ang
 	var cur_ang_vel := Vector2(vel_yaw[side], vel_pitch[side]).move_toward(desired_ang_vel, ang_accel * delta)
 	if cur_ang_vel.length() > ang_cap:
@@ -823,12 +851,13 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 
 	var ddepth := thrust_depth[side] - cur_depth[side]
 	# Give a short jab room to accelerate before braking at extension.
-	var response := 32.0 if eff_id == "UNARMED" and ddepth > 0.0 else 20.0
+	var response := (40.0 if ddepth > 0.0 else 26.0) if is_unarmed else 20.0
 	var desired_depth_vel := clampf(ddepth * response, -depth_cap, depth_cap) if absf(ddepth) > 0.0004 else 0.0
 	vel_depth[side] = move_toward(vel_depth[side], desired_depth_vel, depth_accel * delta)
 	var next_depth := clampf(cur_depth[side] + vel_depth[side] * delta, -0.24, float(spec["thrust_depth_m"]))
+	var next_hook := move_toward(cur_hook[side], hook_arc[side], delta * 10.5) if is_unarmed else 0.0
 
-	var next_pose := _pose_at_angles(side, spec, is_fp, next_yaw, next_pitch, next_depth)
+	var next_pose := _pose_at_angles(side, spec, is_fp, next_yaw, next_pitch, next_depth, next_hook)
 	var proposed_hand_local: Vector3 = next_pose["hand"]
 	var proposed_tip_local: Vector3 = next_pose["tip"]
 	hand_vel_local[side] = (proposed_hand_local - prev_hand_loc) / maxf(delta, 0.001)
@@ -933,6 +962,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 		# Resolve the hand at the surface while the motor continues along its
 		# requested arc. This lets a resting blade slide free without a snap.
 		cur_depth[side] = next_depth
+		cur_hook[side] = next_hook
 		if head_speed >= float(spec["min_speed"]):
 			vel_yaw[side] *= -0.15
 			vel_pitch[side] *= -0.15
@@ -952,6 +982,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	cur_yaw[side] = next_yaw
 	cur_pitch[side] = next_pitch
 	cur_depth[side] = next_depth
+	cur_hook[side] = next_hook
 	hand_local[side] = proposed_hand_local
 	tip_local[side] = proposed_tip_local
 	world_grip[side] = next_grip
@@ -1012,7 +1043,7 @@ func _step_fist(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 		if not stroke_closed_rock[side] and stroke_speed[side] >= float(spec.min_speed):
 			stroke_closed_rock[side] = true
 			wall_stop_count += 1
-			c.register_impact("ROCK", clampf(stroke_speed[side] / 8.0, 0.45, 1.3))
+			c.register_impact("ROCK", clampf(stroke_speed[side] / 8.0, 0.45, 1.3), 1.0 if side == 1 else -1.0)
 			p._play_sfx_3d("stone_mine", wall.position, 0.12, -4.0)
 			GameState.notify_combat_audio(10.0)
 	elif not hit.is_empty():
@@ -1035,8 +1066,15 @@ func _step_fist(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 	cur_pitch[side] = asin(clampf(direction.y, -1.0, 1.0))
 	cur_depth[side] = 0.22 * inverse_lerp(fist.GUARD, fist.reach, tip_local[side].length())
 	if p.is_first_person:
-		fp_grip_local[side] = basis.inverse() * (grip - p.camera.global_position)
-		fp_tip_local[side] = basis.inverse() * (tip - p.camera.global_position)
+		var cam_inv: Basis = p.camera.global_basis.orthonormalized().inverse()
+		var fp_g: Vector3 = cam_inv * (grip - p.camera.global_position)
+		var fp_t: Vector3 = cam_inv * (tip - p.camera.global_position)
+		if fp_g.z > -0.22:
+			var shift_z: float = -0.22 - fp_g.z
+			fp_g.z += shift_z
+			fp_t.z += shift_z
+		fp_grip_local[side] = fp_g
+		fp_tip_local[side] = fp_t
 	c.blade = PackedVector3Array([grip, tip])
 	if not hit.is_empty():
 		var impact_speed := velocity.length()
@@ -1172,12 +1210,14 @@ func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary, drive:
 
 func _rearm(p, side: int) -> void:
 	# Track stroke reversal / clear-of-targets so a deliberate follow-up swing rearms cleanly.
+	var clear_dist := 0.14 if fists[side] != null else REARM_CLEAR_DIST
+	var rev_dist := 0.09 if fists[side] != null else REARM_REVERSAL_DIST
 	if tip_local[side].distance_to(stroke_origin[side]) > stroke_furthest[side].distance_to(stroke_origin[side]):
 		stroke_furthest[side] = tip_local[side]
-	if not stroke_clear[side] and tip_local[side].distance_to(stroke_last_contact[side]) > REARM_CLEAR_DIST:
+	if not stroke_clear[side] and tip_local[side].distance_to(stroke_last_contact[side]) > clear_dist:
 		stroke_clear[side] = true
 	if stroke_committed[side] and stroke_clear[side] and p._attack_cd <= 0.0 \
-			and tip_local[side].distance_to(stroke_furthest[side]) > REARM_REVERSAL_DIST \
+			and tip_local[side].distance_to(stroke_furthest[side]) > rev_dist \
 			and (tip_vel_local[side]).dot(stroke_furthest[side] - stroke_origin[side]) < 0.0:
 		stroke_origin[side] = stroke_furthest[side]
 		stroke_committed[side] = false
@@ -1652,7 +1692,7 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 	var heavy: bool = band >= WeaponGeometry.StrengthBand.HEAVY
 	var damage := UnitCombatAI.resolve_melee_defense(target, p.leader_unit, c.damage, base_def, heavy)
 	var hit_strength_visual := clampf(0.45 + float(band) * 0.30, 0.45, 1.35)
-	c.register_impact("GUARDED" if damage < c.damage * 0.99 else "HIT", hit_strength_visual)
+	c.register_impact("GUARDED" if damage < c.damage * 0.99 else "HIT", hit_strength_visual, 1.0 if side == 1 else -1.0)
 	var hp_before: float = float(target.get("hp")) if "hp" in target else 0.0
 	if damage > 0.0:
 		UnitCombatAI.apply_melee_damage(p.leader_unit, target, damage, 0, base_def, heavy, 0.0, hit_info)

@@ -129,6 +129,15 @@ func _exercise() -> void:
 	await frames(4)
 	check(not is_instance_valid(rival) and _state.arena_bout.opponent_nodes.size() == 2,
 		"A defeated double leaves the squad while its partners continue")
+	var last: Node
+	for uid in _state.arena_bout.combatant_ids:
+		last = _find_unit_by_id(uid)
+		last.take_damage(99999.0, _state.arena_bout.opponent_nodes[0], 5)
+	await frames(5)
+	check(_state.arena_bout.get("verdict") == false and last.has_meta("arena_down")
+		and last.global_position.distance_to(host.global_position) < 16.0, "Final squad knockout stays in the ring")
+	check(not lead.has_meta("arena_down") and lead.global_position.distance_to(host.global_position) > 16.0,
+		"Earlier squad eliminations remain outside")
 	await _ready_to_fight()
 	for stage in [3, 6, 9, 10]:
 		intro = await _open(stage, stage == 3)

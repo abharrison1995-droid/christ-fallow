@@ -1335,9 +1335,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		if sm_ko != null:
 			sm_ko.play_ui_sfx("ui_click", 0.05)
 		CombatVFX.spawn_damage_popup(self, "Knocked Out!", Color(1.0, 0.72, 0.22), 1.15)
-		var exits: Dictionary = GameState.arena_bout.get("return_points", {})
-		if exits.has(unit_id):
-			global_position = exits[unit_id]
+		ArenaRules.retire_if_supported(GameState, self)
 		GameState.spatial_index.update_unit(self)
 		_update_hp_bar()
 		GameState.arena_state_changed.emit()
@@ -1439,7 +1437,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 
 	if hp <= 0.0:
 		if is_arena_opponent and has_meta("sparring_double"):
-			# Bout resolution removes the double on the next tick without a corpse.
+			# The final double stays in the ring for the non-lethal fall.
 			hp = 0.0
 			return
 		# The cavern owns both stages and the single victory.
@@ -1677,6 +1675,8 @@ func _update_hit_flash(delta: float) -> void:
 
 func _process_dead_corpse(delta: float) -> void:
 	Visuals.animate_dead_corpse(self, delta)
+	if has_meta("arena_finished"):
+		return
 	_death_timer -= delta
 	Visuals.shrink_corpse(self)
 	if _death_timer <= 0.0:
@@ -1919,6 +1919,17 @@ func _physics_process(delta: float) -> void:
 		if _rigid_wound_visuals != null and _rigid_wound_visuals.count > 0:
 			_rigid_wound_visuals.expire(GameState.wound_visual_time)
 		_process_dead_corpse(delta)
+		return
+	if has_meta("arena_down"):
+		_update_hit_flash(delta)
+		if not knocked_down:
+			Visuals.animate_dead_corpse(self, delta)
+		return
+	if has_meta("arena_finished") and not is_player_controlled:
+		_update_hit_flash(delta)
+		if _skinned_trial != null:
+			var cheering: bool = float(GameState.arena_bout.get("finish_time", 0.0)) < 2.6
+			_skinned_trial.update_action("RELAX_CHEER" if cheering else "IDLE", 0.0, delta, _is_psx_jitter_enabled())
 		return
 	if knocked_down:
 		_update_hit_flash(delta)

@@ -413,7 +413,7 @@ static func _ensure_selection_ring(unit: CharacterBody3D) -> void:
 static func _update_hp_bar(unit: CharacterBody3D) -> void:
 	if unit._hp_bg == null or unit._hp_fill == null:
 		return
-	if unit._first_person_hidden:
+	if unit._first_person_hidden or unit.has_meta("arena_finished"):
 		unit._hp_bg.visible = false
 		unit._hp_fill.visible = false
 		if unit._state_label != null:

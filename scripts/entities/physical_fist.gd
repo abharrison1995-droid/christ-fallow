@@ -2,12 +2,12 @@ extends RefCounted
 ## K1j. A hand mass in world space. The controller supplies only a target
 ## relative to the live shoulder. The solid sweep owns all surface contacts.
 const TARGET_DEPTH := 0.80
-const GUARD := 0.28
+const GUARD := 0.29
 const GUARD_AZ := -0.14
-const GUARD_ELEV := 0.045
-const STIFFNESS := 72.0 # N/m at rest
-const EFFORT := 124.0 # N at full strength
-const BARE_DAMP := 2.6 # Passive joint viscosity for bare fists (PhysicalHaft overrides to 4.0)
+const GUARD_ELEV := 0.085
+const STIFFNESS := 78.0 # N/m at rest
+const EFFORT := 148.0 # N at full strength
+const BARE_DAMP := 2.0 # Passive joint viscosity for bare fists (PhysicalHaft overrides to 4.0)
 
 var body: RigidBody3D
 var motor: Generic6DOFJoint3D
@@ -64,35 +64,30 @@ func drag(relative: Vector2, thrust: bool) -> void:
 	var abs_x := absf(relative.x)
 	var abs_y := absf(fwd)
 	var inward := -relative.x * sign_x
-	if abs_y >= abs_x * 0.85:
-		# Straight drive (forward) or chamber/retract (back), plus uppercut scoop when rising from low.
-		box_r = clampf(box_r + fwd * 0.0048, 0.16, max_r)
-		if fwd > 0.0:
-			# Gently funnel forward punches toward the centerline while preserving cross angle.
-			var target_az := clampf(box_az + relative.x * 0.0052, -0.95, 0.95)
-			var ext_t := clampf((box_r - GUARD) / maxf(0.15, max_r - GUARD), 0.0, 1.0)
-			box_az = lerpf(target_az, clampf(target_az, -0.58, 0.58), ext_t * 0.28)
-			if box_elev < -0.04:
-				# Rising from a low chamber drives a genuine ascending uppercut.
-				box_elev = clampf(box_elev + fwd * 0.0032, -0.30, 0.30)
-			else:
-				box_elev = clampf(box_elev + fwd * 0.0006, -0.30, 0.30)
-		else:
-			box_az = clampf(box_az + relative.x * 0.0055, -0.98, 0.98)
-			# Pulling back lowers the hand naturally toward ribs/uppercut chamber.
-			box_elev = clampf(box_elev + fwd * 0.0024, -0.28, 0.30)
+	var horiz_w := smoothstep(0.35, 1.35, abs_x / maxf(abs_y, 0.001))
+	var ext_ratio := clampf(box_r / maxf(0.1, max_r), 0.0, 1.0)
+	var ext_t := clampf((box_r - GUARD) / maxf(0.15, max_r - GUARD), 0.0, 1.0)
+	# Smoothly blend radial drive and curved hook arc so straight jabs, diagonal crosses/overhands,
+	# wide hooks and rising uppercuts flow without packet-by-packet mode switching.
+	var r_straight := clampf(box_r + fwd * 0.0052, 0.16, max_r)
+	var hook_r := 0.58 if inward > 0.0 else 0.50
+	var r_hook := clampf(move_toward(box_r, minf(hook_r, max_r), abs_x * 0.0028) + fwd * 0.0036, 0.16, max_r)
+	box_r = lerpf(r_straight, r_hook, horiz_w)
+	# Straight forward gently funnels crosses toward the centerline; lateral sweeps arc freely around torso.
+	var az_sens := lerpf(0.0074, 0.0046, smoothstep(0.84, 0.99, ext_ratio))
+	var az_hook := clampf(box_az + relative.x * az_sens, -1.02, 1.02)
+	var az_straight := clampf(box_az + relative.x * 0.0054, -0.98, 0.98)
+	if fwd > 0.0:
+		az_straight = lerpf(az_straight, clampf(az_straight, -0.58, 0.58), ext_t * 0.24)
+	box_az = lerpf(az_straight, az_hook, horiz_w)
+	# Pulling back lowers naturally toward ribs/uppercut chamber; rising forward from low scoops a true uppercut.
+	var elev_step: float
+	if fwd > 0.0:
+		var upper_gain := lerpf(0.0009, 0.0038, smoothstep(0.02, -0.10, box_elev))
+		elev_step = fwd * lerpf(upper_gain, 0.0018, horiz_w)
 	else:
-		# Horizontal sweep -> curved boxing hook arc around the shoulder/torso.
-		# Slightly gentler azimuth sensitivity at locked-elbow full reach so small
-		# mouse twitches don't whip a fully extended arm wildly across the screen.
-		var ext_ratio := clampf(box_r / maxf(0.1, max_r), 0.0, 1.0)
-		var az_sens := lerpf(0.0072, 0.0046, smoothstep(0.84, 0.99, ext_ratio))
-		box_az = clampf(box_az + relative.x * az_sens, -0.98, 0.98)
-		# Whipping across the centerline steps into hook radius; cocking wide keeps clear chest arc.
-		var hook_r := 0.58 if inward > 0.0 else 0.50
-		var step := abs_x * 0.0026
-		box_r = clampf(move_toward(box_r, minf(hook_r, max_r), step) + fwd * 0.0034, 0.16, max_r)
-		box_elev = clampf(box_elev + fwd * 0.0018, -0.28, 0.30)
+		elev_step = fwd * lerpf(0.0028, 0.0018, horiz_w)
+	box_elev = clampf(box_elev + elev_step, -0.30, 0.30)
 	_sync_offset()
 
 
@@ -190,12 +185,12 @@ func drive(strength: float, dt: float) -> void:
 			spring = sp_rad + sp_tan * lerpf(1.0, 0.35, lock_t)
 		# Light damping during a flung stroke (full momentum & follow-through);
 		# firmer viscoelastic settling near target plus transverse stabilization.
-		var damp_k := lerpf(8.5, 1.2, clampf(err_len / 0.14, 0.0, 1.0)) + lock_t * 3.0
+		var damp_k := lerpf(7.8, 0.9, clampf(err_len / 0.14, 0.0, 1.0)) + lock_t * 2.6
 		var damp := -rel_v * damp_k
 		if err_len > 0.04:
 			var err_dir := error / err_len
 			var v_perp := rel_v - err_dir * rel_v.dot(err_dir)
-			damp -= v_perp * 3.8
+			damp -= v_perp * 3.2
 		pull = (spring + damp).limit_length(EFFORT * strength)
 		if at_limit:
 			var out_pull := pull.dot(radial)

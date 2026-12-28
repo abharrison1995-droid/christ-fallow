@@ -1803,6 +1803,16 @@ func reset_to_targets() -> void:
 	_teleport_grace = 2
 
 
+func seed_horizontal_velocity(vel: Vector3) -> void:
+	var horiz := Vector3(vel.x, 0.0, vel.z)
+	for i in parts.size():
+		parts[i].linear_velocity = horiz
+	if chief != null:
+		hip_target_vel = horiz
+		_last_com_vel = horiz
+	_com_target_vel = horiz
+
+
 static func _axis_angle(q: Quaternion) -> Vector3:
 	var w := q.w
 	var s_sign := -1.0 if w < 0.0 else 1.0

@@ -56,6 +56,7 @@ var cam_distance: float = 12.0
 var target_cam_distance: float = 12.0
 var is_first_person: bool = false
 var fp_pitch: float = -6.0
+var target_lock := preload("res://scripts/entities/target_lock.gd").new()
 var third_person_combat_look := false
 var _first_person_cursor := false
 var _mouse_look_active := false
@@ -168,7 +169,7 @@ func is_mouse_look_active() -> bool:
 
 
 func _wants_mouse_look() -> bool:
-	return not is_spectating_arena and (not _first_person_cursor if is_first_person else third_person_combat_look)
+	return not is_spectating_arena and (not _first_person_cursor if is_first_person else third_person_combat_look or target_lock.engaged())
 
 
 func _camera_pointer_overlay_open() -> bool:
@@ -179,7 +180,7 @@ func _camera_pointer_overlay_open() -> bool:
 func sync_mouse_capture() -> bool:
 	if (_chieftain_combat.held != null or _chieftain_combat.guarding) and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		_look_needs_resume = true
-	var capture := _wants_mouse_look() and _window_focused and not _look_needs_resume and not is_build_mode \
+	var capture: bool = not GameState.arena_bout.get("show_result", false) and _wants_mouse_look() and _window_focused and not _look_needs_resume and not is_build_mode \
 		and GameState.game_active and not GameState.is_paused and not GameState.campaign_finished \
 		and _has_live_leader() and not _camera_pointer_overlay_open()
 	if capture == _mouse_look_active:
@@ -200,6 +201,10 @@ func _refresh_look_hud() -> void:
 
 
 func _toggle_mouse_look() -> void:
+	if target_lock.engaged():
+		target_lock.clear(self)
+		if not _wants_mouse_look():
+			return
 	if not _window_focused or is_build_mode or _camera_pointer_overlay_open() or is_spectating_arena:
 		return
 	if _look_needs_resume and _wants_mouse_look():
@@ -225,6 +230,8 @@ func setup(p_leader: CharacterBody3D) -> void:
 
 
 func attach_leader(p_leader: CharacterBody3D) -> void:
+	if target_lock.locked:
+		target_lock.clear(self)
 	var cave := _cave_expedition()
 	if cave != null and cave.has_method("handle_leader_change"):
 		cave.handle_leader_change(leader_unit, p_leader, self)
@@ -525,8 +532,13 @@ func _input(event: InputEvent) -> void:
 		_piece_hold = -1.0
 	if GameState.spectating_battle():
 		return
+	if GameState.arena_bout.has("verdict") and not event is InputEventJoypadMotion:
+		return
 	if event is InputEventJoypadMotion or event is InputEventJoypadButton:
 		_pad_input(event)
+		return
+	if target_lock.handle(self, event):
+		get_viewport().set_input_as_handled()
 		return
 	if _held_input(event):
 		get_viewport().set_input_as_handled()
@@ -551,7 +563,7 @@ func _input(event: InputEvent) -> void:
 				return
 			_chieftain_combat.held.drag(relative)
 			CameraRig.look(self, relative * HeldMelee.LOOK_SCALE)
-		else:
+		elif not target_lock.engaged():
 			CameraRig.look(self, relative)
 		if _rmb_dragging:
 			_rmb_drag_dist += relative.length()
@@ -614,6 +626,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameState.arena_bout.has("verdict"):
+		return
 	if GameState.spectating_battle():
 		return
 	if not _window_focused or not GameState.game_active or GameState.campaign_finished or GameState.is_paused or _world_input_blocked():
@@ -992,6 +1006,11 @@ func _physics_process(delta: float) -> void:
 	var has_world_input := sim_running and _window_focused and not _world_input_blocked() and not pointer_modal
 	var can_auto_travel := sim_running and not _non_map_ui_blocked()
 	var has_leader := _has_live_leader()
+	if GameState.arena_bout.has("verdict"):
+		has_world_input = has_world_input and GameState.arena_bout.verdict and not is_spectating_arena
+		can_auto_travel = false
+	if target_lock.locked:
+		target_lock.advance(self, delta, has_world_input and has_leader)
 	if has_leader and physical_melee_enabled and sim_running:
 		_physical_chief.advance(self, delta, has_world_input)
 		if leader_unit.knocked_down:
@@ -1004,7 +1023,8 @@ func _physics_process(delta: float) -> void:
 		elif _chieftain_combat.guarding:
 			_chieftain_combat.solid.drag(offset)
 		else:
-			CameraRig.look(self, offset)
+			if not target_lock.engaged():
+				CameraRig.look(self, offset)
 	if not has_world_input or not has_leader:
 		_pad_triggers[0] = false
 		_pad_triggers[1] = false
@@ -1226,6 +1246,30 @@ func flight_airflow() -> Vector3:
 	return -course.normalized() * strength if not course.is_zero_approx() else -flight.forward() * strength
 
 
+## Current normal grounded target speed (walk, sprint, crouch or guard), used to cap mobility handoff without speed stacking.
+func ground_target_speed(allow_player_input: bool, move_dir: Vector3) -> float:
+	if not _has_live_leader():
+		return 0.0
+	var cave := _cave_expedition()
+	var in_cave: bool = is_instance_valid(cave) and cave.is_active()
+	var spd: float = leader_unit.move_speed * leader_unit.hit_movement_multiplier()
+	if in_cave:
+		spd *= float(cave.movement_multiplier(leader_unit.global_position))
+	elif is_instance_valid(GameState.world_node) and GameState.world_node.has_method("landmark_movement_multiplier"):
+		spd *= GameState.world_node.landmark_movement_multiplier(leader_unit)
+	var wants_sprint: bool = (allow_player_input and _sprint_held() and not is_mounted()
+		and not leader_unit.is_staggered() and move_dir != Vector3.ZERO
+		and not _chieftain_combat.guarding and not _chieftain_combat.windup and not _chieftain_combat.active()
+		and _chieftain_combat.stamina >= ChieftainCombat.SPRINT_MIN)
+	if wants_sprint:
+		spd *= GameData.LEADER_SPRINT_MULT
+	elif leader_unit.is_crouching:
+		spd *= 0.58
+	elif _chieftain_combat.guarding or _chieftain_combat.windup:
+		spd *= 0.70
+	return spd
+
+
 func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 	var cave := _cave_expedition()
 	var in_cave: bool = is_instance_valid(cave) and cave.is_active()
@@ -1280,9 +1324,32 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 		leader_unit.velocity.x = 0.0
 		leader_unit.velocity.z = 0.0
 	elif _dash_timer > 0.0:
-		var burst := Mobility.ROLL_SPEED_MULT if _dash_timer > Mobility.ROLL_RECOVERY else 0.0
-		leader_unit.velocity.x = _dash_dir.x * spd * burst
-		leader_unit.velocity.z = _dash_dir.z * spd * burst
+		if _dash_timer > Mobility.ROLL_RECOVERY:
+			leader_unit.velocity.x = _dash_dir.x * spd * Mobility.ROLL_SPEED_MULT
+			leader_unit.velocity.z = _dash_dir.z * spd * Mobility.ROLL_SPEED_MULT
+		else:
+			# Keep dodge recovery lock intact while preserving sensible exit momentum when movement is held,
+			# and braking cleanly to a stop when movement is released.
+			var cur_horiz := Vector3(leader_unit.velocity.x, 0.0, leader_unit.velocity.z)
+			if move_dir.length() > 0.05:
+				var roll_sprint: bool = (not auto_moving and not is_mounted() and pace_key
+					and not _chieftain_combat.guarding and not _chieftain_combat.windup and not _chieftain_combat.active()
+					and _chieftain_combat.stamina >= ChieftainCombat.SPRINT_MIN)
+				var exit_spd := spd * GameData.LEADER_SPRINT_MULT if roll_sprint else spd
+				if roll_sprint:
+					var fw_roll: Dictionary = GameData.FEET_DEFS[leader_unit.equipped_feet_id]
+					_chieftain_combat.spend(delta * ChieftainCombat.SPRINT_DRAIN * float(fw_roll.get("sprint_cost_mult", 1.0)))
+				var t_rec := clampf(1.0 - _dash_timer / Mobility.ROLL_RECOVERY, 0.0, 1.0)
+				# Taper excess roll burst smoothly into walk/sprint pace without stacking above target exit speed.
+				var max_rec_spd := lerpf(minf(cur_horiz.length(), exit_spd * 1.18), exit_spd, smoothstep(0.0, 0.65, t_rec))
+				var desired_horiz := move_dir * maxf(exit_spd, max_rec_spd)
+				var next_horiz := cur_horiz.move_toward(desired_horiz, exit_spd * 12.0 * delta).limit_length(maxf(exit_spd, max_rec_spd))
+				leader_unit.velocity.x = next_horiz.x
+				leader_unit.velocity.z = next_horiz.z
+			else:
+				var decel := cur_horiz.move_toward(Vector3.ZERO, spd * 15.0 * delta)
+				leader_unit.velocity.x = decel.x
+				leader_unit.velocity.z = decel.z
 		_dash_timer = maxf(0.0, _dash_timer - delta)
 	elif is_mounted():
 		leader_unit._mount_steering.drive(leader_unit, move_dir * spd, _mounted_animal.animal_type, delta)
@@ -1517,7 +1584,7 @@ func get_stamina() -> float:
 
 
 func _can_use_melee() -> bool:
-	return (GameState.game_active and not GameState.is_paused and not GameState.campaign_finished
+	return (not GameState.arena_bout.has("verdict") and GameState.game_active and not GameState.is_paused and not GameState.campaign_finished
 		and _window_focused and not _world_input_blocked() and not (_wants_mouse_look() and (_look_needs_resume or _camera_pointer_overlay_open()))
 		and _has_live_leader() and not is_build_mode
 		and not is_spectating_arena and not leader_unit.is_out_of_commission() and not leader_unit.is_staggered() and not is_airborne())

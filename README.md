@@ -52,6 +52,8 @@ Open **Start → Custom Battle → Combat Test Sandbox** for a standalone sessio
 
 Choose the Chieftain’s equipment and an optional ground mount. Set each opponent’s type and level, then choose equipment for human opponents. **+ Add** copies the current opponent so you can change just one setting. Choose **Foe 1–3** to edit a slot and **Remove** to drop it. Two-handed weapons disable the off-hand slot.
 
+After the final hit, the camera pulls back to show the fall. The ring stays live under the result buttons. Winners can walk with WASD and damage is disabled. In a campaign select **Leave arena** to settle the result and return outside.
+
 The title route offers **Rematch** and **Back to Builder**. In a campaign, use **Tribe → Arena → Forfeit bout** to leave early. Practice awards no XP. The game returns loaned gear and mounts when the bout ends. Saving, loading and sleeping are unavailable during practice. The rest of the campaign continues to run.
 
 ## Controls
@@ -64,6 +66,8 @@ The title route offers **Rematch** and **Back to Builder**. In a campaign, use *
 | Stealth Crouch (Ambush Stalk) | `Ctrl` (Toggle) — lowers wildlife detection radius and grants a `1.45×` ambush first-strike bonus |
 | Mouse Look / Settlement Cursor | Move the mouse in first person. Press `J` in third person for combat look. Press `J` again for the cursor. |
 | Camera Orbit / Zoom | Right-drag with the settlement cursor, or scroll to zoom in either view. |
+| Target lock | On foot press `V` to lock or release in either view. Middle-click also works unless your kit uses it to aim a shot. Scroll while locked to switch between visible opponents. Release your punch to let the camera follow again. |
+| First-person field of view | Adjust between 70° and 100° in Settings → Display. The default is 84°. |
 | First-Person POV Toggle | `Z` or the HUD POV button. Scroll up at close zoom to enter and scroll down to exit. |
 | Physical melee | In mouse look, hold left mouse or `U` for the left arm and right mouse or `O` for the weapon arm. Move to swing. With a spear, draw straight back and push forward to thrust. Pull diagonally to lower your aim. Hold `T` for a dedicated thrust line. Release to stop. |
 | Bare fists | Hold left or right mouse to raise that fist. Push the mouse forward to jab, pull back to retract, or draw outward and sweep across to hook. Release to lower the hand. |

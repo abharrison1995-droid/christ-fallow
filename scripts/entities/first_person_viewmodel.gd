@@ -48,6 +48,7 @@ var _shield_handle := Vector3.ZERO
 var _torch_light: OmniLight3D
 var _torch_flame: MeshInstance3D
 
+var thumb_pilot: Node3D
 var _built_faction_id: int = -999
 var _built_lineage: int = -999
 var _built_tier: int = -1
@@ -69,6 +70,9 @@ var _built_look: String = "-"
 
 var _bob_time: float = 0.0
 var _idle_time: float = 0.0
+var _k1j_hook_blend: Array[float] = [0.0, 0.0]
+var _k1j_upper_blend: Array[float] = [0.0, 0.0]
+var _k1j_twist_rad: Array[float] = [0.0, 0.0]
 var _action_name: String = ""
 var _action_timer: float = 0.0
 var _action_duration: float = 0.38
@@ -243,6 +247,11 @@ func setup_for_leader(leader: Node) -> void:
 	var upper_mat: StandardMaterial3D = cuff_mat if armored else skin_mat
 	_right_upper = _build_upper_arm(upper_mat, "RightUpperArm")
 	_left_upper = _build_upper_arm(upper_mat, "LeftUpperArm")
+	if unarmed and not armored and _built_offhand_id == "NONE" and "--thumb-pilot" in OS.get_cmdline_user_args():
+		thumb_pilot = load("res://scripts/entities/thumb_pilot.gd").new()
+		add_child(thumb_pilot)
+		thumb_pilot.prepare(skin_col)
+		thumb_pilot.sync(self, true)
 	_sync_upper_arms()
 	if eff_w_id == "HUNTING_BOW":
 		_spear_mount.reparent(_left_pivot, false)
@@ -330,6 +339,9 @@ func reset_pose() -> void:
 	_look_sway_rot = Vector3.ZERO
 	_bob_time = 0.0
 	_idle_time = 0.0
+	_k1j_hook_blend.fill(0.0)
+	_k1j_upper_blend.fill(0.0)
+	_k1j_twist_rad.fill(0.0)
 	_idle_settled = false
 
 
@@ -403,23 +415,43 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 
 	var bob_x := 0.0
 	var bob_y := 0.0
-	var idle_y := sin(_idle_time * 1.9) * 0.004 if not reduced_motion else 0.0
-	if not reduced_motion and speed_ratio > 0.05:
-		var amp := minf(speed_ratio, 1.3) * 0.015
-		bob_x = cos(_bob_time * 0.5) * amp
-		bob_y = absf(sin(_bob_time * 0.5)) * -amp * 1.15
+	var idle_r_pos := Vector3.ZERO
+	var idle_l_pos := Vector3.ZERO
+	var idle_r_rot := Vector3.ZERO
+	var idle_l_rot := Vector3.ZERO
+	if not reduced_motion:
+		var t := _idle_time
+		var stand := 1.0 - clampf(speed_ratio * 2.5, 0.0, 1.0)
+		var calm := stand if (not melee_pose and not has_active_action and not mounted and not airborne and roll <= 0.0 and not javelin_held) else 0.0
+		# Subtle breathing cycle (~3.2 s) with independent left/right phase & occasional natural wrist shifts.
+		var breath_r := pow(0.5 - 0.5 * cos(t * 1.95), 1.35) - 0.45
+		var breath_l := pow(0.5 - 0.5 * cos(t * 1.95 + 0.68), 1.35) - 0.45
+		var drift_r := sin(t * 0.85)
+		var drift_l := sin(t * 0.71 + 1.45)
+		var shift_r_phase := fposmod(t, 5.4) / 5.4
+		var shift_r := smoothstep(0.68, 0.80, shift_r_phase) * (1.0 - smoothstep(0.84, 0.98, shift_r_phase))
+		var shift_l_phase := fposmod(t + 2.3, 6.7) / 6.7
+		var shift_l := smoothstep(0.66, 0.78, shift_l_phase) * (1.0 - smoothstep(0.83, 0.97, shift_l_phase))
+		idle_r_pos = Vector3(drift_r * 0.0050 - shift_r * 0.0045, breath_r * 0.0085 - shift_r * 0.0035, breath_r * 0.0032) * calm
+		idle_l_pos = Vector3(drift_l * 0.0058 + shift_l * 0.0045, breath_l * 0.0092 - shift_l * 0.0035, breath_l * 0.0036) * calm
+		idle_r_rot = Vector3(breath_r * 1.45 - shift_r * 2.6, drift_r * 1.15 - shift_r * 2.8, breath_r * 0.85 + shift_r * 4.2) * calm
+		idle_l_rot = Vector3(breath_l * 1.60 - shift_l * 2.4, drift_l * 1.25 + shift_l * 3.0, -breath_l * 0.90 - shift_l * 4.4) * calm
+		if speed_ratio > 0.05:
+			var amp := minf(speed_ratio, 1.3) * 0.015
+			bob_x = cos(_bob_time * 0.5) * amp
+			bob_y = absf(sin(_bob_time * 0.5)) * -amp * 1.15
 
 	var mount_y := -0.052 if mounted else 0.0
 	var mount_pitch := -7.0 if mounted else 0.0
 	var sway_off := _look_sway_pos if not reduced_motion else Vector3.ZERO
 	var sway_rot := _look_sway_rot if not reduced_motion else Vector3.ZERO
 
-	var base_r_pos := _REST_RIGHT_POS + Vector3(bob_x, idle_y + bob_y + mount_y, 0.0) + sway_off
-	var base_l_pos := _REST_LEFT_POS + Vector3(bob_x * 0.7, idle_y + bob_y * 0.8 + mount_y, 0.0) + sway_off * 0.85
+	var base_r_pos := _REST_RIGHT_POS + Vector3(bob_x, bob_y + mount_y, 0.0) + idle_r_pos + sway_off
+	var base_l_pos := _REST_LEFT_POS + Vector3(bob_x * 0.7, bob_y * 0.8 + mount_y, 0.0) + idle_l_pos + sway_off * 0.85
 	if _built_offhand_id == "TORCH":
 		base_l_pos += _TORCH_ARM_OFFSET
-	var base_r_rot := _REST_RIGHT_ROT + Vector3(mount_pitch, 0.0, 0.0) + sway_rot
-	var base_l_rot := _REST_LEFT_ROT + Vector3(mount_pitch, 0.0, 0.0) + sway_rot * 0.85
+	var base_r_rot := _REST_RIGHT_ROT + Vector3(mount_pitch, 0.0, 0.0) + idle_r_rot + sway_rot
+	var base_l_rot := _REST_LEFT_ROT + Vector3(mount_pitch, 0.0, 0.0) + idle_l_rot + sway_rot * 0.85
 
 	var r_pos_add := Vector3.ZERO
 	var l_pos_add := Vector3.ZERO
@@ -615,22 +647,81 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 			l_rot_add += Vector3(-12.0, 0.0, 0.0) * block_recoil
 			r_pos_add += Vector3(0.0, -0.02, 0.05) * block_recoil
 
+	var twist_decay := 1.0 - exp(-maxf(delta, 0.0) * 14.0)
 	if unarmed and melee_pose and melee.solid != null and not melee.solid.thrust_held:
-		# Keep the elbow down in guard, then turn the knuckles over as the
-		# physical hand extends. A hook brings the elbow out on the same side.
+		# Keep the elbow down in guard and straight jabs, turning knuckles flat on extension.
+		# On a hook, flare the elbow up & out horizontally so the forearm sweeps across the target plane.
+		# On a K1j rising uppercut, drop the elbow underneath and supinate the wrist organically.
+		var depth_max := float(WeaponGeometry.spec_for("UNARMED")["thrust_depth_m"])
 		for side in 2:
 			if not melee.solid.is_arm_active(side):
+				_k1j_hook_blend[side] = lerpf(_k1j_hook_blend[side], 0.0, twist_decay)
+				_k1j_upper_blend[side] = lerpf(_k1j_upper_blend[side], 0.0, twist_decay)
+				_k1j_twist_rad[side] = lerpf(_k1j_twist_rad[side], 0.0, twist_decay)
 				continue
-			var drive := smoothstep(0.0, 0.22, melee.solid.cur_depth[side])
 			var sign_x := 1.0 if side == 1 else -1.0
 			var yaw: float = melee.solid.cur_yaw[side]
 			var pitch: float = melee.solid.cur_pitch[side]
-			var rotation := Vector3(lerpf(42.0, 4.0, drive) + pitch * 26.0,
-				sign_x * 12.0 - yaw * 42.0, sign_x * lerpf(-5.0, -19.0, drive))
+			var rotation: Vector3
+			if melee.solid.k1j and melee.solid.fists[side] != null:
+				var fist: RefCounted = melee.solid.fists[side]
+				var tip_loc: Vector3 = melee.solid.tip_local[side]
+				var vel_loc: Vector3 = melee.solid.tip_vel_local[side]
+				var ext := smoothstep(fist.GUARD, maxf(fist.GUARD + 0.10, fist.reach * 0.94), tip_loc.length())
+				var lat_ratio := absf(vel_loc.x) / maxf(absf(vel_loc.x) + absf(vel_loc.z) + 0.55, 0.55)
+				var wide_az := smoothstep(0.26, 0.68, absf(yaw))
+				var hook_target := clampf(maxf(wide_az * 0.88, smoothstep(0.40, 0.76, lat_ratio) * smoothstep(1.1, 3.8, absf(vel_loc.x))), 0.0, 1.0)
+				var upper_target := clampf(smoothstep(-0.04, -0.18, tip_loc.y) * 0.82 + smoothstep(0.8, 3.2, vel_loc.y) * smoothstep(0.14, -0.02, tip_loc.y) * 0.72, 0.0, 1.0)
+				_k1j_hook_blend[side] = lerpf(_k1j_hook_blend[side], hook_target, twist_decay)
+				_k1j_upper_blend[side] = lerpf(_k1j_upper_blend[side], upper_target, twist_decay)
+				var hook := _k1j_hook_blend[side]
+				var upper := _k1j_upper_blend[side] * (1.0 - hook * 0.55)
+				var jab_rot := Vector3(
+					lerpf(42.0, 4.0, ext) + pitch * 26.0,
+					sign_x * 12.0 - yaw * 38.0,
+					sign_x * lerpf(-5.0, -24.0, ext)
+				)
+				var sweep := smoothstep(-0.45, 0.45, -yaw * sign_x)
+				var hook_yaw := clampf(sign_x * lerpf(24.0, 48.0, sweep) - yaw * 24.0, -64.0, 64.0)
+				var hook_rot := Vector3(
+					lerpf(18.0, 2.0, sweep) + pitch * 22.0,
+					hook_yaw,
+					sign_x * lerpf(16.0, 36.0, sweep)
+				)
+				var upper_rot := Vector3(
+					lerpf(56.0, 32.0, ext) + pitch * 24.0,
+					sign_x * 8.0 - yaw * 24.0,
+					sign_x * lerpf(24.0, 40.0, ext)
+				)
+				rotation = jab_rot.lerp(hook_rot, hook).lerp(upper_rot, upper)
+				var target_twist := sign_x * (lerpf(0.0, -0.44, ext) * (1.0 - hook * 0.45) - 0.24 * hook + 0.46 * upper)
+				_k1j_twist_rad[side] = lerpf(_k1j_twist_rad[side], target_twist, twist_decay)
+			else:
+				var drive := smoothstep(0.0, depth_max, melee.solid.cur_depth[side])
+				var hook: float = clampf(float(melee.solid.cur_hook[side]), 0.0, 1.0)
+				var jab_rot := Vector3(
+					lerpf(42.0, 4.0, drive) + pitch * 28.0,
+					sign_x * 12.0 - yaw * 40.0,
+					sign_x * lerpf(-5.0, -24.0, drive)
+				)
+				var sweep := smoothstep(-0.45, 0.45, -yaw * sign_x)
+				var hook_yaw := clampf(sign_x * lerpf(24.0, 48.0, sweep) - yaw * 24.0, -64.0, 64.0)
+				var hook_rot := Vector3(
+					lerpf(18.0, 2.0, sweep) + pitch * 22.0,
+					hook_yaw,
+					sign_x * lerpf(14.0, 34.0, sweep)
+				)
+				rotation = jab_rot.lerp(hook_rot, hook)
+				_k1j_twist_rad[side] = lerpf(_k1j_twist_rad[side], 0.0, twist_decay)
 			if side == 1:
 				r_rot_add = rotation - base_r_rot
 			else:
 				l_rot_add = rotation - base_l_rot
+	else:
+		for side in 2:
+			_k1j_hook_blend[side] = lerpf(_k1j_hook_blend[side], 0.0, twist_decay)
+			_k1j_upper_blend[side] = lerpf(_k1j_upper_blend[side], 0.0, twist_decay)
+			_k1j_twist_rad[side] = lerpf(_k1j_twist_rad[side], 0.0, twist_decay)
 	_right_pivot.position = base_r_pos + r_pos_add
 	_right_pivot.rotation_degrees = base_r_rot + r_rot_add
 	_left_pivot.position = base_l_pos + l_pos_add
@@ -716,6 +807,8 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 		Arms.fit(_left_pivot, shield * _shield_handle, Basis(across, heel.cross(across), heel),
 			Vector3(-0.24, -0.52, 0.82).normalized(), _girth, true)
 	_sync_upper_arms()
+	if thumb_pilot:
+		thumb_pilot.sync(self, not (mounted or airborne or roll > 0.0 or javelin_held or has_active_action or working))
 	_last_pose_airborne = airborne
 	_last_pose_mounted = mounted
 	_last_pose_jav_held = javelin_held
@@ -817,6 +910,8 @@ func clear_cave_wall(cave: Node, _solid) -> void:
 func pose_grabs(body, drive) -> void:
 	if not drive.holding(0) and not drive.holding(1):
 		return
+	if thumb_pilot:
+		thumb_pilot.sync(self, false)
 	_release_spear()
 	_idle_settled = false
 	for side in 2:
@@ -829,6 +924,8 @@ func pose_grabs(body, drive) -> void:
 
 
 func pose_held_shot(shot: RefCounted) -> void:
+	if thumb_pilot:
+		thumb_pilot.sync(self, false)
 	_release_spear()
 	_idle_settled = false
 	_spear_mount.visible = false
@@ -972,6 +1069,10 @@ func elbow_position(right: bool = true) -> Vector3:
 	return pivot.transform * (pivot.get_meta("elbow_local") as Vector3)
 
 
+func forearm_twist_rad(right: bool = true) -> float:
+	return _k1j_twist_rad[1 if right else 0]
+
+
 func _load_gear_or_fallback(glb_path: String, trim_col: Color, tier: int, is_spear_like: bool) -> Node3D:
 	var holder := Node3D.new()
 	var packed := _get_cached_scene(glb_path)
@@ -1045,6 +1146,7 @@ static func _resolve_tex_kind(lower: String) -> String:
 
 
 func _clear_children() -> void:
+	thumb_pilot = null
 	_clear_return()
 	_weapon_pose = null
 	for c in get_children():

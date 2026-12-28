@@ -121,6 +121,21 @@ func _arena_build_cursor(pc: Node, ghost: Node3D, near: Vector3) -> Vector2:
 	return best_cursor
 
 
+func accept_result(won: bool) -> void:
+	if not check(_state.arena_bout.get("verdict") == won, "Bout decided before cleanup"):
+		return
+	# Advance the same clock the live game uses without waiting through every stage.
+	ArenaRules.tick_bout(_state, 2.5)
+	await frames(3)
+	var panel = _state.arena_bout.get("result_panel")
+	if not check(is_instance_valid(panel) and not _state.is_paused, "Live arena result"):
+		return
+	var button: Button = panel.find_children("*", "Button", true, false)[0]
+	check(button.text == "Leave arena", "Arena exit button")
+	button.pressed.emit()
+	await frames(3)
+
+
 func _mount() -> void:
 	_main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(_main)
@@ -425,6 +440,7 @@ func _run() -> void:
 	check(first_cleave_verified, "First-person two-handed cleaver swing damages an Arena opponent after contact")
 
 	await frames(4)
+	await accept_result(true)
 	check(not _state.is_arena_bout_active(), "Chieftain's Trial Tier I ends cleanly on victory")
 	check(not leader.is_arena_combatant and pc.is_first_person, "Leader clears is_arena_combatant and stays in FP POV after victory")
 	check(float(res0.get("food", 0.0)) >= food_before + 25.0 and float(res0.get("hide", 0.0)) >= hide_before + 12.0 \
@@ -462,6 +478,7 @@ func _run() -> void:
 	check(_state.get_faction_leader(0) == leader, "Non-lethal Arena KO skips leader succession")
 	check(not leader.is_arena_combatant and leader.arena_recovery_remaining > 20.0 and leader.is_out_of_commission(),
 		"Knocked-out Leader enters Out of Commission convalescence (%.1fs)" % leader.arena_recovery_remaining)
+	await accept_result(false)
 	check(leader.global_position.distance_to(entrance) <= 0.6,
 		"Knocked-out Leader is moved outside the Arena gate")
 	check(not _state.is_arena_bout_active(), "Bout ends when all combatants are knocked out")
@@ -491,6 +508,7 @@ func _run() -> void:
 	check(not w1.is_revolting and w1.faction_id == 0, "A warrior cannot revolt out of a bout")
 	w1.take_damage(9999.0, w_opp, -1)
 	await frames(3)
+	await accept_result(false)
 	check(not w1.is_dead and not w1.is_wounded and float(w1.hp) >= 1.0, "Warrior survives lethal Arena KO (hp=%.1f)" % float(w1.hp))
 	check(w1.arena_recovery_remaining > 50.0 and w1.is_out_of_commission(),
 		"Knocked-out Warrior enters Out of Commission convalescence (%.1fs)" % w1.arena_recovery_remaining)
@@ -610,6 +628,7 @@ func _run() -> void:
 			opp.take_damage(9999.0, w1, 0)
 	await frames(4)
 
+	await accept_result(true)
 	check(not _state.is_arena_bout_active() and not pc.is_spectating_arena,
 		"Tier III Exhibition resolves cleanly and exits Spectate Ring")
 	var w1_champ_hp: float = float(w1.max_hp)

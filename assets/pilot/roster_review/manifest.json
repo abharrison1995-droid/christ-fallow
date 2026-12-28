@@ -1,0 +1,871 @@
+{
+  "status": "reviewed standalone art; not integrated; Godot import deliberately disabled",
+  "count": 24,
+  "target_count": 42,
+  "models": [
+    {
+      "lineage": "crag_born",
+      "role": "chieftain_male",
+      "source_batch": "tribesman-8500-redo",
+      "triangles": 8492,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "crag_born/chieftain_male/chieftain_8500.glb",
+          "sha256": "baa499af736e341df2f92c3c52a0a0634f7e3ba9aa7c9525985b72246cdf48ce",
+          "bytes": 826692
+        },
+        "blend": {
+          "path": "crag_born/chieftain_male/chieftain_8500.blend",
+          "sha256": "14aff4b6dded6170db9061000f7312ee9fd70cf1cf78aec434e52b68e87ef3e5",
+          "bytes": 3480735
+        }
+      }
+    },
+    {
+      "lineage": "crag_born",
+      "role": "chieftain_female",
+      "source_batch": "tribesman-8500-redo",
+      "triangles": 8500,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "crag_born/chieftain_female/chieftain_female_8500.glb",
+          "sha256": "1d4f38cb8f69c5eca85ed4a3b3ec27ea75eecd0ddc62318c98b849f8501d814c",
+          "bytes": 831364
+        },
+        "blend": {
+          "path": "crag_born/chieftain_female/chieftain_female_8500.blend",
+          "sha256": "bd603f999f91fd7e8a3a6c2ba3b793b25a6e15437e60b1c6763c10bd3a9bdd57",
+          "bytes": 3482281
+        }
+      }
+    },
+    {
+      "lineage": "crag_born",
+      "role": "broad_male",
+      "source_batch": "tribesman-8500-redo",
+      "triangles": 8376,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "crag_born/broad_male/tribesman_broad_8500.glb",
+          "sha256": "7a67ec564f99b266c2416d29ffefbae0717a7436d80eb13d7784ce8c971a344e",
+          "bytes": 807496
+        },
+        "blend": {
+          "path": "crag_born/broad_male/tribesman_broad_8500.blend",
+          "sha256": "7e037173774f6ca471ea54f47e1a2e89b2d22f95916e9199c5e7d40fb0a2e506",
+          "bytes": 3470375
+        }
+      }
+    },
+    {
+      "lineage": "crag_born",
+      "role": "braided_female",
+      "source_batch": "tribesman-8500-redo",
+      "triangles": 8264,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "crag_born/braided_female/tribeswoman_braided_8500.glb",
+          "sha256": "620c233b4948b69c894022a185adfbd614f078d2de160b763af1145d75054960",
+          "bytes": 804620
+        },
+        "blend": {
+          "path": "crag_born/braided_female/tribeswoman_braided_8500.blend",
+          "sha256": "83036d39b16b637389422ee9cb1fab7f78791255faed26a52499959bd676dd30",
+          "bytes": 3461765
+        }
+      }
+    },
+    {
+      "lineage": "crag_born",
+      "role": "cropped_male",
+      "source_batch": "cragborn-variants-8500",
+      "triangles": 6868,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "crag_born/cropped_male/crag_born_cropped_8500.glb",
+          "sha256": "5460416324aac77adc7fc827bb5448334091cc1268e7482c59e37c92ccc6c8ab",
+          "bytes": 727392
+        },
+        "blend": {
+          "path": "crag_born/cropped_male/crag_born_cropped_8500.blend",
+          "sha256": "b88d61c443a8688328a66a8bbe9997bf58e84a000fe9757cf5b0f3ab1ad36bef",
+          "bytes": 3267749
+        }
+      }
+    },
+    {
+      "lineage": "crag_born",
+      "role": "twin_knots_female",
+      "source_batch": "cragborn-variants-8500",
+      "triangles": 7316,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "crag_born/twin_knots_female/crag_born_twin_knots_8500.glb",
+          "sha256": "9f7bc4073e62cfe70934f64fc99ac87d7b489b75d6684593bb2dd730b5b6aee7",
+          "bytes": 754568
+        },
+        "blend": {
+          "path": "crag_born/twin_knots_female/crag_born_twin_knots_8500.blend",
+          "sha256": "8b08f733646251e68a1bd1effb4034b1cf7f820c908450d0c719a0dfef6d0565",
+          "bytes": 3352935
+        }
+      }
+    },
+    {
+      "lineage": "goliath",
+      "role": "chieftain_male",
+      "source_batch": "goliath-8500-redo",
+      "triangles": 7952,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "goliath/chieftain_male/goliath_chieftain_male_8500.glb",
+          "sha256": "befc5ca186182795525e4bcf4299ce87bb8f916ba30aebfd8518c63c2d28d59e",
+          "bytes": 812344
+        },
+        "blend": {
+          "path": "goliath/chieftain_male/goliath_chieftain_male_8500.blend",
+          "sha256": "25346fb14a778f292e9ddb8a7cbf771f5aeab7a80336a07dbf701dce331ec723",
+          "bytes": 3460903
+        }
+      }
+    },
+    {
+      "lineage": "goliath",
+      "role": "chieftain_female",
+      "source_batch": "goliath-8500-redo",
+      "triangles": 8010,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "goliath/chieftain_female/goliath_chieftain_female_8500.glb",
+          "sha256": "9c714d0afac8891d323f7a81c46b43caf9d28bfb99a3194733e279335ebbb04b",
+          "bytes": 816472
+        },
+        "blend": {
+          "path": "goliath/chieftain_female/goliath_chieftain_female_8500.blend",
+          "sha256": "70be44bf5641deab199b7f4a3b2fb07eee09ceaa6c8385746d9d8867731bb4fc",
+          "bytes": 3463889
+        }
+      }
+    },
+    {
+      "lineage": "goliath",
+      "role": "broad_male",
+      "source_batch": "goliath-8500-redo",
+      "triangles": 6818,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "goliath/broad_male/goliath_tribesman_8500.glb",
+          "sha256": "cbcf3fdaaf7a3848d0e60f8f4a1830fc10dff1b13272f9ac9ea4e8da8de69d34",
+          "bytes": 730224
+        },
+        "blend": {
+          "path": "goliath/broad_male/goliath_tribesman_8500.blend",
+          "sha256": "66da00e2b6ee30cd65149f59abe91f1522644e99f56e8841bb4736a79a80b303",
+          "bytes": 3358739
+        }
+      }
+    },
+    {
+      "lineage": "goliath",
+      "role": "braided_female",
+      "source_batch": "goliath-8500-redo",
+      "triangles": 7230,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "goliath/braided_female/goliath_tribeswoman_8500.glb",
+          "sha256": "19a06d67a978ad6aaa426b1a86d5f5ccc5f958b57c6fa2fd16d420187b1b54d1",
+          "bytes": 759824
+        },
+        "blend": {
+          "path": "goliath/braided_female/goliath_tribeswoman_8500.blend",
+          "sha256": "d217d73a8fc07f3e8efcd35000de1010e6ef84d6220f31355a20eb2d6765519d",
+          "bytes": 3394313
+        }
+      }
+    },
+    {
+      "lineage": "goliath",
+      "role": "cropped_male",
+      "source_batch": "goliath-variants-8500",
+      "triangles": 7074,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "goliath/cropped_male/goliath_tribesman_cropped_8500.glb",
+          "sha256": "459de80a95ac45d9bd690fe31bff290014493c06aef34357522fe684b887fa0a",
+          "bytes": 747428
+        },
+        "blend": {
+          "path": "goliath/cropped_male/goliath_tribesman_cropped_8500.blend",
+          "sha256": "b2e8193cf84512f67572ee8b1503118ba7f3679a20814ee8e90ea398531f93a0",
+          "bytes": 3334923
+        }
+      }
+    },
+    {
+      "lineage": "goliath",
+      "role": "twin_knots_female",
+      "source_batch": "goliath-variants-8500",
+      "triangles": 7304,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "goliath/twin_knots_female/goliath_tribeswoman_twin_knots_8500.glb",
+          "sha256": "15e037a8c8691ffd20e19a54b0309735d8d82da6160eaf62c58fd784c04f8291",
+          "bytes": 764380
+        },
+        "blend": {
+          "path": "goliath/twin_knots_female/goliath_tribeswoman_twin_knots_8500.blend",
+          "sha256": "c6d4411080a03da8b897e9f8df7d5127a47b0749486b0ca631888956bbccf168",
+          "bytes": 3398449
+        }
+      }
+    },
+    {
+      "lineage": "swift_kin",
+      "role": "chieftain_male",
+      "source_batch": "swiftkin-chieftains-8500",
+      "triangles": 7706,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "swift_kin/chieftain_male/swift_kin_chieftain_male_8500.glb",
+          "sha256": "a5a1295db16bd76125d3da04149490659de505ea9106c1250b9f5a3a63a2c329",
+          "bytes": 810240
+        },
+        "blend": {
+          "path": "swift_kin/chieftain_male/swift_kin_chieftain_male_8500.blend",
+          "sha256": "a2675dd46aed88a64680f5e8973645da9fd57893a947e9cdaa6169562fbecf63",
+          "bytes": 3445365
+        }
+      }
+    },
+    {
+      "lineage": "swift_kin",
+      "role": "chieftain_female",
+      "source_batch": "swiftkin-chieftains-8500",
+      "triangles": 7824,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "swift_kin/chieftain_female/swift_kin_chieftain_female_8500.glb",
+          "sha256": "4086da3cc756b73802d347a9f0f1655c96bbcccafd0909c0c8cb08a3c53e0938",
+          "bytes": 814192
+        },
+        "blend": {
+          "path": "swift_kin/chieftain_female/swift_kin_chieftain_female_8500.blend",
+          "sha256": "0cadd9e61cccc6f74bdd3ccefd64ea416f53e82f900e1c1496b865155f69c887",
+          "bytes": 3459673
+        }
+      }
+    },
+    {
+      "lineage": "swift_kin",
+      "role": "broad_male",
+      "source_batch": "swiftkin-tribespeople-8500",
+      "triangles": 6126,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "swift_kin/broad_male/swift_kin_broad_8500.glb",
+          "sha256": "cf1ef5e093d9b4ce90a5333a63023a3bbe46619ae34f388ffbb7b88132d29fd1",
+          "bytes": 694844
+        },
+        "blend": {
+          "path": "swift_kin/broad_male/swift_kin_broad_8500.blend",
+          "sha256": "0f8bd4dcd9f003a5e2e530f1493410795d90b27d40bfdbcd1c3e58d3db41d8f4",
+          "bytes": 3300325
+        }
+      }
+    },
+    {
+      "lineage": "swift_kin",
+      "role": "braided_female",
+      "source_batch": "swiftkin-tribespeople-8500",
+      "triangles": 6434,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "swift_kin/braided_female/swift_kin_braided_8500.glb",
+          "sha256": "62ba46ac769889ffe15e997d78aca3f5bdaabba7a56509b286d564bb17144c24",
+          "bytes": 716776
+        },
+        "blend": {
+          "path": "swift_kin/braided_female/swift_kin_braided_8500.blend",
+          "sha256": "c33dca1e65c163ce72a038ad36d3acadcee0cc1953724622faeecd6c13ae85be",
+          "bytes": 3327773
+        }
+      }
+    },
+    {
+      "lineage": "swift_kin",
+      "role": "cropped_male",
+      "source_batch": "swiftkin-variants-8500",
+      "triangles": 6172,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "swift_kin/cropped_male/swift_kin_cropped_8500.glb",
+          "sha256": "43499c29c4fc628a8f7c36c5af335c0f58d6dd4f39447e09ad79b5f514e162bf",
+          "bytes": 701400
+        },
+        "blend": {
+          "path": "swift_kin/cropped_male/swift_kin_cropped_8500.blend",
+          "sha256": "dd1cd98668a66fca4ed1530c1e3bfa868933be2fe2a1e489634fd08b4d6d0a95",
+          "bytes": 3325130
+        }
+      }
+    },
+    {
+      "lineage": "swift_kin",
+      "role": "twin_knots_female",
+      "source_batch": "swiftkin-variants-8500",
+      "triangles": 6334,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "swift_kin/twin_knots_female/swift_kin_twin_knots_8500.glb",
+          "sha256": "7d743e2a2a1587872ce8a48d92390738563194a954051d09fc7f7f77ff50583c",
+          "bytes": 713368
+        },
+        "blend": {
+          "path": "swift_kin/twin_knots_female/swift_kin_twin_knots_8500.blend",
+          "sha256": "72c95dfe79d729fd806a311d6d254370231234b9a2025384a14c72cdde19e9d6",
+          "bytes": 3339654
+        }
+      }
+    },
+    {
+      "lineage": "stalker",
+      "role": "chieftain_male",
+      "source_batch": "stalker-chieftains-8500",
+      "triangles": 6954,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "stalker/chieftain_male/stalker_chieftain_male_8500.glb",
+          "sha256": "de5a2576c62afd758b45bf0d66cbb7b5f9361fdab8ec0c1461cffd84b49912ea",
+          "bytes": 751220
+        },
+        "blend": {
+          "path": "stalker/chieftain_male/stalker_chieftain_male_8500.blend",
+          "sha256": "268dff9e509e0fba58e8fe5ba08ec80d7eb6ba0b59e6d8483f4cd3d0f90123ab",
+          "bytes": 3402710
+        }
+      }
+    },
+    {
+      "lineage": "stalker",
+      "role": "chieftain_female",
+      "source_batch": "stalker-chieftains-8500",
+      "triangles": 7322,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "stalker/chieftain_female/stalker_chieftain_female_8500.glb",
+          "sha256": "63b17746e9d6c37e839026fa1bef32ab19bea0e98e336965a752df7cc35645c8",
+          "bytes": 780752
+        },
+        "blend": {
+          "path": "stalker/chieftain_female/stalker_chieftain_female_8500.blend",
+          "sha256": "5024a46f7ffe813f56909701dd7d751352f37e881a38b17e620fc9dd0fa582e5",
+          "bytes": 3435318
+        }
+      }
+    },
+    {
+      "lineage": "peaksmen",
+      "role": "broad_male",
+      "source_batch": "codex-fellmen-8500",
+      "triangles": 6812,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "peaksmen/broad_male/peaksmen_broad_8500.glb",
+          "sha256": "b6b604fa0312c9e205b5e6dd1381936d4df395a90147dd824efb335be6337414",
+          "bytes": 777916
+        },
+        "blend": {
+          "path": "peaksmen/broad_male/peaksmen_broad_8500.blend",
+          "sha256": "0ce36bd791f61309d989c098ce8b43825487eadc9c91beb9e03e86accc8471ca",
+          "bytes": 3337215
+        }
+      }
+    },
+    {
+      "lineage": "peaksmen",
+      "role": "braided_female",
+      "source_batch": "codex-fellmen-8500",
+      "triangles": 6808,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "peaksmen/braided_female/peaksmen_braided_8500.glb",
+          "sha256": "c56c9b5083e5c141adccf73ccc5c7254c1217be15c68a9489fc267081c6f5e32",
+          "bytes": 774756
+        },
+        "blend": {
+          "path": "peaksmen/braided_female/peaksmen_braided_8500.blend",
+          "sha256": "892b6a7db7f25653c9fa249a9fe78e8e4903c31b48aa9230868c60a67083701a",
+          "bytes": 3335460
+        }
+      }
+    },
+    {
+      "lineage": "peaksmen",
+      "role": "cropped_male",
+      "source_batch": "codex-fellmen-variants-8500",
+      "triangles": 6740,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "peaksmen/cropped_male/peaksmen_cropped_8500.glb",
+          "sha256": "21f8cb2fe6ca9283b39a197f11b3bd3c00e619d58ea8733ebd7c406071f85909",
+          "bytes": 774724
+        },
+        "blend": {
+          "path": "peaksmen/cropped_male/peaksmen_cropped_8500.blend",
+          "sha256": "e13028b0de03579dad3561ffbf4b088d19d365c17529c27dbc97d74c4e4d5140",
+          "bytes": 3331848
+        }
+      }
+    },
+    {
+      "lineage": "peaksmen",
+      "role": "twin_knots_female",
+      "source_batch": "codex-fellmen-variants-8500",
+      "triangles": 6710,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "peaksmen/twin_knots_female/peaksmen_twin_knots_8500.glb",
+          "sha256": "2d699a91f214acbba4e801bbf8fe4be2f7621c85882907c63e8ec523d3a39f84",
+          "bytes": 768056
+        },
+        "blend": {
+          "path": "peaksmen/twin_knots_female/peaksmen_twin_knots_8500.blend",
+          "sha256": "5471a60671d480f0b7e43050ac4138464394c498d7373f05e37b3f8d501044c4",
+          "bytes": 3327776
+        }
+      }
+    }
+  ]
+}

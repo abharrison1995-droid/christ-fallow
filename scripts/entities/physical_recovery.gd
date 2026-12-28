@@ -201,6 +201,8 @@ func advance(body, dt: float) -> void:
 			body.write_pose(body.skeleton)
 			GameState.physical_tiers.demote_unit(unit)
 		return
+	if unit.has_meta("arena_down"):
+		elapsed = minf(elapsed, REST - 0.001)
 	if elapsed < REST:
 		_apply_alive_brace(body, dt)
 		return

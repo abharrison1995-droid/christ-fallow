@@ -1851,6 +1851,11 @@ static func sync_leader_action_hint(hud: Control) -> void:
 		var roll := "Roll %.1fs" % roll_cd if roll_cd > 0.0 else "Roll"
 		hud._mobility_label.text = "[%s] %s · [%s] Jump" % [Preferences.keybind_text("roll"), roll, Preferences.keybind_text("jump")]
 	sync_ability_ticks(hud)
+	if GameState.arena_bout.has("verdict"):
+		hud._blessing_label.text = ""
+		hud._mobility_label.visible = false
+		hud._javelin_label.text = ""
+		return
 	if not mount_name.is_empty():
 		var flight: Dictionary = pc.get_flight_status()
 		if not flight.is_empty():
@@ -1883,6 +1888,10 @@ static func sync_leader_action_hint(hud: Control) -> void:
 			hint = "[%s] Mouse look  ·  " % Preferences.keybind_text("combat_look") + hint
 		elif pc.leader_unit.get_equipped_weapon_id() == "UNARMED":
 			hint = "[%s/%s] Grab  ·  " % [Preferences.keybind_text("blessing"), Preferences.keybind_text("interact")] + hint
+		if pc.target_lock.engaged():
+			hint = "[%s] Unlock · Wheel switches" % Preferences.keybind_text("target_lock")
+		elif GameState.is_arena_bout_active() and pc.leader_unit.get_equipped_weapon_id() == "UNARMED":
+			hint = "[MMB/%s] Lock · " % Preferences.keybind_text("target_lock") + "[%s] Kick" % Preferences.keybind_text("guard")
 		if Data.FAITH_ENABLED:
 			hint += "  ·  [%s] Blessing" % Preferences.keybind_text("physical_blessing")
 		hud._blessing_label.text = hint

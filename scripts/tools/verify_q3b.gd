@@ -177,6 +177,7 @@ func _exercise() -> void:
 		for foe in foes:
 			foe.hp = 0
 		ArenaRules.tick_bout(_state, 0.01)
+		await accept_result(true)
 		check(_state.gauntlet_stage == stage % 10 + 1 and not host.gates_locked, "Victory and gate reset")
 		await physics_frames(2)
 	var ally: Node = fc.spawn_colonist(camp, GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
@@ -188,6 +189,7 @@ func _exercise() -> void:
 	await capture("exhibition")
 	ally.take_damage(99999.0, _state.arena_bout.opponent_nodes[0], 5)
 	await physics_frames(6)
+	await accept_result(false)
 	check(not ally.is_dead and ally.arena_recovery_remaining > 0 and not animal.is_dead and not pc.is_spectating_arena, "Non-lethal KO and spectate teardown")
 	_state.arena_cooldown = 0
 	ally.arena_recovery_remaining = 0
@@ -207,6 +209,7 @@ func _exercise() -> void:
 	sparring.take_damage(99999.0, leader, 0)
 	check(not sparring.is_dead and sparring.hp == 0, "Exhibition opponent yields without a death")
 	await physics_frames(4)
+	await accept_result(true)
 	check(not _state.is_arena_bout_active() and not ally.is_dead, "Exhibition victory leaves the roster intact")
 	_state.arena_cooldown = 0
 	_state.gauntlet_stage = 9
