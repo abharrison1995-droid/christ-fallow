@@ -122,6 +122,7 @@ var ascended := false
 var boss_defeated := false
 var tribesman_taken := false
 var left_cave := false
+var founding_pending := false
 var checkpoint := 0
 ## Room 1 gathers taken and Phase 2 foes defeated, by stable id; both persist in the optional v5 block.
 var gathered: Dictionary = {}
@@ -190,6 +191,10 @@ func _process(delta: float) -> void:
 	_update_ambience(delta)
 	if state.is_empty() or GameState.is_paused:
 		return
+	if founding_pending and GameState.game_active:
+		_offer_founding()
+		if GameState.is_paused:
+			return
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
 	if active and boss_defeated and is_instance_valid(_stones):
 		var step := minf(delta, 1.0 - _slide)
@@ -289,7 +294,7 @@ func current_hint() -> String:
 	if left_cave and not lesson.is_empty():
 		return lesson
 	if left_cave:
-		return "Open [%s] Build and light a Campfire anywhere you choose. This is your tribe's home." % Preferences.keybind_text("build_drawer")
+		return "Open [%s] Build and light a Campfire anywhere on valid ground. This is your tribe's home." % Preferences.keybind_text("build_drawer")
 	if not active:
 		if entered:
 			return "Return to the cave mouth and press [%s] to go back into the Waking Hollow." % interact
@@ -817,10 +822,33 @@ func emerge(leader: Node3D, controller: Node) -> bool:
 		_bring_follower_out(outside)
 	else:
 		_chronicle_left_behind()
-	GameState.push_log("Daylight! A rockfall seals the Waking Hollow behind you. Found your own place: light a Campfire anywhere you choose.", "success")
+	GameState.push_log("Daylight! A rockfall seals the Waking Hollow behind you. Found your own place: light a Campfire on clear ground.", "success")
+	founding_pending = is_instance_valid(story) and story.rescue.stage == "party"
+	if founding_pending:
+		# Gathering in the Hollow is optional. Do not fabricate harvests or award XP.
+		if not GameState.tutorial_skipped and GameState.tutorial_step == 1:
+			GameState.tutorial_step = 2
+		_offer_founding()
+	else:
+		_show_lesson("settlement")
 	_refresh_hud()
-	_show_lesson("settlement")
 	return true
+
+
+func _offer_founding() -> void:
+	if not is_pending() or GameState.tutorial_skipped or GameState.factions[0].get("is_founded") == true:
+		founding_pending = false
+		return
+	var hud: Node = GameState.hud_controller
+	if not is_instance_valid(hud) or hud.dialogue() != null or GameState.is_paused:
+		return
+	var lesson: Control = hud.open_dialogue({"lesson": "founding"})
+	if is_instance_valid(lesson):
+		lesson.closed.connect(_finish_founding_lesson, CONNECT_ONE_SHOT)
+
+
+func _finish_founding_lesson() -> void:
+	founding_pending = false
 
 
 ## Skip from the Awakening Guide: leave the cave and receive everything it would have given.
@@ -970,6 +998,8 @@ func serialize() -> Dictionary:
 			block["pen_stage"] = story.rescue.stage
 			if active and story.holding and is_instance_valid(story.rescue.member):
 				block["healer_post"] = CampaignSave.pack_position(story.rescue.member.global_position)
+		if founding_pending:
+			block["founding_pending"] = true
 		block["story_lessons"] = story.lessons.duplicate()
 		if active and story.holding and is_instance_valid(story.companion):
 			block["guide_post"] = CampaignSave.pack_position(story.companion.global_position)
@@ -1002,6 +1032,7 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 	ascended = saved.get("ascended") == true
 	tribesman_taken = saved.get("tribesman_taken") == true
 	left_cave = saved.get("left_cave") == true
+	founding_pending = saved.get("founding_pending") == true
 	checkpoint = clampi(int(saved.get("checkpoint", 0)), 0, Layout.ROOMS.size() - 1)
 	# Phase 2 keys are optional: a Phase 1 save starts every gather, foe and the target fresh.
 	for gather_id: Variant in saved.get("gathered", []):
@@ -1082,6 +1113,7 @@ func reset() -> void:
 	boss_defeated = false
 	tribesman_taken = false
 	left_cave = false
+	founding_pending = false
 	checkpoint = 0
 	gathered.clear()
 	defeated.clear()

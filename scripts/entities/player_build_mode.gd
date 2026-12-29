@@ -7,6 +7,9 @@ const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 ## Share of two footprint radii that must separate buildings; edges may brush without overlapping.
 const FOOTPRINT_SHARE := 0.85
 const MAX_BUILDING_RADIUS := 21.5
+## Provisional extra spacing in metres beyond existing footprints. No relocation action yet.
+const FOUNDING_LANDMARK_MARGIN := 0.0
+const FOUNDING_CAMP_MARGIN := 0.0
 ## Walls and gates chain along a line, so they keep the old close spacing between each other.
 const LINE_DEFENCES := ["PALISADE_WALL", "STANDING_STONE_GATE"]
 
@@ -105,7 +108,7 @@ static func _try_place_blueprint(controller: Node, screen_pos: Vector2 = Vector2
 		GameState.factions[0]["is_founded"] = true
 		GameState.factions[0]["camp_position"] = pos
 		GameState.award_construction_xp(0, controller.blueprint_type)
-		GameState.push_log("Campfire lit! Your colony is founded. Assign jobs in [C] Colony!", "success")
+		GameState.push_log("Campfire lit! Your tribe has a home. Gather loose supplies to build your settlement.", "success")
 		controller._play_sfx_3d("building_complete", pos, 0.04, 0.0)
 	else:
 		controller._play_ui_sfx("ui_click", 0.04)
@@ -120,7 +123,7 @@ static func _try_place_blueprint(controller: Node, screen_pos: Vector2 = Vector2
 					break
 			if not has_builder:
 				GameState.builder_tip_shown = true
-				GameState.push_log("Tip: Assign a Builder/Crafter in [C] Colony, or press [E] near the blueprint to help build it!", "info")
+				GameState.push_log("Assign a settler as Builder/Crafter in [%s] Tribe or press [%s] repeatedly by the blueprint." % [Preferences.keybind_text("command_drawer"), Preferences.keybind_text("interact")], "info")
 
 	if not Input.is_key_pressed(KEY_SHIFT):
 		exit_build_mode(controller)
@@ -146,12 +149,15 @@ static func blueprint_placement_message(controller: Node) -> String:
 			Layout.FishWeirSite.FORD:
 				return "Move the weir farther from the ford to keep the crossing clear."
 	var radius := float(info["radius"])
+	var founding: bool = controller.blueprint_type == "CAMPFIRE" and GameState.factions[0]["is_founded"] != true
+	var landmark_radius := radius + (FOUNDING_LANDMARK_MARGIN if founding else 0.0)
+	var camp_margin := FOUNDING_CAMP_MARGIN if founding else 0.0
 	for beacon in GameState.valley_layout.antler_beacon_positions:
-		if point.distance_squared_to(beacon) < (radius + Layout.ANTLER_BEACON_RADIUS) ** 2:
+		if point.distance_squared_to(beacon) < (landmark_radius + Layout.ANTLER_BEACON_RADIUS) ** 2:
 			return "Leave room around the Antler Beacon."
 	var cache_site: Variant = GameState.valley_layout.obsidian_cache_position
 	if cache_site != null and not GameState.obsidian_cache_claimed \
-			and point.distance_squared_to(cache_site) < (radius + Layout.OBSIDIAN_CACHE_RADIUS) ** 2:
+			and point.distance_squared_to(cache_site) < (landmark_radius + Layout.OBSIDIAN_CACHE_RADIUS) ** 2:
 		return "Leave the Obsidian Cache accessible."
 	var nav := GameState.get_overhaul_navigation()
 	if nav != null and not is_weir and controller.blueprint_type != "OUTPOST":
@@ -159,7 +165,7 @@ static func blueprint_placement_message(controller: Node) -> String:
 		if not terrain_message.is_empty():
 			return terrain_message
 	# Footprints may brush at their edges but never stand inside another building of any tribe.
-	for building in GameState.spatial_index.query_buildings_in_radius(point, radius + MAX_BUILDING_RADIUS):
+	for building in GameState.spatial_index.query_buildings_in_radius(point, radius + MAX_BUILDING_RADIUS + camp_margin):
 		if not is_instance_valid(building) or building.get("is_destroyed") == true:
 			continue
 		var other := float(GameData.BUILDINGS.get(building.building_type, {}).get("radius", 2.0))
@@ -168,6 +174,8 @@ static func blueprint_placement_message(controller: Node) -> String:
 			separation = 2.6
 		if is_weir or building.building_type == "RIVER_FISH_WEIR" or "GRAND_ARENA" in [controller.blueprint_type, building.building_type]:
 			separation = radius + other
+		if building.building_type == "CAMPFIRE":
+			separation += camp_margin
 		var flat := Vector2(point.x - building.global_position.x, point.z - building.global_position.z)
 		if flat.length_squared() < separation * separation:
 			return "Too close to an existing building. Move to open ground."

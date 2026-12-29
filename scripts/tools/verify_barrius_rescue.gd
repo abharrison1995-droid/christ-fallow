@@ -170,9 +170,37 @@ func _story() -> void:
 	await _steps(8)
 	if not _check(room.left_cave and not room.active and room.story.companion.global_position.distance_to(chief.global_position) < 6 and actor.global_position.distance_to(chief.global_position) < 6, "Both followers cross the exit"):
 		return
-	if hud.dialogue() != null:
-		_press(KEY_ENTER)
-		await _steps(6)
+	box = hud.dialogue()
+	if not _check(room.founding_pending and box != null and state.is_paused and not paused and box.resume.has_focus(), "Barrius owns focus on manual pause"):
+		return
+	var clock: float = state.time_of_day
+	var at := chief.global_position
+	_press(preferences.get_keybind("build_drawer"))
+	await _steps(20)
+	_check(state.time_of_day == clock and chief.global_position == at and not pc.is_build_mode, "World, clock and build input held")
+	_check(box.video != null and box.video.loop and box.video.audio_track == -1 and box.still.texture != null, "Muted founding loop and still loaded")
+	_check(state.save_game() and _saved_block().get("founding_pending") == true, "Save during the lesson")
+	var malformed := _saved_block()
+	malformed["founding_pending"] = 1
+	_check(not CampaignSave._unpack_opening_cavern(malformed).has("founding_pending"), "Reject non-boolean lesson progress")
+	preferences.set_value("reduced_motion", true)
+	if not await _cold_continue("during founding lesson"):
+		return
+	room = state.opening_cavern()
+	hud = state.hud_controller
+	box = hud.dialogue()
+	if not _check(room.founding_pending and box != null and not box.video.visible and box.still.is_visible_in_tree(), "Cold Continue restores reduced-motion still"):
+		return
+	_click_button(box.toggle)
+	await _steps(4)
+	_check(box.video.visible and state.is_paused, "Optional playback during pause")
+	preferences.set_value("reduced_motion", false)
+	if button:
+		_click_button(box.resume)
+	else:
+		_press(KEY_ESCAPE)
+	await _steps(6)
+	_check(not room.founding_pending and not state.is_paused and hud.dialogue() == null, "Continue or Escape releases focus")
 	_press(KEY_F9)
 	await _steps(6)
 	_check(_saved_block().left_cave, "F9 after exit")
@@ -188,3 +216,48 @@ func _story() -> void:
 		actor = room.follower_unit()
 		_check(room.left_cave and actor != null and actor.unit_id == id and not room.is_cave_position(actor.global_position) and not room.hire_captive() and not room.story.filming, "Cold Continue outside with no replay or duplicate")
 		_check(PerkSystem.get_xp(state.factions[0]) == xp and not state.is_paused, "XP and controls preserved")
+		await _verify_founding(button)
+
+
+func _verify_founding(button: bool) -> void:
+	var room: Node = state.opening_cavern()
+	var chief: CharacterBody3D = state.get_faction_leader(0)
+	var pc: Node = state.player_controller
+	var guide := preload("res://scripts/core/awakening_guide.gd")
+	_check(not room.founding_pending and state.hud_controller.dialogue() == null, "Dismissal survives warm and cold restore")
+	for member in [room.story.companion, room.follower_unit()]:
+		_check(not state.assign_player_role(member, GameData.Role.BUILDER_CRAFTER), "Party cannot take worker jobs")
+	_check(guide.recruit_count(state) == 0 and guide.recruit_goal(state) == 1, "First settler excludes both party members")
+	var stock: Dictionary = state.factions[0].resources
+	var wood: float = stock.wood
+	var stone: float = stock.stone
+	pc.enter_build_mode("CAMPFIRE")
+	pc._blueprint_ghost.global_position = state.valley_layout.antler_beacon_positions[0]
+	_check(pc.blueprint_placement_message().contains("Beacon"), "Landmark stays accessible")
+	pc._try_place_blueprint()
+	stock.wood = 0
+	_check(pc.blueprint_placement_message().contains("resources"), "Insufficient wood blocks placement")
+	pc._try_place_blueprint()
+	_check(stock.wood == 0 and stock.stone == stone and not state.factions[0].is_founded and state.shrines.infestation.fronts.is_empty(), "Rejected sites cost nothing and activate nothing")
+	stock.wood = wood
+	pc.exit_build_mode()
+	await _found_campfire(button)
+	if not state.factions[0].is_founded:
+		return
+	_check(stock.wood == wood - 8 and stock.stone == stone - 6, "First fire charges exactly 8 wood and 6 stone")
+	var home: Vector3 = state.factions[0].camp_position
+	var xp: float = PerkSystem.get_xp(state.factions[0])
+	pc.enter_build_mode("CAMPFIRE")
+	pc._blueprint_ghost.global_position = home
+	pc._try_place_blueprint()
+	pc.exit_build_mode()
+	_check(state.get_faction_buildings(0, "CAMPFIRE", false).size() == 1 and stock.wood == wood - 8 and PerkSystem.get_xp(state.factions[0]) == xp, "Repeat placement cannot charge or reward twice")
+	_check(state.save_game() and not _saved_block().has("founding_pending"), "Save founded settlement")
+	if not await _cold_continue("after founding"):
+		return
+	room = state.opening_cavern()
+	chief = state.get_faction_leader(0)
+	_check(state.factions[0].camp_position.distance_to(home) < 0.1 and state.get_faction_buildings(0, "CAMPFIRE", true).size() == 1 and state.shrines.infestation.fronts.size() == 2, "Chosen home and both reports persist")
+	_check(room.state == "completed" and room.follower_unit() != null and room.story.companion != null and not state.is_paused and PerkSystem.get_xp(state.factions[0]) == xp, "Party intact without repeat lesson or XP")
+	var worker: Node = state.faction_controllers[0].spawn_colonist(chief.global_position, 0, 0, GameData.Role.FORAGER)
+	_check(state.assign_player_role(worker, GameData.Role.BUILDER_CRAFTER) and worker.role == GameData.Role.BUILDER_CRAFTER and guide.recruit_count(state) == 1, "A settlement recruit can take the builder job")

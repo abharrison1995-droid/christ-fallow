@@ -611,6 +611,8 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 				result["pen_stage"] = pen
 			elif result.tribesman_taken and pen == "party":
 				result["pen_stage"] = pen
+				if result.state == "pending" and result.left_cave and not result.active and cavern.get("founding_pending") is bool and cavern.founding_pending:
+					result["founding_pending"] = true
 				var healer: Variant = _position(cavern.get("healer_post", []))
 				if result.active and healer is Vector3 and healer.is_finite():
 					result["healer_post"] = healer

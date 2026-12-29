@@ -81,13 +81,21 @@ static func recruit_goal(state) -> int:
 	if not opening_route(state):
 		return 1
 	var opening: Node = state.opening_cavern()
+	if _personal_party(opening):
+		return 1
 	return 2 if opening.get("tribesman_taken") == true else 1
+
+
+static func _personal_party(opening: Node) -> bool:
+	return is_instance_valid(opening.get("story")) and opening.story.rescue.stage == "party"
 
 
 ## Step 4's name on the Waking Hollow route, or "" on the valley route.
 static func follower_goal_text(state) -> String:
 	if not opening_route(state):
 		return ""
+	if _personal_party(state.opening_cavern()):
+		return "Recruit your first settler"
 	return "Win a second follower" if recruit_goal(state) >= 2 else "Win your first follower"
 
 
@@ -250,7 +258,7 @@ static func get_objective_target(state) -> Dictionary:
 			elif pending_hut != null:
 				result["position"] = pending_hut.global_position
 				result["has_position"] = true
-				result["hint"] = "Approach your %s blueprint and press [E] to Help Build" % hut_name
+				result["hint"] = "Press [%s] repeatedly near the %s blueprint to help build." % [preferences.keybind_text("interact"), hut_name]
 			elif not has_hut:
 				result["position"] = _find_clear_build_spot(state, camp_pos, "SLEEPING_HUT")
 				result["has_position"] = true
@@ -260,11 +268,11 @@ static func get_objective_target(state) -> Dictionary:
 				else:
 					result["highlight_hud"] = "BUILD"
 					result["highlight_place_action"] = true
-					result["hint"] = "Open [B] Build -> %s -> [LMB] Place near camp" % hut_name
+					result["hint"] = "Open [%s] Build and place a %s near camp with [LMB]." % [preferences.keybind_text("build_drawer"), hut_name]
 			elif pending_shack != null:
 				result["position"] = pending_shack.global_position
 				result["has_position"] = true
-				result["hint"] = "Approach your Healing Shack blueprint and press [E] to Help Build"
+				result["hint"] = "Press [%s] repeatedly near the Healing Shack blueprint to help build." % preferences.keybind_text("interact")
 			elif not has_shack:
 				result["position"] = _find_clear_build_spot(state, camp_pos, "SHAMAN_SHACK")
 				result["has_position"] = true
@@ -274,7 +282,7 @@ static func get_objective_target(state) -> Dictionary:
 				else:
 					result["highlight_hud"] = "BUILD"
 					result["highlight_place_action"] = true
-					result["hint"] = "Open [B] Build -> Healing Shack -> [LMB] Place near camp"
+					result["hint"] = "Open [%s] Build and place a Healing Shack near camp with [LMB]." % preferences.keybind_text("build_drawer")
 			else:
 				var gather_lvl: Dictionary = find_gather_target(state, ref_pos)
 				var res_lvl: Node3D = gather_lvl.get("node") as Node3D
@@ -310,9 +318,9 @@ static func get_objective_target(state) -> Dictionary:
 				result["highlight_hud"] = "COLONY"
 				result["highlight_colony_role"] = GameData.Role.BUILDER_CRAFTER
 				if active_tab == "COLONY":
-					result["hint"] = "Assign your new follower a role (Builder / Crafter recommended)"
+					result["hint"] = "Assign a settler a role (Builder / Crafter recommended)"
 				else:
-					result["hint"] = "Open [%s] Tribe → Colony and assign your follower a role" % preferences.keybind_text("command_drawer")
+					result["hint"] = "Open [%s] Tribe → Colony and assign a settler a role" % preferences.keybind_text("command_drawer")
 			elif not bool(state.tutorial_cleaved):
 				result["hint"] = "In mouse look, hold [RMB] and sweep to strike. Hold [LMB] to move the left arm."
 			elif not bool(state.tutorial_thrown):

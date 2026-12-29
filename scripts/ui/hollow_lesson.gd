@@ -11,6 +11,10 @@ var _owns_pause := false
 
 ## Only the next action is shown. The old movement and settlement panels retain their bindings.
 const LESSONS := {
+	"founding": ["Barrius of Ugh", "We can settle anywhere on suitable ground. Moving will take time. I’ll help you figure out what happened to you before you met the demon if you help me free the realms’ tribes.", [
+		["build_drawer", "Build", "Select Campfire and click clear ground away from landmarks and other camps. %d Wood and %d Stone light it at once."],
+		["interact", "Help build", "Gather loose supplies. For later buildings, press repeatedly beside the blueprint to finish construction."],
+		["command_drawer", "Tribe", "Assign jobs to settlers. Kou-ugh and I stay in your party. Relocation is not available yet."]]],
 	"party": ["Your personal party", "Kou-ugh travels with you permanently. He cannot be dismissed or assigned to a settlement job or an army squad.", [
 		["hold", "Hold", "Ask him to wait while you move ahead."],
 		["follow", "Follow", "Regroup and travel together."],
@@ -100,7 +104,12 @@ func open(spec: Dictionary) -> void:
 		var action := Look.label(row[1], &"SectionTitle", 17)
 		action.custom_minimum_size.x = 94
 		line.add_child(action)
-		var detail := Look.label(row[2], &"QuietLabel", 17)
+		var description: String = row[2]
+		if id == "founding" and row[0] == "build_drawer":
+			var costs: Dictionary = GameData.BUILDINGS.CAMPFIRE.costs
+			var rate := GameState.building_cost_multiplier(0)
+			description = description % [ceili(costs.wood * rate), ceili(costs.stone * rate)]
+		var detail := Look.label(description, &"QuietLabel", 17)
 		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.add_child(detail)

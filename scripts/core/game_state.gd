@@ -1534,7 +1534,8 @@ func can_assign_player_role(unit: Node) -> bool:
 
 func _can_assign_colony_role(unit: Node) -> bool:
 	return (
-		is_instance_valid(unit) and not unit.is_queued_for_deletion() and factions.has(unit.faction_id)
+		is_instance_valid(unit) and not unit.is_queued_for_deletion() and not unit.has_meta("party_id")
+		and factions.has(unit.faction_id)
 		and not (unit.is_leader or unit.is_child or unit.is_dead or unit.is_wounded or unit.is_revolting)
 		and not unit.is_arena_combatant and not unit.is_out_of_commission() and not unit.airborne
 	)
@@ -2113,15 +2114,16 @@ func _exchange_gear(faction_id: int, next: Dictionary, previous: Dictionary) -> 
 	return true
 
 
+func building_cost_multiplier(faction_id: int) -> float:
+	var tenet := 0.8 if has_tenet(faction_id, "ANCESTRAL_STONE") else 1.0
+	return tenet * PerkSystem.get_building_cost_mult(factions[faction_id])
+
+
 func can_afford(faction_id: int, costs: Dictionary, is_building: bool = false) -> bool:
 	if not factions.has(faction_id):
 		return false
 	var res: Dictionary = factions[faction_id]["resources"]
-	var discount := 1.0
-	if is_building:
-		if has_tenet(faction_id, "ANCESTRAL_STONE"):
-			discount *= 0.8
-		discount *= PerkSystem.get_building_cost_mult(factions[faction_id])
+	var discount := building_cost_multiplier(faction_id) if is_building else 1.0
 	for k in costs.keys():
 		var req := float(costs[k])
 		if k == "wood" or k == "stone":
@@ -2135,11 +2137,7 @@ func spend_resources(faction_id: int, costs: Dictionary, is_building: bool = fal
 	if not can_afford(faction_id, costs, is_building):
 		return false
 	var res: Dictionary = factions[faction_id]["resources"]
-	var discount := 1.0
-	if is_building:
-		if has_tenet(faction_id, "ANCESTRAL_STONE"):
-			discount *= 0.8
-		discount *= PerkSystem.get_building_cost_mult(factions[faction_id])
+	var discount := building_cost_multiplier(faction_id) if is_building else 1.0
 	for k in costs.keys():
 		var req := float(costs[k])
 		if k == "wood" or k == "stone":
