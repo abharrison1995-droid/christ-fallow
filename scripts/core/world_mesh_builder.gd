@@ -67,6 +67,10 @@ static func building_scene_path(building_type: String) -> String:
 	var found := ""
 	for file: String in ["building_%s_o9_stages.glb" % slug, "%s_stages.glb" % slug]:
 		var path := "res://assets/models/buildings/" + file
+		if building_type == "WEAPON_BENCH" and "--bench-pilot" in OS.get_cmdline_user_args():
+			var candidate := "res://assets/models/buildings/approved/" + file
+			if ResourceLoader.exists(candidate, "PackedScene"):
+				path = candidate
 		if ResourceLoader.exists(path, "PackedScene"):
 			found = path
 			break

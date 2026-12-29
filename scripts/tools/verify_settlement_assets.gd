@@ -2,6 +2,7 @@ extends "res://scripts/tools/verify_crag_born.gd"
 
 const Data = preload("res://scripts/core/game_data.gd")
 const GROUPS := {
+	"bench": ["WEAPON_BENCH"],
 	"settlement": ["CAMPFIRE", "FORAGER_LODGE", "CRAFTING_PIT"],
 	"warband": ["SACRED_TOTEM", "SHAMAN_SHACK", "WEAPON_RACK", "BARRACKS"],
 	"farm": ["CROP_FIELD", "ANIMAL_PEN"],
@@ -27,8 +28,15 @@ func _run() -> void:
 		quit(1)
 		return
 	var kinds: Array = GROUPS[group]
+	var sheet := out_dir.path_join("%s-buildings.png" % group)
+	if group == "bench":
+		await _capture_buildings(kinds, sheet)
+		await process_frame
+		_stage.free()
+		await process_frame
 	await _verify_campaign_buildings(kinds, group)
-	await _capture_buildings(kinds, out_dir.path_join("%s-buildings.png" % group))
+	if group != "bench":
+		await _capture_buildings(kinds, sheet)
 	if _issues.is_empty():
 		print("SETTLEMENT ASSET VERIFICATION PASSED")
 	quit(0 if _issues.is_empty() else 1)
@@ -39,6 +47,10 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 	root.add_child(main)
 	await process_frame
 	_state.start_new_campaign("Ena", "Asset Review", GameData.Lineage.CRAG_BORN)
+	if group == "bench":
+		_state.colony_simulation.auto_hysteresis = false
+		for i in 30:
+			await process_frame
 	for resource in ["food", "wood", "stone", "flint", "bone", "hide", "faith"]:
 		_state.add_resource(0, resource, 95.0)
 	_state.add_resource(0, "fish_reeds", 1.0)
@@ -56,12 +68,26 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 		elif group == "warband":
 			_verify_warband(buildings)
 		await _verify_damage_and_reload(buildings)
-	main.free()
-	await process_frame
+	if group != "bench":
+		main.free()
+		await process_frame
+		return
+	_state.end_campaign()
+	root.remove_child(main)
+	main.queue_free()
+	var builder: Script = load("res://scripts/core/world_mesh_builder.gd")
+	for i in 120:
+		await process_frame
+		Trial.poll_scene_requests()
+		builder.poll_building_scene_requests()
+		if i >= 3 and not Trial.has_scene_requests() and not builder.has_building_scene_requests():
+			break
 
 
 func _place(kind: String, point: Vector3) -> Node:
 	var model_file := "res://assets/models/buildings/building_%s_o9_stages.glb" % kind.to_lower()
+	if kind == "WEAPON_BENCH" and "--bench-pilot" in OS.get_cmdline_user_args():
+		model_file = model_file.replace("/buildings/", "/buildings/approved/")
 	var packed := load(model_file) as PackedScene
 	if not _check(packed != null, "%s has a production GLB" % kind):
 		return null
@@ -76,6 +102,13 @@ func _place(kind: String, point: Vector3) -> Node:
 		"%s uses the unlit imported intact preview" % kind)
 	player.blueprint_rot_y = PI * 0.25
 	ghost.global_position = point
+	if kind == "WEAPON_BENCH":
+		for i in 128:
+			if player.blueprint_placement_message().is_empty():
+				break
+			var offset := Vector3(i % 16 - 8, 0, floori(i / 16.0) - 4) * 3.0
+			ghost.global_position = _state.ground_for_overhaul(point + offset)
+		print("BENCH SITE ", ghost.global_position, " ", player.blueprint_placement_message(), " paused=", _state.is_paused)
 	player._try_place_blueprint()
 	var found: Array = _state.get_faction_buildings(0, kind)
 	if not _check(found.size() == 1, "%s can be placed" % kind):
@@ -86,7 +119,19 @@ func _place(kind: String, point: Vector3) -> Node:
 	_check(building.is_constructed and is_equal_approx(building.rotation.y, PI * 0.25), "%s builds at its preview rotation" % kind)
 	if kind in ["CROP_FIELD", "ANIMAL_PEN"]:
 		_check(building._col_shape.disabled, "%s remains walkable" % kind)
+	if kind == "WEAPON_BENCH":
+		_check(building._visual_root.scene_file_path == model_file, "Weapon Bench mounts the selected GLB")
+		_check(not building._col_shape.disabled and building._col_shape.shape.size.is_equal_approx(Vector3(2.2, 0.9, 1.3)), "Bench keeps original collision")
+	_report_visible(building)
 	return building
+
+
+func _report_visible(building: Node) -> void:
+	var total := 0
+	for mesh: MeshInstance3D in building.find_children("*", "MeshInstance3D", true, false):
+		if mesh.is_visible_in_tree() and mesh.mesh != null:
+			total += mesh.mesh.get_faces().size() / 3
+	print("VISIBLE ", building.building_type, " stage=", building.damage_stage, " triangles=", total)
 
 
 ## R3 (Job 17): dressing keeps out of the ring where workers stop to drop off, craft and sit at the hearth.
@@ -193,7 +238,9 @@ func _verify_damage_and_reload(buildings: Dictionary) -> void:
 		var building: Node = buildings[kind]
 		building.take_damage(building.max_hp * 0.40, 5)
 		_check(building.damage_stage == 1, "%s enters damaged stage" % kind)
+		_report_visible(building)
 		building.take_damage(building.max_hp * 0.36, 5)
+		_report_visible(building)
 		_check(building.damage_stage == 2 and building._status_bar_mesh.visible, "%s shows critical hostile damage" % kind)
 		var lamp_name := "CampfireLight" if kind == "CAMPFIRE" else "ShamanLight" if kind == "SHAMAN_SHACK" else ""
 		if not lamp_name.is_empty():
@@ -201,12 +248,16 @@ func _verify_damage_and_reload(buildings: Dictionary) -> void:
 			_check(lamp != null and lamp.visible and lamp.light_energy <= 1.0, "%s uses the dimmed critical light" % kind)
 	var path := OS.get_user_data_dir().path_join("settlement-assets.json")
 	if _check(_state.save_game(path) and _state.load_game(path), "Save and restore the imported settlement"):
+		if buildings.has("WEAPON_BENCH"):
+			for i in 30:
+				await process_frame
 		for kind in buildings:
 			var restored: Node = _state.get_faction_buildings(0, kind).front()
 			_check(restored.damage_stage == 2, "%s restores its imported damage stage" % kind)
 			restored.take_damage(restored.max_hp, 5)
 			await physics_frame
 			await physics_frame
+			_report_visible(restored)
 			_check(restored.damage_stage == 3 and restored._col_shape.disabled, "%s rubble has no collision" % kind)
 	DirAccess.remove_absolute(path)
 
@@ -216,6 +267,12 @@ func _capture_buildings(kinds: Array, path: String) -> void:
 	var sheet := Image.create(TILE.x * 4, TILE.y * kinds.size(), false, Image.FORMAT_RGB8)
 	_camera.position = Vector3(7.5, 8.5, 13.2)
 	_camera.look_at(Vector3(0, 1.0, 0))
+	if kinds == ["WEAPON_BENCH"]:
+		var adult: Node3D = load(Trial.MODEL_PATH).instantiate()
+		_stage.add_child(adult)
+		adult.position = Vector3(-1.7, 0, 0)
+		_camera.position = Vector3(6, 6.8, 10.5)
+		_camera.look_at(Vector3(0, 1, 0))
 	for row in range(kinds.size()):
 		for stage in range(4):
 			var model: Node3D = _factory.build_building_mesh(kinds[row], Color(0.72, 0.48, 0.21), false, stage)
