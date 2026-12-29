@@ -1,0 +1,365 @@
+{
+  "WOODEN_CLUB": {
+    "original": "res://assets/models/gear/combat/wooden_club.glb",
+    "blend_sha256": "ab40396fdd46fa31954707808a4b2ea16d502d4c6a191002e5a6391c1fcd952c",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/wooden_club.glb",
+        "sha256": "15ce236133d8a25d66107c00c99b06d38d6f3d8dedf2b999ea6bb78309684f83",
+        "triangles": 2036
+      },
+      {
+        "path": "res://assets/models/gear/review29/wooden_club_lod1.glb",
+        "sha256": "21cbe80c994ef7219859bffe3b94f65a72f50a09e2c7970ed916408870d1375a",
+        "triangles": 692
+      },
+      {
+        "path": "res://assets/models/gear/review29/wooden_club_lod2.glb",
+        "sha256": "8e2848952475e08008f24cece8bfe64748890576d4b944a3a820fe4c9be05f2b",
+        "triangles": 315
+      }
+    ]
+  },
+  "WOOD_SHIELD": {
+    "original": "res://assets/models/gear/wood_shield.glb",
+    "blend_sha256": "1a2fe79274ec9901bd56267f30cff5bcc9c2d8dae0f64fb17b62a458cc61d9a4",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/wood_shield.glb",
+        "sha256": "bde5a7105bca0b0c5e10a053c5b0045282b263f0f12ca4f339ebf80d55570015",
+        "triangles": 2238
+      },
+      {
+        "path": "res://assets/models/gear/review29/wood_shield_lod1.glb",
+        "sha256": "da26ce7071eba8688a8bda3e789f8b716f326f91651a102abbb0957cefa3dab1",
+        "triangles": 778
+      },
+      {
+        "path": "res://assets/models/gear/review29/wood_shield_lod2.glb",
+        "sha256": "8545291f380b7e5be42c2a718195d43ede87c2c4dcc86f984c85fbe3308fd9f9",
+        "triangles": 376
+      }
+    ]
+  },
+  "HIDE_BUCKLER": {
+    "original": "res://assets/models/gear/spearman/hide_buckler.glb",
+    "blend_sha256": "70623a838f8222d10b28d54c096139f993fa33eed0f0cca4b1375dcf6e661d35",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/hide_buckler.glb",
+        "sha256": "93eaea3df0eec9d7128aebf6a7d9c7eaeed68cf44c3de0cdf4fd0832a89d4dfa",
+        "triangles": 2196
+      },
+      {
+        "path": "res://assets/models/gear/review29/hide_buckler_lod1.glb",
+        "sha256": "e4a6d5752e9801e59f23ef991a6e2d61e9a65ea7ba6daef709c5222d344440ad",
+        "triangles": 768
+      },
+      {
+        "path": "res://assets/models/gear/review29/hide_buckler_lod2.glb",
+        "sha256": "aebcaf65141980c00a6d74c08e64e7cd836b84c437edb40b90ae7a89e5c25dd2",
+        "triangles": 368
+      }
+    ]
+  },
+  "WAR_CLUB": {
+    "original": "res://assets/models/gear/combat/war_club.glb",
+    "blend_sha256": "427fd632fad41548b9c1999249e904229d7c64f24ca9daf90cc2f153cf489a11",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/war_club.glb",
+        "sha256": "86de9ae7270e09f4121e74221d90a360411b99a8fcf7c70a72aad5f4a1e9089f",
+        "triangles": 2440
+      },
+      {
+        "path": "res://assets/models/gear/review29/war_club_lod1.glb",
+        "sha256": "196f9c05718e94f436effc7a25083da96c9e5323211e4007fa0888bd8c510aab",
+        "triangles": 780
+      },
+      {
+        "path": "res://assets/models/gear/review29/war_club_lod2.glb",
+        "sha256": "d59de0779821a5b9e7be600eee7b96b4bbad7ac8955503e82a138cc198c7f478",
+        "triangles": 362
+      }
+    ]
+  },
+  "CRUDE_CLUB": {
+    "original": "res://assets/models/gear/combat/crude_club.glb",
+    "blend_sha256": "222fbafa2871cd18a2a365c4f0740356dc633154097cf85d4366b39f727e09cd",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/crude_club.glb",
+        "sha256": "2a95873544cfc4c6e2734d1a74b9f4b66d0eb7677db865c4633c07a210846809",
+        "triangles": 1204
+      },
+      {
+        "path": "res://assets/models/gear/review29/crude_club_lod1.glb",
+        "sha256": "2869d9eb2eac0cce43ce6275474fc4438d96654c3501e0b4f139f0afb94782f3",
+        "triangles": 456
+      },
+      {
+        "path": "res://assets/models/gear/review29/crude_club_lod2.glb",
+        "sha256": "3a4488457851af2449a8897668b0ef2fb6b170fd0228df59d7764cdd881c9496",
+        "triangles": 223
+      }
+    ]
+  },
+  "STONE_CLUB": {
+    "original": "res://assets/models/gear/combat/stone_club.glb",
+    "blend_sha256": "ba188cef94f815cba3bd3c17cf9fcb32224f8cd10fff68bbf46aec19f6d9c42c",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/stone_club.glb",
+        "sha256": "d57c36abc3ed321d85e9027461dbe817a44d615669537fcb40b83a69fe1f7c48",
+        "triangles": 2224
+      },
+      {
+        "path": "res://assets/models/gear/review29/stone_club_lod1.glb",
+        "sha256": "d70c9c5e431923dacc64545537030c74ef30580850c2e1addb6d826078eef0ad",
+        "triangles": 756
+      },
+      {
+        "path": "res://assets/models/gear/review29/stone_club_lod2.glb",
+        "sha256": "497b762b4d759498d4cb056380b1f01a2e0e03bdd2a25697f376c048ff2d6841",
+        "triangles": 352
+      }
+    ]
+  },
+  "BARBED_BONE_CLUB": {
+    "original": "res://assets/models/gear/combat/barbed_bone_club.glb",
+    "blend_sha256": "d35f992ff7aa728e65f75d25809294955216272e954ec422ea4973f3e79c01b4",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/barbed_bone_club.glb",
+        "sha256": "7f483e337e02d04876a54582ffb97a4582f8f0c70e1c5f189cdccaa048092016",
+        "triangles": 2408
+      },
+      {
+        "path": "res://assets/models/gear/review29/barbed_bone_club_lod1.glb",
+        "sha256": "b5340192f95357ddccd973f1ed8460f4bf289dcc962524a9ec35e65df3cb34c5",
+        "triangles": 769
+      },
+      {
+        "path": "res://assets/models/gear/review29/barbed_bone_club_lod2.glb",
+        "sha256": "c2c9b4ba084562b5bd1180a2d2b47c01bdb8607fe9362322cbb86d975050c325",
+        "triangles": 354
+      }
+    ]
+  },
+  "BONE_SHIELD": {
+    "original": "res://assets/models/gear/bone_shield.glb",
+    "blend_sha256": "a45f099680b1e4f977b87042ecc7a9586c4c4cd2f42c3ba003b2b3165d0d6710",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/bone_shield.glb",
+        "sha256": "8471b0b1b7a37022607a928ecfcd9a5186699b0d972387b533092cebd3d640ba",
+        "triangles": 2300
+      },
+      {
+        "path": "res://assets/models/gear/review29/bone_shield_lod1.glb",
+        "sha256": "990f43987a8601863aa8ba106e94d6ad8285940efad2fbbb607a740d41f5b4c4",
+        "triangles": 782
+      },
+      {
+        "path": "res://assets/models/gear/review29/bone_shield_lod2.glb",
+        "sha256": "ebe6bfd25a1f583f766a7d9b85b45f9d3eba85b6a7e0d373002851fe58ea4e52",
+        "triangles": 359
+      }
+    ]
+  },
+  "GLOOM_CLUB": {
+    "original": "res://assets/models/gear/combat/gloom_club.glb",
+    "blend_sha256": "44d6c150d22b022b45a1c98a534c79c1e20e1ff09cd1ab9261de0ea963c300de",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/gloom_club.glb",
+        "sha256": "ec1578f3b483014007dd648cf1e74597bb5c5a553c31648ce7c0cb969e5c1488",
+        "triangles": 1924
+      },
+      {
+        "path": "res://assets/models/gear/review29/gloom_club_lod1.glb",
+        "sha256": "3a141606f4ccfef3fc78245345ece97222b21c01e5beadecca11c00e5975408d",
+        "triangles": 672
+      },
+      {
+        "path": "res://assets/models/gear/review29/gloom_club_lod2.glb",
+        "sha256": "c910985e9f968c6091cca030533fc9525cf3a2fd41d99c3a2d7f4e322cc8f0d7",
+        "triangles": 298
+      }
+    ]
+  },
+  "CAVEMAN_BONE_CLUB": {
+    "original": "res://assets/models/gear/caveman/bone_club.glb",
+    "blend_sha256": "e40c3b8821c6df3bf45b62168aa851c16c7caab3407d3792bd4df9e7c7ef7c28",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/bone_club.glb",
+        "sha256": "1a0f593077b58b9cd9ba321aca898f14602451f302d364b767f3f4feaa6ad648",
+        "triangles": 2124
+      },
+      {
+        "path": "res://assets/models/gear/review29/bone_club_lod1.glb",
+        "sha256": "01dd5b74b48898a6fc230fe5d533f8482b3da91bae3fc41146c8f1048b5cf1a0",
+        "triangles": 722
+      },
+      {
+        "path": "res://assets/models/gear/review29/bone_club_lod2.glb",
+        "sha256": "e8126f39de8a4c72946592ccf937d2995bf35e946af075258d31c133abff6c14",
+        "triangles": 334
+      }
+    ]
+  },
+  "BRUTE_FLINT_MAUL": {
+    "original": "res://assets/models/gear/brute/flint_maul.glb",
+    "blend_sha256": "09d1ac6db205e7b69d6daffcf7393fb4b07540b62e08982d6bbe15e40232713f",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/flint_maul.glb",
+        "sha256": "68fe5e56526bad0fe407ee2182c4f32e9f8e2aaee406743225419a5c537091a7",
+        "triangles": 2248
+      },
+      {
+        "path": "res://assets/models/gear/review29/flint_maul_lod1.glb",
+        "sha256": "31856155733952903d8a87f328c2a1bb349581658c01f3f815d4213d2adb27f8",
+        "triangles": 764
+      },
+      {
+        "path": "res://assets/models/gear/review29/flint_maul_lod2.glb",
+        "sha256": "2b2c977372fda4fb60dc4090d05868afc805382a3a40c298b7aba1e40f9a06ac",
+        "triangles": 356
+      }
+    ]
+  },
+  "FLINTMASK_HOOKED_CLUB": {
+    "original": "res://assets/models/gear/flintmask_scout/hooked_club.glb",
+    "blend_sha256": "d653be065395540f50fb062805bfff327c15a079556b88a54d7ee0e9ba0dae56",
+    "lods": [
+      {
+        "path": "res://assets/models/gear/review29/hooked_club.glb",
+        "sha256": "4343c7c9478ec9b11d1189cba906741dafe67ef8c4bba7e290cefc8582fe25cb",
+        "triangles": 1524
+      },
+      {
+        "path": "res://assets/models/gear/review29/hooked_club_lod1.glb",
+        "sha256": "6a1e5fc2b7e7cafa4a2caeacb3d3841f86862945e5c2d3a11739a3dc3085ac79",
+        "triangles": 548
+      },
+      {
+        "path": "res://assets/models/gear/review29/hooked_club_lod2.glb",
+        "sha256": "a12819f1b1d463235b49117bcf060da46bad7c2a292f77a071127658608545d3",
+        "triangles": 255
+      }
+    ]
+  },
+  "DEER": {
+    "original": "res://assets/models/wildlife/deer.glb",
+    "blend_sha256": "abb5ffe14337ced6290258b6a241165c5e9391e4893ca139b2286437a40f0d99",
+    "lods": [
+      {
+        "path": "res://assets/models/wildlife/review29/deer.glb",
+        "sha256": "2c434d65b1ace3115cbb0aa66e043378fa739a038202c6fbaeeb76f395551178",
+        "triangles": 3952
+      },
+      {
+        "path": "res://assets/models/wildlife/review29/deer_lod1.glb",
+        "sha256": "8878d85afe5bc47660bb285c3021d1634fd4896e6176be539177c5dc8c57f24b",
+        "triangles": 1984
+      },
+      {
+        "path": "res://assets/models/wildlife/review29/deer_lod2.glb",
+        "sha256": "6603041dc28095388e5a8b256307b581e8e1b72cc7db58e29dd5a7fa71aec1b0",
+        "triangles": 972
+      }
+    ],
+    "saddle": {
+      "animal_rendered_tris": 3880,
+      "animal_total_glb_tris": 3952,
+      "combined_rendered_plus_saddle_tris": 4352,
+      "combined_total_glb_plus_saddle_tris": 4424,
+      "saddle_glb": "saddle_deer",
+      "saddle_tris": 472
+    }
+  },
+  "BOAR": {
+    "original": "res://assets/models/wildlife/tusked_boar.glb",
+    "blend_sha256": "10e549e289573591a6882bcbe8b17d23a8837309c68eba71c5e6a18e406cd2fa",
+    "lods": [
+      {
+        "path": "res://assets/models/wildlife/review29/tusked_boar.glb",
+        "sha256": "462d5ca32897c390c1ac01a13a708ae06cfafa4e47b78466acc25af0535a9c9a",
+        "triangles": 3846
+      },
+      {
+        "path": "res://assets/models/wildlife/review29/tusked_boar_lod1.glb",
+        "sha256": "81625aa36808ef6799ae5461446dec9589dfe21b63cf5a79f1857140ab876e5d",
+        "triangles": 1948
+      },
+      {
+        "path": "res://assets/models/wildlife/review29/tusked_boar_lod2.glb",
+        "sha256": "61ccb6a9b47bfa6c0b6b8f11bb5f3fecbde08e46a6f12331862054b1b19671d3",
+        "triangles": 968
+      }
+    ],
+    "saddle": {
+      "animal_rendered_tris": 3774,
+      "animal_total_glb_tris": 3846,
+      "combined_rendered_plus_saddle_tris": 4502,
+      "combined_total_glb_plus_saddle_tris": 4574,
+      "saddle_glb": "saddle_boar",
+      "saddle_tris": 728
+    }
+  },
+  "WOLF": {
+    "original": "res://assets/models/wildlife/dire_wolf.glb",
+    "blend_sha256": "153bc8c9a8931238a53f532d5bd0ab80c4747928669c10fb82b60254c63a9ca3",
+    "lods": [
+      {
+        "path": "res://assets/models/wildlife/review29/dire_wolf.glb",
+        "sha256": "a214f94993a10354ed67309ed355c788acc88f912a0efbc827f6f691e2df91db",
+        "triangles": 4000
+      },
+      {
+        "path": "res://assets/models/wildlife/review29/dire_wolf_lod1.glb",
+        "sha256": "677de9262f7abd5f6b858525e67d8335bafdf9f3a164d7ba1f4ff3dfefe3b292",
+        "triangles": 2094
+      },
+      {
+        "path": "res://assets/models/wildlife/review29/dire_wolf_lod2.glb",
+        "sha256": "19300465f183f06836af571c63e2e02664f280119de6d7fe35dfdb02fe3e7600",
+        "triangles": 864
+      }
+    ],
+    "saddle": {
+      "mountable": false
+    }
+  },
+  "MAMMOTH": {
+    "original": "res://assets/models/wildlife/mammoth.glb",
+    "blend_sha256": "ae8ddeac14b19584a4f524b89359d0bb3414fbdb2cdb414948359244812a065b",
+    "lods": [
+      {
+        "path": "res://assets/models/wildlife/review29/mammoth.glb",
+        "sha256": "ca8f6384785a896c5ad57bee3a670e55bf4df0b6bb7d37ee6dceb5a7c6d14a34",
+        "triangles": 4920
+      },
+      {
+        "path": "res://assets/models/wildlife/review29/mammoth_lod1.glb",
+        "sha256": "de933b0e2239ee44f3256c0884154ed09a29c37be2fbf1e7e38d689ec331fa62",
+        "triangles": 2400
+      },
+      {
+        "path": "res://assets/models/wildlife/review29/mammoth_lod2.glb",
+        "sha256": "dc70d6f053fc0a630a92158c5186a12b33dd50c66a8607f322828f4442baf654",
+        "triangles": 1000
+      }
+    ],
+    "saddle": {
+      "animal_rendered_tris": 4848,
+      "animal_total_glb_tris": 4920,
+      "combined_rendered_plus_saddle_tris": 4848,
+      "combined_total_glb_plus_saddle_tris": 4920,
+      "saddle_glb": "NONE_BAREBACK",
+      "saddle_tris": 0
+    }
+  }
+}
