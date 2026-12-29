@@ -134,8 +134,16 @@ static func _camp_slot_clear(point: Vector3, radius: float, pickups: Array[Node3
 	return true
 
 
+# The new work surface already carries the bowyer and fletcher tools.
+# Keep the separate bow rack (650 triangles), including after terrain refresh.
+static func _building_props(building: StaticBody3D) -> Array:
+	if building.building_type == "WEAPON_BENCH" and building._visual_root.scene_file_path == "res://assets/models/buildings/approved/building_weapon_bench_o9_stages.glb":
+		return [["bow_rack", 0.70]]
+	return PROPS.get(building.building_type, [])
+
+
 static func mount(building: StaticBody3D, nav: RefCounted) -> Node3D:
-	var props: Array = PROPS.get(building.building_type, [])
+	var props := _building_props(building)
 	if props.is_empty() or not building.is_constructed or building.is_destroyed:
 		return null
 	var root := Node3D.new()
@@ -160,7 +168,7 @@ static func mount(building: StaticBody3D, nav: RefCounted) -> Node3D:
 static func remount(building: StaticBody3D, nav: RefCounted, previous: Node3D) -> Node3D:
 	if not is_instance_valid(previous):
 		return mount(building, nav)
-	var props: Array = PROPS.get(building.building_type, [])
+	var props := _building_props(building)
 	if props.is_empty() or not building.is_constructed or building.is_destroyed:
 		var parent: Node = previous.get_parent()
 		if parent != null:

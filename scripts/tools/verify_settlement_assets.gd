@@ -46,7 +46,7 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	_state.start_new_campaign("Ena", "Asset Review", GameData.Lineage.CRAG_BORN)
+	_state.start_new_campaign("Ena", "Asset Review", GameData.Lineage.CRAG_BORN, _state.Layout.DEFAULT_ID, true, 48219 if group == "bench" else 0)
 	if group == "bench":
 		_state.colony_simulation.auto_hysteresis = false
 		for i in 30:
@@ -67,6 +67,8 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 			_verify_settlement(buildings)
 		elif group == "warband":
 			_verify_warband(buildings)
+		if group == "bench" and "--measure-bench" in OS.get_cmdline_user_args():
+			await _measure_bench(buildings["WEAPON_BENCH"])
 		await _verify_damage_and_reload(buildings)
 	if group != "bench":
 		main.free()
@@ -126,11 +128,33 @@ func _place(kind: String, point: Vector3) -> Node:
 	return building
 
 
+func _measure_bench(bench: Node3D) -> void:
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.make_current()
+	cam.global_position = bench.global_position + Vector3(5, 4, 6)
+	cam.look_at(bench.global_position + Vector3.UP)
+	for i in 60:
+		await process_frame
+	var start := Time.get_ticks_usec()
+	for i in 240:
+		await process_frame
+	var ms := float(Time.get_ticks_usec() - start) / 240000.0
+	print("BENCH REALTIME 240 frames ms=", ms, " fps=", 1000.0 / ms)
+	await RenderingServer.frame_post_draw
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out-dir="):
+			_check(root.get_texture().get_image().save_png(arg.trim_prefix("--out-dir=").path_join("live.png")) == OK, "Live bench")
+	cam.free()
+
+
 func _report_visible(building: Node) -> void:
 	var total := 0
 	for mesh: MeshInstance3D in building.find_children("*", "MeshInstance3D", true, false):
 		if mesh.is_visible_in_tree() and mesh.mesh != null:
 			total += mesh.mesh.get_faces().size() / 3
+	if building.building_type == "WEAPON_BENCH" and "--bench-pilot" in OS.get_cmdline_user_args():
+		_check(total > 0 and total <= 2000, "Assembled Weapon Bench within 2000 triangles")
 	print("VISIBLE ", building.building_type, " stage=", building.damage_stage, " triangles=", total)
 
 
