@@ -9,6 +9,8 @@ const WAKE_END := 13.4
 
 var cavern: Node
 var chief: Node3D
+var warning_camp: RefCounted
+var warning_pose: Transform3D
 var beat := ""
 var elapsed := 0.0
 var companion: Node3D
@@ -88,6 +90,54 @@ func _lock_camera() -> bool:
 	camera.make_current()
 	_overlay()
 	return true
+
+
+func play_camp_warning(camp) -> bool:
+	if filming or beat != "joined" or recovery > 0.0 or not is_instance_valid(companion) or not is_instance_valid(chief):
+		return false
+	if chief.is_dead or chief.is_out_of_commission() or not _lock_camera():
+		return false
+	for item in [GameState.player_controller.get_tutorial_beacon(), GameState.hud_controller.get_waypoint_beacon(), camp.marker]:
+		if is_instance_valid(item) and item.visible:
+			hidden.append(item)
+			item.hide()
+	warning_camp = camp
+	warning_pose = companion.global_transform
+	elapsed = 0.0
+	fade.color = Color.TRANSPARENT
+	var toward: Vector3 = (camp.point - chief.global_position).slide(Vector3.UP).normalized()
+	if toward.is_zero_approx():
+		toward = Vector3.FORWARD
+	var side := toward.cross(Vector3.UP)
+	var spot := GameState.ground_for_overhaul(chief.global_position + toward * 1.65 + side * 0.85)
+	companion.global_position = spot
+	companion.rotation.y = atan2(spot.x - chief.global_position.x, spot.z - chief.global_position.z)
+	var focus := spot + Vector3.UP * 1.4
+	camera.global_position = focus - toward * 2.1 + side * 0.45 + Vector3.UP * 0.25
+	camera.look_at(focus)
+	caption.text = "Kou-ugh warns you about a nearby Tainted Camp."
+	if not is_instance_valid(camp.life.group):
+		camp.life.mount(camp, GameState.valley_nav)
+	var title: Label3D = camp.life.chief.get_node("ChiefTitle")
+	if title.visible:
+		hidden.append(title)
+		title.hide()
+	return true
+
+
+func _camp_warning(delta: float) -> void:
+	elapsed += delta
+	if elapsed < 2.8:
+		companion.update_action("RELAX_GESTURE", 0.0, delta, false)
+	elif elapsed < 6.5:
+		var focus: Vector3 = warning_camp.point + Vector3.UP * 0.9
+		var sweep := 0.0 if calm else 0.18 * (elapsed - 2.8)
+		camera.global_position = focus + Vector3(-4.0, 8.5, 11.5).rotated(Vector3.UP, sweep)
+		camera.look_at(focus)
+		caption.text = "Six workers. One possessed chieftain."
+		warning_camp.life.preview(warning_camp, GameState.valley_nav, delta)
+	else:
+		_advance()
 
 
 func play_den_scene(rising: bool) -> bool:
@@ -235,6 +285,9 @@ func _process(delta: float) -> void:
 			rescue.follow(self, delta)
 			_route()
 		return
+	if warning_camp != null:
+		_camp_warning(delta)
+		return
 	if rescue.stage == "listening":
 		if not GameState.is_pipeline_warmup_pending():
 			rescue.advance(self, delta)
@@ -305,6 +358,11 @@ func _wake(delta: float) -> void:
 func _advance() -> void:
 	if not filming:
 		return
+	if warning_camp != null:
+		warning_camp.warning_pending = false
+		restore()
+		GameState.push_log("Kou-ugh has marked a tainted camp. Open the map and choose Track camp.", "warning")
+		return
 	if rescue.stage == "listening":
 		rescue.stage = "heard"
 		restore()
@@ -346,6 +404,10 @@ func restore() -> void:
 	if not filming:
 		return
 	filming = false
+	if warning_camp != null:
+		if is_instance_valid(companion):
+			companion.global_transform = warning_pose
+		warning_camp = null
 	if den_scene != null:
 		den_scene.release(self)
 		den_scene = null

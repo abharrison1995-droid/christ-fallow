@@ -614,6 +614,12 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 					result.first_camp = {"stage": "searching", "origin": origin}
 				elif camp.get("stage") in ["reported", "scouted", "free"] and camp.get("point") is Array and point is Vector3 and point.is_finite():
 					result.first_camp = {"stage": camp.stage, "origin": origin, "point": point}
+			if result.has("first_camp") and result.first_camp.stage != "free":
+				if camp.get("warning_pending") is bool and camp.warning_pending:
+					result.first_camp.warning_pending = true
+				var shift: Variant = camp.get("shift_time")
+				if (shift is float or shift is int) and is_finite(float(shift)) and float(shift) >= 0.0 and float(shift) < 72.0:
+					result.first_camp.shift_time = float(shift)
 		var pen: Variant = cavern.get("pen_stage")
 		if result.boss_defeated and pen is String:
 			if result.active and not result.tribesman_taken and pen in ["listening", "heard", "free"]:

@@ -245,6 +245,52 @@ func _verify_founding(button: bool) -> void:
 	if not state.factions[0].is_founded:
 		return
 	_check(stock.wood == wood - 8 and stock.stone == stone - 6, "First fire charges exactly 8 wood and 6 stone")
+	for frame in 360:
+		if room.story.warning_camp != null:
+			break
+		await process_frame
+	if not _check(room.story.warning_camp != null and paused and state.is_paused and not state.hud_controller.visible, "Kou-ugh interrupts once after a valid first fire"):
+		return
+	var clock: float = state.time_of_day
+	var saved_camera: Camera3D = room.story.original
+	var at := chief.global_position
+	_key(KEY_W, true)
+	await _steps(10)
+	_key(KEY_W, false)
+	_check(clock == state.time_of_day and chief.global_position == at and room.story.caption.text.contains("Kou-ugh"), "Player, HUD and clock held for warning")
+	_check(state.save_game() and _saved_block().first_camp.warning_pending, "Pending warning saved")
+	if button:
+		_press(KEY_ESCAPE)
+		await _steps(5)
+		_check(not paused and not state.is_paused and root.get_camera_3d() == saved_camera, "Escape restores the gameplay camera")
+		preferences.set_value("reduced_motion", true)
+		if not await _cold_continue("during Kou-ugh warning"):
+			return
+		room = state.opening_cavern()
+		pc = state.player_controller
+		stock = state.factions[0].resources
+		saved_camera = room.story.original
+		if not _check(room.story.warning_camp != null and room.story.calm, "Cold Continue resumes warning with reduced motion"):
+			return
+	for frame in 300:
+		if room.story.elapsed > 3.1 or not room.story.filming:
+			break
+		await process_frame
+	var life = state.shrines.camp.life
+	if not _check(room.story.filming and life.workers.size() == 6 and is_instance_valid(life.chief), "Report reveals six workers and their possessed chief"):
+		return
+	var shot: Transform3D = room.story.camera.global_transform
+	await _steps(24)
+	_check(shot.is_equal_approx(room.story.camera.global_transform) == button, "Still or moving cutaway follows reduced motion")
+	if button:
+		_click_button(_button_in(room.story, "Skip scene"))
+		preferences.set_value("reduced_motion", false)
+	for frame in 280:
+		if not room.story.filming:
+			break
+		await process_frame
+	_check(not paused and not state.is_paused and state.hud_controller.visible and root.get_camera_3d() == saved_camera and not state.shrines.camp.warning_pending, "Report returns camera, controls and HUD")
+	await _steps(4)
 	var home: Vector3 = state.factions[0].camp_position
 	var xp: float = PerkSystem.get_xp(state.factions[0])
 	pc.enter_build_mode("CAMPFIRE")

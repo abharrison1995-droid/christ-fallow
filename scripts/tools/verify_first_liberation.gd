@@ -35,6 +35,33 @@ func _verify_founding(button: bool) -> void:
 	await _stand(chief, point + Vector3.BACK * 3.0)
 	await _steps(12)
 	_check(camp.stage == "scouted" and not rules.start(state, camp.ID, null), "Scout at the fire without forced combat")
+	var life = camp.life
+	if not _check(life.workers.size() == 6 and life.chief != null and not camp.warning_pending, "One streaming camp roster without warning replay"):
+		return
+	var roster: Array = state.get_faction_units(0)
+	var positions: Array = life.workers.map(func(worker): return worker.global_position)
+	var moved := {}
+	var carried := {}
+	var unloaded := {}
+	var leader_pos: Vector3 = life.chief.global_position
+	for interval in 39:
+		await _steps(30)
+		for i in life.workers.size():
+			var actor: Node3D = life.workers[i]
+			if actor.global_position.distance_to(positions[i]) > 1.0:
+				moved[i] = true
+			if actor.has_node("CarryLoad"):
+				carried[i] = true
+			elif carried.has(i) and life.stocks[i].visible:
+				unloaded[i] = true
+	_check(moved.size() == 6 and carried.size() == 6 and unloaded.size() == 6, "All six walk, carry and deliver to the hearth")
+	_check(life.chief.global_position.distance_to(leader_pos) > 1.0 and life.chief.normal_pilot == button and life.workers.all(func(actor): return actor.normal_pilot == button), "Chief patrols and all seven respect roster choice")
+	_check(roster == state.get_faction_units(0) and not roster.has(life.chief), "Work routines do not add settlers or squad units")
+	var old_clock: float = life.clock
+	state.set_manual_pause(true)
+	await _steps(10)
+	_check(old_clock == life.clock, "Campaign pause freezes the work cycle")
+	state.set_manual_pause(false)
 	if not await _choose("Prepare first"):
 		return
 	_check(rules.active.is_empty() and state.save_game(), "Withdraw the offer and save scouting")
@@ -42,16 +69,19 @@ func _verify_founding(button: bool) -> void:
 		return
 	if not _check(rules.active.get("id") == camp.ID and not rules.start(state, camp.ID, chief), "One raid through Interact and confirmation"):
 		return
+	_check(life.workers.is_empty() and not is_instance_valid(life.group), "Existing raid has no duplicate workers")
 	var victim: Node3D = rules.active.victim
 	_check(rules.active.enemies.size() == 2 and rules.active.enemies[1].unit_name == "Human worshipper" and not victim._index_registered and victim.collision_layer == 0, "Demon, human javelin guard and protected victim")
 	_check(state.save_game(), "Save contested camp")
 	await _stand(chief, camp.origin + Vector3.BACK * 4)
 	await _steps(6)
+	_check(not is_instance_valid(life.group), "Distant workers stream out")
 	_check(rules.active.is_empty() and camp.pending() and not is_instance_valid(victim), "Withdrawal removes encounter actors without winning")
 	_press(KEY_F10)
 	await _steps(30)
 	chief = state.get_faction_leader(0)
 	camp = rules.camp
+	_check(camp.life.workers.size() == 6 and not camp.warning_pending, "Reload restores work without repeating warning")
 	_check(camp.stage == "scouted" and camp.point.distance_to(point) < 0.1 and rules.active.is_empty(), "Mid-raid F10 restores one retryable site")
 	if not await _choose("Raid camp"):
 		return

@@ -1,5 +1,6 @@
 extends RefCounted
 ## One story encounter, separate from the region shrine IDs and their clear counters.
+const Life = preload("res://scripts/systems/tainted_camp_life.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const Props = preload("res://scripts/systems/settlement_props.gd")
 const ID := "first_liberation"
@@ -8,6 +9,9 @@ const NEAR := 70.0
 const FAR := 125.0
 const BUFFER := 32.0
 const SCOUT := 24.0
+var life := Life.new()
+var warning_pending := false
+var _warning_delay := 0.0
 var stage := ""
 var origin := Vector3.ZERO
 var point := Vector3.ZERO
@@ -26,10 +30,16 @@ func begin(state, fire: Node3D) -> void:
 		return
 	origin = fire.global_position
 	stage = "searching"
+	warning_pending = true
+	_warning_delay = 2.1
 
 
 func pack() -> Dictionary:
 	var data := {"stage": stage, "origin": [origin.x, origin.y, origin.z]}
+	if warning_pending:
+		data.warning_pending = true
+	if pending():
+		data.shift_time = life.clock
 	if stage != "searching":
 		data["point"] = [point.x, point.y, point.z]
 	return data
@@ -43,6 +53,8 @@ func restore(state, data: Dictionary) -> void:
 	if not bounds.has_point(Vector2(origin.x, origin.z)):
 		return
 	stage = data.stage
+	warning_pending = data.get("warning_pending") == true
+	life.clock = float(data.get("shift_time", 0.0))
 	if stage == "searching":
 		return
 	point = data.point
@@ -84,7 +96,8 @@ func suitable(state, at: Vector3) -> bool:
 			return false
 	if not state.spatial_index.query_buildings_in_radius(at, BUFFER).is_empty():
 		return false
-	if not state.world_node.footprint_obstruction(at, 5.0).is_empty():
+	# Include the outer stations and the chief's patrol, not just the fire.
+	if not state.world_node.footprint_obstruction(at, 10.0).is_empty():
 		return false
 	for i in 8:
 		var edge: Vector3 = nav.ground(at + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 8.0) * 10.0)
@@ -109,9 +122,16 @@ func tick(state, delta: float) -> void:
 				point = candidate
 				stage = "reported"
 				_mount(state)
-				state.push_log("Scouts report a tainted camp. Open the map and choose Track camp.", "warning")
 				break
 		return
+	life.tick(state, self, delta)
+	if warning_pending:
+		_warning_delay = maxf(0.0, _warning_delay - delta)
+		if _warning_delay <= 0.0 and state.shrines.active.is_empty() and not state.is_pipeline_warmup_pending() \
+				and not state.hud_controller.blocks_world_input() and not state.player_controller.is_build_mode:
+			var story = state.opening_cavern().story
+			if is_instance_valid(story) and story.play_camp_warning(self):
+				return
 	var chief: Node3D = state.get_faction_leader(0)
 	if stage == "reported" and is_instance_valid(chief) and chief.global_position.distance_to(point) <= SCOUT:
 		stage = "scouted"
@@ -153,6 +173,8 @@ func finish(state) -> void:
 	if not pending():
 		return
 	stage = "free"
+	warning_pending = false
+	life.clear()
 	_mount(state)
 	var threat = state.shrines.infestation
 	var front: String = threat.target()

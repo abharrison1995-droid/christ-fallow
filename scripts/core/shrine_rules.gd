@@ -172,6 +172,8 @@ func start(state: Node, id: String, leader: Node3D) -> bool:
 		active.clear()
 		return false
 	if id == FirstCamp.ID:
+		camp.warning_pending = false
+		camp.life.clear()
 		camp.marker.text = "Defeat the masked demon"
 	else:
 		state.world_node.flash_shrine(id)
