@@ -67,6 +67,8 @@ var follow_window_focus: bool = Engine.get_main_loop().get_script() == null
 var _look_needs_resume := false
 var _saved_third_person_dist: float = 12.0
 var _fp_bob_time: float = 0.0
+var gallery: RefCounted
+var gallery_pending := false
 var is_spectating_arena: bool = false
 var arena_spectate_center: Vector3 = Vector3.ZERO
 
@@ -230,6 +232,8 @@ func setup(p_leader: CharacterBody3D) -> void:
 
 
 func attach_leader(p_leader: CharacterBody3D) -> void:
+	if gallery != null:
+		set_arena_spectate(false)
 	if target_lock.locked:
 		target_lock.clear(self)
 	var cave := _cave_expedition()
@@ -281,7 +285,11 @@ func set_arena_spectate(enabled: bool, center: Vector3 = Vector3.ZERO) -> void:
 	if enabled and is_instance_valid(cave) and cave.is_active():
 		GameState.push_log("Arena spectating is unavailable until you leave the cave.", "warning")
 		return
+	if not enabled and gallery != null:
+		gallery.leave(self)
+		gallery = null
 	CameraRig.set_arena_spectate(self, enabled, center)
+	gallery_pending = enabled and is_spectating_arena and GameState.arena_bout.get("mode") == "EXHIBITION"
 
 
 func _has_live_leader() -> bool:
@@ -527,6 +535,10 @@ func _arm_event(side: int, pressed: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if gallery != null:
+		if gallery.input(self, event):
+			get_viewport().set_input_as_handled()
+		return
 	if _piece_hold >= 0.0 and ((event is InputEventKey and event.keycode == Preferences.get_keybind("interact") and not event.pressed)
 			or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_X and not event.pressed)):
 		_piece_hold = -1.0
@@ -626,6 +638,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if gallery != null:
+		return
 	if GameState.arena_bout.has("verdict"):
 		return
 	if GameState.spectating_battle():
@@ -999,6 +1013,17 @@ func _physics_process(delta: float) -> void:
 		_harvest_cd = maxf(0.0, _harvest_cd - delta)
 		_harvest_warn_cd = maxf(0.0, _harvest_warn_cd - delta)
 
+	if gallery_pending and sim_running and not is_instance_valid(GameState.arena_intro):
+		gallery_pending = false
+		var candidate := preload("res://scripts/entities/arena_gallery.gd").new()
+		if GameState.is_arena_bout_active() and candidate.begin(self, GameState.arena_bout.get("arena")):
+			gallery = candidate
+	if gallery != null:
+		if gallery.valid(self):
+			if sim_running:
+				gallery.update(self, delta)
+			return
+		set_arena_spectate(false)
 	if is_spectating_arena and not GameState.is_arena_bout_active():
 		set_arena_spectate(false)
 

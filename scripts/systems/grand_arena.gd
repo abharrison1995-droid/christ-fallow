@@ -16,6 +16,14 @@ func mount(intact: Node3D) -> StaticBody3D:
 	var shell := StaticBody3D.new()
 	shell.name = "PitBoundary"
 	intact.add_child(shell)
+	# The raised gallery is inside the existing envelope. Match the landing
+	# tops to both markers without extending collision over the fight floor.
+	var north := intact.find_child("GalleryApproachNorth_0", true, false) as Node3D
+	var south := intact.find_child("GalleryApproachSouth_0", true, false) as Node3D
+	if north != null and south != null:
+		var a := intact.to_local(north.global_position)
+		var b := intact.to_local(south.global_position)
+		_box(shell, Vector3(1.6, 0.55, absf(a.z - b.z) + 1.4), (a + b) * 0.5 - Vector3.UP * 0.275)
 	# Closed wedges follow the batter of the outside wall and meet at each seam.
 	for index in SECTORS:
 		if index % (SECTORS / 2) == 0:

@@ -63,6 +63,14 @@ static func _instantiate_model(path: String) -> Node3D:
 static func building_scene_path(building_type: String) -> String:
 	if _building_paths.has(building_type):
 		return _building_paths[building_type]
+	if building_type == "GRAND_ARENA":
+		var args := OS.get_cmdline_user_args()
+		if "--gallery-1" in args or "--gallery-2" in args:
+			var gallery := "grand_arena_tier2_stages.glb" if "--gallery-2" in args else "grand_arena_stages.glb"
+			var alternate := "res://assets/models/buildings/approved/" + gallery
+			if ResourceLoader.exists(alternate, "PackedScene"):
+				_building_paths[building_type] = alternate
+				return alternate
 	var slug := building_type.to_lower()
 	var found := ""
 	for file: String in ["building_%s_o9_stages.glb" % slug, "%s_stages.glb" % slug]:

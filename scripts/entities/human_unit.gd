@@ -1920,6 +1920,8 @@ func tick_mobility_cooldowns(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if has_meta("gallery_spectator"):
+		return
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return
 	if is_dead:

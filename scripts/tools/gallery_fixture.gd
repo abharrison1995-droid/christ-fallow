@@ -1,5 +1,5 @@
 extends RefCounted
-## Select only inside a verifier process, before any scene or template is cached.
+## Check the runtime route without changing the cached selection.
 
 
 static func select() -> bool:
@@ -11,6 +11,5 @@ static func select() -> bool:
 	if not ResourceLoader.exists(path, "PackedScene"):
 		return false
 	var builder: Script = load("res://scripts/core/world_mesh_builder.gd")
-	builder._building_paths["GRAND_ARENA"] = path
 	print("Gallery fixture ", path)
 	return builder.building_scene_path("GRAND_ARENA") == path
