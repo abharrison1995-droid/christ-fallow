@@ -30,7 +30,13 @@ func mount(intact: Node3D) -> StaticBody3D:
 			continue
 		var points := PackedVector3Array()
 		for edge in [-0.5, 0.5]:
-			var radial := Vector3.BACK.rotated(Vector3.UP, (index + float(edge)) * STEP)
+			# Give gallery seams a small overlap so exact boundary rays cannot
+			# pass between convex hulls. Keep both gate edges unchanged.
+			var angle := (index + float(edge)) * STEP
+			var neighbor := index + (1 if edge > 0 else -1)
+			if north != null and south != null and neighbor % (SECTORS / 2) != 0:
+				angle += signf(edge) * 0.0005
+			var radial := Vector3.BACK.rotated(Vector3.UP, angle)
 			for section in [Vector2(RADIUS,-0.65), Vector2(16.4,2.05), Vector2(19.8,3.18), Vector2(21.2,-0.65)]:
 				points.append(radial * section.x + Vector3.UP * section.y)
 		var wedge := ConvexPolygonShape3D.new()
