@@ -3,7 +3,7 @@
 Use the published 00523c1 baseline. Capture the same adult, camera, ground and stage before and after. Keep existing IDs, footprints, save data and placement checks. No grade, price or capacity changes follow from an art filename. Never use damage as an upgrade index.
 
 1. Verify regional and impact audio independently. Keep title, other regional pools, beds and shield reactions.
-2. Compare the Weapon Bench under --bench-pilot. Exercise placement, rotation, collision, worker access, crafting, damage, save/reload, rubble and LOD. Measure the whole visible assembly including stock, props and foundation. The approved 2,000 limit covers authored stages only. Retain existing runtime limits pending an explicit assembled budget and matched frame measurements.
+2. Compare the Weapon Bench under --bench-pilot. Exercise placement, rotation, collision, worker access, crafting, damage, save/reload, rubble and LOD. Measure the whole visible assembly including stock, props and foundation. Apply the approved 2,000 limit to the assembled pilot too. Keep other runtime caps unchanged.
 3. Audit the remaining settlement families before individual opt-in. Keep live crops, feed, water, lights, stock and authored dressing rules. Leave Faith disabled. Recheck tower and barracks clearance at 4.8 m and 6 m square. Isolate the three outpost companion props from all shared and opening assets.
 4. Keep Grand Arena on its original model until the dedicated gate below passes. Preview demon pairs independently of encounters. Test the pine only on player harvest node pn:0 with its existing collision and stable ID.
 
@@ -23,8 +23,17 @@ Run `python tools/assets/verify_ready_buildings.py <flat-directory-of-34-GLBs>` 
 
 Use verify_settlement_assets.gd --batch=bench, then add --bench-pilot. The upgraded asset alone peaks at 1,210 versus 656 original. All four companion props can add 1,680 triangles before terrain and UI. Generated mesh LOD is enabled on import. Do not infer a draw cost or distant LOD pass from the top-detail counts.
 
-Use verify_q3a.gd --arena=<absolute GLB> on each staged gallery. Keep the historical 1,300 test on other inputs. The isolated Q3B, Q3C and Q4 scripts can select either --gallery-1 or --gallery-2 for the life of that verifier only. No game setting selects the new gallery. Preserve the original standing guest comparison and capture a second view with the centre lane vacant. These renders estimate seated eye height and do not demonstrate actor seating.
+Use verify_q3a.gd --arena=<absolute GLB> on each staged gallery. Keep the historical 1,300 test on other inputs. Launch with --gallery-1 or --gallery-2 to opt into an upgraded shell for one process, including Q3B, Q3C and Q4. The original remains the default. Preserve the original standing guest comparison and capture a second view with the centre lane vacant. These renders estimate seated eye height and do not demonstrate actor seating.
 
 Both approaches are at local Y 3.420 m over the current shell at 3.005 m. The throne anchors are at 4.230 m and 4.360 m over shell height 2.962 m. The building offset moves both together. Require dedicated gallery support and a verified exit path before exposing the interaction. Tier 2 has 44 intact spectator markers and 36 damaged. Both collapsed states have no throne.
 
 Use verify_demon_pairs.gd for the twelve preview models. Keep LAND_LEVIATHAN distinct from MIRE_LEVIATHAN. Neither this manifest nor the verifier changes Ash Horn or registers a spawn. Use verify_player_gathering.gd and verify_solid_props.gd with --pine-pilot to check the single player pine and existing harvest and collision rules.
+
+
+## Follow-up isolated checkpoints
+
+- The pilot keeps the bow rack and drops redundant companion dressing. In the seeded campaign at 45 degrees, intact through rubble measured 1854, 1625, 910 and 156 visible triangles. Repeat with verify_settlement_assets.gd --batch=bench --bench-pilot --measure-bench.
+- Both intact galleries add collision support at the authored approaches. During an exhibition the Master transfers the spectator after the entrance. Interact or X toggles sitting, Esc or B leaves. This is a guided transfer. Q4 checks the actual landing, seated hips, view, save position and exit.
+- The --possessed-roster and --worshipper-roster options select the approved variants for review. Willing worshippers have no chief models. --mixed-roster keeps normal chiefs, uses possessed broad and braided adults and willing cropped and twin_knots adults. Keep these presentation options independent of allegiance and encounter logic.
+- --shield-audio enables the approved contact pool. Check verify_audio_system.gd and verify_physical_combat.gd --k1i-only.
+- Run verify_ready_art.gd --normal-roster --review-gear --review-eden with isolated data and an absolute --out-dir. Each review29.json item compares the original with the approved model and checks two lower LODs. Preserve wildlife import naming version 1 so the hit markers remain bones. The 90-frame idle samples only measure this scene. Before a live pilot, check shield bounds against actual contacts, grips in motion, regional species selection, mount and saddle alignment, LOD transitions, save restoration and matched gameplay frame times.
