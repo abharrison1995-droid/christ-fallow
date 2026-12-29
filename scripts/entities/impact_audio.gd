@@ -3,6 +3,16 @@ extends RefCounted
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 
 
+static func shield(band: int, fallback: String = "shield_block") -> String:
+	if not "--shield-audio" in OS.get_cmdline_user_args():
+		return fallback
+	if band >= WeaponGeometry.StrengthBand.HEAVY:
+		return "shield_impact_heavy"
+	if band == WeaponGeometry.StrengthBand.LIGHT:
+		return "shield_impact_light"
+	return "shield_impact_medium"
+
+
 static func family(weapon: Dictionary, unarmed: bool) -> String:
 	if unarmed:
 		return "fist"

@@ -542,7 +542,7 @@ func _verify_promoted_action_audio() -> void:
 				check(take is AudioStreamWAV and files.has(filename), "Shipped cue remains: " + filename)
 	check(found.size() == 72, "All 72 approved action takes load")
 	var impact_takes := {}
-	for bank: String in ["fist", "club", "stone_club", "spear", "cleaver", "arrow"]:
+	for bank: String in ["fist", "club", "stone_club", "spear", "cleaver", "arrow", "shield"]:
 		for weight: String in ["light", "medium", "heavy"]:
 			var fcue := bank + "_impact_" + weight
 			var fstream := _sound._get_sfx_stream(fcue) as AudioStreamRandomizer
@@ -554,7 +554,7 @@ func _verify_promoted_action_audio() -> void:
 					var ftake := fstream.get_stream(i) as AudioStreamOggVorbis
 					if ftake != null and not ftake.loop and ftake.get_length() > 0.0:
 						impact_takes[ftake.resource_path] = true
-	check(impact_takes.size() == 72, "All 72 approved impact OGGs load uniquely")
+	check(impact_takes.size() == 84, "All 84 approved impact OGGs load uniquely")
 	for collision: String in ["voice_booga_d_v3", "voice_uga_b_v2", "voice_uga_d_v2"]:
 		check(found.has("r1_minimax_" + collision + ".ogg") and found.has("r1_opencode_" + collision + ".ogg"),
 			"Both agent takes survive the duplicate source name " + collision)

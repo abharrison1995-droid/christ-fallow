@@ -252,7 +252,10 @@ func _physics_process(delta: float) -> void:
 				unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
 			if is_instance_valid(unit_hit._physical_body):
 				unit_hit._physical_body.apply_shield_block_impulse(direction, mass_kg * velocity.length())
-			_play_impact_sfx()
+			if surface.has("shield") and "--shield-audio" in OS.get_cmdline_user_args():
+				_play_impact_sfx(ImpactAudio.shield(1 if proj_type == "ARROW" else 2))
+			else:
+				_play_impact_sfx()
 			_finish()
 			return
 		if surface.has("part_index"):
@@ -389,8 +392,8 @@ func _award_training(attacker: Node, target: Node3D, previous_hp: float, downed:
 		attacker.award_combat_training()
 
 
-func _play_impact_sfx() -> void:
+func _play_impact_sfx(override_cue: String = "") -> void:
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
 	if sm != null:
 		var cue := "sling_impact" if proj_type in ["SLING_STONE", "PEBBLE"] else "melee_hit"
-		sm.play_sfx_3d(cue, global_position, 0.08, -1.0)
+		sm.play_sfx_3d(cue if override_cue.is_empty() else override_cue, global_position, 0.08, -1.0)

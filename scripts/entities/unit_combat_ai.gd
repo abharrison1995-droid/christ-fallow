@@ -969,9 +969,9 @@ static func advance_melee(u: Node3D, delta: float) -> void:
 			if bkind == "SHIELD":
 				var btarget: Variant = contact.get("target")
 				if btarget != null and is_instance_valid(btarget) and btarget is Node3D and btarget.get("_npc_parry_ready") == true:
-					TacticalCombat.resolve_guard_hit(btarget as Node3D, u, swing.damage, swing.weapon, swing.heavy)
+					TacticalCombat.resolve_guard_hit(btarget as Node3D, u, swing.damage, swing.weapon, swing.heavy, true)
 				else:
-					_play_sfx_3d("shield_block", contact.get("point", u.global_position), 0.08, -1.2)
+					_play_sfx_3d(ImpactAudio.shield(int(swing.weapon.get("strength_band", 3 if swing.heavy else 2))), contact.get("point", u.global_position), 0.08, -1.2)
 			elif bkind == "PARRY":
 				_play_sfx_3d("guard_block", contact.get("point", u.global_position), 0.08, -1.2)
 			elif bkind == "WALL":

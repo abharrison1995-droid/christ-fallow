@@ -440,5 +440,32 @@
       "arrow_impact_heavy_04.ogg"
     ],
     "gain_db": 0.0
+  },
+  "shield_impact_light": {
+    "variants": [
+      "shield_impact_light_01.ogg",
+      "shield_impact_light_02.ogg",
+      "shield_impact_light_03.ogg",
+      "shield_impact_light_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "shield_impact_medium": {
+    "variants": [
+      "shield_impact_medium_01.ogg",
+      "shield_impact_medium_02.ogg",
+      "shield_impact_medium_03.ogg",
+      "shield_impact_medium_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "shield_impact_heavy": {
+    "variants": [
+      "shield_impact_heavy_01.ogg",
+      "shield_impact_heavy_02.ogg",
+      "shield_impact_heavy_03.ogg",
+      "shield_impact_heavy_04.ogg"
+    ],
+    "gain_db": 0.0
   }
 }

@@ -1959,7 +1959,10 @@ func defend_melee(attacker: Node3D, contact: Dictionary, wildlife_attack: bool =
 	var unarmed := surface == "ARM"
 	var factor := _chieftain_combat.defend(surface, shield)
 	if factor < 1.0:
-		_play_sfx_3d("melee_hit" if unarmed else "shield_block", leader_unit.global_position)
+		var cue := "melee_hit" if unarmed else "shield_block"
+		if surface == "SHIELD":
+			cue = preload("res://scripts/entities/impact_audio.gd").shield(3 if factor == 0.0 else 2)
+		_play_sfx_3d(cue, leader_unit.global_position)
 		CombatVFX.spawn_damage_popup(leader_unit, "PARRY" if factor == 0.0 else "GUARD", Color(0.92, 0.83, 0.57))
 		if factor == 0.0 and attacker.has_method("_interrupt_attack_for_stagger"):
 			attacker._stagger_remaining = maxf(attacker._stagger_remaining, 0.48)
