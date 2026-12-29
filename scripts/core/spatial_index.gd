@@ -76,6 +76,10 @@ func _scan(n: Node) -> void:
 			if s != null:
 				path = (s as Script).resource_path
 			if path.ends_with("human_unit.gd"):
+				# Warm load scans the old Hollow before it is retired. The captive
+				# and personal healer never participate in the live unit index.
+				if c.has_meta("opening_captive") or c.get_meta("party_id", "") == "barrius_of_ugh":
+					continue
 				register_unit(c)
 				continue
 			elif path.ends_with("wildlife_entity.gd"):

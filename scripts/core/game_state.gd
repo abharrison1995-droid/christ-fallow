@@ -2648,6 +2648,11 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 			_next_unit_id = maxi(_next_unit_id, int(member["unit_id"]) + 1)
 	for unit in parsed["units"]:
 		_next_unit_id = maxi(_next_unit_id, int(unit.get("unit_id", 0)) + 1)
+	# Personal Barrius is outside the workforce unit array. Reserve his v5 ID
+	# before world population allocates transient cave actors.
+	var opening_save: Dictionary = parsed.get("opening_cavern", {})
+	if opening_save.get("pen_stage") == "party":
+		_next_unit_id = maxi(_next_unit_id, int(opening_save.get("captive_unit_id", 0)) + 1)
 	var tg_saved: Dictionary = parsed.get("travelling_groups", {}).get("groups", {})
 	for g_key in tg_saved:
 		var g_dict: Dictionary = tg_saved[g_key]

@@ -605,6 +605,15 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 				result["den_intro"] = true
 			elif center is Vector3 and center.is_finite():
 				result["vow_at"] = center
+		var pen: Variant = cavern.get("pen_stage")
+		if result.boss_defeated and pen is String:
+			if result.active and not result.tribesman_taken and pen in ["listening", "heard", "free"]:
+				result["pen_stage"] = pen
+			elif result.tribesman_taken and pen == "party":
+				result["pen_stage"] = pen
+				var healer: Variant = _position(cavern.get("healer_post", []))
+				if result.active and healer is Vector3 and healer.is_finite():
+					result["healer_post"] = healer
 		result["story_lessons"] = _opening_ids(cavern.get("story_lessons", []))
 		var post: Variant = _position(cavern.get("guide_post", []))
 		if result.active and post is Vector3 and post.is_finite():

@@ -6,8 +6,8 @@ extends Node3D
 ## stays in saves. A sound and a trail of coals lead to the shrine that releases the den guardian.
 ## Phase 3 puts Ash Horn in Room 5 (OpeningCavernBoss) with a pre-boss checkpoint at the den threshold,
 ## his transformation, the bone gate and his loot bundle. Phase 4 binds his captive in the Captive Pen
-## (OpeningCavernCaptive): a voiced dialogue hires him for 3 Food once the bundle is taken, and the command
-## tutorial teaches Follow and Hold before the Exit Slope. The follower crosses every transition with the chieftain.
+## (OpeningCavernCaptive). Legacy saves retain the food hire. The joined story
+## uses BarriusRescue to free him and accept his help without spending food.
 
 const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -63,7 +63,7 @@ const GATHER_ORDER := ["cave_forage", "flint_nodule", "deadwood"]
 ## The hide target in the Fallen Hunter's chamber, faced toward his remains, for the javelin lesson.
 const TARGET_POINT := Vector3(13.0, 0.0, 1.5)
 const TARGET_META := "waking_hide_target"
-## Ash Horn's loot bundle (Room 5): the Food that pays for the captive in Phase 4, and a hide.
+## Ash Horn loot is independent of the story rescue.
 const LOOT := {"food": 5.0, "hide": 1.0}
 const LOOT_REACH := 2.6
 const GATE_REACH := 2.8
@@ -275,7 +275,10 @@ func objective_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for i in OBJECTIVE_TEXT.size():
 		rows.append({"text": OBJECTIVE_TEXT[i], "done": bool(done[i])})
-	if (refused or left_cave) and not tribesman_taken:
+	if story != null and not tribesman_taken and not left_cave:
+		if story.rescue.stage == "free":
+			rows[2]["text"] = "Invite Barrius of Ugh"
+	elif (refused or left_cave) and not tribesman_taken:
 		rows[2] = {"text": "Barrius of Ugh stayed behind" if left_cave else "Barrius of Ugh remains bound", "done": false, "bypassed": true}
 	return rows
 
@@ -296,10 +299,14 @@ func current_hint() -> String:
 		if not room_hint.is_empty():
 			return room_hint
 		return "Follow the glow through the Hollow to Ash Horn's den, past the low lip ([%s] crouch)." % Preferences.keybind_text("crouch")
+	if is_instance_valid(story) and not tribesman_taken:
+		if story.rescue.stage == "free":
+			return "Talk to Barrius of Ugh [%s] about setting up camp." % interact
+		return "Follow the cleared path to the Captive Pen. Press [%s] beside Barrius of Ugh." % interact
 	if refused:
 		return "You left %s bound. Press [%s] beside him to talk again, or climb the Exit Slope and press [%s] to leave without him." % [
 			Captive.DISPLAY_NAME, interact, interact]
-	if not loot_taken:
+	if not loot_taken and story == null:
 		return "Ash Horn's bundle lies by the den fire: press [%s] beside it, or the button below. The bone gate stands open beyond." % interact
 	if not tribesman_taken:
 		return "The bone gate is open. Go through to the Captive Pen, find the captive and press [%s] to talk." % interact
@@ -418,7 +425,7 @@ func context_action() -> String:
 		"gate":
 			return "Go through the bone gate"
 		"captive":
-			return "Talk to the captive"
+			return "Talk to Barrius" if story != null and story.rescue.stage == "free" else "Talk to the captive"
 	return ""
 
 
@@ -429,10 +436,14 @@ func use_context_action() -> bool:
 	return interact(leader, GameState.player_controller) if active else try_interact_outside(leader, GameState.player_controller)
 
 
+func _can_exit() -> bool:
+	return not is_instance_valid(story) or (boss_defeated and tribesman_taken)
+
+
 func _interact_target(local: Vector3) -> String:
 	if story == null and _near(local, Layout.ENTRY, 3.0):
 		return "entry"
-	if _near(local, Layout.EXIT, 3.2):
+	if _near(local, Layout.EXIT, 3.2) and _can_exit():
 		return "exit"
 	for gather_id: String in GATHER_ORDER:
 		if not gathered.has(gather_id) and _near(local, GATHERABLES[gather_id]["at"], GATHER_REACH):
@@ -471,10 +482,10 @@ func route_waypoint(from_world: Vector3) -> Vector3:
 		return _local(CACHE_POINT)
 	if cache_taken and not shrine_awake and not boss_defeated and here.x > 38.0 and here.z > -36.0:
 		return _local(SHRINE)
-	if boss_defeated and not loot_taken and not refused and Layout.room_index_at(here) == BOSS_ROOM:
+	if story == null and boss_defeated and not loot_taken and not refused and Layout.room_index_at(here) == BOSS_ROOM:
 		return _local(Layout.LOOT_POINT)
-	var goal := Layout.ROUTE_DEN if not boss_defeated or not loot_taken else Layout.ROUTE_PEN
-	if boss_defeated and (tribesman_taken or refused):
+	var goal := Layout.ROUTE_DEN if not boss_defeated or (story == null and not loot_taken) else Layout.ROUTE_PEN
+	if boss_defeated and (tribesman_taken or (story == null and refused)):
 		goal = Layout.ROUTE_EXIT
 	var flat := Vector2(here.x, here.z)
 	# The leg the leader is nearest to; head for its far end, or the goal if that lies behind.
@@ -664,7 +675,7 @@ func get_overlay_prompts(_leader_pos: Vector3) -> Array[Dictionary]:
 	var entry_m: Label3D = _labels.get("EntryPrompt") as Label3D
 	if is_instance_valid(entry_m) and entry_m.visible:
 		out.append({"id": "cavern:entry_lbl", "interact_id": "cavern:entry", "position": entry_m.global_position, "title": "Cave Mouth", "subtitle": "Step back outside", "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 9.0, "interactable": true, "approach_dist": 6.5})
-	out.append({"id": "cavern:exit_lbl", "interact_id": "cavern:exit", "position": _local(Layout.EXIT + Vector3.UP * 3.1), "title": "Daylight Exit", "subtitle": "Climb out", "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 14.0, "interactable": true, "approach_dist": 7.5})
+	out.append({"id": "cavern:exit_lbl", "interact_id": "cavern:exit", "position": _local(Layout.EXIT + Vector3.UP * 3.1), "title": "Daylight Exit", "subtitle": "Climb out" if _can_exit() else "Return to the Captive Pen", "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 14.0, "interactable": _can_exit(), "approach_dist": 7.5})
 	out.append({"id": "cavern:lip", "position": _local(Layout.LIP + Vector3.UP * 1.6), "title": "Low Lip", "subtitle": "[%s] Crouch" % Preferences.keybind_text("crouch"), "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 9.0, "interactable": false})
 	if not cache_taken:
 		out.append({"id": "cavern:cache_lbl", "interact_id": "cavern:cache", "position": _local(CACHE_POINT + Vector3.UP * 1.35), "title": "Hunter’s cache", "subtitle": "Shield" if spears_taken else ("Spears" if shield_taken else "Spears & shield"), "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 10.0, "interactable": true, "approach_dist": 7.0})
@@ -685,6 +696,8 @@ func get_overlay_prompts(_leader_pos: Vector3) -> Array[Dictionary]:
 		out.append({"id": "cavern:loot_lbl", "interact_id": "cavern:loot", "position": _local(Layout.LOOT_POINT + Vector3.UP * 1.25), "title": "Ash Horn's Bundle", "subtitle": "5 Food · Hide", "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 12.0, "interactable": true, "approach_dist": 7.5})
 	if not tribesman_taken:
 		var c_title := "%s, a captive" % Captive.DISPLAY_NAME if boss_defeated else "A captive behind the bone fence"
+		if is_instance_valid(story) and story.rescue.stage == "free":
+			c_title = Captive.DISPLAY_NAME
 		out.append({"id": "cavern:captive_lbl", "interact_id": "cavern:captive", "position": _local(CAPTIVE_POINT + Vector3.UP * 2.25), "title": c_title, "subtitle": "", "tier": "leader", "color": Color(1.0, 0.93, 0.48), "max_dist": 20.0, "interactable": boss_defeated, "approach_dist": INTERACT_REACH + 4.5})
 	out.append({"id": "cavern:gate_lbl", "interact_id": "cavern:gate", "position": _local(Vector3(53.0, 2.8, -40.0)), "title": "Bone Gate", "subtitle": "Open" if boss_defeated else "Opens when Ash Horn falls", "tier": "landmark", "color": Color("b6dbbf") if boss_defeated else Color("e1b598"), "max_dist": 14.0, "interactable": boss_defeated, "approach_dist": GATE_REACH + 4.0})
 	return out
@@ -790,7 +803,7 @@ func step_outside(leader: Node3D, controller: Node) -> bool:
 
 
 func emerge(leader: Node3D, controller: Node) -> bool:
-	if not active:
+	if not active or not _can_exit():
 		return false
 	active = false
 	_set_cave_mode(false)
@@ -814,6 +827,10 @@ func emerge(leader: Node3D, controller: Node) -> bool:
 func skip_opening() -> void:
 	if not holds_world():
 		return
+	if is_instance_valid(story) and story.rescue.stage != "party":
+		if story.rescue.stage == "listening":
+			story.restore()
+		story.rescue.stage = ""
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
 	var controller: Node = GameState.player_controller
 	if active:
@@ -949,6 +966,10 @@ func serialize() -> Dictionary:
 			block["den_intro"] = true
 		elif Boss.phase(_boss) == "VOW":
 			block["vow_at"] = CampaignSave.pack_position(Boss.state_of(_boss).center)
+		if story.rescue.stage != "":
+			block["pen_stage"] = story.rescue.stage
+			if active and story.holding and is_instance_valid(story.rescue.member):
+				block["healer_post"] = CampaignSave.pack_position(story.rescue.member.global_position)
 		block["story_lessons"] = story.lessons.duplicate()
 		if active and story.holding and is_instance_valid(story.companion):
 			block["guide_post"] = CampaignSave.pack_position(story.companion.global_position)
@@ -1035,6 +1056,8 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 		start_story(beat)
 		if is_instance_valid(story):
 			story.restore_party(saved)
+			story.rescue.restore(story, saved)
+			_refresh_hud()
 			if is_instance_valid(_boss) and not boss_defeated:
 				if Boss.phase(_boss) == "RISING":
 					story.play_den_scene(true)
@@ -1349,7 +1372,7 @@ func _take_loot(leader: Node3D) -> bool:
 		return false
 	loot_taken = true
 	for resource: String in LOOT:
-		# Barrius eats from the same tribal food pool the offer debits.
+		# The legacy offer debits this pool. Story recruitment does not.
 		if resource == "food":
 			GameState.add_resource(0, resource, float(LOOT[resource]), "LOOT")
 		else:
@@ -1367,6 +1390,10 @@ func _take_loot(leader: Node3D) -> bool:
 
 ## Opens the hiring dialogue (§5). The Chieftain's chosen voice speaks first and the captive answers after the beat.
 func open_captive_dialogue(leader: Node3D) -> bool:
+	if is_instance_valid(story):
+		if boss_defeated and active and not tribesman_taken and not is_instance_valid(_captive):
+			_spawn_captive()
+		return story.rescue.talk(self)
 	if tribesman_taken or not is_instance_valid(_captive):
 		return false
 	var delay := ChieftainProfile.chieftain_speaks(leader)
@@ -1396,6 +1423,8 @@ func open_captive_dialogue(leader: Node3D) -> bool:
 func join_refusal() -> String:
 	if tribesman_taken:
 		return "He is already yours."
+	if is_instance_valid(story):
+		return "" if active and boss_defeated and story.rescue.stage == "free" else "Free Barrius first."
 	if not loot_taken:
 		return "Needs %d Food. Ash Horn's bundle by the den fire holds some." % roundi(JOIN_COST)
 	if not GameState.can_afford(0, {"food": JOIN_COST}):
@@ -1411,6 +1440,8 @@ func _food_held() -> float:
 
 ## "Join me": spends the Food, frees the captive and adds him to Faction 0 as a warrior. Acceptance is certain.
 func hire_captive() -> bool:
+	if is_instance_valid(story):
+		return story.rescue.accept(self)
 	if not join_refusal().is_empty() or not is_instance_valid(_captive):
 		return false
 	if not GameState.spend_resources(0, {"food": JOIN_COST}):
@@ -1444,6 +1475,11 @@ func hire_captive() -> bool:
 func refuse_captive() -> void:
 	if tribesman_taken:
 		return
+	if is_instance_valid(story):
+		refused = true
+		GameState.push_log("You can speak to Barrius again in the Captive Pen.", "info")
+		_refresh_hud()
+		return
 	if not refused:
 		GameState.push_log("You leave %s bound. You can still talk to him before you leave the cave." % Captive.DISPLAY_NAME, "info")
 	refused = true
@@ -1468,6 +1504,8 @@ func note_order(order: int) -> void:
 
 ## The hired follower, wherever he stands, or null (never hired, an older save, or lost).
 func follower_unit() -> Node3D:
+	if is_instance_valid(story) and is_instance_valid(story.rescue.member):
+		return story.rescue.member
 	if captive_unit_id <= 0 or GameState.units_container == null:
 		return null
 	for unit: Node in GameState.units_container.get_children():
@@ -1512,6 +1550,9 @@ func _retire_captive() -> void:
 
 ## The follower leaves the cave with the chieftain, on Follow at his side.
 func _bring_follower_out(near: Vector3) -> void:
+	if is_instance_valid(story) and story.rescue.stage == "party":
+		story.regroup_at_exit()
+		return
 	var follower := follower_unit()
 	if follower == null:
 		# A Phase 1-3 block recorded a hire without a unit: he joins now, as he did then.
@@ -1895,7 +1936,7 @@ func _update_interior_labels() -> void:
 		return
 	var interact := Preferences.keybind_text("interact")
 	_set_label("EntryPrompt", "[%s] Step back outside" % interact)
-	_set_label("ExitPrompt", "[%s] Climb out into daylight" % interact)
+	_set_label("ExitPrompt", "[%s] Climb out into daylight" % interact if _can_exit() else "")
 	_set_label("LipMarker", "Low lip · [%s] crouch" % Preferences.keybind_text("crouch"))
 	_set_label("CacheMarker", "" if cache_taken else "Hunter’s cache · [%s] collect gear" % interact)
 	_set_label("TargetMarker", "" if target_struck else ("Hide target · " + _target_hint() if cache_taken else "Hide target"))
@@ -1904,7 +1945,7 @@ func _update_interior_labels() -> void:
 	# The den's name plate shows only while Ash Horn waits by his fires.
 	_set_label("BossMarker", (Boss.ASCENDANT if ascended else "Ash Horn, Keeper of the shrine") if not boss_defeated and is_instance_valid(_boss) and not boss_engaged() else "")
 	_set_label("LootMarker", "Ash Horn's bundle · [%s] take" % interact if boss_defeated and not loot_taken else "")
-	_set_label("CaptiveMarker", "" if tribesman_taken else ("%s, a captive · [%s] talk" % [Captive.DISPLAY_NAME, interact] if boss_defeated else "A captive behind the bone fence"))
+	_set_label("CaptiveMarker", "" if tribesman_taken or (story != null and story.rescue.stage == "free") else ("%s, a captive · [%s] talk" % [Captive.DISPLAY_NAME, interact] if boss_defeated else "A captive behind the bone fence"))
 	_set_label("GateMarker", "Bone gate · open" if boss_defeated else "Bone gate · opens when Ash Horn falls")
 
 

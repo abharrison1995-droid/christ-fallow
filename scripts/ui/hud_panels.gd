@@ -2032,6 +2032,8 @@ static func update_squad_status(hud: Control) -> void:
 	if personal:
 		report["order"] = GameData.SquadOrder.HOLD if cavern.story.holding else GameData.SquadOrder.FOLLOW
 		report["caption"] = "Kou-ugh · Hold" if cavern.story.holding else "Kou-ugh · Follow"
+		if cavern.story.rescue.stage == "party":
+			report["caption"] = "Party (2) - Hold" if cavern.story.holding else "Party (2) - Follow"
 	var selected_short := "All"
 	for index in HUDDrawers.SQUAD_CLASS_SPECS.size():
 		var spec: Dictionary = HUDDrawers.SQUAD_CLASS_SPECS[index]
@@ -2054,6 +2056,9 @@ static func update_squad_status(hud: Control) -> void:
 		if personal:
 			hud._order_strip_btn.text = "Party · Kou-ugh  [%s] %s" % [Preferences.keybind_text("orders"), arrow]
 			hud._order_strip_btn.tooltip_text = caption + " · Follow to regroup, or Hold position."
+			if cavern.story.rescue.stage == "party":
+				hud._order_strip_btn.text = "Party (2)  [%s] %s" % [Preferences.keybind_text("orders"), arrow]
+				hud._order_strip_btn.tooltip_text = "Kou-ugh and Barrius of Ugh\n" + hud._order_strip_btn.tooltip_text
 	hud._squad_status.text = report["caption"]
 	var rally_point: Variant = report["rally_point"]
 	hud._squad_status.tooltip_text = "Rally near %.0f E, %.0f S" % [rally_point.x, rally_point.z] if rally_point is Vector3 else ""

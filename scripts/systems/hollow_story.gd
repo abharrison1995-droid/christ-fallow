@@ -1,5 +1,6 @@
 extends Node3D
 ## Only the film runs through pause. The personal follower is outside workforce and squad registries.
+const Rescue = preload("res://scripts/systems/barrius_rescue.gd")
 const DenScene = preload("res://scripts/systems/ash_horn_scene.gd")
 const Rig = preload("res://scripts/entities/crag_born_trial.gd")
 const COMPANION_ID := "kou_ugh"
@@ -35,6 +36,7 @@ var glow: OmniLight3D
 var magma: MeshInstance3D
 var calm := false
 var den_scene: RefCounted
+var rescue := Rescue.new()
 
 
 func begin(host: Node, actor: Node3D, start: String) -> void:
@@ -218,8 +220,16 @@ func _process(delta: float) -> void:
 		return
 	if not filming:
 		if beat == "joined" and not GameState.is_paused:
+			rescue.check_gate(self)
+			if filming:
+				return
 			_follow(delta)
+			rescue.follow(self, delta)
 			_route()
+		return
+	if rescue.stage == "listening":
+		if not GameState.is_pipeline_warmup_pending():
+			rescue.advance(self, delta)
 		return
 	if den_scene != null:
 		if not GameState.is_pipeline_warmup_pending() and den_scene.advance(self, delta):
@@ -286,6 +296,11 @@ func _wake(delta: float) -> void:
 
 func _advance() -> void:
 	if not filming:
+		return
+	if rescue.stage == "listening":
+		rescue.stage = "heard"
+		restore()
+		cavern._refresh_hud()
 		return
 	if den_scene != null:
 		var rising: bool = den_scene.rising
@@ -401,12 +416,30 @@ func restore_party(saved: Dictionary) -> void:
 		holding = true
 
 
+func regroup_at_exit() -> void:
+	if not is_instance_valid(companion):
+		_spawn_guide()
+	holding = false
+	regrouping = false
+	recovery = 0.0
+	trail.clear()
+	companion.global_position = cavern._find_safe_world_position(chief.global_position + Vector3.LEFT * 1.6)
+	rescue.regroup(self)
+
+
 func give_order(order: int) -> bool:
 	if beat != "joined" or order not in [GameData.SquadOrder.FOLLOW, GameData.SquadOrder.HOLD]:
 		return false
 	holding = order == GameData.SquadOrder.HOLD
 	regrouping = not holding
+	rescue.trail.clear()
 	trail.clear()
+	if rescue.stage == "party":
+		# Personal orders do not emit the army selection signal.
+		if is_instance_valid(GameState.hud_controller):
+			GameState.hud_controller._update_squad_bar()
+		GameState.push_log("Party holding position." if holding else "Party following.", "info")
+		return true
 	GameState.push_log("Kou-ugh · Hold position" if holding else "Kou-ugh · Regroup and follow", "info")
 	return true
 
@@ -415,6 +448,7 @@ func down_guide() -> void:
 	if beat == "joined":
 		holding = false
 		recovery = 3.0
+		rescue.regroup(self)
 		trail.clear()
 
 
