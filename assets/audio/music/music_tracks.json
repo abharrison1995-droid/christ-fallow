@@ -54,27 +54,13 @@
     "res://assets/audio/music/regions/badlands_noland_music_stem_v2.ogg"
   ],
   "EXPLORE_HOME": [
-    "res://assets/audio/music/explore_lowland/explore_lowland_01.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_02.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_03.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_04.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_05.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_06.ogg"
+    "res://assets/audio/music/regions/opening_region_ambient_v1.ogg"
   ],
   "EXPLORE_SHORE": [
-    "res://assets/audio/music/explore_lowland/explore_lowland_01.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_02.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_03.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_04.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_05.ogg",
-    "res://assets/audio/music/explore_lowland/explore_lowland_06.ogg"
+    "res://assets/audio/music/regions/shore_galeolee_ambient_v1.ogg"
   ],
   "EXPLORE_CANYON": [
-    "res://assets/audio/music/explore_upland/explore_upland_01.ogg",
-    "res://assets/audio/music/explore_upland/explore_upland_02.ogg",
-    "res://assets/audio/music/explore_upland/explore_upland_03.ogg",
-    "res://assets/audio/music/explore_upland/explore_upland_04.ogg",
-    "res://assets/audio/music/explore_upland/explore_upland_05.ogg"
+    "res://assets/audio/music/regions/canyon_wadis_music_stem_v2.ogg"
   ],
   "EXPLORE_LOWLAND": [
     "res://assets/audio/music/explore_lowland/explore_lowland_01.ogg",

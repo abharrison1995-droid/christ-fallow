@@ -141,6 +141,7 @@ const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
+const ImpactAudio = preload("res://scripts/entities/impact_audio.gd")
 const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
 const WildBands = preload("res://scripts/core/wild_bands.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
@@ -1400,10 +1401,11 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	if sm != null:
 		var blocked_dmg := amount - mitigated
 		var is_shielded_block: bool = (has_shield or has_armor) and (blocked_dmg >= 2.0 or (has_shield and not is_heavy))
-		if not is_shielded_block and UnitCombatAI.is_unarmed_weapon(weapon, attacker):
-			var fist_cue := UnitCombatAI.fist_impact_cue(weapon, is_heavy, mitigated, max_hp)
+		var bank := ImpactAudio.family(weapon, UnitCombatAI.is_unarmed_weapon(weapon, attacker))
+		if not is_shielded_block and not bank.is_empty():
+			var impact_cue := ImpactAudio.cue(bank, weapon, is_heavy, mitigated, max_hp)
 			var impact_pos: Vector3 = hit.get("point", global_position)
-			sm.play_sfx_3d(fist_cue, impact_pos, 0.05, 0.0)
+			sm.play_sfx_3d(impact_cue, impact_pos, 0.05, 0.0)
 		else:
 			var hit_cue := "shield_block" if is_shielded_block else "melee_hit"
 			sm.play_sfx_3d(hit_cue, global_position, 0.08, -1.0)

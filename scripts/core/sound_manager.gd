@@ -79,6 +79,21 @@ const SFX_CUES := {
 const CUE_COOLDOWNS_MS := {
 	"melee_swing": 55,
 	"melee_hit": 50,
+	"club_impact_light": 50,
+	"club_impact_medium": 50,
+	"club_impact_heavy": 50,
+	"stone_club_impact_light": 50,
+	"stone_club_impact_medium": 50,
+	"stone_club_impact_heavy": 50,
+	"spear_impact_light": 50,
+	"spear_impact_medium": 50,
+	"spear_impact_heavy": 50,
+	"cleaver_impact_light": 50,
+	"cleaver_impact_medium": 50,
+	"cleaver_impact_heavy": 50,
+	"arrow_impact_light": 50,
+	"arrow_impact_medium": 50,
+	"arrow_impact_heavy": 50,
 	"fist_impact_light": 50,
 	"fist_impact_medium": 50,
 	"fist_impact_heavy": 50,
@@ -540,7 +555,7 @@ func _load_sfx_variants(path: String) -> void:
 		if not entry is Dictionary or not entry.get("variants") is Array:
 			continue
 		var variants := AudioStreamRandomizer.new()
-		if String(cue).begins_with("footstep_") or String(cue).begins_with("fist_impact_"):
+		if String(cue).begins_with("footstep_") or "_impact_" in String(cue):
 			variants.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
 		else:
 			variants.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM

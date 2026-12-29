@@ -305,5 +305,140 @@
       "fist_impact_heavy_04.ogg"
     ],
     "gain_db": 0.0
+  },
+  "club_impact_light": {
+    "variants": [
+      "club_impact_light_01.ogg",
+      "club_impact_light_02.ogg",
+      "club_impact_light_03.ogg",
+      "club_impact_light_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "club_impact_medium": {
+    "variants": [
+      "club_impact_medium_01.ogg",
+      "club_impact_medium_02.ogg",
+      "club_impact_medium_03.ogg",
+      "club_impact_medium_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "club_impact_heavy": {
+    "variants": [
+      "club_impact_heavy_01.ogg",
+      "club_impact_heavy_02.ogg",
+      "club_impact_heavy_03.ogg",
+      "club_impact_heavy_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "stone_club_impact_light": {
+    "variants": [
+      "stone_club_impact_light_01.ogg",
+      "stone_club_impact_light_02.ogg",
+      "stone_club_impact_light_03.ogg",
+      "stone_club_impact_light_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "stone_club_impact_medium": {
+    "variants": [
+      "stone_club_impact_medium_01.ogg",
+      "stone_club_impact_medium_02.ogg",
+      "stone_club_impact_medium_03.ogg",
+      "stone_club_impact_medium_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "stone_club_impact_heavy": {
+    "variants": [
+      "stone_club_impact_heavy_01.ogg",
+      "stone_club_impact_heavy_02.ogg",
+      "stone_club_impact_heavy_03.ogg",
+      "stone_club_impact_heavy_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "spear_impact_light": {
+    "variants": [
+      "spear_impact_light_01.ogg",
+      "spear_impact_light_02.ogg",
+      "spear_impact_light_03.ogg",
+      "spear_impact_light_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "spear_impact_medium": {
+    "variants": [
+      "spear_impact_medium_01.ogg",
+      "spear_impact_medium_02.ogg",
+      "spear_impact_medium_03.ogg",
+      "spear_impact_medium_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "spear_impact_heavy": {
+    "variants": [
+      "spear_impact_heavy_01.ogg",
+      "spear_impact_heavy_02.ogg",
+      "spear_impact_heavy_03.ogg",
+      "spear_impact_heavy_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "cleaver_impact_light": {
+    "variants": [
+      "cleaver_impact_light_01.ogg",
+      "cleaver_impact_light_02.ogg",
+      "cleaver_impact_light_03.ogg",
+      "cleaver_impact_light_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "cleaver_impact_medium": {
+    "variants": [
+      "cleaver_impact_medium_01.ogg",
+      "cleaver_impact_medium_02.ogg",
+      "cleaver_impact_medium_03.ogg",
+      "cleaver_impact_medium_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "cleaver_impact_heavy": {
+    "variants": [
+      "cleaver_impact_heavy_01.ogg",
+      "cleaver_impact_heavy_02.ogg",
+      "cleaver_impact_heavy_03.ogg",
+      "cleaver_impact_heavy_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "arrow_impact_light": {
+    "variants": [
+      "arrow_impact_light_01.ogg",
+      "arrow_impact_light_02.ogg",
+      "arrow_impact_light_03.ogg",
+      "arrow_impact_light_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "arrow_impact_medium": {
+    "variants": [
+      "arrow_impact_medium_01.ogg",
+      "arrow_impact_medium_02.ogg",
+      "arrow_impact_medium_03.ogg",
+      "arrow_impact_medium_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "arrow_impact_heavy": {
+    "variants": [
+      "arrow_impact_heavy_01.ogg",
+      "arrow_impact_heavy_02.ogg",
+      "arrow_impact_heavy_03.ogg",
+      "arrow_impact_heavy_04.ogg"
+    ],
+    "gain_db": 0.0
   }
 }
