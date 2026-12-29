@@ -67,6 +67,11 @@ func _photo(label: String) -> void:
 
 func _run() -> void:
 	var uargs := OS.get_cmdline_user_args()
+	var review := "possessed" if "--possessed-roster" in uargs else ("worshipper" if "--worshipper-roster" in uargs else "normal")
+	var manifest: Dictionary = {}
+	if review != "normal":
+		manifest = JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/characters/variants/manifest.json"))
+		_check(manifest.size() == 70, "42 possessed and 28 willing worshippers")
 	var filter_lineage := ""
 	for arg in uargs:
 		if arg.begins_with("--out-dir="):
@@ -136,7 +141,17 @@ func _run() -> void:
 			var body: MeshInstance3D = rig.find_child("TribesmanMesh", true, false)
 			var src_tris: int = rig._normal_source.get_faces().size() / 3
 			var act_tris: int = body.mesh.get_faces().size() / 3
-			var exp_tris: int = int(EXPECTED_TRIS[tag])
+			var expected := "normal" if review == "worshipper" and kit == "LEADER" else review
+			_check(rig.roster_set == expected, tag + " roster " + expected)
+			var exp_tris: int = int(EXPECTED_TRIS[tag]) if expected == "normal" else int(manifest[expected + "_" + tag].triangles)
+			if expected != "normal":
+				var scene_path := "res://assets/models/characters/variants/%s_%s.scn" % [expected, tag]
+				var source: Node = load(scene_path).instantiate()
+				var players := source.find_children("*", "AnimationPlayer", true, false)
+				_check(players.size() == 1 and players[0].get_animation_list().size() == 14, tag + " original clips")
+				for clip in ["Attack", "BlockParry", "Death", "Emote_WarCry", "Guard", "HeavyCleave", "HeavyCleave1H", "Hit", "Idle", "RangedThrow", "Run", "Walk", "Work", "Wounded"]:
+					_check(players[0].has_animation(clip), tag + " source " + clip)
+				source.free()
 			_check(src_tris == exp_tris, "%s source tris %d == %d" % [tag, src_tris, exp_tris])
 			_check(act_tris <= exp_tris and act_tris > exp_tris - 2500, "%s active tris %d" % [tag, act_tris])
 			_check(idx == 0 or int(body.mesh.get_meta("face_paint_triangles", 0)) > 0, tag + " face paint")
@@ -200,5 +215,6 @@ func _run() -> void:
 		holder.queue_free()
 		await process_frame
 
+	_check(verified_models == (42 if filter_lineage.is_empty() else 6), "Complete roster count")
 	print("ROSTER VERIFICATION ", "PASSED" if failures == 0 else "FAILED", " models=", verified_models, " checks=", checks, " failures=", failures)
 	quit(0 if failures == 0 else 1)

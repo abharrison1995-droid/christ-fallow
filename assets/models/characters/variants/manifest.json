@@ -1,0 +1,702 @@
+{
+  "possessed_ash_walker_braided": {
+    "blend_sha256": "0b1785472cb7addd488e8db51664b5e642dac936d2d4f5ced7d383a36e5797cd",
+    "glb_sha256": "e57d8efef355692fdeda837f522e706bdb5fa165d942eb97a823bb253a394545",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Braided female",
+    "scene_sha256": "f6be34405f4ae118c8615b8c9e8d7dd68910fc47dc78b3cf3837cf5fdad46ca7",
+    "source_normal_sha256": "56bc055bfed809ae178d597d1f83b2d7933d7cd6f7da33261e854adc92f353b0",
+    "triangles": 7428
+  },
+  "possessed_ash_walker_broad": {
+    "blend_sha256": "955abce2068ed99ccf2d4ed91c844169a4c3f62a69792f9cdedf23c442dfe5c6",
+    "glb_sha256": "caa678699fdf5af77b07a0fce41ef29410f45ef763b42465cfce16090efb5cea",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Broad male",
+    "scene_sha256": "427dd467ea485765d7ac8175cfd7d280191a514b4b1ad9e72eb7764c64295f76",
+    "source_normal_sha256": "288be1624c51aa2a47a4d70b9223a12bb6afd258eabfdd481b24fb9d9b10b66e",
+    "triangles": 7314
+  },
+  "possessed_ash_walker_chief_female": {
+    "blend_sha256": "d3b7811695c7b1e5b6a7039f327bfc7eea6e4091036c4bfe1ba34669b964be69",
+    "glb_sha256": "0f409cec1976779e59fbd01ed0125d9c6bdb600f929fe64307008ab1bf36e27e",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Female chief",
+    "scene_sha256": "a38951d00327890a1b729bb665ac4889d194c409aba5ed92d510f73001cfe88c",
+    "source_normal_sha256": "92ad4f1aee9a00d56e5906dcec34ae6527a11be7c59a354749a216528470c034",
+    "triangles": 8226
+  },
+  "possessed_ash_walker_chief_male": {
+    "blend_sha256": "28074e6c896f92d3e3b3aa040bad6e3ef3f9d47e5a1d8fd646c6156a69261c31",
+    "glb_sha256": "349c7d6183d503e86c1c7f2eacb6f8cd77c64ed3fc5eb12f2f2bf206a26c1192",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Male chief",
+    "scene_sha256": "f0539605d03c01b632313c5938a8419b8cbe37c5b358bc9478c20f471e4c9fdf",
+    "source_normal_sha256": "ade7d2d908b7bafe37a63e2eea9ec3ec36a4b2561e25b27ad2f8e1fc66e1da3f",
+    "triangles": 8080
+  },
+  "possessed_ash_walker_cropped": {
+    "blend_sha256": "107225b9fe360f2e1a20e69274b9087655a74b1c45453cb9bdd80a7174a192fe",
+    "glb_sha256": "af81882320d8d1350fa1050e0a75c1d46807beee79f1f23dd90b957e6f86f47f",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Cropped male",
+    "scene_sha256": "9aaefe45de36835de1d09934a424ae8970a13116a8298f9222590df229a07e2a",
+    "source_normal_sha256": "6c03f98ae9258e29bd50238a3fa7141f30ae5bea5d819d2b5f267c12c56e3067",
+    "triangles": 7094
+  },
+  "possessed_ash_walker_twin_knots": {
+    "blend_sha256": "58815028ea56b44c3e357d13bd3e3d30df46d84aeedfc0d92f527e838ddf67b2",
+    "glb_sha256": "65fd9a756801bd69a7b297e3e5d73063728e5023e9c9861e7c9579bd09c1b06c",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Twin-knots female",
+    "scene_sha256": "82cbe2217d99f1745f7887e6de5eb6c82d5b9fa018018cdca0209711cbdd5d9d",
+    "source_normal_sha256": "4419cb9eb477ec8525030bec5046075b031a99a0ac436ed83e361d45f179ff06",
+    "triangles": 7414
+  },
+  "possessed_crag_born_braided": {
+    "blend_sha256": "d2666c177293acf5ada2d94f2338cfe0c72f7a2accef49149ac32400bc33abc1",
+    "glb_sha256": "92538527ba7e657ef3c98cb5f0e8e434bb0d4d708d1f20a812c451d83fb43035",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Braided female",
+    "scene_sha256": "3b9f4c76fa9e5da8c2a78e0b215778a755ae5e70801626cd50efcf164776f229",
+    "source_normal_sha256": "620c233b4948b69c894022a185adfbd614f078d2de160b763af1145d75054960",
+    "triangles": 8496
+  },
+  "possessed_crag_born_broad": {
+    "blend_sha256": "f0827bb8118f064dcf7ec0ac9ad20fe7e58a8994263d0baffbde75931bbf7cfd",
+    "glb_sha256": "8283d2a1cfb45340d96a16dd0476c300586b96850b9f446d6f3151e2487c90d7",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Broad male",
+    "scene_sha256": "1c8e3b42142b2033814c52ea3d4c2a474ca1eacf0296f331aa0d2ffbb8dacce0",
+    "source_normal_sha256": "7a67ec564f99b266c2416d29ffefbae0717a7436d80eb13d7784ce8c971a344e",
+    "triangles": 8496
+  },
+  "possessed_crag_born_chief_female": {
+    "blend_sha256": "41c388470f11d47688cedd90e24b4a4d439f7caf4d63f6780b8e2c500d597909",
+    "glb_sha256": "3d6dcee5b2ad927093d7e8ce562628fd9090d46b6b1f4b44c02f48f9fa08c75e",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Female chief",
+    "scene_sha256": "ae7afdf7d2c7e9d2b531f502dbce4754c7b82de32a7533c8fb9565f87d39a574",
+    "source_normal_sha256": "1d4f38cb8f69c5eca85ed4a3b3ec27ea75eecd0ddc62318c98b849f8501d814c",
+    "triangles": 8500
+  },
+  "possessed_crag_born_chief_male": {
+    "blend_sha256": "fe6b9e69972f993dea7f094d8e596ae368fd3c52f08bbd845301297a2c9d815a",
+    "glb_sha256": "604fdf4aefaa777a6efaa3dd95da2cf1e28e17ca221b1a7e4c47d8f355b8e384",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Male chief",
+    "scene_sha256": "dd17fe7cfc697bcc8022698cd9eafd24cc413a0342312e7abb39d7c042dcb15f",
+    "source_normal_sha256": "baa499af736e341df2f92c3c52a0a0634f7e3ba9aa7c9525985b72246cdf48ce",
+    "triangles": 8492
+  },
+  "possessed_crag_born_cropped": {
+    "blend_sha256": "12efde6a8850e6dd5ddbe0ae6225dec8a1f2374b25f3832355ccdb43ab9f727f",
+    "glb_sha256": "9f11f6507e1ff536e8ae0967ed6a38b7bf5134c9d5ae4f9df28c10c94bf1ba16",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Cropped male",
+    "scene_sha256": "b4978d8b00146ffb43d534806bf563b48c7eb86573dc7a8e84d5172e02bf9c83",
+    "source_normal_sha256": "5460416324aac77adc7fc827bb5448334091cc1268e7482c59e37c92ccc6c8ab",
+    "triangles": 7482
+  },
+  "possessed_crag_born_twin_knots": {
+    "blend_sha256": "0a5404c04240e53de430b3325434d43d046f30667845e8d90aa3c1e4efe38bea",
+    "glb_sha256": "e3f9c6a36b76c9af35a97345c48ef807c7fd974b773aca04872c311b97f908d9",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Twin-knots female",
+    "scene_sha256": "ae0a6414ee74750d4504709ac934d8a11260ab6610b4df457751d86850ab8e6c",
+    "source_normal_sha256": "9f7bc4073e62cfe70934f64fc99ac87d7b489b75d6684593bb2dd730b5b6aee7",
+    "triangles": 7928
+  },
+  "possessed_fen_tidal_braided": {
+    "blend_sha256": "096111f1965d51b0f702e4add7886ad9933139347e8948a3a29c3d421af2ffb5",
+    "glb_sha256": "85203af60548ae29b9b212512656138107658582c21386a16726622cc813995b",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Braided female",
+    "scene_sha256": "12ab333efeeb058437869e0e5a70471b902b0cbc9851ae1e07aabc7d590326da",
+    "source_normal_sha256": "7c988c65a8315a7ded031bfff49d755f5cad3ba82ac939095b327a33c33f04a3",
+    "triangles": 7856
+  },
+  "possessed_fen_tidal_broad": {
+    "blend_sha256": "18c390b046dffc6249d6893200d209586fe8203e7210139dc2e9028b3c0615ec",
+    "glb_sha256": "30d97ab20b797c2bc780f2bf939f154dec75829e3a526f104a2ba6abf988e64d",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Broad male",
+    "scene_sha256": "03b87495f02ef3e5cf24ddddb370c04698ec19fd159f584ede8717890a509aca",
+    "source_normal_sha256": "520be3893c1f6412535e76863934d15f36e3bfcd2fd9330f2cdf3cd4ba432cf5",
+    "triangles": 7608
+  },
+  "possessed_fen_tidal_chief_female": {
+    "blend_sha256": "426cad9616e869c807008d18af6082828df37f13d13463d0f7cedaff7c0ca207",
+    "glb_sha256": "718e157d18159fc3add4ef7e34b8d0a814e5db1ca13fbf85471896f050fd8c2d",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Female chief",
+    "scene_sha256": "060095eda5ddc7be3b62536c9ac2c98550101e7e5d722bbe71a443bb6f91f1f1",
+    "source_normal_sha256": "dc7595fa0dc63b38c27e2f6e625aac677e7043867120ba5b5d88f3bdc30b65ae",
+    "triangles": 8494
+  },
+  "possessed_fen_tidal_chief_male": {
+    "blend_sha256": "e096a6c5cd21946d60498878725902694efd46506be5024e0e2dfae213082a64",
+    "glb_sha256": "762bc0076bcdecdc944c4966cb6e3e5eda930826a3be5251badf4d82c8bfaa8e",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Male chief",
+    "scene_sha256": "0b3adadeb96239f0913dd20cdfdf30fd748fef6a33153ffa83f28aab9a587609",
+    "source_normal_sha256": "ac3c3c41be1cf48113016d93c9c092fd4edc9e6593451023129fe28def10925b",
+    "triangles": 8494
+  },
+  "possessed_fen_tidal_cropped": {
+    "blend_sha256": "e271f1ceec61a67ce213a54f3dcca19e436f2792e636f8cc168e3dca945268a9",
+    "glb_sha256": "379c3c7c894e2b16ca52565608d56e4902f3010e3662087fcbe4c57dd0eedca6",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Cropped male",
+    "scene_sha256": "95de185a54e24185dd8e9fde4a75dce2e92de875b3a24f6c2b5d36a0cc327d1e",
+    "source_normal_sha256": "e84cd7ab8b635a1b0aa1ede979b4d993ec9d48eb132462de3db7d24ae23c81e0",
+    "triangles": 8148
+  },
+  "possessed_fen_tidal_twin_knots": {
+    "blend_sha256": "ee61c05a0c132ef6869d6bd9f257c7987e0c661a6d815174ad79ac79c12bffd0",
+    "glb_sha256": "77c1d3c1df8266a92a326dd4d4b1bf273905deed68b0511342894186772e453e",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Twin-knots female",
+    "scene_sha256": "503642a25a9c69b1d4aea09955132215cf52349a8627bccb98321ff3ceac6347",
+    "source_normal_sha256": "1aba4e67cbf23d0b91fa416095493652a3a9d7e4f0039295c21e58ace383ade0",
+    "triangles": 8072
+  },
+  "possessed_goliath_braided": {
+    "blend_sha256": "7e8537b4478c173c7cd6df556a2254e3f62b9a7c136d14d359b5d47d6bf2062e",
+    "glb_sha256": "65efb1a99313ad2ea1259e3a97b2073f4214e0db3a161dec692a62bf36a14184",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Braided female",
+    "scene_sha256": "c66b4f79f46eb2155ab5a7d5a30bb1d0fabe69ffee55a2cc7bc777fe8a924dbd",
+    "source_normal_sha256": "19a06d67a978ad6aaa426b1a86d5f5ccc5f958b57c6fa2fd16d420187b1b54d1",
+    "triangles": 7982
+  },
+  "possessed_goliath_broad": {
+    "blend_sha256": "35be765a64b14ec137d6b6bfb60151813c690a4d24291aedc8580c81b0d00eeb",
+    "glb_sha256": "1e9456fc89042c72ce63f236ff032ffbc39dd2d0babd888dda0e0da0b0252b2d",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Broad male",
+    "scene_sha256": "7698e783dbd13f8adc1d0856e3579b59feb6a26bbbe8ebee89baa55a8b645276",
+    "source_normal_sha256": "cbcf3fdaaf7a3848d0e60f8f4a1830fc10dff1b13272f9ac9ea4e8da8de69d34",
+    "triangles": 7562
+  },
+  "possessed_goliath_chief_female": {
+    "blend_sha256": "53ac00813ee34a9bb1f77e5b01aa7e669f50930ffaf8f81fb65cf8d7e0c34ab6",
+    "glb_sha256": "8f99b652892b8a5f6ee937ecc90a8cbe2e38dc5483f13b0e1a687b99eeffd84a",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Female chief",
+    "scene_sha256": "c888bf507fa3fc8d7f4703037a3cce4b452f5e0409ab0c31ae5df8192c131268",
+    "source_normal_sha256": "9c714d0afac8891d323f7a81c46b43caf9d28bfb99a3194733e279335ebbb04b",
+    "triangles": 8496
+  },
+  "possessed_goliath_chief_male": {
+    "blend_sha256": "306541dfc7bdf2f743ddaefef3364470fd263968fdd33e852ede1b35ecce9447",
+    "glb_sha256": "82a1ea7a0847c5373e68bee39fc3d23bc9da0a13a3a5427e8e1ac307322112b7",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Male chief",
+    "scene_sha256": "7131ad52481db527c9a3d409f8db0e4d164e995d7722b669f36d545efe5b5045",
+    "source_normal_sha256": "befc5ca186182795525e4bcf4299ce87bb8f916ba30aebfd8518c63c2d28d59e",
+    "triangles": 8464
+  },
+  "possessed_goliath_cropped": {
+    "blend_sha256": "21dc36f2706aeae389a9341d64254988915e3ddeac86ca4071bf3ed2818939ed",
+    "glb_sha256": "9576ddbe9b4e5a778313409f05064e84e951f72565bbf9d7095a68cfe76f3f62",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Cropped male",
+    "scene_sha256": "dde6073875c6d0f3d794ae75538d5c961a3e11995d5328827efcc2825aa0c3cc",
+    "source_normal_sha256": "459de80a95ac45d9bd690fe31bff290014493c06aef34357522fe684b887fa0a",
+    "triangles": 7754
+  },
+  "possessed_goliath_twin_knots": {
+    "blend_sha256": "2baeda369ee0ceff5058d7ad5ea974a3954cb06c740a92ac3da86aa8152acfb7",
+    "glb_sha256": "c6b21ba564b7510109b34127f9fbc538f096d04b1b571d4ee0120a184df77a81",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Twin-knots female",
+    "scene_sha256": "f65eef96e462da2eb86525aec3d86180c620d45333262cd78be361051da0b58a",
+    "source_normal_sha256": "15e037a8c8691ffd20e19a54b0309735d8d82da6160eaf62c58fd784c04f8291",
+    "triangles": 7976
+  },
+  "possessed_peaksmen_braided": {
+    "blend_sha256": "9c9dc8896c3bb5c745be0fcf52ce84f6194102c72377c3542d9569fb2787ff12",
+    "glb_sha256": "44e3ffda598873e71a8d7f8762809b25af33fca5aef44139329ba94ac7410309",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Braided female",
+    "scene_sha256": "531583cd9186419b72f5facef9699aece69cbb80c89c9c4dda0523ae9b1fe46d",
+    "source_normal_sha256": "c56c9b5083e5c141adccf73ccc5c7254c1217be15c68a9489fc267081c6f5e32",
+    "triangles": 8002
+  },
+  "possessed_peaksmen_broad": {
+    "blend_sha256": "5618d13d8d1bfc331fdc798e4626d616bd65a7ca34b5a59eb76e7eaed029630a",
+    "glb_sha256": "9cdc45d9e1cf28dd0881b4c8f9515950d737c763f55a39c6f0c4ccb797cbf302",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Broad male",
+    "scene_sha256": "8caf1923563fcc1c5f0b096381f628bc1f653f360002843cc0105119c58604be",
+    "source_normal_sha256": "b6b604fa0312c9e205b5e6dd1381936d4df395a90147dd824efb335be6337414",
+    "triangles": 8006
+  },
+  "possessed_peaksmen_chief_female": {
+    "blend_sha256": "b40896a53222678dddb83879de282baf5c5dc4084dedd529367f4c23536c321d",
+    "glb_sha256": "ba6fb5e8b6d3dcd4d7540d3f25aa619f172cd76792c5d87178e111a3fe10bdb6",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Female chief",
+    "scene_sha256": "6ccae86f10a0b3c35a0443ef043bbf81621ddb6dbdfbe23d0f25f5450de78560",
+    "source_normal_sha256": "3b18b64f493a668d0d8b7c5dd986b51853998ee53d2c5c189b2dd43058535382",
+    "triangles": 8494
+  },
+  "possessed_peaksmen_chief_male": {
+    "blend_sha256": "db4c32dcad185697e6c8177ba5414363a2d4efb410c0889293d3afadc0462281",
+    "glb_sha256": "f8a73cb0ae730f9f62597362c2696b1f7b09aa82a8e7a5ea9e6ee30ce9789370",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Male chief",
+    "scene_sha256": "0f0330a0b99081f54ac244e6e36bc71bbddb249ed2f3f8f17eeac8b4a53fcbfa",
+    "source_normal_sha256": "5c09b190331de58dbb6a5caf51f8bd3ac4646bf920a91c12207d63fcaeb64a9b",
+    "triangles": 8470
+  },
+  "possessed_peaksmen_cropped": {
+    "blend_sha256": "632e10fa47c9fd3dd18634a2355ec9b5a8e7a0dcf27fe3eb847cb9f0a3f1acbc",
+    "glb_sha256": "0de290abc804c4354918a6dce6152f7401452ae2f5a77c8972343bfe930c167c",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Cropped male",
+    "scene_sha256": "6aac7094e8942b42d23c12868a6b944d28845fe098a4c35e42021ee08cd7a7da",
+    "source_normal_sha256": "21f8cb2fe6ca9283b39a197f11b3bd3c00e619d58ea8733ebd7c406071f85909",
+    "triangles": 8058
+  },
+  "possessed_peaksmen_twin_knots": {
+    "blend_sha256": "f80b76fe6ca36c69db2300cd960bbf96ecf145594eb21ca1e37ad58aea135d29",
+    "glb_sha256": "0e56c9ee04285e4063e809f426c762a4987585e12477d595155dd15d4a0889f5",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Twin-knots female",
+    "scene_sha256": "0ea6a99c12ce465b348f3b2c0eca307129cf447f8f258944e79d5187dbc165bd",
+    "source_normal_sha256": "2d699a91f214acbba4e801bbf8fe4be2f7621c85882907c63e8ec523d3a39f84",
+    "triangles": 8028
+  },
+  "possessed_stalker_braided": {
+    "blend_sha256": "39679785818b8746bfb563d1e19d0d4978017f28e69b07ff236b9645f32e7b15",
+    "glb_sha256": "e1594354f765253e0a56d23b90c378aa83fd9858236d379c29a3247e38b594f0",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Braided female",
+    "scene_sha256": "dce450c088a4134519bbc89c708fc4bf521ae375900b6e776e33f03e119c6f55",
+    "source_normal_sha256": "aaf9aa69194dda84d05b7374d1a1d3ebac4e89c39a3446ac386e557c5b8ad403",
+    "triangles": 7392
+  },
+  "possessed_stalker_broad": {
+    "blend_sha256": "a7fbf14829848574f7978b231eb71d90b21f54a6eeb6b0926bf9dd7b7458f040",
+    "glb_sha256": "19a7f456277d2184abb3b1be338658533f18195df14ab4ed3e4248eb27d8292a",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Broad male",
+    "scene_sha256": "f6faa47d1cf601916c1a8c94ef990b7fd1cd9dca18257050359b181e5f8a673c",
+    "source_normal_sha256": "6d4c56a44fabb127263f996160a4885999183e143ce4c10d5cf3493ed270194c",
+    "triangles": 7452
+  },
+  "possessed_stalker_chief_female": {
+    "blend_sha256": "02d4288cce3879c3dcc56da077084496f79fd86a278fddee543a817cd40a6ad0",
+    "glb_sha256": "5dc71f6afeeaa4949667db50614c8d87bc52e3832c637d8c4bd6a71987d644b2",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Female chief",
+    "scene_sha256": "15cc05fa29ebd9ade436b4a416631190e2a33dbf7e30b8cfb684a9eda62f2e3a",
+    "source_normal_sha256": "63b17746e9d6c37e839026fa1bef32ab19bea0e98e336965a752df7cc35645c8",
+    "triangles": 8478
+  },
+  "possessed_stalker_chief_male": {
+    "blend_sha256": "e20fe30f21068887ea7c9fa87f7d836d81dab133c7d1751c965495571125eeb5",
+    "glb_sha256": "79292b6efd2f6cb456568dcf94cd0c127ac70bba2a26ef63be4c6c8f43c794ba",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Male chief",
+    "scene_sha256": "73584bb5369779fd2194ef28a3fc7adad452f37734c268f70a428c71dc546add",
+    "source_normal_sha256": "de5a2576c62afd758b45bf0d66cbb7b5f9361fdab8ec0c1461cffd84b49912ea",
+    "triangles": 8436
+  },
+  "possessed_stalker_cropped": {
+    "blend_sha256": "c9e2101823385e13b432ea2241b250dc4cab36b6c4e7c04e125d8c7b7ce785ea",
+    "glb_sha256": "bf03903c78c3f4916d5556d5d9c7fbaf676c8cea620c32ea7638890b1b0e402d",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Cropped male",
+    "scene_sha256": "af3e537067c8ddb0d9982501333018956916afc6fcfed598d2ec28634b487bd8",
+    "source_normal_sha256": "4b198f245c29bc11fc6423fd09010138667c1de08647b8d0066dceb8685d126a",
+    "triangles": 7484
+  },
+  "possessed_stalker_twin_knots": {
+    "blend_sha256": "e329827887727ecac1c53940955ce96407f317433602e53333d0a5863e7882db",
+    "glb_sha256": "4d1fb5662067a627559f4f68d5302f96efe3cf3a9847ef5c5ae10c489644a53b",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Twin-knots female",
+    "scene_sha256": "df250500e0db43d6649272b62d1fef75f446fe3363fa8c4c76dac4fd41e6cb1c",
+    "source_normal_sha256": "28a482a52d519dee16ccd79c87632e774a7b6d201aa734552ad023d971a3a5e0",
+    "triangles": 7692
+  },
+  "possessed_swift_kin_braided": {
+    "blend_sha256": "bd4162deb8c27c58fcb822a91cb1cc0b39df0fd8262def2ee84b65d2502a6f34",
+    "glb_sha256": "6f3102fe699f3c62d95595affb3b128117381da89971a5c69a6c8e3f4564cbad",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Braided female",
+    "scene_sha256": "2f289bf86f9104e1d8981a8fa8470cfa456a93e8aa26eadb6136f5063e803f2d",
+    "source_normal_sha256": "62ba46ac769889ffe15e997d78aca3f5bdaabba7a56509b286d564bb17144c24",
+    "triangles": 7264
+  },
+  "possessed_swift_kin_broad": {
+    "blend_sha256": "51de262cba68afe18f7db9d0199f2ff450772211a85c966ff8635cbd118eb21b",
+    "glb_sha256": "73a933f42acd5401a5ec0e63f14d695c7150ac371c6766c03b5af4d0278224ff",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Broad male",
+    "scene_sha256": "dca45e8012efe40b0e2dbd5255d4d129d18d1e1a550f171540bea77ca4e9557e",
+    "source_normal_sha256": "cf1ef5e093d9b4ce90a5333a63023a3bbe46619ae34f388ffbb7b88132d29fd1",
+    "triangles": 6956
+  },
+  "possessed_swift_kin_chief_female": {
+    "blend_sha256": "53aa09f553fecd3ddfa46c7932c7af9aeaef636bdb57c2d93db980b662e1ef36",
+    "glb_sha256": "8a8b4c3d5d1fcc250f3e84bc01e210ac60c43152f2e522f1578d4610c64f95fe",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Female chief",
+    "scene_sha256": "0ae8654c1e34f601f5f30f2fa84d6fdc7ae3bdbe1d89c7b539f60d2ab429605d",
+    "source_normal_sha256": "4086da3cc756b73802d347a9f0f1655c96bbcccafd0909c0c8cb08a3c53e0938",
+    "triangles": 8492
+  },
+  "possessed_swift_kin_chief_male": {
+    "blend_sha256": "e1a2a587d6dedbc24be20762933fe14545c27a8eb7f426ccf8d885052dcffa47",
+    "glb_sha256": "4ffed781104d1a8eda6c4da52fd8202479540645ddeb0180728e5a3cf7558166",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Male chief",
+    "scene_sha256": "ab5e23d9f2a2491d4684f00c882586293106a6dd3cbbd3da3745ee8e1f5368f2",
+    "source_normal_sha256": "a5a1295db16bd76125d3da04149490659de505ea9106c1250b9f5a3a63a2c329",
+    "triangles": 8460
+  },
+  "possessed_swift_kin_cropped": {
+    "blend_sha256": "7007a44e0ed2c76b3b602dcecb3360f2f171274633cf3a03658884ae771ad2fe",
+    "glb_sha256": "64eba12e10f0a25a853586b8682c27e7cad1f994d1c48938395363c11c3a9773",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Cropped male",
+    "scene_sha256": "3fc767cb7d85edbd2138074c12128c1b7b87de85e1c5527a372b72eb78e52523",
+    "source_normal_sha256": "43499c29c4fc628a8f7c36c5af335c0f58d6dd4f39447e09ad79b5f514e162bf",
+    "triangles": 6916
+  },
+  "possessed_swift_kin_twin_knots": {
+    "blend_sha256": "6fdd0b0a2983759a345e96b3f4b6d820bd8290c02cc0057c2b1aa9ea45a9e55b",
+    "glb_sha256": "d0aa8139f6ede1af7b01795d420960088b72966cb68526991a2a8df1ccd84a8c",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Twin-knots female",
+    "scene_sha256": "2d16c149c1ac0b31ced498d300af312a492601a6b0875e911313a47b8d2e34e0",
+    "source_normal_sha256": "7d743e2a2a1587872ce8a48d92390738563194a954051d09fc7f7f77ff50583c",
+    "triangles": 7078
+  },
+  "worshipper_ash_walker_braided": {
+    "blend_sha256": "ef8cf1850b41075d1ffcc8e1549e2a35c56ecc5973a403ce8a03416ac4bbfeba",
+    "glb_sha256": "003347d9eea74faba72c750ee0a23bd49992c14a4006fe3fa1d010b26c1a1eb7",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Braided female",
+    "scene_sha256": "053670b6d434bb6ba38630466e6017f86ac5b10bd14e6a406ab59fe4e31efb24",
+    "source_normal_sha256": "56bc055bfed809ae178d597d1f83b2d7933d7cd6f7da33261e854adc92f353b0",
+    "triangles": 7984
+  },
+  "worshipper_ash_walker_broad": {
+    "blend_sha256": "5e1feb786c1ddcf89f23b30e9a3b36679f44ac2ebf41b6e0a4b6ed1626c9599f",
+    "glb_sha256": "a5630b21ca59d95cf8e7c5b184069eee55bdc638dfbc9634174433b0c9764053",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Broad male",
+    "scene_sha256": "08602e3f03ed4c2645277fda22ead3ce9bcb68704fe175ce9000065309bd71d3",
+    "source_normal_sha256": "288be1624c51aa2a47a4d70b9223a12bb6afd258eabfdd481b24fb9d9b10b66e",
+    "triangles": 7270
+  },
+  "worshipper_ash_walker_cropped": {
+    "blend_sha256": "2044b52830b9aaf0a8a0cb87d72cc296357bdd70741e561be21d8e94cea54289",
+    "glb_sha256": "e9c6bdf3d1815ffd9c3e90f3bbbe15c5091afc9219199d42272378c5715f0891",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Cropped male",
+    "scene_sha256": "c45f34cf6421215cc0e4975902290a6344aadabc40b877ed630a119c3652919e",
+    "source_normal_sha256": "6c03f98ae9258e29bd50238a3fa7141f30ae5bea5d819d2b5f267c12c56e3067",
+    "triangles": 7466
+  },
+  "worshipper_ash_walker_twin_knots": {
+    "blend_sha256": "71ef771ce51640e624c503270bcd9e5c492b8044e824f562786c11432ab7177c",
+    "glb_sha256": "940d2b0e4355757724b1be665463b8bb5e408330a8fa9156f72b4100942a59c4",
+    "lineage": "Ashfolk",
+    "region": "Wadis",
+    "role": "Twin-knots female",
+    "scene_sha256": "6cc8d8a4540dbfa0bcc1e42b3b29b588a1aeacbabf5684abd7077258ced82d00",
+    "source_normal_sha256": "4419cb9eb477ec8525030bec5046075b031a99a0ac436ed83e361d45f179ff06",
+    "triangles": 8146
+  },
+  "worshipper_crag_born_braided": {
+    "blend_sha256": "0ea2a5a2186ed7dacaa6ca47e2476d0c6f4b4c7af58df2a49243907dce56e7e8",
+    "glb_sha256": "276d337d1aef09c3ded225a39db081ae890cc9156974a93b7500ab26edd0879d",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Braided female",
+    "scene_sha256": "9c4ce6f9897e829e6eb1f4a9bdc5c0a0dba44578580506cf30f05a22cb5cd7a7",
+    "source_normal_sha256": "620c233b4948b69c894022a185adfbd614f078d2de160b763af1145d75054960",
+    "triangles": 8370
+  },
+  "worshipper_crag_born_broad": {
+    "blend_sha256": "f11bf8e33e5d76bdbddec9219a85eb5b1171d532cdd6b07903e93333ffc580a6",
+    "glb_sha256": "3d168eb5ec6325c825c5ec2dd880091080008bda3f2353bf52af559ca38f5ee9",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Broad male",
+    "scene_sha256": "b451077fecbae6d8036418202594870b96532a539c8aa25da3b9d653f7e200cb",
+    "source_normal_sha256": "7a67ec564f99b266c2416d29ffefbae0717a7436d80eb13d7784ce8c971a344e",
+    "triangles": 8118
+  },
+  "worshipper_crag_born_cropped": {
+    "blend_sha256": "e97fe9c9c211e87972600927529f8d66712e7b700abe22a90a9344fb9e94bba5",
+    "glb_sha256": "a8496bf4ae295ca8eb78ef0d80edb9b530816d8c31f2d3dd3e2e23eb0e7791db",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Cropped male",
+    "scene_sha256": "2eca32f4a9f841e6617ad158ff93bb23ded26194790f27c6969064271c8ca970",
+    "source_normal_sha256": "5460416324aac77adc7fc827bb5448334091cc1268e7482c59e37c92ccc6c8ab",
+    "triangles": 7662
+  },
+  "worshipper_crag_born_twin_knots": {
+    "blend_sha256": "1bebfa6bcb766e7fa76e8d091a7a0ffd81793ab8620dc6a8ac1ce8cbcc95a088",
+    "glb_sha256": "b08a86953b1c6867aac525405cb5802c7e78e9c93ca6aa24242678a23c123614",
+    "lineage": "Zinain",
+    "region": "Zinai",
+    "role": "Twin-knots female",
+    "scene_sha256": "600879993ab9b958487862d3c93ca1086ba731defafd5b1d9f9134f978c40bfc",
+    "source_normal_sha256": "9f7bc4073e62cfe70934f64fc99ac87d7b489b75d6684593bb2dd730b5b6aee7",
+    "triangles": 8290
+  },
+  "worshipper_fen_tidal_braided": {
+    "blend_sha256": "d2e472a6639d8de0e23c8f38ba6441051f1ab67728d80dba08d16a1fbd258d4b",
+    "glb_sha256": "503db36b7716c7a0b30928eafc1229d67eb30ab4459de237c9d5075fa3c55fd3",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Braided female",
+    "scene_sha256": "4ccac77dc04ddb4d0bc94369586b8a2210f8fb3af04ae71daeae29efb7051763",
+    "source_normal_sha256": "7c988c65a8315a7ded031bfff49d755f5cad3ba82ac939095b327a33c33f04a3",
+    "triangles": 7112
+  },
+  "worshipper_fen_tidal_broad": {
+    "blend_sha256": "3717e43aea7265da1dd1bbaa63a93f6a64c2c6170ed0d49b12ea2bed412d74a1",
+    "glb_sha256": "c5709fdc5b99b1006e461b09431565d5d7ad6b5c3fe09a9f05a070016bc18535",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Broad male",
+    "scene_sha256": "0b89486f2ea20bea6bbafa1ce3d1f8d02b3958a5bed0f7dc58fddeeefe165732",
+    "source_normal_sha256": "520be3893c1f6412535e76863934d15f36e3bfcd2fd9330f2cdf3cd4ba432cf5",
+    "triangles": 6602
+  },
+  "worshipper_fen_tidal_cropped": {
+    "blend_sha256": "4f0e0fb61943d95f5d6844aab68cb45d305c4a41174a6b531bb627f1b4abce94",
+    "glb_sha256": "04a52b825d985e60c5208cc2a21f31cf716a9c68f9a1dcad0e4d29011f64b487",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Cropped male",
+    "scene_sha256": "e5474ab6acff1d47ffc2bcb849f6737cde2a1a3a1082dfec1bf2a679021bf225",
+    "source_normal_sha256": "e84cd7ab8b635a1b0aa1ede979b4d993ec9d48eb132462de3db7d24ae23c81e0",
+    "triangles": 7118
+  },
+  "worshipper_fen_tidal_twin_knots": {
+    "blend_sha256": "d3686438a03e89611b96335859474f7017eaf2364ece2ccdab26ad34dfa700b4",
+    "glb_sha256": "d60871cae6549ef97344e92ed93a39c1dd74b560711f9eba89e16d44713e83de",
+    "lineage": "Mirefolk",
+    "region": "Bissahlund",
+    "role": "Twin-knots female",
+    "scene_sha256": "53b66eedc229d59551fe9a6ecf211d58c96ab895a4aab65155974820ac09ed12",
+    "source_normal_sha256": "1aba4e67cbf23d0b91fa416095493652a3a9d7e4f0039295c21e58ace383ade0",
+    "triangles": 7546
+  },
+  "worshipper_goliath_braided": {
+    "blend_sha256": "2ff2f495b2e30dca27b5c2d653992cf5ade2d6a27511247a571d660106d357ed",
+    "glb_sha256": "5ed8bcf153707395438af07fa6f0a8374575131ca9b85cb1666e23c81ee40ba9",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Braided female",
+    "scene_sha256": "66cea7af14f780d3750cb6f2ca38c7cce456969944999a458962e2aaf87b14cc",
+    "source_normal_sha256": "19a06d67a978ad6aaa426b1a86d5f5ccc5f958b57c6fa2fd16d420187b1b54d1",
+    "triangles": 8298
+  },
+  "worshipper_goliath_broad": {
+    "blend_sha256": "f0e31056384fa10c1329ba0a425ad077364ffecb106027eff58fa714ff85167d",
+    "glb_sha256": "2404badca8c2ced446e0503f7747fec1c3e47699e1edca4a60ae76deb8212675",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Broad male",
+    "scene_sha256": "47149ba48ea3ae73fc121fec91876d99703843a80d34d2e9ea4399260e11c09d",
+    "source_normal_sha256": "cbcf3fdaaf7a3848d0e60f8f4a1830fc10dff1b13272f9ac9ea4e8da8de69d34",
+    "triangles": 7742
+  },
+  "worshipper_goliath_cropped": {
+    "blend_sha256": "82db1614399ce8e11e88c3f5385b31a2de323c72692ca7f8a9570a8e3f67b7d5",
+    "glb_sha256": "8c4f37a50e5c193673d2608b79f171e4c18c6a1fa51bc6ee971f24b23a6c9bf8",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Cropped male",
+    "scene_sha256": "831eaff570ad616a3abf8dbee5c6c4501eacfa2e9dda5198bf92e2e0c0fbbffc",
+    "source_normal_sha256": "459de80a95ac45d9bd690fe31bff290014493c06aef34357522fe684b887fa0a",
+    "triangles": 8046
+  },
+  "worshipper_goliath_twin_knots": {
+    "blend_sha256": "b8ccf6b6ba2c697db10dfcf40996f4027f6bbcb48d5391d3d86d51ef90f7a9d5",
+    "glb_sha256": "01ae271e2e59c581b457ece34f64760de7f62428aad9da589e0dd9966eba9378",
+    "lineage": "Goliath",
+    "region": "Noland",
+    "role": "Twin-knots female",
+    "scene_sha256": "c8392e1b44cc351be133e4bf5af86fba262f12e5cba42c0e160f2d7f49a33c2b",
+    "source_normal_sha256": "15e037a8c8691ffd20e19a54b0309735d8d82da6160eaf62c58fd784c04f8291",
+    "triangles": 8132
+  },
+  "worshipper_peaksmen_braided": {
+    "blend_sha256": "e904d5fbd6cc05c1ce3650ae209757a0480b3e57bae6ca5669b755ed3bf2f682",
+    "glb_sha256": "68e0b290ab13c26290ebdef33c42e169ef82e35d5aa02a0353bcc2c98752bc39",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Braided female",
+    "scene_sha256": "fe78f31868d89658c96ac43aebd04723defecde6f1905a041f5124d5ce7f8c0c",
+    "source_normal_sha256": "c56c9b5083e5c141adccf73ccc5c7254c1217be15c68a9489fc267081c6f5e32",
+    "triangles": 7834
+  },
+  "worshipper_peaksmen_broad": {
+    "blend_sha256": "88b1a3706e2be03dbcdfa725f38ec983b69fc05391e186c2d5dbf8b93cc80bd3",
+    "glb_sha256": "8e041eec31d3b0c6ed131b1be64f9278b102dd7f32dc27825d4e4c1f56e48fb2",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Broad male",
+    "scene_sha256": "b156a6b91ccceba070058da1ace862a171378976ec84eee7915c5bba9ec08d90",
+    "source_normal_sha256": "b6b604fa0312c9e205b5e6dd1381936d4df395a90147dd824efb335be6337414",
+    "triangles": 7930
+  },
+  "worshipper_peaksmen_cropped": {
+    "blend_sha256": "385267394c0f87da54c3304a5f45db699b0b939f4071826b3063677f2824f294",
+    "glb_sha256": "8113c77766a2d6cfa54139b3b483dc1baf096ef016d801208e53bc24a3b45bf6",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Cropped male",
+    "scene_sha256": "ae2cb9728d89b46804bd87e405f6748d2202caddca2c64d3b1eca12adecee631",
+    "source_normal_sha256": "21f8cb2fe6ca9283b39a197f11b3bd3c00e619d58ea8733ebd7c406071f85909",
+    "triangles": 7644
+  },
+  "worshipper_peaksmen_twin_knots": {
+    "blend_sha256": "36078a54dcceccf18a7edd4736998e15c047a2eb2e8719b0800594bd34a963b2",
+    "glb_sha256": "5e98a6ef3c2aa49e87d838b78b236983121d3109cf108ba42592de605e1c4cf8",
+    "lineage": "Fellmen",
+    "region": "Zephaniah Heights",
+    "role": "Twin-knots female",
+    "scene_sha256": "278d8c06c501903e440efcb8e5221b6c16235b8b0f614c4a41495494c352d2a2",
+    "source_normal_sha256": "2d699a91f214acbba4e801bbf8fe4be2f7621c85882907c63e8ec523d3a39f84",
+    "triangles": 7802
+  },
+  "worshipper_stalker_braided": {
+    "blend_sha256": "a34762c4390c2daca77de86dbf153d8e2d30ea4cc5c3501e58f2767fc9bff39b",
+    "glb_sha256": "28bcd7f0d58c8318a3ce54dfc90a9f8c54b3a26b8a9ae99ee52ca498979913ef",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Braided female",
+    "scene_sha256": "73bf2379df597ee8c2841f65f38143cbd0f0847ea99b405afb34cbc40359216b",
+    "source_normal_sha256": "aaf9aa69194dda84d05b7374d1a1d3ebac4e89c39a3446ac386e557c5b8ad403",
+    "triangles": 7018
+  },
+  "worshipper_stalker_broad": {
+    "blend_sha256": "b03ff46e9d859f206eac2dda65e411a5724103880e9996e40a52cc7a33c30ea6",
+    "glb_sha256": "d95f36e8ffe2b0b859be4758958a939ba36d5572dc9a6d4d2fd11676fc02243d",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Broad male",
+    "scene_sha256": "b6d8cc530a744869cb300e316b9f337b84247ea521f24c5309c134c4ba1eb405",
+    "source_normal_sha256": "6d4c56a44fabb127263f996160a4885999183e143ce4c10d5cf3493ed270194c",
+    "triangles": 6902
+  },
+  "worshipper_stalker_cropped": {
+    "blend_sha256": "02b9bbbe547cb1e4f4c68e88a08f348e96b8e843b410bb7ddba4099fbab8849f",
+    "glb_sha256": "c62c03f93f231bac0c6d015438171e479753840ae20ec35c1d07692a050549a3",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Cropped male",
+    "scene_sha256": "fc1008f501ae7121815290114b5a3f37c1631bed578346743b0ae338676d2ed2",
+    "source_normal_sha256": "4b198f245c29bc11fc6423fd09010138667c1de08647b8d0066dceb8685d126a",
+    "triangles": 6814
+  },
+  "worshipper_stalker_twin_knots": {
+    "blend_sha256": "d9babe5a254296eefea22fed1ffcb0ce9b4f10e1af8f8313a8090ce926325f56",
+    "glb_sha256": "00b12f6243c6783d8bd4ebefdab4fc5e2f6702cfadd0212402e3bbf0c6d7fbc7",
+    "lineage": "Elfolk",
+    "region": "Kiriath-Kearim",
+    "role": "Twin-knots female",
+    "scene_sha256": "788eadde333c7aad21131cff156dd19a3e2270d0ee90b8535a2a205e5be4880a",
+    "source_normal_sha256": "28a482a52d519dee16ccd79c87632e774a7b6d201aa734552ad023d971a3a5e0",
+    "triangles": 7366
+  },
+  "worshipper_swift_kin_braided": {
+    "blend_sha256": "59d1ff781702266071fd46f712910c7e7da65c2c157d2082b1d4884e8d3b70d6",
+    "glb_sha256": "369a4ded986788f860f91a1d14621af639a26424ad5ffece654a022cde30cefa",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Braided female",
+    "scene_sha256": "4809f4cda2469fee31921f347c62e680842453ed9e46a2c838dac37a709a5186",
+    "source_normal_sha256": "62ba46ac769889ffe15e997d78aca3f5bdaabba7a56509b286d564bb17144c24",
+    "triangles": 7288
+  },
+  "worshipper_swift_kin_broad": {
+    "blend_sha256": "49a7fb62af2bc16deb475b9012fe6faa37febfb17b89a0ef68954eb7d4bfe446",
+    "glb_sha256": "7194410613a1edb2c574632337ad50117d5f2ba529e9127d0d70b9918a98b067",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Broad male",
+    "scene_sha256": "062efe7f05a2cdb5e0e011aa53cda6f40c5bd39c8420fe7db2c2ad036cb6a0a4",
+    "source_normal_sha256": "cf1ef5e093d9b4ce90a5333a63023a3bbe46619ae34f388ffbb7b88132d29fd1",
+    "triangles": 6952
+  },
+  "worshipper_swift_kin_cropped": {
+    "blend_sha256": "6c4a9e492274424f34576b47cec4fa7f4494753cd5c33ddf9e4cb9ff85cfaac2",
+    "glb_sha256": "85810b282765bf0ddf33bb3ac60a6d49fd23693e960156bcc68a517ee85ddd24",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Cropped male",
+    "scene_sha256": "956009de9bf6792ceee8ef23e8bad74ba43151a62d188881cf74771f1d61ea6a",
+    "source_normal_sha256": "43499c29c4fc628a8f7c36c5af335c0f58d6dd4f39447e09ad79b5f514e162bf",
+    "triangles": 7118
+  },
+  "worshipper_swift_kin_twin_knots": {
+    "blend_sha256": "173e95682675571f7f04cd3c94cba411b00442e3d34f91153cf39a962f409915",
+    "glb_sha256": "99ea93e8115d68041561246d02217fa1257067cece31b3e5544e780ee7d8cf2b",
+    "lineage": "Faefolk",
+    "region": "Galeolee",
+    "role": "Twin-knots female",
+    "scene_sha256": "a16278310f3729507caa90db897780caa0ef4ff093676196bca2a30489d6b683",
+    "source_normal_sha256": "7d743e2a2a1587872ce8a48d92390738563194a954051d09fc7f7f77ff50583c",
+    "triangles": 7338
+  }
+}

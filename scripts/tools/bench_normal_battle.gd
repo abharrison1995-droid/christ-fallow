@@ -16,14 +16,15 @@ func _run() -> void:
 	root.add_child(session)
 	await process_frame
 	seed(421)
-	var army := {"counts": {"SPEARMAN_T0": 30}, "units": 30, "chieftain_tier": 0, "cap": 1500, "spent": 900}
+	var size := 15 if "--small" in uargs else 30
+	var army := {"counts": {"SPEARMAN_T0": size}, "units": size, "chieftain_tier": 0, "cap": 1500, "spent": 30 * size}
 	if not state._use_campaign_world() or not await session.launch({"cap": 1500, "seed": 421,
 			"spectate": true, "player": army, "cpu": army.duplicate(true)}):
 		push_error("FAIL battle launch")
 		quit(1)
 		return
 
-	var pilot := "--normal-chief" in uargs or "--normal-roster" in uargs
+	var pilot := "--normal-chief" in uargs or "--normal-roster" in uargs or "--mixed-roster" in uargs
 	var both_sides := "--both-sides" in uargs
 	if both_sides:
 		# Re-dress CPU non-leaders across mixed normal lineages without regional outfit override
@@ -59,12 +60,14 @@ func _run() -> void:
 	var body: MeshInstance3D = rig.find_child("TribesmanMesh", true, false)
 	var normal_count := 0
 	var breakdown := {}
+	var sets := {}
 	for fid in [0, 1]:
 		for u in state.get_faction_units(fid):
 			var r = u._skinned_trial
 			var is_norm: bool = r != null and r.normal_pilot
 			if is_norm:
 				normal_count += 1
+				sets[r.roster_set] = int(sets.get(r.roster_set, 0)) + 1
 			var src_scene := ""
 			if r != null and r.get_child_count() > 0:
 				src_scene = r.get_child(0).scene_file_path.get_file()
@@ -77,12 +80,17 @@ func _run() -> void:
 	for k in breakdown:
 		print("  UNIT_GROUP ", k, " x", breakdown[k])
 
-	if rig.normal_pilot != pilot or state.get_faction_units(0).size() != 31 or state.get_faction_units(1).size() != 31:
+	if rig.normal_pilot != pilot or state.get_faction_units(0).size() != size + 1 or state.get_faction_units(1).size() != size + 1:
 		push_error("FAIL battle roster")
 		quit(1)
 		return
-	if both_sides and "--normal-roster" in uargs and normal_count != 62:
-		push_error("FAIL expected 62 normal units got %d" % normal_count)
+	print("ROSTER SETS ", sets)
+	if "--mixed-roster" in uargs and not (sets.has("possessed") and sets.has("worshipper") and sets.has("normal")):
+		push_error("FAIL incomplete mixed roster")
+		quit(1)
+		return
+	if both_sides and pilot and not "--normal-chief" in uargs and normal_count != 2 * (size + 1):
+		push_error("FAIL unexpected pilot unit count %d" % normal_count)
 		quit(1)
 		return
 
@@ -112,7 +120,7 @@ func _run() -> void:
 				else:
 					near_cnt += 1
 	samples.sort()
-	print("BATTLE median_ms=", samples[90], " p95_ms=", samples[170],
+	print("BATTLE median_fps=", 1000.0 / samples[90], " median_ms=", samples[90], " p95_ms=", samples[170],
 		" cam_dist=[%.1f..%.1f]" % [d_min, d_max], " normal_near=", near_cnt, " normal_far=", far_cnt,
 		" prims=", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 	session.return_to_title()
