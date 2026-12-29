@@ -174,6 +174,9 @@ static func tick(cavern, unit: Node, delta: float) -> void:
 			unload(unit)
 			cavern._boss_gone()
 		return
+	if data.phase == "VOW":
+		_tick_vow(cavern, unit, data, leader, delta)
+		return
 	_tick_timers(unit, data, delta)
 	apply_knockback(unit, delta)
 	if not is_instance_valid(leader):
@@ -221,6 +224,54 @@ static func tick(cavern, unit: Node, delta: float) -> void:
 
 ## HumanUnit's animation step would slide knockback a second time and clamp him to the valley's bounds,
 ## far outside the cave. The den's own knockback has already run, so the step sees none.
+# The shrine approach lies outside the regular den attack leash. Mark a fixed
+# patch of floor here once, then return to the normal masked attack rotation.
+const VOW_SECONDS := 2.2
+
+
+static func start_vow(cavern, unit, at: Vector3) -> void:
+	engage(cavern, unit)
+	var data := state_of(unit)
+	var center := BossMechanics._ground(unit, at)
+	data.center = center
+	data.phase = "VOW"
+	data.timer = VOW_SECONDS
+	_face(unit, center)
+	data.bash_warning = CombatVFX.spawn_boss_warning(unit, center, center, BossMechanics.MOVES.shockwave.width, "ring",
+		func(point: Vector3) -> Vector3:
+			return BossMechanics._ground(unit, point) if _exposed(cavern, unit, center, point) else Vector3.INF)
+	cavern._refresh_hud()
+
+
+static func _exposed(cavern, unit, center: Vector3, at: Vector3) -> bool:
+	return cavern.is_valid_saved_actor_position(at) and BossMechanics.line_clear(unit,
+		center + Vector3.UP * 0.55, at + Vector3.UP * 0.55)
+
+
+static func _tick_vow(cavern, unit, data: Dictionary, leader, delta: float) -> void:
+	if not is_instance_valid(data.bash_warning):
+		_recover(data, 1.15)
+		return
+	if not is_instance_valid(leader) or not GameState.player_controller._can_use_melee():
+		return
+	data.timer -= delta
+	CombatVFX.update_boss_warning(data.bash_warning, clampf(1.0 - data.timer / VOW_SECONDS, 0.0, 1.0))
+	_animate(unit, delta)
+	if data.timer > 0:
+		return
+	var center: Vector3 = data.center
+	var spec: Dictionary = BossMechanics.MOVES.shockwave
+	_recover(data, 1.15)
+	cavern._refresh_hud()
+	CombatVFX.spawn_heavy_impact(center, -1.0)
+	var guide = cavern.story.companion
+	if is_instance_valid(guide) and _flat(guide.global_position, center) <= spec.width and _exposed(cavern, unit, center, guide.global_position):
+		cavern.story.down_guide()
+	var at: Vector3 = leader.global_position
+	if _flat(at, center) <= spec.width and _exposed(cavern, unit, center, at):
+		BossMechanics.apply_hit(unit, leader, BossMechanics._damage(unit, spec), BossMechanics.IMPACT_WEAPON, (at - unit.global_position).normalized())
+
+
 static func _animate(unit: Node, delta: float) -> void:
 	var push: Vector3 = unit.get("_knockback_vel")
 	unit.set("_knockback_vel", Vector3.ZERO)

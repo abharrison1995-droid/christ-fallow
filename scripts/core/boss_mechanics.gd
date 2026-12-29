@@ -109,6 +109,8 @@ static func display_name(actor: Node) -> String:
 
 
 static func active_tell(actor: Node) -> String:
+	if actor.has_meta("opening_boss") and actor.get_meta("opening_boss").get("phase") == "VOW":
+		return MOVES.shockwave.label
 	var data: Dictionary = actor.get_meta(META, {})
 	return str(MOVES[data["move"]]["label"]) if data.get("mode") == "windup" else ""
 

@@ -599,6 +599,12 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"mouth_yaw": yaw if is_finite(yaw) else 0.0,
 	}
 	if result.story_beat == "joined":
+		if result.active and result.shrine_awake and not result.boss_defeated and not result.ascended and result.rise_remaining == 0:
+			var center: Variant = _position(cavern.get("vow_at", []))
+			if cavern.get("den_intro") is bool and cavern.den_intro:
+				result["den_intro"] = true
+			elif center is Vector3 and center.is_finite():
+				result["vow_at"] = center
 		result["story_lessons"] = _opening_ids(cavern.get("story_lessons", []))
 		var post: Variant = _position(cavern.get("guide_post", []))
 		if result.active and post is Vector3 and post.is_finite():

@@ -1,5 +1,6 @@
 extends Node3D
 ## Only the film runs through pause. The personal follower is outside workforce and squad registries.
+const DenScene = preload("res://scripts/systems/ash_horn_scene.gd")
 const Rig = preload("res://scripts/entities/crag_born_trial.gd")
 const COMPANION_ID := "kou_ugh"
 const PROLOGUE_END := 5.4
@@ -33,6 +34,7 @@ var demon: Node3D
 var glow: OmniLight3D
 var magma: MeshInstance3D
 var calm := false
+var den_scene: RefCounted
 
 
 func begin(host: Node, actor: Node3D, start: String) -> void:
@@ -44,11 +46,23 @@ func begin(host: Node, actor: Node3D, start: String) -> void:
 	if beat == "joined":
 		_spawn_guide()
 		return
+	if not _lock_camera():
+		_join()
+		return
+	if beat == "prologue":
+		_exterior()
+		_run_in(0.0)
+	else:
+		_spawn_guide()
+		_wake(0.0)
+
+
+func _lock_camera() -> bool:
 	original = get_viewport().get_camera_3d()
 	old_pause = GameState.is_paused
 	if original == null or not GameState.set_manual_pause(true):
-		_join()
-		return
+		return false
+	hidden.clear()
 	filming = true
 	process_mode = PROCESS_MODE_ALWAYS
 	old_tree_pause = get_tree().paused
@@ -71,12 +85,17 @@ func begin(host: Node, actor: Node3D, start: String) -> void:
 	add_child(camera)
 	camera.make_current()
 	_overlay()
-	if beat == "prologue":
-		_exterior()
-		_run_in(0.0)
-	else:
+	return true
+
+
+func play_den_scene(rising: bool) -> bool:
+	if filming or beat != "joined" or not is_instance_valid(cavern._boss) or not _lock_camera():
+		return false
+	if not is_instance_valid(companion):
 		_spawn_guide()
-		_wake(0.0)
+	den_scene = DenScene.new()
+	den_scene.begin(self, rising)
+	return true
 
 
 func _overlay() -> void:
@@ -111,6 +130,10 @@ func _overlay() -> void:
 func _input(event: InputEvent) -> void:
 	if not filming:
 		return
+	if den_scene != null and event is InputEventKey and event.pressed and not event.echo and event.keycode == Preferences.get_keybind("pause"):
+		get_viewport().set_input_as_handled()
+		den_scene.toggle_pause()
+		return
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == Preferences.get_keybind("pause")):
 		get_viewport().set_input_as_handled()
 		_advance()
@@ -141,13 +164,17 @@ func _exterior() -> void:
 	glow.omni_range = 4.0
 	glow.position.y = 1.1
 	stage.add_child(glow)
-	magma = MeshInstance3D.new()
-	magma.position.y = 0.09
+	magma = lava_pool(stage)
+
+
+static func lava_pool(parent: Node3D) -> MeshInstance3D:
+	var pool_mesh := MeshInstance3D.new()
+	pool_mesh.position.y = 0.09
 	var pool := CylinderMesh.new()
 	pool.height = 0.06
 	pool.top_radius = 1.15
 	pool.bottom_radius = 1.2
-	magma.mesh = pool
+	pool_mesh.mesh = pool
 	var mat := ShaderMaterial.new()
 	mat.shader = Shader.new()
 	mat.shader.code = """
@@ -163,8 +190,9 @@ void fragment() {
 	if (edge > 1.0) { discard; }
 	ALBEDO = mix(vec3(0.42, 0.012, 0.0), vec3(3.5, 0.65, 0.025), heat);
 }"""
-	magma.material_override = mat
-	stage.add_child(magma)
+	pool_mesh.material_override = mat
+	parent.add_child(pool_mesh)
+	return pool_mesh
 
 
 func _spawn_guide() -> void:
@@ -192,6 +220,10 @@ func _process(delta: float) -> void:
 		if beat == "joined" and not GameState.is_paused:
 			_follow(delta)
 			_route()
+		return
+	if den_scene != null:
+		if not GameState.is_pipeline_warmup_pending() and den_scene.advance(self, delta):
+			_advance()
 		return
 	# A cold Continue mounts an empty terrain renderer. Keep its bounded stream ticking
 	# behind the loading screen without advancing the world or its actors.
@@ -255,6 +287,11 @@ func _wake(delta: float) -> void:
 func _advance() -> void:
 	if not filming:
 		return
+	if den_scene != null:
+		var rising: bool = den_scene.rising
+		restore()
+		cavern.finish_den_scene(rising)
+		return
 	if beat == "prologue":
 		chief._skinned_trial.transform = original_pose
 		for item in [stage, tainted]:
@@ -286,6 +323,9 @@ func restore() -> void:
 	if not filming:
 		return
 	filming = false
+	if den_scene != null:
+		den_scene.release(self)
+		den_scene = null
 	if is_instance_valid(chief) and is_instance_valid(chief._skinned_trial):
 		chief._skinned_trial.transform = original_pose
 		if first_person:

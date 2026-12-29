@@ -144,6 +144,8 @@ var _exit_yew: MeshInstance3D
 var _rubble: Node3D
 var _prompt: Label3D
 var _gate: Node3D
+var _stones: Node3D
+var _slide := 0.0
 var _cache_standin: Node3D
 ## Ash Horn while he lives in the den; null after the final collapse or the interior is retired.
 var _boss: CharacterBody3D
@@ -189,6 +191,17 @@ func _process(delta: float) -> void:
 	if state.is_empty() or GameState.is_paused:
 		return
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
+	if active and boss_defeated and is_instance_valid(_stones):
+		var step := minf(delta, 1.0 - _slide)
+		_slide += step
+		for stone in _stones.get_children():
+			var sign_x := -1.0 if stone.get_index() < 3 else 1.0
+			stone.position += Vector3(sign_x * 4.0, -6.0 * _slide, -sign_x) * step
+			stone.rotation.z -= sign_x * step
+		if _slide >= 1.0:
+			_interior.remove_child(_stones)
+			_stones.queue_free()
+			_stones = null
 	if active and not _flames.is_empty():
 		Dressing.flicker(_flames, float(Time.get_ticks_msec()) * 0.001)
 	if active and is_instance_valid(leader):
@@ -344,6 +357,8 @@ func _room_hint(interact: String) -> String:
 	if room == 3 and not gallery_cleared():
 		return "Two hyenas at once! Keep both in front of you, steer your shield with LMB or [%s] to block their snaps and strike as they recover. The captive waits beyond the chasm." % guard
 	if room == BOSS_ROOM and not boss_defeated:
+		if Boss.phase(_boss) == "VOW":
+			return "Shockwave! Move out of the marked ground or roll [%s] as it lands." % Preferences.keybind_text("roll")
 		if Boss.phase(_boss) == "RISING":
 			return "The mask is splitting. Back away and watch the wings."
 		if ascended:
@@ -709,6 +724,8 @@ func interact(leader: Node3D, controller: Node) -> bool:
 				_sync_trail()
 				_spawn_boss()
 				_play_sfx("cave_rockfall_c", _local(SHRINE), 0.0, -7.0)
+				if is_instance_valid(story) and story.play_den_scene(false):
+					return true
 			Boss.engage(self, _boss)
 			return true
 		"loot":
@@ -730,6 +747,25 @@ func seal_story_entry() -> void:
 	if not active or _interior.has_node("StoryRockfall"):
 		return
 	_interior.get_node("Daylight").hide()
+	if not boss_defeated:
+		_stones = Node3D.new()
+		_interior.add_child(_stones)
+		_stones.position = _gate_center()
+		_slide = 0.0
+		for i in 6:
+			var stone := MeshInstance3D.new()
+			var mesh := SphereMesh.new()
+			mesh.radial_segments = 7
+			mesh.rings = 4
+			stone.mesh = mesh
+			var material := StandardMaterial3D.new()
+			material.albedo_color = Color("56483d").darkened(i * 0.05)
+			stone.material_override = material
+			_stones.add_child(stone)
+			var span := Layout.GATE_B - Layout.GATE_A
+			stone.position = Vector3(span.x, 0, span.y) * ((i - 2.5) / 6.0) + Vector3.UP * 0.85
+			stone.scale = Vector3(2.2, 1.75 + 0.4 * sin(i), 1.9)
+			stone.rotation.z = 0.28 * cos(i)
 	var rocks := Node3D.new()
 	rocks.name = "StoryRockfall"
 	_interior.add_child(rocks)
@@ -909,6 +945,10 @@ func serialize() -> Dictionary:
 		"mouth_yaw": snappedf(mouth_yaw, 0.0001),
 	}
 	if is_instance_valid(story) and story.beat == "joined":
+		if story.den_scene != null and not story.den_scene.rising:
+			block["den_intro"] = true
+		elif Boss.phase(_boss) == "VOW":
+			block["vow_at"] = CampaignSave.pack_position(Boss.state_of(_boss).center)
 		block["story_lessons"] = story.lessons.duplicate()
 		if active and story.holding and is_instance_valid(story.companion):
 			block["guide_post"] = CampaignSave.pack_position(story.companion.global_position)
@@ -995,6 +1035,13 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 		start_story(beat)
 		if is_instance_valid(story):
 			story.restore_party(saved)
+			if is_instance_valid(_boss) and not boss_defeated:
+				if Boss.phase(_boss) == "RISING":
+					story.play_den_scene(true)
+				elif saved.get("den_intro") == true:
+					story.play_den_scene(false)
+				elif saved.has("vow_at") and is_valid_saved_actor_position(saved.vow_at):
+					Boss.start_vow(self, _boss, saved.vow_at)
 
 
 func reset() -> void:
@@ -1247,6 +1294,8 @@ func on_boss_downed(unit: Node) -> void:
 		return
 	if not ascended:
 		Boss.start_rise(self, unit)
+		if is_instance_valid(story):
+			story.play_den_scene(true)
 		return
 	Boss.down(self, unit)
 	boss_defeated = true
@@ -1272,8 +1321,20 @@ func _spawn_boss() -> void:
 	_boss = Boss.spawn(_interior, ascended)
 
 
-## Unloads Ash Horn and, while he is undefeated, puts him back at home at full health, not engaged.
+func finish_den_scene(rising: bool) -> void:
+	if not active or boss_defeated or not is_instance_valid(_boss):
+		return
+	if rising and Boss.phase(_boss) == "RISING":
+		Boss._rise(self, _boss, Boss.state_of(_boss), float(Boss.state_of(_boss).timer))
+	elif not rising and not ascended:
+		Boss.start_vow(self, _boss, story.chief.global_position)
+	GameState._sync_campaign_music()
+
+
+## Put an undefeated Ash Horn back at home at full health, not engaged.
 func _reset_boss() -> void:
+	if is_instance_valid(story) and story.den_scene != null:
+		story.restore()
 	if is_instance_valid(_boss):
 		# A retry during the transformation must honour the completed first fight.
 		if Boss.phase(_boss) == "RISING":
@@ -1780,11 +1841,14 @@ func _spawn_foes() -> void:
 
 
 func _retire_interior() -> void:
+	if is_instance_valid(story) and story.den_scene != null:
+		story.restore()
 	if is_instance_valid(_interior):
 		remove_child(_interior)
 		_interior.queue_free()
 	_interior = null
 	_gate = null
+	_stones = null
 	_cache_standin = null
 	_hunter_gear = null
 	_target = null
