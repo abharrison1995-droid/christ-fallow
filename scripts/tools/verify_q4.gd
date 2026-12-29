@@ -9,6 +9,9 @@ var frame_index := 0
 
 
 func _run() -> void:
+	if not check(preload("res://scripts/tools/gallery_fixture.gd").select(), "Select arena fitting"):
+		quit(1)
+		return
 	prefs = root.get_node("Preferences")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out-dir="):
