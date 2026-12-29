@@ -107,6 +107,7 @@ static func _try_place_blueprint(controller: Node, screen_pos: Vector2 = Vector2
 	if instant:
 		GameState.factions[0]["is_founded"] = true
 		GameState.factions[0]["camp_position"] = pos
+		GameState.shrines.camp.begin(GameState, b)
 		GameState.award_construction_xp(0, controller.blueprint_type)
 		GameState.push_log("Campfire lit! Your tribe has a home. Gather loose supplies to build your settlement.", "success")
 		controller._play_sfx_3d("building_complete", pos, 0.04, 0.0)
@@ -149,6 +150,9 @@ static func blueprint_placement_message(controller: Node) -> String:
 			Layout.FishWeirSite.FORD:
 				return "Move the weir farther from the ford to keep the crossing clear."
 	var radius := float(info["radius"])
+	var camp = GameState.shrines.camp
+	if camp.pending() and point.distance_to(camp.point) < radius + 12.0:
+		return "Leave the tainted camp clear for the raid."
 	var founding: bool = controller.blueprint_type == "CAMPFIRE" and GameState.factions[0]["is_founded"] != true
 	var landmark_radius := radius + (FOUNDING_LANDMARK_MARGIN if founding else 0.0)
 	var camp_margin := FOUNDING_CAMP_MARGIN if founding else 0.0

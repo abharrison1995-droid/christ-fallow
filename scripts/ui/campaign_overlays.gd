@@ -232,6 +232,10 @@ func _confirm_title() -> void:
 
 func confirm_shrine(id: String, leader: Node3D) -> void:
 	var offer: Dictionary = GameState.shrines.offer(GameState, id)
+	if id == GameState.shrines.camp.ID:
+		var brief := "Danger %d   /   Reward +%d Food\n\nA willing human worshipper throws javelins. Spare the possessed villager. Kill the masked demon to free them. Stay within 60 m.\n\nBring your party, a shield and supplies. Recruit fighters at home if you need help." % [offer.danger, offer.reward]
+		_show_confirmation(offer.title, brief, "Raid camp", func(): GameState.shrines.start(GameState, id, leader), 410.0, "Prepare first")
+		return
 	var message := "Danger tier %d  ·  Shrine tier %d\nReward   %d Tribal XP + %s\n\n%s Stay within 60 m." % [
 		offer["danger"], offer["site_rank"], offer["xp"], offer["reward_label"], offer["objective"]]
 	if offer.event == "possession":

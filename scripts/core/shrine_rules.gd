@@ -1,6 +1,7 @@
 extends RefCounted
 ## Campaign shrine selection and lifecycle. Encounter actors and progress are transient.
 
+const FirstCamp = preload("res://scripts/core/first_liberation.gd")
 const Infestation = preload("res://scripts/core/infestation.gd")
 const Mask = preload("res://scripts/systems/ash_horn_body.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
@@ -23,6 +24,7 @@ const OBJECTIVES := {
 	"hold_the_ritual": "Defend the site until the ritual ends.",
 }
 
+var camp := FirstCamp.new()
 var infestation := Infestation.new()
 var sites: Dictionary = {}
 var active: Dictionary = {}
@@ -37,6 +39,10 @@ static func day_clock(state: Node) -> float:
 
 
 func reset() -> void:
+	if is_instance_valid(camp.model):
+		camp.model.get_parent().remove_child(camp.model)
+		camp.model.queue_free()
+	camp = FirstCamp.new()
 	infestation = Infestation.new()
 	sites.clear()
 	active.clear()
@@ -83,6 +89,8 @@ func map_icon(id: String, state: Node) -> String:
 func nearby_armed(state: Node, leader: Node3D) -> String:
 	if not _eligible_leader(state, leader):
 		return ""
+	if camp.pending() and leader.global_position.distance_to(camp.point) <= INTERACT_RANGE:
+		return FirstCamp.ID
 	var nearest := INTERACT_RANGE ** 2
 	var result := ""
 	for id: String in sites:
@@ -103,6 +111,9 @@ func _eligible_leader(state: Node, leader: Node3D) -> bool:
 
 
 func offer(state: Node, id: String) -> Dictionary:
+	if id == FirstCamp.ID:
+		return {"title": "Tainted camp", "event": Infestation.EVENT, "pos": camp.point,
+			"danger": 1 + camp.pressure(state), "reward": Infestation.COST}
 	var layout = state.valley_layout
 	var site: Dictionary = layout.source.item_by_id(layout.source.shrine_candidates, id)
 	var record: Dictionary = sites[id]
@@ -141,9 +152,12 @@ func offer(state: Node, id: String) -> Dictionary:
 
 
 func start(state: Node, id: String, leader: Node3D) -> bool:
-	if not sites.has(id) or not _eligible_leader(state, leader) or status(id, state) != "armed":
+	if not _eligible_leader(state, leader):
 		return false
-	if leader.global_position.distance_to(state.world_node.shrine_interact_position(id)) > INTERACT_RANGE:
+	if id == FirstCamp.ID:
+		if not camp.pending() or leader.global_position.distance_to(camp.point) > INTERACT_RANGE:
+			return false
+	elif not sites.has(id) or status(id, state) != "armed" or leader.global_position.distance_to(state.world_node.shrine_interact_position(id)) > INTERACT_RANGE:
 		return false
 	var terms := offer(state, id)
 	var event: String = terms["event"]
@@ -152,13 +166,16 @@ func start(state: Node, id: String, leader: Node3D) -> bool:
 	if event == Infestation.EVENT:
 		if not _summon(state):
 			_finish(state, false)
-			state.push_log("The shrine needs clear ground. Try another side.", "warning")
+			state.push_log("The encounter needs clear ground. Try another side.", "warning")
 			return false
 	elif not _spawn_wave(state):
 		active.clear()
 		return false
-	state.world_node.flash_shrine(id)
-	state.world_node.shrine_fanfare(id, "activate", terms["region"])
+	if id == FirstCamp.ID:
+		camp.marker.text = "Defeat the masked demon"
+	else:
+		state.world_node.flash_shrine(id)
+		state.world_node.shrine_fanfare(id, "activate", terms["region"])
 	state.notify_combat_audio(18.0)
 	return true
 
@@ -181,7 +198,7 @@ func _summon(state) -> bool:
 	var demon := _make_raider(state, spots[0], false, 0, danger, 1.35 + danger * 0.12)
 	var guard := _make_raider(state, spots[1], false, 2, danger, 0.75)
 	demon.unit_name = "Horned Demon"
-	guard.unit_name = "Shrine Worshipper"
+	guard.unit_name = "Human worshipper" if active.id == FirstCamp.ID else "Shrine Worshipper"
 	active.enemies = [demon, guard]
 	for unit in active.enemies:
 		unit.set_meta("shrine_opponent", true)
@@ -193,7 +210,8 @@ func _summon(state) -> bool:
 	var victim := CharacterBody3D.new()
 	victim.set_script(load("res://scripts/entities/human_unit.gd"))
 	# The shrine root is rebuilt on every load, including a warm F10.
-	state.world_node._world_sites.shrine_models[active.id].add_child(victim)
+	var parent: Node3D = camp.model if active.id == FirstCamp.ID else state.world_node._world_sites.shrine_models[active.id]
+	parent.add_child(victim)
 	victim.setup({"pos": spots[2], "faction_id": -1, "original_faction_id": -1, "unit_name": "Possessed villager",
 		"lineage": Data.Lineage.CRAG_BORN, "gender": Data.Gender.FEMALE, "role": Data.Role.FORAGER})
 	victim.global_position = spots[2]
@@ -273,6 +291,7 @@ func _make_raider(state: Node, pos: Vector3, cave: bool, index: int, danger: int
 
 
 func tick(state: Node, delta: float) -> void:
+	camp.tick(state, delta)
 	if active.is_empty():
 		return
 	var leader: Node3D = active["leader"] if is_instance_valid(active["leader"]) else null
@@ -334,6 +353,8 @@ func leader_fell(state: Node, leader_id: int) -> void:
 
 
 func _finish(state: Node, won: bool) -> void:
+	if active.is_empty():
+		return
 	var id: String = active["id"]
 	var terms: Dictionary = active["terms"]
 	var enemies: Array = active["enemies"]
@@ -351,6 +372,12 @@ func _finish(state: Node, won: bool) -> void:
 		if is_instance_valid(enemy) and enemy.get_parent() != null:
 			enemy.get_parent().remove_child(enemy)
 			enemy.queue_free()
+	if id == FirstCamp.ID:
+		if won:
+			camp.finish(state)
+		else:
+			camp.marker.text = "Tainted camp"
+		return
 	if not won:
 		return
 	if terms.event == Infestation.EVENT:

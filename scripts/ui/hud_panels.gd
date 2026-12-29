@@ -1685,6 +1685,15 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 				break
 		hud._objective_label.text = "Objective: %s." % next_step if not next_step.is_empty() else "Objective: The Waking Hollow."
 		return
+	var camp = GameState.shrines.camp
+	if camp.pending():
+		if GameState.shrines.active.get("id") == camp.ID:
+			hud._objective_label.text = "Defeat the masked demon. Protect the possessed villager."
+		elif camp.stage == "scouted":
+			hud._objective_label.text = "Prepare your party. Assess the tainted camp at its fire [%s]." % Preferences.keybind_text("interact")
+		else:
+			hud._objective_label.text = "Find the tainted camp. Open the map [%s] and select Track camp." % Preferences.keybind_text("world_map")
+		return
 	var build_key: String = Preferences.keybind_text("build_drawer")
 	var tribe_key: String = Preferences.keybind_text("command_drawer")
 	var wild_left: int = GameState.get_faction_units(-1, true).size()

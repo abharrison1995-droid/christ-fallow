@@ -215,6 +215,14 @@ func _spawn_guide() -> void:
 
 
 func _process(delta: float) -> void:
+	# Succession can change the leader while the previous body is still in the world.
+	if beat == "joined" and not filming and cavern.left_cave and (not is_instance_valid(chief) or chief.is_dead):
+		var successor: Node3D = GameState.get_faction_leader(0)
+		if not is_instance_valid(successor) or successor.is_dead:
+			return
+		chief = successor
+		trail.clear()
+		holding = false
 	if not is_instance_valid(chief):
 		restore()
 		return

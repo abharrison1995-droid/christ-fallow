@@ -437,6 +437,11 @@ func _collect_overworld_sites(camera: Camera3D, vp_size: Vector2, cam_pos: Vecto
 	if sites != null and GameState.shrines != null:
 		var models: Dictionary = sites.get("shrine_models") if sites.get("shrine_models") is Dictionary else {}
 		var active_shrine: Dictionary = GameState.shrines.active
+		if active_shrine.get("id") == GameState.shrines.camp.ID:
+			var captive: Node3D = active_shrine.get("victim")
+			if is_instance_valid(captive):
+				_try_add_nameplate("camp_victim", "landmark", captive.global_position + Vector3.UP * 1.8,
+					"Possessed villager", "Protect", Look.BONE, RANGE_LANDMARK, FADE_LANDMARK, camera, vp_size, cam_pos)
 		for sid: String in models:
 			var root_n: Node3D = models[sid] as Node3D
 			if not is_instance_valid(root_n):

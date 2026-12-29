@@ -1,0 +1,167 @@
+extends RefCounted
+## One story encounter, separate from the region shrine IDs and their clear counters.
+const Placement = preload("res://scripts/core/world_placement.gd")
+const Props = preload("res://scripts/systems/settlement_props.gd")
+const ID := "first_liberation"
+# Provisional playtest distances in metres. Never move a reported camp.
+const NEAR := 70.0
+const FAR := 125.0
+const BUFFER := 32.0
+const SCOUT := 24.0
+var stage := ""
+var origin := Vector3.ZERO
+var point := Vector3.ZERO
+var model: Node3D
+var marker: Label3D
+var _retry := 0.0
+var _attempt := 0
+
+
+func begin(state, fire: Node3D) -> void:
+	var room: Node = state.opening_cavern()
+	if stage != "" or not is_instance_valid(room) or not room.left_cave or room.state != "pending" \
+			or not room.boss_defeated or not is_instance_valid(room.story) or room.story.beat != "joined":
+		return
+	if not fire.is_constructed or fire.building_type != "CAMPFIRE" or fire.faction_id != 0 or state.factions[0].is_founded != true:
+		return
+	origin = fire.global_position
+	stage = "searching"
+
+
+func pack() -> Dictionary:
+	var data := {"stage": stage, "origin": [origin.x, origin.y, origin.z]}
+	if stage != "searching":
+		data["point"] = [point.x, point.y, point.z]
+	return data
+
+
+func restore(state, data: Dictionary) -> void:
+	if data.is_empty() or state.factions[0].get("is_founded") != true:
+		return
+	var bounds: Rect2 = state.valley_layout.source.bounds()
+	origin = data.origin
+	if not bounds.has_point(Vector2(origin.x, origin.z)):
+		return
+	stage = data.stage
+	if stage == "searching":
+		return
+	point = data.point
+	if not bounds.has_point(Vector2(point.x, point.z)):
+		stage = ""
+		return
+	_mount(state)
+
+
+func pending() -> bool:
+	return stage in ["reported", "scouted"]
+
+
+func _xz(at: Vector3) -> Vector2:
+	return Vector2(at.x, at.z)
+
+
+func suitable(state, at: Vector3) -> bool:
+	var nav = state.valley_nav
+	var layout = state.valley_layout
+	var flat := _xz(at)
+	var distance := flat.distance_to(_xz(origin))
+	if not at.is_finite() or distance < NEAR or distance > FAR or not layout.source.bounds().has_point(flat):
+		return false
+	# The fire is a solid footprint. Step out of it locally before checking a long leg.
+	var approach: Vector3 = nav.ground(origin.move_toward(at, 9.0))
+	if not Placement.is_dry(nav, at) or not nav.can_start_leg(origin, approach) or not nav.can_traverse(approach, at):
+		return false
+	for collection in [layout.source.landmarks, layout.source.shrine_candidates]:
+		for landmark in collection:
+			if flat.distance_to(landmark.at) < BUFFER:
+				return false
+	for band in state.wild_bands.values():
+		if flat.distance_to(_xz(band.home)) < BUFFER:
+			return false
+	for faction in state.factions.values():
+		var home: Variant = faction.get("camp_position")
+		if home is Vector3 and flat.distance_to(_xz(home)) < BUFFER:
+			return false
+	if not state.spatial_index.query_buildings_in_radius(at, BUFFER).is_empty():
+		return false
+	if not state.world_node.footprint_obstruction(at, 5.0).is_empty():
+		return false
+	for i in 8:
+		var edge: Vector3 = nav.ground(at + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 8.0) * 10.0)
+		if absf(edge.y - at.y) > 2.0 or not Placement.is_dry(nav, edge) or not nav.can_traverse(at, edge):
+			return false
+	return true
+
+
+func tick(state, delta: float) -> void:
+	if stage == "" or stage == "free" or not state.shrines.infestation._campaign(state):
+		return
+	if stage == "searching":
+		_retry -= delta
+		if _retry > 0.0:
+			return
+		_retry = 2.0
+		_attempt += 1
+		var rng := Placement.seeded_rng(state.campaign_seed, ID + str(_attempt))
+		for i in 32:
+			var candidate := Placement.dry_point(state.valley_nav, state.valley_layout, origin, NEAR, FAR, rng)
+			if suitable(state, candidate):
+				point = candidate
+				stage = "reported"
+				_mount(state)
+				state.push_log("Scouts report a tainted camp. Open the map and choose Track camp.", "warning")
+				break
+		return
+	var chief: Node3D = state.get_faction_leader(0)
+	if stage == "reported" and is_instance_valid(chief) and chief.global_position.distance_to(point) <= SCOUT:
+		stage = "scouted"
+		state.push_log("A human worshipper guards the demon. Spare the possessed villager. Approach the fire to plan the raid.", "warning")
+
+
+func _mount(state) -> void:
+	if is_instance_valid(model):
+		model.get_parent().remove_child(model)
+		model.queue_free()
+	model = Props.mount_band_camp(state.opening_cavern(), ID, point, state.valley_nav)
+	model.name = "FirstLiberation"
+	var safe := stage == "free"
+	var light: OmniLight3D = model.get_node("FireLight")
+	if not safe:
+		light.light_color = Color("f43318")
+		light.light_energy = 5.0
+	for side in [-1, 1]:
+		var slot: Vector3 = state.valley_nav.ground(point + Vector3(2.5 * side, 0, -1.5)) - point
+		Props._instantiate_prop(model, "feast_bench" if safe else "practice_mask", slot, 1.0)
+	marker = Label3D.new()
+	model.add_child(marker)
+	marker.position = Vector3.UP * 3.3
+	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	marker.font_size = 40
+	marker.outline_size = 10
+	marker.pixel_size = 0.006
+	marker.visibility_range_end = 42.0
+	marker.modulate = Color("9ee6b0") if safe else Color("ffb083")
+	marker.text = "Camp liberated" if safe else "Tainted camp"
+
+
+func pressure(state) -> int:
+	var threat = state.shrines.infestation
+	return maxi(0, int(threat.fronts.get(threat.target(), 0)))
+
+
+func finish(state) -> void:
+	if not pending():
+		return
+	stage = "free"
+	_mount(state)
+	var threat = state.shrines.infestation
+	var front: String = threat.target()
+	if not front.is_empty() and pressure(state) > 0:
+		threat.fronts[front] -= 1
+	state.add_resource(0, "food", threat.COST)
+	var message := "Camp liberated. Villager freed. +%d Food for the settlement." % threat.COST
+	state.world_history.record(int(state.day_count), "shrine", message)
+	state.daily_report.record_event(message)
+	state.push_log(message, "success")
+	if is_instance_valid(state.hud_controller):
+		state.hud_controller.show_shrine_victory("Camp liberated", "Villager freed · +%d Food" % threat.COST)

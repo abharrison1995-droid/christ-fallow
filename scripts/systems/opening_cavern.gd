@@ -998,6 +998,8 @@ func serialize() -> Dictionary:
 			block["pen_stage"] = story.rescue.stage
 			if active and story.holding and is_instance_valid(story.rescue.member):
 				block["healer_post"] = CampaignSave.pack_position(story.rescue.member.global_position)
+		if GameState.shrines.camp.stage != "":
+			block["first_camp"] = GameState.shrines.camp.pack()
 		if founding_pending:
 			block["founding_pending"] = true
 		block["story_lessons"] = story.lessons.duplicate()
@@ -1088,6 +1090,7 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 		if is_instance_valid(story):
 			story.restore_party(saved)
 			story.rescue.restore(story, saved)
+			GameState.shrines.camp.restore(GameState, saved.get("first_camp", {}))
 			_refresh_hud()
 			if is_instance_valid(_boss) and not boss_defeated:
 				if Boss.phase(_boss) == "RISING":

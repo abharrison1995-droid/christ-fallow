@@ -605,6 +605,15 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 				result["den_intro"] = true
 			elif center is Vector3 and center.is_finite():
 				result["vow_at"] = center
+		var camp: Variant = cavern.get("first_camp")
+		if result.boss_defeated and result.left_cave and state != "skipped" and camp is Dictionary:
+			var origin: Variant = _position(camp.get("origin"))
+			var point: Variant = _position(camp.get("point"))
+			if origin is Vector3 and origin.is_finite() and camp.get("origin") is Array:
+				if camp.get("stage") == "searching":
+					result.first_camp = {"stage": "searching", "origin": origin}
+				elif camp.get("stage") in ["reported", "scouted", "free"] and camp.get("point") is Array and point is Vector3 and point.is_finite():
+					result.first_camp = {"stage": camp.stage, "origin": origin, "point": point}
 		var pen: Variant = cavern.get("pen_stage")
 		if result.boss_defeated and pen is String:
 			if result.active and not result.tribesman_taken and pen in ["listening", "heard", "free"]:

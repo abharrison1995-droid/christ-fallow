@@ -104,6 +104,7 @@ var _last_legend_band := ""
 var _map_area: Control
 var _surface: Control
 var _watch: HBoxContainer
+var _camp_track: Button
 var _watch_label: Label
 var _patrol: Button
 var _track: Button
@@ -288,6 +289,8 @@ func _ready() -> void:
 	_watch_label.size_flags_horizontal = SIZE_EXPAND_FILL
 	_watch_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_watch.add_child(_watch_label)
+	_camp_track = Look.button("Track camp", _track_camp)
+	_watch.add_child(_camp_track)
 	_track = Look.button("Track shrine [T]", _track_shrine)
 	_watch.add_child(_track)
 	_patrol = Look.button("Patrol [H] · 4 Food", _send_patrol)
@@ -410,14 +413,15 @@ func get_zoom_band() -> String:
 
 func _refresh_watch() -> void:
 	var threat = GameState.shrines.infestation
-	_watch.visible = not threat.fronts.is_empty() and not GameState.is_custom_battle()
+	_camp_track.visible = GameState.shrines.camp.pending()
+	_watch.visible = (_camp_track.visible or not threat.fronts.is_empty()) and not GameState.is_custom_battle()
 	if not _watch.visible:
 		return
 	var next: String = threat.target()
 	_track.visible = not next.is_empty()
 	_patrol.visible = not next.is_empty()
 	if next.is_empty():
-		_watch_label.text = "All reported shrines liberated. The families are safe."
+		_watch_label.text = "A tainted camp remains near home." if _camp_track.visible else "All reported shrines liberated. The families are safe."
 		return
 	var reason: String = threat.refusal(GameState)
 	_patrol.disabled = not reason.is_empty()
@@ -429,6 +433,14 @@ func _refresh_watch() -> void:
 	elif not reason.is_empty():
 		detail = reason
 	_watch_label.text = "Demon shrine · %s · Pressure %d/3   %s" % [threat.region(GameState, next), threat.fronts[next], detail]
+
+
+func _track_camp() -> void:
+	var camp = GameState.shrines.camp
+	if camp.pending():
+		set_waypoint(camp.point)
+		_zoom_at(_map_area.size * 0.5, maxf(1.0, 15.0 / _zoom))
+		center_on_world(camp.point)
 
 
 func _track_shrine() -> void:
@@ -1096,6 +1108,14 @@ func _draw_map() -> void:
 			_surface.draw_texture_rect(shroud_tex, bounds, false, Look.MAP_SHROUD)
 	_surface.draw_rect(bounds, Look.EDGE, false, 1.0)
 
+	# Reserve the objective caption before region and unknown-route labels compete for space.
+	var camp = GameState.shrines.camp
+	if camp.pending() or camp.stage == "free":
+		var anchor := world_to_map(camp.point)
+		if _inside_map(anchor, 16.0):
+			var safe: bool = camp.stage == "free"
+			_draw_map_label(anchor, "Camp liberated" if safe else "Tainted camp", roundi(16 * ui_scale),
+				Color("92d6b0") if safe else Color("ff996d"), Vector2(0, 40), true)
 	_draw_region_names(layout_src, exploration, ui_scale)
 	_draw_crossings_and_landmarks(geography, layout_src, exploration, band, ui_scale)
 	_draw_buildings_and_footprints(exploration, band, ppm, ui_scale)
@@ -1108,6 +1128,14 @@ func _draw_map() -> void:
 	_draw_rally(ui_scale)
 	_draw_alerts(ui_scale)
 	_draw_compass_and_scale(ui_scale)
+	if camp.pending() or camp.stage == "free":
+		var pin := world_to_map(camp.point)
+		if _inside_map(pin, 16.0):
+			var freed: bool = camp.stage == "free"
+			var tint := Color("92d6b0") if freed else Color("ff996d")
+			_surface.draw_circle(pin, 10.0, Color("241918"))
+			_surface.draw_arc(pin, 10.0, 0, TAU, 28, tint, 2.0, true)
+			Cartography.draw_pictogram(_surface, "waypoint", pin, 14.0, tint)
 	var threat = GameState.shrines.infestation
 	for id in threat.fronts:
 		var at := world_to_map(GameState.world_node.shrine_interact_position(id))
@@ -1589,6 +1617,10 @@ func _draw_route_and_waypoint(ui_scale: float) -> void:
 				_surface.draw_polyline(pts_map, ROUTE_LINE_COLOR, 2.8, true)
 	if longest_unknown_len >= 42.0 and _inside_map(longest_unknown_mid, 12.0):
 		_draw_map_label(longest_unknown_mid, "Unknown ground", font_sz, UNKNOWN_LINE_COLOR, Vector2(0, -6), true)
+	# Keep the route line but let the camp supply its own pin and label.
+	var camp = GameState.shrines.camp
+	if (camp.pending() or camp.stage == "free") and camp.point.distance_to(waypoint) < 0.5:
+		return
 	var wp_screen := world_to_map(waypoint)
 	if _inside_map(wp_screen, 6.0):
 		Cartography.draw_pictogram(_surface, "waypoint", wp_screen, 26.0, Cartography.OCHRE)
