@@ -49,11 +49,11 @@ func threatened(id: String) -> bool:
 	return fronts.get(id, SECURED) != SECURED
 
 
-func target() -> String:
+func target(regions = null) -> String:
 	var result := ""
 	for id in fronts:
 		# JSON sorts keys. Equal pressure must select the same site after loading.
-		if threatened(id) and (result.is_empty() or fronts[id] > fronts[result]
+		if threatened(id) and (regions == null or not regions.locked(id)) and (result.is_empty() or fronts[id] > fronts[result]
 				or (fronts[id] == fronts[result] and id < result)):
 			result = id
 	return result
@@ -117,7 +117,7 @@ func staffed(state) -> bool:
 
 
 func refusal(state) -> String:
-	if not _campaign(state) or target().is_empty() or patrol > 0:
+	if not _campaign(state) or target(state.shrines.regions).is_empty() or patrol > 0:
 		return "Patrol unavailable"
 	if not staffed(state):
 		return "Needs a fit adult within 75 m of a Campfire"
@@ -135,14 +135,14 @@ func provision(state) -> bool:
 
 
 func midnight(state) -> void:
-	if not _campaign(state) or target().is_empty():
+	if not _campaign(state) or target(state.shrines.regions).is_empty():
 		return
 	var defended: bool = patrol > 0 and staffed(state)
 	if defended:
 		patrol -= 1
 	var lost := 0
 	for id in fronts:
-		if not threatened(id):
+		if not threatened(id) or state.shrines.regions.locked(id):
 			continue
 		if defended:
 			fronts[id] = maxi(0, fronts[id] - 1)
@@ -153,7 +153,7 @@ func midnight(state) -> void:
 	if defended:
 		_report(state, "The patrol escorted families home. Pressure fell. %d patrol nights remain." % patrol)
 	else:
-		var id := target()
+		var id := target(state.shrines.regions)
 		var loss := " Raiders took %d Food." % lost if lost else ""
 		if patrol > 0:
 			loss += " No adult was near a Campfire. Patrol supplies kept."
@@ -161,9 +161,10 @@ func midnight(state) -> void:
 
 
 func conquer(state, id: String) -> void:
-	if not threatened(id):
+	if not threatened(id) or state.shrines.regions.locked(id):
 		return
 	fronts[id] = SECURED
+	state.shrines.regions.advance(state)
 	if target().is_empty():
 		patrol = 0
 	var message := "The demon at %s fell. A freed villager returned home. This shrine can no longer harm the tribe." % region(state, id)

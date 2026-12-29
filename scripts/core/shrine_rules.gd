@@ -1,6 +1,7 @@
 extends RefCounted
 ## Campaign shrine selection and lifecycle. Encounter actors and progress are transient.
 
+const Regions = preload("res://scripts/core/regional_liberation.gd")
 const FirstCamp = preload("res://scripts/core/first_liberation.gd")
 const Infestation = preload("res://scripts/core/infestation.gd")
 const Mask = preload("res://scripts/systems/ash_horn_body.gd")
@@ -24,6 +25,7 @@ const OBJECTIVES := {
 	"hold_the_ritual": "Defend the site until the ritual ends.",
 }
 
+var regions := Regions.new()
 var camp := FirstCamp.new()
 var infestation := Infestation.new()
 var sites: Dictionary = {}
@@ -42,6 +44,7 @@ func reset() -> void:
 	if is_instance_valid(camp.model):
 		camp.model.get_parent().remove_child(camp.model)
 		camp.model.queue_free()
+	regions = Regions.new()
 	camp = FirstCamp.new()
 	infestation = Infestation.new()
 	sites.clear()
@@ -150,6 +153,9 @@ func offer(state: Node, id: String) -> Dictionary:
 
 
 func start(state: Node, id: String, leader: Node3D) -> bool:
+	regions.begin(state)
+	if regions.locked(id):
+		return false
 	if not _eligible_leader(state, leader):
 		return false
 	if id == FirstCamp.ID:
@@ -315,6 +321,7 @@ func _make_raider(state: Node, pos: Vector3, cave: bool, index: int, danger: int
 
 func tick(state: Node, delta: float) -> void:
 	camp.tick(state, delta)
+	regions.begin(state)
 	if active.is_empty():
 		return
 	var leader: Node3D = active["leader"] if is_instance_valid(active["leader"]) else null
@@ -399,6 +406,7 @@ func _finish(state: Node, won: bool) -> void:
 	if id == FirstCamp.ID:
 		if won:
 			camp.finish(state)
+			regions.advance(state)
 		else:
 			camp.marker.text = "Tainted camp"
 		return
@@ -412,6 +420,7 @@ func _finish(state: Node, won: bool) -> void:
 		return
 	var record: Dictionary = sites[id]
 	record["clears"] = int(record["clears"]) + 1
+	regions.advance(state)
 	record["ready_at"] = day_clock(state) + DORMANT_DAYS if int(record["clears"]) < 3 else 0.0
 	var gear: String = terms["gear"]
 	if gear.is_empty():

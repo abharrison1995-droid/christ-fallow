@@ -88,6 +88,7 @@ const LEGEND_ZOOM_ITEMS := {
 }
 
 var waypoint: Variant = null
+var _tracked_objective := ""
 var _zoom := 1.0
 var _pan := Vector2.ZERO
 var _dragging := false
@@ -103,6 +104,7 @@ var _last_legend_band := ""
 
 var _map_area: Control
 var _surface: Control
+var _regions: Label
 var _watch: HBoxContainer
 var _camp_track: Button
 var _watch_label: Label
@@ -282,6 +284,10 @@ func _ready() -> void:
 	var footer := VBoxContainer.new()
 	footer.add_theme_constant_override("separation", 6)
 	layout.add_child(footer)
+	_regions = Look.label("", &"SectionTitle", 16)
+	_regions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_regions.hide()
+	footer.add_child(_regions)
 	_watch = HBoxContainer.new()
 	_watch.hide()
 	footer.add_child(_watch)
@@ -413,23 +419,32 @@ func get_zoom_band() -> String:
 
 func _refresh_watch() -> void:
 	var threat = GameState.shrines.infestation
+	var route = GameState.shrines.regions
+	_regions.text = route.overview(GameState)
+	_regions.visible = not _regions.text.is_empty()
 	_camp_track.visible = GameState.shrines.camp.pending()
-	_watch.visible = (_camp_track.visible or not threat.fronts.is_empty()) and not GameState.is_custom_battle()
+	_watch.visible = (_regions.visible or _camp_track.visible or not threat.fronts.is_empty()) and not GameState.is_custom_battle()
 	if not _watch.visible:
 		return
-	var next: String = threat.target()
-	_track.visible = not next.is_empty()
+	var next: String = threat.target(route)
+	_track.text = "Track objective [T]" if _regions.visible else "Track shrine [T]"
+	var only_camp: bool = _camp_track.visible and route.track_id(GameState) == route.CAMP
+	_camp_track.text = "Track camp [T]" if only_camp else "Track camp"
+	_track.visible = (not route.current().is_empty() and not only_camp) or not next.is_empty()
 	_patrol.visible = not next.is_empty()
 	if next.is_empty():
 		_watch_label.text = "A tainted camp remains near home." if _camp_track.visible else "All reported shrines liberated. The families are safe."
+		if _regions.visible:
+			_watch_label.text = "Each shrine counts once. Later trials are optional." if not route.current().is_empty() else "All reported sites liberated."
+		_patrol.disabled = true
 		return
 	var reason: String = threat.refusal(GameState)
 	_patrol.disabled = not reason.is_empty()
 	_patrol.text = "Watch · %d nights" % threat.patrol if threat.patrol else "Patrol [H] · 4 Food"
-	_patrol.tooltip_text = reason if _patrol.disabled else "Protect both regions for three staffed nights. Keep six Food in reserve."
+	_patrol.tooltip_text = reason if _patrol.disabled else "Protect active fronts for three staffed nights. Keep six Food in reserve."
 	var detail := "At full pressure, raiders take 2 surplus Food per shrine each night."
 	if threat.patrol:
-		detail = "The patrol protects both regions." if threat.staffed(GameState) else "Watch unstaffed. Leave a fit adult within 75 m of a Campfire."
+		detail = "The patrol protects active fronts." if threat.staffed(GameState) else "Watch unstaffed. Leave a fit adult within 75 m of a Campfire."
 	elif not reason.is_empty():
 		detail = reason
 	_watch_label.text = "Demon shrine · %s · Pressure %d/3   %s" % [threat.region(GameState, next), threat.fronts[next], detail]
@@ -444,10 +459,12 @@ func _track_camp() -> void:
 
 
 func _track_shrine() -> void:
-	var id: String = GameState.shrines.infestation.target()
+	var route = GameState.shrines.regions
+	var id: String = route.track_id(GameState) if not route.order.is_empty() else GameState.shrines.infestation.target()
 	if not id.is_empty():
-		var pos: Vector3 = GameState.world_node.shrine_interact_position(id)
+		var pos: Vector3 = route.waypoint(GameState, id)
 		set_waypoint(pos)
+		_tracked_objective = id
 		_zoom_at(_map_area.size * 0.5, maxf(1.0, 5.0 / _zoom))
 		center_on_world(pos)
 
@@ -516,6 +533,7 @@ func set_waypoint(point: Variant) -> void:
 	var target: Vector3 = point
 	var half: Vector2 = GameState.valley_layout.ground_size * 0.5
 	var clamped := Vector3(clampf(target.x, -half.x, half.x), 0.0, clampf(target.z, -half.y, half.y))
+	_tracked_objective = ""
 	waypoint = GameState.ground_for_overhaul(clamped)
 	_clear_button.disabled = false
 	if _auto_travel_button != null:
@@ -526,6 +544,7 @@ func set_waypoint(point: Variant) -> void:
 
 
 func clear_waypoint() -> void:
+	_tracked_objective = ""
 	var had_waypoint: bool = waypoint != null
 	waypoint = null
 	_route_cache = {}
@@ -1148,6 +1167,8 @@ func _draw_map() -> void:
 		_surface.draw_arc(at, radius, 0, TAU, 28, colour, 2.0, true)
 		Cartography.draw_pictogram(_surface, "shrine_armed", at, radius * 1.3, colour)
 		var caption := "Pressure %d/3" % threat.fronts[id] if hostile else "Liberated"
+		if GameState.shrines.regions.locked(id):
+			caption = "Locked"
 		if _zoom < 2.0:
 			continue
 		_draw_map_label(at, caption, roundi(15 * ui_scale), colour, Vector2(0, -26), true)
@@ -1171,7 +1192,12 @@ func _draw_region_names(layout_src: Resource, exploration: RefCounted, ui_scale:
 			continue
 		var screen := world_to_map(world_pt)
 		if _inside_map(screen, 16.0):
-			_draw_map_label(screen, str(region["name"]).to_upper(), font_sz, Cartography.SEPIA, Vector2(0, 0), true)
+			var route = GameState.shrines.regions
+			var label := str(region["name"]).to_upper()
+			var index: int = route.order.find(region.id)
+			if index >= 0:
+				label += " · " + ("FREE" if index < route.cursor else ("ACTIVE" if index == route.cursor else "LOCKED"))
+			_draw_map_label(screen, label, font_sz, Cartography.SEPIA, Vector2(0, 0), true)
 
 
 func _draw_crossings_and_landmarks(geography, layout_src: Resource, exploration: RefCounted, band: String, ui_scale: float) -> void:
@@ -1624,7 +1650,11 @@ func _draw_route_and_waypoint(ui_scale: float) -> void:
 	var wp_screen := world_to_map(waypoint)
 	if _inside_map(wp_screen, 6.0):
 		Cartography.draw_pictogram(_surface, "waypoint", wp_screen, 26.0, Cartography.OCHRE)
-		_draw_map_label(wp_screen, "Waypoint", font_sz, Cartography.INK, Vector2(-12, 16), false, true)
+		var caption := "Waypoint"
+		var regions = GameState.shrines.regions
+		if regions.area.has(_tracked_objective) and not regions.done(GameState, _tracked_objective):
+			caption = "Hollow Jaw" if _tracked_objective == regions.cave_id else ("Demon shrine" if GameState.shrines.infestation.threatened(_tracked_objective) else "Shrine trial")
+		_draw_map_label(wp_screen, caption, font_sz, Cartography.INK, Vector2(-12, 16), false, true)
 
 
 ## The leg a scout is flying, with a ring where it will circle.

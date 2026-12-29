@@ -231,6 +231,9 @@ func _confirm_title() -> void:
 
 
 func confirm_shrine(id: String, leader: Node3D) -> void:
+	if GameState.shrines.regions.locked(id):
+		GameState.push_log(GameState.shrines.regions.refusal(), "warning")
+		return
 	var offer: Dictionary = GameState.shrines.offer(GameState, id)
 	var message := "Danger tier %d  ·  Shrine tier %d\nReward   %d Tribal XP + %s\n\n%s Stay within 60 m." % [
 		offer["danger"], offer["site_rank"], offer["xp"], offer["reward_label"], offer["objective"]]

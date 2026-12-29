@@ -216,6 +216,8 @@ func handle_leader_change(old_leader: Node3D, new_leader: Node3D, controller: No
 
 
 func can_enter(leader: Node3D, controller: Node = null) -> bool:
+	if GameState.shrines.regions.locked(PILOT_SITE_ID):
+		return false
 	if active or not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return false
 	if not is_instance_valid(leader) or GameState.actor_slot(leader) == 0 or leader.get("faction_id") != 0 \
@@ -241,13 +243,14 @@ func get_outside_interact_target(leader: Node3D, controller: Node) -> Dictionary
 	var cave := _pilot_cave()
 	if cave == null or leader.global_position.distance_squared_to(cave.global_position + Vector3(0.0, 0.0, 4.0)) > 5.5 * 5.5:
 		return {}
-	if not can_enter(leader, controller):
+	var gated: bool = GameState.shrines.regions.locked(PILOT_SITE_ID)
+	if not gated and not can_enter(leader, controller):
 		return {}
 	return {
 		"id": "outside:hollow_jaw",
 		"target": cave,
 		"position": cave.to_global(Vector3(0.0, 2.6, 4.6)),
-		"verb": "Enter",
+		"verb": "Locked" if gated else "Enter",
 		"label": "Hollow Jaw",
 		"kind": "hollow_jaw_entry",
 	}
@@ -529,7 +532,7 @@ func safe_exterior_arrival(site: String = PILOT_SITE_ID) -> Vector3:
 
 
 func _enter(leader: Node3D, controller: Node, cave: Node3D) -> bool:
-	if active or GameState.actor_slot(leader) == 0:
+	if active or GameState.actor_slot(leader) == 0 or GameState.shrines.regions.locked(PILOT_SITE_ID):
 		return false
 	occupant_slot = GameState.actor_slot(leader)
 	_guest_controller = controller if occupant_slot == 2 else null
@@ -713,6 +716,7 @@ func _claim_shrine(leader: Node3D = null) -> bool:
 		GameState.push_log("Defeat the shrine guardian to approach the offering.", "info")
 	elif not shrine_claimed:
 		shrine_claimed = true
+		GameState.shrines.regions.advance(GameState)
 		GameState.chieftain_inventory.receive(GameState, leader, "flint", SHRINE_FLINT_REWARD)
 		var entry := "At the painted shrine, the chieftain defeated Hollow Jaw's guardian and found a hidden way home."
 		GameState.world_history.record(GameState.day_count, "cave_shrine", entry)
@@ -735,6 +739,8 @@ func _nearest_lore(at: Vector3) -> Dictionary:
 
 
 func _entry_refusal(leader: Node3D, controller: Node) -> String:
+	if GameState.shrines.regions.locked(PILOT_SITE_ID):
+		return GameState.shrines.regions.refusal()
 	if controller != null and controller.is_mounted(): return "Dismount before entering the bone cave."
 	if controller != null and controller.is_airborne(): return "Land before entering the bone cave."
 	if leader.get("is_wounded") == true or leader.has_method("is_out_of_commission") and leader.is_out_of_commission():
@@ -1669,6 +1675,8 @@ func _update_prompt() -> void:
 
 
 func _entry_prompt_refusal(leader: Node3D, controller: Node) -> String:
+	if GameState.shrines.regions.locked(PILOT_SITE_ID):
+		return "Region locked"
 	if controller.is_mounted(): return "Dismount to enter"
 	if controller.is_airborne(): return "Land to enter"
 	if leader.get("is_wounded") == true or leader.is_out_of_commission(): return "Recover before entering"

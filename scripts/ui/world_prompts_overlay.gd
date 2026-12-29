@@ -470,6 +470,8 @@ func _collect_overworld_sites(camera: Camera3D, vp_size: Vector2, cam_pos: Vecto
 				var status := "Armed"
 				if threat.fronts.has(sid):
 					status = "Demon pressure %d/3" % threat.fronts[sid] if threat.threatened(sid) else "Liberated · Trial ready"
+				if GameState.shrines.regions.locked(sid):
+					status = "Region locked"
 				_try_add_nameplate("shrine:" + sid, "landmark", anchor, s_title, status,
 					Look.GOLD, RANGE_LANDMARK, FADE_LANDMARK, camera, vp_size, cam_pos)
 				if "shrine:" + sid != active_id and d_s <= 6.0 + APPROACH_PAD:

@@ -1694,6 +1694,10 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 		else:
 			hud._objective_label.text = "Find the tainted camp. Open the map [%s] and select Track camp." % Preferences.keybind_text("world_map")
 		return
+	var route = GameState.shrines.regions
+	if not route.current().is_empty():
+		hud._objective_label.text = "%s · %d left · Map [%s]" % [route.names[route.current()], route.remaining(GameState).size(), Preferences.keybind_text("world_map")]
+		return
 	var build_key: String = Preferences.keybind_text("build_drawer")
 	var tribe_key: String = Preferences.keybind_text("command_drawer")
 	var wild_left: int = GameState.get_faction_units(-1, true).size()
