@@ -222,9 +222,6 @@ static func get_active_interact_target(p) -> Dictionary:
 				"kind": "festival",
 			}
 		var armed_shrine: String = GameState.shrines.nearby_armed(GameState, leader_unit) if GameState.shrines != null else ""
-		if armed_shrine == GameState.shrines.camp.ID:
-			return {"id": "shrine:" + armed_shrine, "target": null, "kind": "shrine",
-				"position": GameState.shrines.camp.point + Vector3.UP * 2.5, "verb": "Assess", "label": "Tainted camp"}
 		if not armed_shrine.is_empty():
 			var s_pos: Vector3 = leader_unit.global_position + Vector3.UP * 2.5
 			if is_instance_valid(GameState.world_node):

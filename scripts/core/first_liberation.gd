@@ -9,6 +9,8 @@ const NEAR := 70.0
 const FAR := 125.0
 const BUFFER := 32.0
 const SCOUT := 24.0
+const CONTACT := 13.0
+var contact := ""
 var life := Life.new()
 var warning_pending := false
 var _warning_delay := 0.0
@@ -40,6 +42,8 @@ func pack() -> Dictionary:
 		data.warning_pending = true
 	if pending():
 		data.shift_time = life.clock
+		if contact != "":
+			data.contact = contact
 	if stage != "searching":
 		data["point"] = [point.x, point.y, point.z]
 	return data
@@ -53,6 +57,7 @@ func restore(state, data: Dictionary) -> void:
 	if not bounds.has_point(Vector2(origin.x, origin.z)):
 		return
 	stage = data.stage
+	contact = data.get("contact", "")
 	warning_pending = data.get("warning_pending") == true
 	life.clock = float(data.get("shift_time", 0.0))
 	if stage == "searching":
@@ -135,7 +140,33 @@ func tick(state, delta: float) -> void:
 	var chief: Node3D = state.get_faction_leader(0)
 	if stage == "reported" and is_instance_valid(chief) and chief.global_position.distance_to(point) <= SCOUT:
 		stage = "scouted"
-		state.push_log("A human worshipper guards the demon. Spare the possessed villager. Approach the fire to plan the raid.", "warning")
+		state.push_log("Six workers and a possessed chieftain. Prepare your party before approaching.", "warning")
+	if warning_pending or stage != "scouted" or not state.shrines._eligible_leader(state, chief) \
+			or chief.global_position.distance_to(point) > CONTACT or not is_instance_valid(life.chief) \
+			or state.is_pipeline_warmup_pending() or state.hud_controller.blocks_world_input() \
+			or state.player_controller.is_build_mode or state.interior_at(chief.global_position) != null:
+		return
+	match contact:
+		"hostile":
+			state.shrines.start(state, ID, chief)
+		"lesson":
+			show_lesson(state)
+		_:
+			var story = state.opening_cavern().story
+			if is_instance_valid(story) and story.play_contact(self):
+				contact = "meeting"
+
+
+func show_lesson(state) -> void:
+	contact = "lesson"
+	var box: Control = state.hud_controller.open_dialogue({"lesson": "tainted"})
+	if is_instance_valid(box):
+		box.closed.connect(_dismissed, CONNECT_ONE_SHOT)
+
+
+func _dismissed() -> void:
+	if contact == "lesson":
+		contact = "hostile"
 
 
 func _mount(state) -> void:

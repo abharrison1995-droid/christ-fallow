@@ -11,6 +11,10 @@ var _owns_pause := false
 
 ## Only the next action is shown. The old movement and settlement panels retain their bindings.
 const LESSONS := {
+	"tainted": ["Tainted camps", "Liberate tainted camps to rid the legion of Nameless’s influence. This camp will attack as soon as you continue.", [
+		["follow", "Regroup", "Keep your party close. Watch the workers around the fire."],
+		["arm_left", "Guard", "Raise your shield against incoming javelins."],
+		["roll", "Dodge", "Slip past the guards and defeat the possessed chieftain to free the camp."]]],
 	"founding": ["Barrius of Ugh", "We can settle anywhere on suitable ground. Moving will take time. I’ll help you figure out what happened to you before you met the demon if you help me free the realms’ tribes.", [
 		["build_drawer", "Build", "Select Campfire and click clear ground away from landmarks and other camps. %d Wood and %d Stone light it at once."],
 		["interact", "Help build", "Gather loose supplies. For later buildings, press repeatedly beside the blueprint to finish construction."],

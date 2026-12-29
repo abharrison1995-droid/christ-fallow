@@ -9,6 +9,7 @@ const WAKE_END := 13.4
 
 var cavern: Node
 var chief: Node3D
+var contact_camp: RefCounted
 var warning_camp: RefCounted
 var warning_pose: Transform3D
 var beat := ""
@@ -90,6 +91,38 @@ func _lock_camera() -> bool:
 	camera.make_current()
 	_overlay()
 	return true
+
+
+func play_contact(camp) -> bool:
+	if filming or chief != GameState.get_faction_leader(0) or not _lock_camera():
+		return false
+	contact_camp = camp
+	for item in [camp.marker, camp.life.chief.get_node("ChiefTitle"), GameState.player_controller.get_tutorial_beacon(), GameState.hud_controller.get_waypoint_beacon()]:
+		if is_instance_valid(item) and item.visible:
+			hidden.append(item)
+			item.hide()
+	elapsed = 0.0
+	fade.color = Color.TRANSPARENT
+	_contact_shot(0.0)
+	return true
+
+
+func _contact_shot(delta: float) -> void:
+	elapsed += delta
+	if elapsed >= 5.4:
+		_advance()
+		return
+	var speaker: Node3D = contact_camp.life.chief
+	var toward := (chief.global_position - speaker.global_position).slide(Vector3.UP).normalized()
+	if toward.is_zero_approx():
+		toward = Vector3.BACK
+	speaker.rotation.y = atan2(-toward.x, -toward.z)
+	var reply := elapsed >= 1.45 and elapsed < 3.05
+	var focus := chief.global_position + Vector3.UP * 1.4 if reply else speaker.global_position + Vector3.UP * 1.55
+	var distance := 2.1 if calm or elapsed < 3.05 else lerpf(2.1, 1.65, (elapsed - 3.05) / 2.35)
+	camera.global_position = focus + toward * (-distance if reply else distance) + toward.cross(Vector3.UP) * 0.65
+	camera.look_at(focus)
+	caption.text = "UGH!" if elapsed < 1.45 else ("..." if reply else "WE CAN SMELL OUR OWN")
 
 
 func play_camp_warning(camp) -> bool:
@@ -285,6 +318,9 @@ func _process(delta: float) -> void:
 			rescue.follow(self, delta)
 			_route()
 		return
+	if contact_camp != null:
+		_contact_shot(delta)
+		return
 	if warning_camp != null:
 		_camp_warning(delta)
 		return
@@ -358,6 +394,11 @@ func _wake(delta: float) -> void:
 func _advance() -> void:
 	if not filming:
 		return
+	if contact_camp != null:
+		var site := contact_camp
+		restore()
+		site.show_lesson(GameState)
+		return
 	if warning_camp != null:
 		warning_camp.warning_pending = false
 		restore()
@@ -404,6 +445,7 @@ func restore() -> void:
 	if not filming:
 		return
 	filming = false
+	contact_camp = null
 	if warning_camp != null:
 		if is_instance_valid(companion):
 			companion.global_transform = warning_pose

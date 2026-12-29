@@ -89,8 +89,6 @@ func map_icon(id: String, state: Node) -> String:
 func nearby_armed(state: Node, leader: Node3D) -> String:
 	if not _eligible_leader(state, leader):
 		return ""
-	if camp.pending() and leader.global_position.distance_to(camp.point) <= INTERACT_RANGE:
-		return FirstCamp.ID
 	var nearest := INTERACT_RANGE ** 2
 	var result := ""
 	for id: String in sites:
@@ -155,7 +153,7 @@ func start(state: Node, id: String, leader: Node3D) -> bool:
 	if not _eligible_leader(state, leader):
 		return false
 	if id == FirstCamp.ID:
-		if not camp.pending() or leader.global_position.distance_to(camp.point) > INTERACT_RANGE:
+		if not camp.pending() or camp.contact != "hostile" or not is_instance_valid(camp.life.chief) or leader.global_position.distance_to(camp.point) > camp.CONTACT:
 			return false
 	elif not sites.has(id) or status(id, state) != "armed" or leader.global_position.distance_to(state.world_node.shrine_interact_position(id)) > INTERACT_RANGE:
 		return false
@@ -163,7 +161,9 @@ func start(state: Node, id: String, leader: Node3D) -> bool:
 	var event: String = terms["event"]
 	active = {"id": id, "leader": leader, "leader_id": leader.get_instance_id(), "terms": terms, "enemies": [], "wave": 0,
 		"wave_delay": 0.0, "remaining": 24.0 + float(terms["danger"]) * 6.0}
-	if event == Infestation.EVENT:
+	if id == FirstCamp.ID:
+		_muster_camp(state)
+	elif event == Infestation.EVENT:
 		if not _summon(state):
 			_finish(state, false)
 			state.push_log("The encounter needs clear ground. Try another side.", "warning")
@@ -174,12 +174,24 @@ func start(state: Node, id: String, leader: Node3D) -> bool:
 	if id == FirstCamp.ID:
 		camp.warning_pending = false
 		camp.life.clear()
-		camp.marker.text = "Defeat the masked demon"
+		camp.marker.text = "Defeat the possessed chieftain"
 	else:
 		state.world_node.flash_shrine(id)
 		state.world_node.shrine_fanfare(id, "activate", terms["region"])
 	state.notify_combat_audio(18.0)
 	return true
+
+
+func _muster_camp(state) -> void:
+	var residents := [camp.life.chief] + camp.life.workers
+	for i in residents.size():
+		var pos: Vector3 = residents[i].global_position
+		var scale := 1.35 + float(active.terms.danger) * 0.12 if i == 0 else 0.5
+		var actor := _make_raider(state, pos, false, i, active.terms.danger, scale)
+		actor.unit_name = "Possessed chieftain" if i == 0 else "Tainted worker"
+		actor.set_meta("shrine_opponent", true)
+		actor.set_meta("shrine_spawn", pos)
+		active.enemies.append(actor)
 
 
 func _summon(state) -> bool:
@@ -200,7 +212,7 @@ func _summon(state) -> bool:
 	var demon := _make_raider(state, spots[0], false, 0, danger, 1.35 + danger * 0.12)
 	var guard := _make_raider(state, spots[1], false, 2, danger, 0.75)
 	demon.unit_name = "Horned Demon"
-	guard.unit_name = "Human worshipper" if active.id == FirstCamp.ID else "Shrine Worshipper"
+	guard.unit_name = "Shrine Worshipper"
 	active.enemies = [demon, guard]
 	for unit in active.enemies:
 		unit.set_meta("shrine_opponent", true)
@@ -212,7 +224,7 @@ func _summon(state) -> bool:
 	var victim := CharacterBody3D.new()
 	victim.set_script(load("res://scripts/entities/human_unit.gd"))
 	# The shrine root is rebuilt on every load, including a warm F10.
-	var parent: Node3D = camp.model if active.id == FirstCamp.ID else state.world_node._world_sites.shrine_models[active.id]
+	var parent: Node3D = state.world_node._world_sites.shrine_models[active.id]
 	parent.add_child(victim)
 	victim.setup({"pos": spots[2], "faction_id": -1, "original_faction_id": -1, "unit_name": "Possessed villager",
 		"lineage": Data.Lineage.CRAG_BORN, "gender": Data.Gender.FEMALE, "role": Data.Role.FORAGER})
@@ -276,10 +288,15 @@ func _make_raider(state: Node, pos: Vector3, cave: bool, index: int, danger: int
 	raider.set_script(load("res://scripts/entities/human_unit.gd"))
 	state.units_container.add_child(raider)
 	var ranged := index % 3 == 2
+	var resident: bool = active.get("id") == FirstCamp.ID
+	var variant := ""
+	if resident:
+		variant = "broad" if index == 0 else camp.life.JOBS[index - 1][0]
 	raider.setup({
 		"faction_id": Placement.OPPONENT_FACTION, "original_faction_id": Placement.OPPONENT_FACTION, "pos": pos,
 		"lineage": Data.Lineage.CAVEMAN if cave else Data.Lineage.CRAG_BORN,
-		"gender": Data.Gender.MALE if cave else index % 2, "role": Data.Role.WARRIOR,
+		"body_variant": variant, "face_preset": "ochre_mask" if resident else "",
+		"gender": Data.Gender.MALE if cave else (maxi(0, index - 1) % 2 if resident else index % 2), "role": Data.Role.WARRIOR,
 		"warrior_class": Data.WarriorClass.JAVELINEER if ranged else (Data.WarriorClass.BRUTE if cave else Data.WarriorClass.SPEARMAN),
 		"is_caveman": cave, "has_equipped_weapon": true, "weapon_tier": clampi(danger - 1, 0, 3),
 		"unit_name": "Cave Raider" if cave else "Nomad Raider",
@@ -308,7 +325,8 @@ func tick(state: Node, delta: float) -> void:
 		if not is_instance_valid(demon) or demon.is_dead or demon.is_wounded:
 			_finish(state, is_instance_valid(demon))
 			return
-		active.mask.advance(demon, delta, "", {})
+		if active.id != FirstCamp.ID:
+			active.mask.advance(demon, delta, "", {})
 		for unit in active.enemies:
 			if is_instance_valid(unit) and not unit.is_dead:
 				_leash_enemy(unit, center)

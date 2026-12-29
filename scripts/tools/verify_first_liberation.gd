@@ -32,9 +32,9 @@ func _verify_founding(button: bool) -> void:
 	_check(map.waypoint != null and map.waypoint.distance_to(point) < 0.5, "Map tracks the saved camp")
 	_press(KEY_ESCAPE)
 	await _steps(6)
-	await _stand(chief, point + Vector3.BACK * 3.0)
+	await _stand(chief, state.valley_nav.ground(point + Vector3.BACK * 18.0))
 	await _steps(12)
-	_check(camp.stage == "scouted" and not rules.start(state, camp.ID, null), "Scout at the fire without forced combat")
+	_check(camp.stage == "scouted" and not rules.start(state, camp.ID, null), "Scout from outside contact without forced combat")
 	var life = camp.life
 	if not _check(life.workers.size() == 6 and life.chief != null and not camp.warning_pending, "One streaming camp roster without warning replay"):
 		return
@@ -62,28 +62,76 @@ func _verify_founding(button: bool) -> void:
 	await _steps(10)
 	_check(old_clock == life.clock, "Campaign pause freezes the work cycle")
 	state.set_manual_pause(false)
-	if not await _choose("Prepare first"):
+	_check(camp.contact == "" and rules.active.is_empty() and not rules.start(state, camp.ID, chief), "Working camp cannot attack or be started manually")
+	var legacy := _saved_block()
+	legacy.first_camp = camp.pack()
+	legacy.first_camp.contact = "invalid"
+	_check(not CampaignSave._unpack_opening_cavern(legacy).first_camp.has("contact"), "Malformed step cannot unlock combat")
+	if button:
+		preferences.set_value("reduced_motion", true)
+	await _stand(chief, state.valley_nav.ground(point + Vector3.BACK * 11.5))
+	var story = state.opening_cavern().story
+	if not _check(camp.contact == "meeting" and story.filming and state.is_paused and paused and rules.active.is_empty(), "Proximity pauses before attack"):
 		return
-	_check(rules.active.is_empty() and state.save_game(), "Withdraw the offer and save scouting")
-	if not await _choose("Raid camp"):
+	_check(story.caption.text == "UGH!" and state.save_game(), "First challenge and mid-shot save")
+	if not await _cold_continue("during challenge"):
 		return
-	if not _check(rules.active.get("id") == camp.ID and not rules.start(state, camp.ID, chief), "One raid through Interact and confirmation"):
+	camp = rules.camp
+	story = state.opening_cavern().story
+	hud = state.hud_controller
+	chief = state.get_faction_leader(0)
+	_check(story.filming and camp.contact == "meeting", "Interrupted challenge restarts")
+	if button:
+		_press(KEY_ESCAPE)
+	else:
+		await _steps(90)
+		_check(story.caption.text == "...", "Chieftain's silent reply")
+		await _steps(96)
+		_check(story.caption.text == "WE CAN SMELL OUR OWN", "Last challenge")
+		await _steps(130)
+	await _steps(8)
+	var lesson = hud.dialogue()
+	if not _check(camp.contact == "lesson" and lesson != null and not paused and state.is_paused and not story.filming, "Finish or skip hands off to manual pause"):
 		return
-	_check(life.workers.is_empty() and not is_instance_valid(life.group), "Existing raid has no duplicate workers")
-	var victim: Node3D = rules.active.victim
-	_check(rules.active.enemies.size() == 2 and rules.active.enemies[1].unit_name == "Human worshipper" and not victim._index_registered and victim.collision_layer == 0, "Demon, human javelin guard and protected victim")
+	if button:
+		_check(lesson.still.texture != null and not lesson.video.visible, "Reduced motion starts on still")
+		_click_button(lesson.toggle)
+		await _steps(3)
+		_check(lesson.video.is_playing(), "Play on request")
+		lesson.resume.grab_focus()
+		preferences.set_value("reduced_motion", false)
+	old_clock = camp.life.clock
+	await _steps(90)
+	_check(lesson.resume.has_focus() and lesson.video.loop and lesson.video.stream != null and lesson.video.volume_db <= -80, "Focused, muted camp lesson")
+	_check(old_clock == camp.life.clock and rules.active.is_empty() and not rules.start(state, camp.ID, chief) and state.save_game(), "No advance or raid during lesson, save pending")
+	if not await _cold_continue("during lesson"):
+		return
+	camp = rules.camp
+	chief = state.get_faction_leader(0)
+	life = camp.life
+	lesson = state.hud_controller.dialogue()
+	if not _check(camp.contact == "lesson" and lesson != null and rules.active.is_empty(), "Pending lesson without repeated challenge"):
+		return
+	if button:
+		_click_button(lesson.resume)
+	else:
+		_press(KEY_ENTER)
+	await _steps(8)
+	if not _check(camp.contact == "hostile" and not state.is_paused and rules.active.get("id") == camp.ID and not rules.start(state, camp.ID, chief), "One attack after dismissal"):
+		return
+	_check(life.workers.is_empty() and not is_instance_valid(life.group), "No duplicate workers")
+	var opponents: Array = rules.active.enemies
+	_check(opponents.size() == 7 and opponents[0].unit_name == "Possessed chieftain" and opponents.all(func(actor): return rules.is_opponent(actor)), "Seven live opponents")
 	_check(state.save_game(), "Save contested camp")
 	await _stand(chief, camp.origin + Vector3.BACK * 4)
 	await _steps(6)
 	_check(not is_instance_valid(life.group), "Distant workers stream out")
-	_check(rules.active.is_empty() and camp.pending() and not is_instance_valid(victim), "Withdrawal removes encounter actors without winning")
+	_check(rules.active.is_empty() and camp.pending() and opponents.all(func(actor): return not is_instance_valid(actor)), "Withdrawal removes encounter actors without winning")
 	_press(KEY_F10)
 	await _steps(30)
 	chief = state.get_faction_leader(0)
 	camp = rules.camp
-	_check(camp.life.workers.size() == 6 and not camp.warning_pending, "Reload restores work without repeating warning")
-	_check(camp.stage == "scouted" and camp.point.distance_to(point) < 0.1 and rules.active.is_empty(), "Mid-raid F10 restores one retryable site")
-	if not await _choose("Raid camp"):
+	if not _check(camp.stage == "scouted" and camp.point.distance_to(point) < 0.1 and camp.contact == "hostile" and rules.active.get("enemies", []).size() == 7, "Mid-raid F10 restores one attack without repeating warning or card"):
 		return
 	var attacker: Node = rules.active.enemies[0]
 	chief._die(attacker, attacker.faction_id)
@@ -98,14 +146,14 @@ func _verify_founding(button: bool) -> void:
 	rules.infestation.fronts[front] = 1
 	var food: float = state.factions[0].resources.food
 	var xp: float = PerkSystem.get_xp(state.factions[0])
-	if not await _choose("Raid camp"):
+	if not _check(rules.active.get("enemies", []).size() == 7, "Cold retry without duplicate attack"):
 		return
 	rules.active.enemies[1].take_damage(10000.0, chief, 0)
 	await _steps(4)
-	_check(camp.pending() and not rules.active.is_empty(), "Worshipper defeat alone cannot liberate")
+	_check(camp.pending() and not rules.active.is_empty(), "Worker defeat alone cannot liberate")
 	rules.active.enemies[0].take_damage(10000.0, chief, 0)
 	await _steps(12)
-	_check(camp.stage == "free" and camp.marker.text == "Camp liberated" and rules.active.is_empty(), "Masked demon defeat changes the camp")
+	_check(camp.stage == "free" and camp.marker.text == "Camp liberated" and rules.active.is_empty(), "Possessed chief defeat changes the camp")
 	rules._finish(state, true)
 	camp.finish(state)
 	_check(not rules.start(state, camp.ID, chief) and state.factions[0].resources.food == food + rules.infestation.COST and PerkSystem.get_xp(state.factions[0]) == xp, "One patrol ration reward and no duplicate XP")
@@ -116,14 +164,3 @@ func _verify_founding(button: bool) -> void:
 	camp = rules.camp
 	_check(camp.stage == "free" and camp.point.distance_to(point) < 0.1 and not rules.start(state, camp.ID, state.get_faction_leader(0)), "Cold Continue retains secured site")
 	_check(state.factions[0].resources.food == food + rules.infestation.COST and state.opening_cavern().follower_unit() != null and state.opening_cavern().story.companion != null, "Reward and party persist")
-
-
-func _choose(label: String) -> bool:
-	_press(preferences.get_keybind("interact"))
-	await _steps(5)
-	var button := _button_in(state.hud_controller, label)
-	if not _check(button != null, "Offer " + label):
-		return false
-	_click_button(button)
-	await _steps(4)
-	return true
