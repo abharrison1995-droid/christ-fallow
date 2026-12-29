@@ -1591,6 +1591,8 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		violent_death: bool = false, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
 	if is_dead:
 		return
+	if has_meta("camp_lane") and GameState.shrines.camp.worker_hit(self):
+		return
 	physical_corpse = is_instance_valid(_physical_body) and _physical_body.built
 	if physical_corpse:
 		_physical_body.go_limp(true)

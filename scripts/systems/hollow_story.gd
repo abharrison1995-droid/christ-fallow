@@ -9,6 +9,8 @@ const WAKE_END := 13.4
 
 var cavern: Node
 var chief: Node3D
+var survivors: RefCounted
+var speaker_rig: Node3D
 var contact_camp: RefCounted
 var warning_camp: RefCounted
 var warning_pose: Transform3D
@@ -91,6 +93,35 @@ func _lock_camera() -> bool:
 	camera.make_current()
 	_overlay()
 	return true
+
+
+func play_survivor(site, actor: Node3D, marker: Label3D) -> void:
+	if filming or chief != GameState.get_faction_leader(0) or not _lock_camera():
+		return
+	survivors = site
+	speaker_rig = actor
+	for item in [marker, GameState.player_controller.get_tutorial_beacon(), GameState.hud_controller.get_waypoint_beacon()]:
+		if is_instance_valid(item) and item.visible:
+			hidden.append(item)
+			item.hide()
+	elapsed = 0.0
+	fade.color = Color.TRANSPARENT
+	_survivor_shot(0.0)
+
+
+func _survivor_shot(delta: float) -> void:
+	elapsed += delta
+	if elapsed >= 12.5:
+		_advance()
+		return
+	speaker_rig.update_action("RELAX_TALK", 0.0, delta, false)
+	var focus := speaker_rig.global_position + Vector3.UP * 0.8
+	camera.global_position = focus + Vector3(0.55, 0.46, 2.5 if calm else 2.6 - 0.04 * elapsed)
+	camera.look_at(focus)
+	if elapsed < 5.5:
+		caption.text = "FUARK... shady horned man offers you dinolager you say no.. thank you kind sir."
+	else:
+		caption.text = "We'll rebuild this place in your name, you need any help at all, give me a UGH, ok?"
 
 
 func play_contact(camp) -> bool:
@@ -318,6 +349,9 @@ func _process(delta: float) -> void:
 			rescue.follow(self, delta)
 			_route()
 		return
+	if survivors != null:
+		_survivor_shot(delta)
+		return
 	if contact_camp != null:
 		_contact_shot(delta)
 		return
@@ -394,6 +428,10 @@ func _wake(delta: float) -> void:
 func _advance() -> void:
 	if not filming:
 		return
+	if survivors != null:
+		survivors.pending = false
+		restore()
+		return
 	if contact_camp != null:
 		var site := contact_camp
 		restore()
@@ -445,6 +483,8 @@ func restore() -> void:
 	if not filming:
 		return
 	filming = false
+	survivors = null
+	speaker_rig = null
 	contact_camp = null
 	if warning_camp != null:
 		if is_instance_valid(companion):

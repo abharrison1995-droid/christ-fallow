@@ -817,6 +817,11 @@ func _work_farmer(state: Node, c: Dictionary, m: RefCounted, dt: float) -> bool:
 	return false
 
 
+# One abstract round trip. A foraging run also returns one fibre.
+static func gather_load(resource: String) -> int:
+	return 1 if resource == "fiber" else 5
+
+
 func _work_gatherer(state: Node, c: Dictionary, m: RefCounted, dt: float, lin: Dictionary) -> void:
 	var fid := int(c["fid"])
 	var fdata: Dictionary = state.factions[fid]
@@ -848,15 +853,15 @@ func _work_gatherer(state: Node, c: Dictionary, m: RefCounted, dt: float, lin: D
 		_release_claim(c, m)
 		m.job_key = ""
 		var res_out := "food"
-		var amt := 5.0
 		if ntype == "TREE":
 			res_out = "wood"
 		elif ntype == "FLINT":
 			res_out = "flint"
 		elif ntype == "STONE":
 			res_out = "stone"
+		var amt := float(gather_load(res_out))
 		if res_out == "food":
-			state.add_resource(fid, "fiber", 1.0)
+			state.add_resource(fid, "fiber", float(gather_load("fiber")))
 			if has_building(fid, "FORAGER_LODGE", true):
 				amt *= 1.25 * PerkSystem.get_lodge_crop_yield_mult(fdata)
 			if Data.patron_of(fdata) == Data.PatronGod.GAIA_MAR:

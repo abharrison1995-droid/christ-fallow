@@ -622,6 +622,14 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 				var shift: Variant = camp.get("shift_time")
 				if (shift is float or shift is int) and is_finite(float(shift)) and float(shift) >= 0.0 and float(shift) < 72.0:
 					result.first_camp.shift_time = float(shift)
+			if result.has("first_camp"):
+				var site: Dictionary = result.first_camp
+				var living := _opening_int(camp.get("living"), 1, 63)
+				if living > 0 and (site.stage == "free" or site.get("contact") == "hostile"):
+					site.living = living
+					site.sheltered = (living & (living - 1)) == 0 and camp.get("sheltered") is bool and camp.sheltered
+					if site.stage == "free":
+						site.rebuild = _rebuilding(camp.get("rebuild"))
 		var pen: Variant = cavern.get("pen_stage")
 		if result.boss_defeated and pen is String:
 			if result.active and not result.tribesman_taken and pen in ["listening", "heard", "free"]:
@@ -645,6 +653,28 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 
 
 ## A whole number within [low, high] (JSON may hand it over as a float), else 0.
+static func _rebuilding(raw: Variant) -> Dictionary:
+	var result := {"pending": false, "completed": 0, "progress": 0.0, "cycle": 0.0, "stock": {"wood": 0, "stone": 0, "fiber": 0}}
+	if not raw is Dictionary:
+		return result
+	if raw.get("pending") is bool and raw.pending:
+		result.pending = true
+		return result
+	var plan := ["CAMPFIRE", "STORAGE_PIT", "FORAGER_LODGE"]
+	result.completed = _opening_int(raw.get("completed"), 0, plan.size())
+	if raw.get("stock") is Dictionary:
+		for key in result.stock:
+			result.stock[key] = _opening_int(raw.stock.get(key), 0, 48)
+	if result.completed < plan.size():
+		var progress: Variant = raw.get("progress")
+		var cycle: Variant = raw.get("cycle")
+		if (progress is float or progress is int) and progress > 0.0 and progress < GameData.BUILDINGS[plan[result.completed]].build_time:
+			result.progress = float(progress)
+		elif (cycle is float or cycle is int) and cycle >= 0 and cycle < 11.0:
+			result.cycle = float(cycle)
+	return result
+
+
 static func _opening_int(raw: Variant, low: int, high: int) -> int:
 	if typeof(raw) == TYPE_INT:
 		return int(raw) if int(raw) >= low and int(raw) <= high else 0

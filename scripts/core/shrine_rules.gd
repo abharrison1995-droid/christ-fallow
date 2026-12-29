@@ -183,11 +183,15 @@ func start(state: Node, id: String, leader: Node3D) -> bool:
 
 
 func _muster_camp(state) -> void:
-	var residents := [camp.life.chief] + camp.life.workers
-	for i in residents.size():
-		var pos: Vector3 = residents[i].global_position
+	for i in 7:
+		if i > 0 and (camp.sheltered or not (camp.living & (1 << (i - 1)))):
+			continue
+		var resident: Node3D = camp.life.chief if i == 0 else camp.life.workers[i - 1]
+		var pos: Vector3 = resident.global_position
 		var scale := 1.35 + float(active.terms.danger) * 0.12 if i == 0 else 0.5
 		var actor := _make_raider(state, pos, false, i, active.terms.danger, scale)
+		if i > 0:
+			actor.set_meta("camp_lane", i - 1)
 		actor.unit_name = "Possessed chieftain" if i == 0 else "Tainted worker"
 		actor.set_meta("shrine_opponent", true)
 		actor.set_meta("shrine_spawn", pos)

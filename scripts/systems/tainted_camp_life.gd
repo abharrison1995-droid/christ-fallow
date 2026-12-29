@@ -46,6 +46,10 @@ func mount(camp, nav) -> void:
 		var prop := Props._instantiate_prop(group, job[2], station, 0.9)
 		if is_instance_valid(prop):
 			prop.rotation.y = atan2(-axis.x, -axis.z)
+		if camp.sheltered or not (camp.living & (1 << i)):
+			workers.append(null)
+			stocks.append(null)
+			continue
 		workers.append(_actor(i, job[0], job[1]))
 		var stack := Carry.build(job[4])
 		group.add_child(stack)
@@ -103,6 +107,8 @@ func preview(camp, nav, delta: float) -> void:
 func _pose(camp, nav, delta: float) -> void:
 	for i in workers.size():
 		var worker := workers[i]
+		if worker == null:
+			continue
 		var job: Array = JOBS[i]
 		var t := fposmod(clock + i * 7.0, PERIOD)
 		var outward := t < 2.4

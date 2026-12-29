@@ -148,8 +148,21 @@ func _verify_founding(button: bool) -> void:
 	var xp: float = PerkSystem.get_xp(state.factions[0])
 	if not _check(rules.active.get("enemies", []).size() == 7, "Cold retry without duplicate attack"):
 		return
-	rules.active.enemies[1].take_damage(10000.0, chief, 0)
+	var expected := 32 if button else 56
+	for i in range(1, 7 if button else 4):
+		rules.active.enemies[i].take_damage(10000.0, chief, 0)
 	await _steps(4)
+	_check(camp.living == expected and camp.sheltered == button, "Dynamic worker losses and last worker protected before death")
+	if button:
+		var last: Node3D = rules.active.enemies[6]
+		_check(not last.is_dead and last.is_wounded and not last.visible and camp.model.has_node("Sheltered"), "Protected survivor stops fighting without a death")
+	_check(state.save_game(), "Save worker casualties during combat")
+	_press(KEY_F10)
+	await _steps(32)
+	camp = rules.camp
+	chief = state.get_faction_leader(0)
+	if not _check(camp.living == expected and rules.active.get("enemies", []).size() == (1 if button else 4), "Casualties stay gone on retry"):
+		return
 	_check(camp.pending() and not rules.active.is_empty(), "Worker defeat alone cannot liberate")
 	rules.active.enemies[0].take_damage(10000.0, chief, 0)
 	await _steps(12)
@@ -158,9 +171,77 @@ func _verify_founding(button: bool) -> void:
 	camp.finish(state)
 	_check(not rules.start(state, camp.ID, chief) and state.factions[0].resources.food == food + rules.infestation.COST and PerkSystem.get_xp(state.factions[0]) == xp, "One patrol ration reward and no duplicate XP")
 	_check(old == rules.serialize() and rules.infestation.fronts[front] == 0 and rules.infestation.threatened(front), "Pressure eased without clearing either shrine")
+	var village = camp.village
+	if not _check(village != null and village.pending and state.opening_cavern().story.survivors == village and state.is_paused and paused, "Paused floor speech before rebuilding"):
+		return
+	_check(village.residents.size() == (1 if button else 3) and village.buildings.is_empty(), "Only survivors start from scratch")
 	_check(state.save_game(), "Save liberated camp")
+	var block := _saved_block()
+	block.first_camp.erase("living")
+	block.first_camp.erase("rebuild")
+	var legacy_free: Dictionary = CampaignSave._unpack_opening_cavern(block).first_camp
+	_check(legacy_free.stage == "free" and not legacy_free.has("rebuild"), "Legacy liberated camp does not replay speech")
+	block.first_camp.living = expected
+	block.first_camp.rebuild = {"completed": 999, "progress": "bad", "cycle": -1, "pending": 1, "stock": {"wood": -5}}
+	var safe: Dictionary = CampaignSave._unpack_opening_cavern(block).first_camp.rebuild
+	_check(not safe.pending and safe.completed == 0 and safe.progress == 0 and safe.stock.wood == 0 and safe.cycle == 0, "Invalid rebuilding data cannot buy structures or force the scene")
 	if not await _cold_continue("after liberation"):
 		return
 	camp = rules.camp
 	_check(camp.stage == "free" and camp.point.distance_to(point) < 0.1 and not rules.start(state, camp.ID, state.get_faction_leader(0)), "Cold Continue retains secured site")
 	_check(state.factions[0].resources.food == food + rules.infestation.COST and state.opening_cavern().follower_unit() != null and state.opening_cavern().story.companion != null, "Reward and party persist")
+
+	village = camp.village
+	var film = state.opening_cavern().story
+	if not _check(village != null and film.survivors == village and film.caption.text == "FUARK... shady horned man offers you dinolager you say no.. thank you kind sir.", "Saved survivor speech resumes with exact line"):
+		return
+	await _steps(330)
+	_check(film.caption.text == "We'll rebuild this place in your name, you need any help at all, give me a UGH, ok?", "Exact survivor promise")
+	if button:
+		_press(KEY_ESCAPE)
+	else:
+		await _steps(410)
+	await _steps(8)
+	_check(not paused and not state.is_paused and not village.pending and state.hud_controller.visible, "Natural end or skip restores play")
+	for civilian in village.residents.values():
+		_check(not state.assign_player_role(civilian, GameData.Role.WARRIOR) and not state.assign_colony_role(civilian, GameData.Role.FORAGER), "No reassignment of other camp's survivors")
+	var population: int = state.get_faction_units(0).size()
+	var stock: Dictionary = state.factions[0].resources.duplicate()
+	var ids: Array = village.residents.values().map(func(actor): return actor.get_meta("resident_id"))
+	_check(camp.living == expected and ids == (["first_liberation:5"] if button else ["first_liberation:3", "first_liberation:4", "first_liberation:5"]), "Stable surviving identities")
+	state.set_manual_pause(true)
+	var frozen: Dictionary = village.pack()
+	await _steps(15)
+	_check(village.pack() == frozen, "Rebuilding respects campaign pause")
+	state.set_manual_pause(false)
+	for i in 300:
+		village.tick(camp, state, 0.25)
+		if village.progress > 0:
+			break
+	if not _check(village.progress > 0 and village.buildings.size() == 1 and not village.buildings[0].is_constructed and state.save_game(), "Independent gathering pays for blueprint and saves construction"):
+		return
+	if not await _cold_continue("while rebuilding"):
+		return
+	camp = rules.camp
+	village = camp.village
+	_check(not village.pending and village.buildings.size() == 1 and not state.is_paused, "Blueprint resumes once without speech")
+	for i in 1100:
+		village.tick(camp, state, 0.25)
+		if village.completed == 3:
+			break
+	_check(village.completed == 3 and village.buildings.all(func(b): return b.is_constructed and b.faction_id != 0) and village.xp == 72, "Independent fire, storage and lodge milestones")
+	_check(state.get_faction_units(0).size() == population and stock == state.factions[0].resources and PerkSystem.get_xp(state.factions[0]) == xp, "No settlement, resource or XP transfer")
+	await _stand(state.get_faction_leader(0), camp.origin + Vector3.BACK * 3)
+	await _steps(8)
+	_check(village.residents.is_empty() and village.buildings.size() == 3, "Distant civilians stream out without losing the settlement")
+	await _stand(state.get_faction_leader(0), state.valley_nav.ground(camp.point + Vector3.BACK * 11.5))
+	await _steps(8)
+	_check(village.residents.size() == ids.size() and rules.active.is_empty(), "Return restores civilians without restarting combat")
+	_check(state.save_game(), "Save rebuilt settlement")
+	_press(KEY_F10)
+	await _steps(32)
+	camp = rules.camp
+	village = camp.village
+	camp.finish(state)
+	_check(village.buildings.size() == 3 and village.completed == 3 and village.xp == 72 and village.residents.values().map(func(actor): return actor.get_meta("resident_id")) == ids, "No duplicate buildings or residents on reload")
+	_check(not state.is_paused and state.factions[0].resources.food == stock.food and state.get_faction_units(0).size() == population, "No repeat speech, reward or reassignment")

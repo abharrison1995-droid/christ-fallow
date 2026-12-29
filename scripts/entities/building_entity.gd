@@ -657,7 +657,7 @@ func repair(amount: float) -> void:
 
 
 func take_damage(amount: float, attacker_faction: int) -> void:
-	if is_destroyed or is_persistent_ruin or GameState.has_truce(faction_id, attacker_faction):
+	if has_meta("liberated_site") or is_destroyed or is_persistent_ruin or GameState.has_truce(faction_id, attacker_faction):
 		return
 
 	hp -= amount

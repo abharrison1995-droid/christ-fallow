@@ -1534,7 +1534,7 @@ func can_assign_player_role(unit: Node) -> bool:
 
 func _can_assign_colony_role(unit: Node) -> bool:
 	return (
-		is_instance_valid(unit) and not unit.is_queued_for_deletion() and not unit.has_meta("party_id")
+		is_instance_valid(unit) and not unit.is_queued_for_deletion() and not unit.has_meta("party_id") and not unit.has_meta("liberated_resident")
 		and factions.has(unit.faction_id)
 		and not (unit.is_leader or unit.is_child or unit.is_dead or unit.is_wounded or unit.is_revolting)
 		and not unit.is_arena_combatant and not unit.is_out_of_commission() and not unit.airborne

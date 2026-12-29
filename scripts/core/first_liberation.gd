@@ -1,5 +1,6 @@
 extends RefCounted
 ## One story encounter, separate from the region shrine IDs and their clear counters.
+const Recovery = preload("res://scripts/systems/liberated_camp.gd")
 const Life = preload("res://scripts/systems/tainted_camp_life.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const Props = preload("res://scripts/systems/settlement_props.gd")
@@ -10,6 +11,10 @@ const FAR := 125.0
 const BUFFER := 32.0
 const SCOUT := 24.0
 const CONTACT := 13.0
+# The six bits index stable work lanes, never transient HumanUnit instance IDs.
+var living := 63
+var sheltered := false
+var village: RefCounted
 var contact := ""
 var life := Life.new()
 var warning_pending := false
@@ -44,6 +49,11 @@ func pack() -> Dictionary:
 		data.shift_time = life.clock
 		if contact != "":
 			data.contact = contact
+	if stage == "free" and village != null:
+		data.rebuild = village.pack()
+	if village != null or contact == "hostile":
+		data.living = living
+		data.sheltered = sheltered
 	if stage != "searching":
 		data["point"] = [point.x, point.y, point.z]
 	return data
@@ -57,6 +67,11 @@ func restore(state, data: Dictionary) -> void:
 	if not bounds.has_point(Vector2(origin.x, origin.z)):
 		return
 	stage = data.stage
+	living = int(data.get("living", 63))
+	sheltered = data.get("sheltered") == true
+	if data.has("rebuild"):
+		village = Recovery.new()
+		village.restore(data.rebuild)
 	contact = data.get("contact", "")
 	warning_pending = data.get("warning_pending") == true
 	life.clock = float(data.get("shift_time", 0.0))
@@ -111,8 +126,44 @@ func suitable(state, at: Vector3) -> bool:
 	return true
 
 
+func worker_hit(unit: Node3D) -> bool:
+	var bit := 1 << int(unit.get_meta("camp_lane"))
+	if living != bit:
+		living &= ~bit
+		return false
+	# Stop the last fatal hit before death, loot, ragdoll or casualty bookkeeping.
+	if not sheltered:
+		sheltered = true
+		if GameState.physical_tiers != null:
+			GameState.physical_tiers.demote_unit(unit, true)
+		unit.is_wounded = true
+		unit.hp = 1.0
+		unit.clear_combat_target()
+		unit._unregister_from_index()
+		unit._npc_melee_swing = null
+		unit.collision_layer = 0
+		unit.collision_mask = 0
+		unit.process_mode = Node.PROCESS_MODE_DISABLED
+		unit.hide()
+		_show_shelter()
+		GameState.push_log("The last worker has fallen out of the fight alive.", "success")
+	return true
+
+
+func _show_shelter() -> void:
+	if not model.has_node("Sheltered"):
+		var actor := Recovery.resident(model, Recovery.first_lane(living))
+		actor.name = "Sheltered"
+		actor.global_position = GameState.valley_nav.ground(point + Vector3.BACK * 3.0)
+		actor.update_action("RELAX_SIT", 0.0, 0.1, false)
+
+
 func tick(state, delta: float) -> void:
-	if stage == "" or stage == "free" or not state.shrines.infestation._campaign(state):
+	if stage == "" or not state.shrines.infestation._campaign(state):
+		return
+	if stage == "free":
+		if village != null:
+			village.tick(self, state, delta)
 		return
 	if stage == "searching":
 		_retry -= delta
@@ -173,14 +224,21 @@ func _mount(state) -> void:
 	if is_instance_valid(model):
 		model.get_parent().remove_child(model)
 		model.queue_free()
-	model = Props.mount_band_camp(state.opening_cavern(), ID, point, state.valley_nav)
+	if village != null:
+		model = Node3D.new()
+		state.opening_cavern().add_child(model)
+		model.global_position = point
+	else:
+		model = Props.mount_band_camp(state.opening_cavern(), ID, point, state.valley_nav)
 	model.name = "FirstLiberation"
 	var safe := stage == "free"
-	var light: OmniLight3D = model.get_node("FireLight")
 	if not safe:
+		if sheltered:
+			_show_shelter()
+		var light: OmniLight3D = model.get_node("FireLight")
 		light.light_color = Color("f43318")
 		light.light_energy = 5.0
-	for side in [-1, 1]:
+	for side in ([] if village != null else [-1, 1]):
 		var slot: Vector3 = state.valley_nav.ground(point + Vector3(2.5 * side, 0, -1.5)) - point
 		Props._instantiate_prop(model, "feast_bench" if safe else "practice_mask", slot, 1.0)
 	marker = Label3D.new()
@@ -204,6 +262,7 @@ func finish(state) -> void:
 	if not pending():
 		return
 	stage = "free"
+	village = Recovery.new()
 	warning_pending = false
 	life.clear()
 	_mount(state)
@@ -212,9 +271,9 @@ func finish(state) -> void:
 	if not front.is_empty() and pressure(state) > 0:
 		threat.fronts[front] -= 1
 	state.add_resource(0, "food", threat.COST)
-	var message := "Camp liberated. Villager freed. +%d Food for the settlement." % threat.COST
+	var message := "Camp liberated. Survivors: %d. +%d Food for the settlement." % [Recovery.count(living), threat.COST]
 	state.world_history.record(int(state.day_count), "shrine", message)
 	state.daily_report.record_event(message)
 	state.push_log(message, "success")
 	if is_instance_valid(state.hud_controller):
-		state.hud_controller.show_shrine_victory("Camp liberated", "Villager freed · +%d Food" % threat.COST)
+		state.hud_controller.show_shrine_victory("Camp liberated", "%d survived · +%d Food" % [Recovery.count(living), threat.COST])

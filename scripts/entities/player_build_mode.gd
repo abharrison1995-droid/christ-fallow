@@ -151,6 +151,8 @@ static func blueprint_placement_message(controller: Node) -> String:
 				return "Move the weir farther from the ford to keep the crossing clear."
 	var radius := float(info["radius"])
 	var camp = GameState.shrines.camp
+	if camp.village != null and point.distance_to(camp.point) < radius + 12.0:
+		return "Leave room for the survivors to rebuild."
 	if camp.pending() and point.distance_to(camp.point) < radius + 12.0:
 		return "Leave the tainted camp clear for the raid."
 	var founding: bool = controller.blueprint_type == "CAMPFIRE" and GameState.factions[0]["is_founded"] != true
