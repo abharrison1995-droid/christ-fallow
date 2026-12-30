@@ -362,13 +362,15 @@ func obstacles() -> void:
 		await _frames(24)
 		a._roam_target = edge[1]
 		var crossed := false
+		var duty := 0
 		for i in 135:
 			await physics_frame
 			eye(a,h)
-			sample(a,key,"cliff",i)
+			if sample(a,key,"cliff",i): duty += 1
 			crossed = crossed or (nav.contact_flags(a.global_position) & Terrain.CLIFF) != 0
-		print("CLIFF ",key," ",edge," end ",a.global_position)
-		_check(not crossed and a.global_position.distance_to(edge[0])>1.0, "Cliff refusal "+key)
+		var remaining: Vector3 = (a.global_position-edge[1])*Vector3(1,0,1)
+		print("CLIFF ",key," ",edge," end ",a.global_position," active ",duty)
+		_check(not crossed and remaining.length() < 3.5 and (not flag or duty >= 12), "Cliff refusal "+key)
 		a.queue_free()
 		_place(hero,origin)
 		await _frames(3)
@@ -391,7 +393,17 @@ func cliff_lane() -> Array:
 						continue
 					# Only the approach must be walkable. The goal lies inside the cliff.
 					var lip: Vector3 = nav.ground(boundary+dir*0.05)
-					if absf(lip.y-start.y) < 1.8 and game.world_node.footprint_obstruction(start,4.5).is_empty():
+					if absf(lip.y-start.y) >= 1.2: continue
+					# Reject transverse slides as well as steep longitudinal approaches.
+					var safe := true
+					for j in 5:
+						var at := boundary+dir*j
+						var dx: float = nav.ground(at+Vector3.RIGHT).y-nav.ground(at+Vector3.LEFT).y
+						var dz: float = nav.ground(at+Vector3.BACK).y-nav.ground(at+Vector3.FORWARD).y
+						if Vector2(dx,dz).length() > 0.65:
+							safe = false
+							break
+					if safe and game.world_node.footprint_obstruction(start,4.5).is_empty():
 						print("LANE ",barrier.id," lip ",lip)
 						return [start,goal]
 	return []
