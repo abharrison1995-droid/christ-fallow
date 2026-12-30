@@ -142,5 +142,69 @@
     ],
     "bones": 21,
     "sha256": "3e41bba3f820e4f9a067dcb6421dc41bb86abf376ef4182b96ee47c7f3759af2"
+  },
+  "stockoceros": {
+    "group": "eden4",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/stockoceros.glb",
+    "scene": "res://assets/models/wildlife/review30/stockoceros.scn",
+    "source_glb": "a1557f6a5f5e7b7b563ba04cfd950d7292a647e1f7844407eb2ef83f69d1d1a3",
+    "triangles": 4490,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 20,
+    "sha256": "d6403132e4ff137874469b043e77bd9ae47cc2ac1fb5f3d373a64fd3fd9a7f2c"
+  },
+  "dryosaurus": {
+    "group": "eden4",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/dryosaurus.glb",
+    "scene": "res://assets/models/wildlife/review30/dryosaurus.scn",
+    "source_glb": "5056c23322d9873bec141e9fb71ddfe17d78539cc694eebbbb69e9769dad9029",
+    "triangles": 3864,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 16,
+    "sha256": "c3038a26a58a4572352f6d79a9066e1e5ebb3748070b113ea4457dbd0ef54d7f"
+  },
+  "hypsilophodon": {
+    "group": "eden4",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/hypsilophodon.glb",
+    "scene": "res://assets/models/wildlife/review30/hypsilophodon.scn",
+    "source_glb": "f546ba24a5888e369d8034697d5478e7cc57a6bf3281033902f24e5551768546",
+    "triangles": 3998,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 16,
+    "sha256": "041c2c8b7205287b6c7f113570f06af523e486f95bd769cd1d7a14b2d4c6e36d"
+  },
+  "orodromeus": {
+    "group": "eden4",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/orodromeus.glb",
+    "scene": "res://assets/models/wildlife/review30/orodromeus.scn",
+    "source_glb": "14c1994e4917f308257835a0d9e8f8c8f504824d51dd82b7256353e4a3e7f7ac",
+    "triangles": 3862,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 16,
+    "sha256": "78830973fab70d417344eea7df3f0cdfe60bcd773cbee0ffa13b79ee5f740369"
   }
 }
