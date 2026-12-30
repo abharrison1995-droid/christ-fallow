@@ -7,7 +7,7 @@ var max_gap := 0.0
 var finite_pose := true
 var visible_skin := true
 var review_folder := ""
-var pilot_requested := "--equipped-grip-pilot" in OS.get_cmdline_user_args()
+var pilot_requested := "--legacy-equipped-grip" not in OS.get_cmdline_user_args()
 
 
 func _review_arms() -> void:
