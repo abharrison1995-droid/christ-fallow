@@ -51,7 +51,7 @@ func _run() -> void:
 	quit(0 if failures == 0 and not seen.is_empty() else 1)
 
 
-func _check_rig(label: String, row: Dictionary, old: Node3D, model: Node3D) -> void:
+func _check_rig(label: String, row: Dictionary, old: Node3D, model: Node3D, bind_axis_limit := 0.0) -> void:
 	var a := old.find_child("Skeleton3D", true, false) as Skeleton3D
 	var b := model.find_child("Skeleton3D", true, false) as Skeleton3D
 	if not _check(a != null and b != null and a.get_bone_count() == b.get_bone_count() and b.get_bone_count() == int(row.get("joints", a.get_bone_count())), label + " skeleton"):
@@ -94,7 +94,15 @@ func _check_rig(label: String, row: Dictionary, old: Node3D, model: Node3D) -> v
 			if _check(binds.has(bone), label + " bind " + bone):
 				var x: Transform3D = binds[bone]
 				var y := skin.get_bind_pose(i)
-				_check(x.origin.distance_to(y.origin) < 0.0001 and x.basis.is_equal_approx(y.basis), label + " bind pose " + bone)
+				var aligned := x.basis.is_equal_approx(y.basis)
+				if bind_axis_limit > 0.0:
+					var delta := 0.0
+					for axis in 3:
+						delta = maxf(delta, x.basis[axis].distance_to(y.basis[axis]))
+					if not aligned:
+						print("BIND ", label, " ", bone, " ", delta)
+					aligned = delta < bind_axis_limit
+				_check(x.origin.distance_to(y.origin) < 0.0001 and aligned, label + " bind pose " + bone)
 	root.add_child(model)
 	var prior := old.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer

@@ -1,0 +1,221 @@
+{
+  "struthiomimus": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/struthiomimus.glb",
+    "scene": "res://assets/models/review_or8/eden/struthiomimus.glb",
+    "sha256": "18d6f4436519922175058ab5531144f6b99a1702ac967ddbcbc5980e76c306d3",
+    "triangles": 4938,
+    "master_sha256": "96500fd0a942e37bfd863b68a3d71550f7c8f1649750c7ce55aaedddeaa7e340",
+    "original_sha256": "1c0aa3d50a79ead55ff3a9bdc8c493931bd8b0b1ec46d56cf571e62b0c0b2aad",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "glyptotherium": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/glyptotherium.glb",
+    "scene": "res://assets/models/review_or8/eden/glyptotherium.glb",
+    "sha256": "b4b71a19396d16fcaf1e6a52dc30ad4e6c9b5eaf48a80afbeb75973c53b068ba",
+    "triangles": 5628,
+    "master_sha256": "41e3b79bf2c989f619f36a89e7ca7a19faace346a1ca15dc36a71d998762a2ea",
+    "original_sha256": "efb39de4b9b2112290f7085341d32e4803d0e862fa9c7394be943cc9483c4eb5",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "maiasaura": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/maiasaura.glb",
+    "scene": "res://assets/models/review_or8/eden/maiasaura.glb",
+    "sha256": "6c35602b3aab43584258a88a34e86c577d515beb41f98ede4d6d88bd4ec70c43",
+    "triangles": 4702,
+    "master_sha256": "c6ad72a6ca80cb315fdfa6337ee340ed0f08d543b16894627e6cd6fa6fd947b0",
+    "original_sha256": "1db7f63239b1cb233ff0c8ba542ffa2f3475282fea7a8a7a592bd34a44d25864",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "jefferson_ground_sloth": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/jefferson_ground_sloth.glb",
+    "scene": "res://assets/models/review_or8/eden/jefferson_ground_sloth.glb",
+    "sha256": "54d838dd6c04731a6c984b48427f0fe648bfb1f03568b2094d638c789c8a8f1c",
+    "triangles": 4988,
+    "master_sha256": "5439d8f40f13600de534aa483b291498fc761348a0a95956791b6157c64f64c6",
+    "original_sha256": "73ce4c36ec4dd47121a0addba1782850530becb1d0908322ee0b145523364528",
+    "clips": [
+      "Browse",
+      "ClawArc",
+      "Death",
+      "Forage",
+      "Hit",
+      "Idle-loop",
+      "Maul",
+      "Rear",
+      "Run-loop",
+      "Threat",
+      "Walk-loop"
+    ]
+  },
+  "psittacosaurus": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/psittacosaurus.glb",
+    "scene": "res://assets/models/review_or8/eden/psittacosaurus.glb",
+    "sha256": "1bf41f9f70358273dc37dc7ddf9a3eac31eeed49a56ddcba31a526c72b026574",
+    "triangles": 4730,
+    "master_sha256": "5dc28e566bf0dedf187dd3c74b4c642271b5c95be166c5c70c79d9666c2773ae",
+    "original_sha256": "b3ed92f4a81493b6d0f28b9437c819e2ac2f6aebaf6e03b69e7553b48dca9571",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "red_fox": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/red_fox.glb",
+    "scene": "res://assets/models/review_or8/eden/red_fox.glb",
+    "sha256": "a14415609c56387920fff3cec87a8310e86c9ab25a01b459b8dd8dbda8779d12",
+    "triangles": 4152,
+    "master_sha256": "6d0354f8cc6e358a21082420dc35c22f1d2e5840e635c4fe6c6395992494cedd",
+    "original_sha256": "bdcb37ac2a1a2312d76988527c6e43805ef2254f0e7273d37d3fefc7c1358447",
+    "clips": [
+      "Bite",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "barn_owl": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/barn_owl.glb",
+    "scene": "res://assets/models/review_or8/eden/barn_owl.glb",
+    "sha256": "ceedc3eff60872a1a3640854403e374566a29697760ceb20e0c02e0aeec98850",
+    "triangles": 4704,
+    "master_sha256": "fe0d0b29c308a0cf96c157cde02feab288f069bd8ac3c181a6d7d35fecdffbea",
+    "original_sha256": "9fa9f3321c3fd5f3398a16206cbaaaa739a291e71728c010b7c929f4c3ce85e2",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Takeoff",
+      "Walk-loop"
+    ]
+  },
+  "grey_partridge": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/grey_partridge.glb",
+    "scene": "res://assets/models/review_or8/eden/grey_partridge.glb",
+    "sha256": "744c860a8557d71ecb2c8a1862389c9fdc409af337aa8edb85c2163a2092967c",
+    "triangles": 4684,
+    "master_sha256": "e514c523f316285c13365887cc4a591d5ea2219d76b9d72613462374e6ebe8e1",
+    "original_sha256": "214996011cfd5804a673a3df0455d14a1e9a53b78415b266db0931850bc2aa62",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Takeoff",
+      "Walk-loop"
+    ]
+  },
+  "european_hare": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/european_hare.glb",
+    "scene": "res://assets/models/review_or8/eden/european_hare.glb",
+    "sha256": "871abbc0fb0f30c7346f3b82a1a9862b38853ef7b074ed11cbc72be632b50d53",
+    "triangles": 4648,
+    "master_sha256": "76c5303283fbbff1eee6fa6186929e6c20b05d3d385ddf388fea2f42077f6853",
+    "original_sha256": "50a898ae6709692fc8533c5d13b39929fc74bf77316306284b61cbf6fa66325e",
+    "clips": [
+      "Death",
+      "Hit",
+      "Hop",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "nuralagus": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/nuralagus.glb",
+    "scene": "res://assets/models/review_or8/eden/nuralagus.glb",
+    "sha256": "5493caa46cd04c2ab78cf84b7ddddd91a17da35a7371fe0fe5286e787fcbd5ba",
+    "triangles": 4648,
+    "master_sha256": "eb2342a67eb62bb64dd8981e599ca128ba16439bf7c07798576f1563f05fc90a",
+    "original_sha256": "32902e934c9d067d0b40cc9bc8f375ec43a2873d588a43505d9afeefb6312ccc",
+    "clips": [
+      "Death",
+      "Hit",
+      "Hop",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "paenemarmota": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/paenemarmota.glb",
+    "scene": "res://assets/models/review_or8/eden/paenemarmota.glb",
+    "sha256": "decc62a3ed648464b6441d3abd8b78f549fe507b1753d941170b678cbe653122",
+    "triangles": 4608,
+    "master_sha256": "11c9cfcf719868c3c56a72fc9143c45d30cbcb525203b4a82131b6ba186c945d",
+    "original_sha256": "c62d53ac3fd5c5132d81d202e45a5b13d4c01c8c2390f22f2310b3cbc91b55d7",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "european_hedgehog": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/european_hedgehog.glb",
+    "scene": "res://assets/models/review_or8/eden/european_hedgehog.glb",
+    "sha256": "d61910de3248381b117f68e1b89cf34e72339d989087983c0a5f6d8e2baa8fe3",
+    "triangles": 5822,
+    "master_sha256": "1712598a2375b213f0a8979837f3d1311cff6b4dd537be7297b9c9dcbd10764f",
+    "original_sha256": "72d2d91dfe8732ecd251cd43e81fed29885be1f74c3c3718c37e2400324db262",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "harvest_mouse": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/harvest_mouse.glb",
+    "scene": "res://assets/models/review_or8/eden/harvest_mouse.glb",
+    "sha256": "124cca554a7a924bcb42fc8e5aa61a9da534170b01e62cc62cc6f06f8bd9a09d",
+    "triangles": 3922,
+    "master_sha256": "b63331d694738a4ce9b68aa3a310bc34ef960037d43ef366f75dd66d5beb3812",
+    "original_sha256": "92c58bdc920542a14c6eca3db15e0e26be8d09e5971f57f2b675c954ae13fe5e",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "european_grass_snake": {
+    "original": "res://assets/models/wildlife/regional/awakening_valley/european_grass_snake.glb",
+    "scene": "res://assets/models/review_or8/eden/european_grass_snake.glb",
+    "sha256": "cce317cbb5fee7f031ccb75f927758193a95d799cd804fa5aa0cd1e8e419040c",
+    "triangles": 4220,
+    "master_sha256": "c63051fbf45ff97258197b0af2315e0a376caa95e0639a646c88a6c36a08ef5c",
+    "original_sha256": "3fd6a5421e751702f42d6467ceb059299f6a4360eecb33feb6fe5c6de5fe586d",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Slither-loop",
+      "Strike"
+    ]
+  }
+}

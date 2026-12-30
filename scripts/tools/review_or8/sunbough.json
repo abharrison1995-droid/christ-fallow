@@ -1,0 +1,319 @@
+{
+  "sunbough_forest/allosaurus": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/allosaurus.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/allosaurus.glb",
+    "sha256": "c894f8ea9fdb15dccdc5616d4c90f7ea7b496337344683504d5e0872d0a9f01b",
+    "triangles": 5556,
+    "master_sha256": "a658ebcd9fb0c9d11c862534452286d8a58ed227233e9eafff5e0a56f28e18a0",
+    "original_sha256": "f895576c056fe9b933e5bce2c5fed9900ff2ca3d7066ad9ee7bc9984715d3f19",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/american_mastodon": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/american_mastodon.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/american_mastodon.glb",
+    "sha256": "f4515dd0709a87695ec900bbd3e278295c6adbcd3b316c7b4880637897ab8c97",
+    "triangles": 5060,
+    "master_sha256": "bef794d0a8e36f033504e93f86d9b19497ff81302a4a4eb74a493051b05c5c76",
+    "original_sha256": "2c09ef8f9055e1ae7a33cdc45f97ec9b0212c465135dd9c89c5c00f516df910e",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Browse",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/amphicyon": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/amphicyon.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/amphicyon.glb",
+    "sha256": "ff570f1cb3505bae4d8459524e9a1df8505905cb84816c41683a4925a33e540b",
+    "triangles": 4466,
+    "master_sha256": "dc29e4d3f17808fe1d1ef70dc3a9242bff88bd9cc4b5281c35d1b897982dfb7e",
+    "original_sha256": "49b673623d4110af7c5a3c352133b50bbe976e5aaca77759ee22cbba3808995d",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/brachiosaurus_fernback": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/brachiosaurus_fernback.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/brachiosaurus_fernback.glb",
+    "sha256": "519950acdebc0ff011bb4fb19900a2714dafa09ddf484ae85589bd9da5c63384",
+    "triangles": 4572,
+    "master_sha256": "44c8d02a06e3d0a504b9ae2e0048d139d2d4ded82c752721c310942000a99591",
+    "original_sha256": "4feb4ce82bbba2c64365214e0c68b7810fdd7980d5ceb364835cc1ce00ad1468",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Browse",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/brown_bear": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/brown_bear.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/brown_bear.glb",
+    "sha256": "23fc23a9217dfba2445242ab849b973c3cf43e483e52e2bc588e79c1c3d2b05d",
+    "triangles": 4730,
+    "master_sha256": "64888da48743180b3e2f6f0adc6971fbff17c411697102151aaf8c9a102a4b81",
+    "original_sha256": "cafd8766a701233d4ee7e18a6602718549229f9da1a57a42b229bc7646ef2cf2",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "ClawSwipe",
+      "Rear",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/chalicotherium": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/chalicotherium.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/chalicotherium.glb",
+    "sha256": "b8173d74b343b2efc7336fd545690a2fc57526eee3684348b428993310c80858",
+    "triangles": 5608,
+    "master_sha256": "72eedca6fae5d97563644142015a9061bfcaa9525800a747f72c40fa5079efa3",
+    "original_sha256": "d366006acd46cd85afc325d3124801bd0d5ec55c0298ae3e7423fb2a0a882228",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/eurasian_lynx": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/eurasian_lynx.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/eurasian_lynx.glb",
+    "sha256": "891d848f3935ec92dbedcd371e697f06c9a678d56528c1ea2bd9e7ca8d1d46c0",
+    "triangles": 4772,
+    "master_sha256": "5d24a27cf8e1edcb6393c77126f6a3e364e2fe08777747ce82d9820eeebf113d",
+    "original_sha256": "40998c6867181b1f9a9429945e15cd257f383b53bb0ed0169b1ae72ca430d9c1",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/european_badger": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/european_badger.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/european_badger.glb",
+    "sha256": "9fd196ce9886946ed182ccbec0f5c4983383c5ffda575bdc719622408fd72ad3",
+    "triangles": 4342,
+    "master_sha256": "42cbbbdef6e3a97088036cf98bd9df1678cf993285d7be78d353e6effbdf2480",
+    "original_sha256": "baa7c5ec17fcda5e69786d40e336fb26bab4e02fc4a656dde73173b309d40b73",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/gigantopithecus": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/gigantopithecus.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/gigantopithecus.glb",
+    "sha256": "e987ea3a0b49615d6a9443735fd202e6f91840753671dc0659a6e5610ae83d62",
+    "triangles": 5214,
+    "master_sha256": "5f12095b64b64625f577010fa35c1065f50c73877ebae38ff154a3ea35caa623",
+    "original_sha256": "d0950b02635d45f3252a19733b2cad1d855b5acbddd39f378f4683be82c07b1a",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "GroundSlam",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/heterodontosaurus": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/heterodontosaurus.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/heterodontosaurus.glb",
+    "sha256": "35f1920432b9941bdf06214cf0e6bc4d2cf79079d6abcb7af19edddd21a0877c",
+    "triangles": 4462,
+    "master_sha256": "65cc0deba7324640df4668f3e1f3a596ad0fea267975e4f04c2350a4aa25b819",
+    "original_sha256": "56df75f24d719946ed4de48d343152731be831189ed8050e01c2a043d10b5f05",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/mesopithecus": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/mesopithecus.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/mesopithecus.glb",
+    "sha256": "e476fa5d5a4940e03581ac61118cb8be2ac267eb799e88ff2dc4ee3bcc84b170",
+    "triangles": 4562,
+    "master_sha256": "6cbfbe9e494704611c96c9c0eac7ef7eeedcfe22b6407034480029fc79f1ef43",
+    "original_sha256": "2de9431ee4bbeac3bf779f1d532406b7a13769ecdce783c422cd7b863c61f7e9",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/microraptor": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/microraptor.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/microraptor.glb",
+    "sha256": "336757bf4c5790ca1ae07cc48d530193ba607e1d6fcbf9bf913806d44e474942",
+    "triangles": 5484,
+    "master_sha256": "a49793dc562121ef4784656b30f555b999565f58a5185f3eed761b1724e64587",
+    "original_sha256": "bc7d5c23382ab47c614ba24fbbf2d79fb5cf588afe483d64e115bf4fb257ecf7",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Glide",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/pine_marten": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/pine_marten.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/pine_marten.glb",
+    "sha256": "402c3ee1b0d2aa269819540ad6139cc31956bc65e3891593e3f0eedab7f4f19d",
+    "triangles": 4222,
+    "master_sha256": "69822f73e93e3e2e11cf48bef0ee77aa2c4d0af13a7c4251bdf53dbcd1eedc9f",
+    "original_sha256": "df60345361917b9f87f7b00ea11e83e26ec169b7a5da00ecbd1eb58be431246b",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/red_squirrel": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/red_squirrel.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/red_squirrel.glb",
+    "sha256": "0a96ba3fc2dae2ffec9e70db68dd9c942c4408c9325eae02defa5ead86bf2e28",
+    "triangles": 4346,
+    "master_sha256": "3c72988e6980ae3f62c0a6af9af57bbca821159792801dd0dd28a0c4b4c2415d",
+    "original_sha256": "56fc8095f3a65ce6e0a05f86a99e8f8b97b0523703c1985c0a98bcb753fd6103",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/roe_deer": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/roe_deer.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/roe_deer.glb",
+    "sha256": "1bf15590ab7e8dc31babf022b5da3face2eea552b1e91326d62991adc699a13b",
+    "triangles": 4654,
+    "master_sha256": "58ce113c690847954825ed77f6c234489f71954349801e0bda623c39f9d123ba",
+    "original_sha256": "6c00b319f9ffb4548cbe9078ff95a227b988d8dd1e786fe35659239356c7c7fe",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/sinosauropteryx": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/sinosauropteryx.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/sinosauropteryx.glb",
+    "sha256": "eaf5dab68cbc5b3c705a0286548f8f313ed6b74431acee35b1fc0f611e322cfb",
+    "triangles": 4942,
+    "master_sha256": "5612671839b737b0b0484ca6df338f30059446ca8a47acac673dabccd6cf4b4f",
+    "original_sha256": "84bbf618ee34dcf55094ea663c2fe03dbbc3391e9a1a8e99e2c68a10402d50b3",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/sivatherium": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/sivatherium.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/sivatherium.glb",
+    "sha256": "be181eedf68a129c0186f979aab4c2b53c240be11efa5bd0248146b49af374c7",
+    "triangles": 4946,
+    "master_sha256": "c2fd2cd6021666c289635c2e5be88cba3d7d699a6d58e16552b79c4f7118490f",
+    "original_sha256": "253bc5ac59fc0a837a188fecc21df529d15fde8ce302f9e35caa457255c67bbb",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/stegosaurus_mossplate": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/stegosaurus_mossplate.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/stegosaurus_mossplate.glb",
+    "sha256": "0eb367351bcd655d55c0d51076b2f75d9444b3220f96ffc207a7efe1ada2e891",
+    "triangles": 5206,
+    "master_sha256": "423d03c196281754acf79c19d04cf0cc2e32e658f348478047fcf8c3f9a271f8",
+    "original_sha256": "6132d1da80d203e7c845e5d2ef54c6aee4128da4db3800a48fdf7343a5dbc02a",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "FrontRam",
+      "TailSweep",
+      "Graze",
+      "Display",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/tawny_owl": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/tawny_owl.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/tawny_owl.glb",
+    "sha256": "1af3766bd4f42f8d44c1dfac79737aeacb2f0d8bedccca0f672ecfb77f9a5df1",
+    "triangles": 2610,
+    "master_sha256": "83a3bb2e55cf39597cd8d7361359ffdb5ef6fcc15f215ebc65d94f0537ef6772",
+    "original_sha256": "78bbd9ba19e883d43e447e6028d3bfab21923092ece64e7f491f76fd25e73d7b",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Hit",
+      "Death"
+    ]
+  },
+  "sunbough_forest/wild_turkey": {
+    "original": "res://assets/models/wildlife/regional/sunbough_forest/wild_turkey.glb",
+    "scene": "res://assets/models/review_or8/sunbough/sunbough_forest/wild_turkey.glb",
+    "sha256": "0d8977ce16bfabc0b9d6c487f6663f830d37f05872776f1be6af352c2d280b4c",
+    "triangles": 3608,
+    "master_sha256": "d901635da1462caadcd7a8fc20e82c46531cac71a46d8110c461412fe42311a5",
+    "original_sha256": "b1c0092a75405f6762639a1f1dcd58f725771de26f1da5a12fca444bc854ca5c",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Display",
+      "Hit",
+      "Death"
+    ]
+  }
+}
