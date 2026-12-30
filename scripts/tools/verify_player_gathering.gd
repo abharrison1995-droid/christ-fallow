@@ -141,7 +141,7 @@ func _check_layer() -> void:
 				and _flat(node.global_position, camp) > 200.0 and _state.world_node.roadside_gathering_clear(node.global_position, 2.5):
 			route_nodes += 1
 	_check(route_nodes == 19, "Nineteen player nodes stand at eight resource sites along the four roads from camp")
-	if "--pine-pilot" in OS.get_cmdline_user_args():
+	if "--legacy-pine-art" not in OS.get_cmdline_user_args():
 		var pine := _node("pn:0")
 		_check(pine.has_meta("player_pine_v2") and not _node("pn:7").has_meta("player_pine_v2")
 			and is_equal_approx((pine.get_node("Pivot") as Node3D).position.y, 0.45)
@@ -640,7 +640,32 @@ func _check_npc_claims() -> void:
 		_despawn(worker)
 
 
+func _appearance_paths() -> Dictionary:
+	var paths := {}
+	if "--legacy-eden-art" in OS.get_cmdline_user_args():
+		return paths
+	for id in ["pn:0", "pn:2", "pn:4", "pn:6", "pn:23", "pn:24"]:
+		var node := _node(id)
+		var visual := node.get_node("Pivot/Visual")
+		var key := str(node.get_meta("player_node_class"))
+		if key == "TREE":
+			if "--legacy-pine-art" in OS.get_cmdline_user_args():
+				continue
+			visual = visual.get_child(0)
+			key = "windbent_pine_v2"
+		var path := visual.scene_file_path
+		var prefix := "res://assets/models/final_four/eden/"
+		_check(path in [prefix + key + "__eden_a.glb", prefix + key + "__eden_b.glb"], "Exact player resource family " + id)
+		paths[id] = path
+		if id in ["pn:0", "pn:23"]:
+			var stump := "windbent_pine_stump" if id == "pn:0" else "FLINT_depleted"
+			_check(node.get_node("Remains").get_child(0).scene_file_path == path.replace(key + "__", stump + "__"), "Matching depleted state " + id)
+	return paths
+
+
 func _check_saves() -> void:
+	var appearances := _appearance_paths()
+	print("RESOURCE SCENES ", appearances)
 	_reset_nodes()
 	_state.player_resource_nodes["pn:0"] = {"hits_left": 7, "respawn_at_hour": 0.0}
 	_state.player_resource_nodes["pn:1"] = {"hits_left": 0, "respawn_at_hour": PlayerGathering.absolute_hour(_state) + 30.0}
@@ -673,6 +698,7 @@ func _check_saves() -> void:
 		_check(Save.unpack(bad).is_empty(), "A malformed player_resource_nodes block refuses the file: %s" % JSON.stringify(broken))
 	_state.player_resource_nodes.clear()
 	var warm: bool = _state.load_game(SLOT)
+	_check(warm and appearances == _appearance_paths(), "Warm reload retains resource variants")
 	_check(warm and _state.harvest_pieces.pieces.size() == 1 and _state.harvest_pieces.pieces[0].amount == 2.5,
 		"Warm reload replaces loose stock without duplication")
 	_check(warm and _same_nodes(saved) and _near(_node("pn:0").global_position, tree_at, 0.01) and _shows_saved_state(),
@@ -700,6 +726,7 @@ func _check_saves() -> void:
 	_mount()
 	await process_frame
 	var cold: bool = _state.load_game()
+	_check(cold and appearances == _appearance_paths(), "Continue retains resource variants")
 	_check(cold and _near(_node("pn:22").global_position, flint_at, 0.01) and not _node("pn:22").get_node("Pivot").visible and _same_nodes(saved) and _near(_node("pn:0").global_position, tree_at, 0.01) and _shows_saved_state(),
 		"Cold Continue restores the same nodes from disk")
 	if not cold or not _same_nodes(saved):

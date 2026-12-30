@@ -988,8 +988,11 @@ func place_player_nodes(mouth: Vector3 = Vector3.INF, mouth_yaw: float = 0.0) ->
 		if data.has("model"):
 			model = _resource_template(str(data["model"])).duplicate(0) as Node3D
 		var yaw := deg_to_rad(float(posmod(("%d:%s" % [GameState.campaign_seed, id]).hash(), 360)))
-		var pine := id == "pn:0" and "--pine-pilot" in OS.get_cmdline_user_args()
-		var node := PlayerGathering.build_node(id, model, spots[id], yaw, pine)
+		var pine := id == "pn:0" and "--legacy-pine-art" not in OS.get_cmdline_user_args()
+		var appearance := ""
+		if "--legacy-eden-art" not in OS.get_cmdline_user_args():
+			appearance = "eden_a" if posmod(("%d:eden:%s" % [GameState.campaign_seed, id]).hash(), 2) == 0 else "eden_b"
+		var node := PlayerGathering.build_node(id, model, spots[id], yaw, pine, appearance)
 		GameState.resources_container.add_child(node)
 		_player_nodes[id] = node
 		PlayerGathering.sync_visual(node, GameState)

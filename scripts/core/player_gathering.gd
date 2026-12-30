@@ -333,7 +333,17 @@ static func aim_point(node: Node3D) -> Vector3:
 
 ## Builds the live node: a holder that carries the meta, a pivot that topples, the model and the hidden remains.
 ## A hand pickup builds its own small procedural pile and has no body, so it stays walkable; `model` may be null.
-static func build_node(id: String, model: Node3D, at: Vector3, yaw: float, use_pine_pilot: bool = false) -> Node3D:
+static func _appearance(state: String, variant: String) -> Node3D:
+	if variant not in ["eden_a", "eden_b"]:
+		return null
+	var path := "res://assets/models/final_four/eden/%s__%s.glb" % [state, variant]
+	if not ResourceLoader.exists(path, "PackedScene"):
+		return null
+	var scene := load(path) as PackedScene
+	return scene.instantiate() as Node3D if scene != null else null
+
+
+static func build_node(id: String, model: Node3D, at: Vector3, yaw: float, use_pine_pilot: bool = false, appearance: String = "") -> Node3D:
 	var cls := node_class(id)
 	var data := class_data(cls)
 	var holder := Node3D.new()
@@ -344,14 +354,25 @@ static func build_node(id: String, model: Node3D, at: Vector3, yaw: float, use_p
 	holder.set_meta("player_node_class", cls)
 	holder.set_meta("wear_scale", 1.0)
 	var pine_pilot := false
+	var depleted: Node3D
 	if use_pine_pilot and cls == "TREE" and ResourceLoader.exists(PLAYER_PINE_ROOT + "windbent_pine.glb") and ResourceLoader.exists(PLAYER_PINE_ROOT + "windbent_pine_stump.glb"):
-		var replacement := (load(PLAYER_PINE_ROOT + "windbent_pine.glb") as PackedScene).instantiate() as Node3D
+		var replacement := _appearance("windbent_pine_v2", appearance)
+		depleted = _appearance("windbent_pine_stump", appearance)
+		if replacement == null or depleted == null:
+			if replacement != null:
+				replacement.free()
+			if depleted != null:
+				depleted.free()
+			appearance = ""
+			replacement = (load(PLAYER_PINE_ROOT + "windbent_pine.glb") as PackedScene).instantiate() as Node3D
+			depleted = (load(PLAYER_PINE_ROOT + "windbent_pine_stump.glb") as PackedScene).instantiate() as Node3D
 		if replacement != null:
 			if model != null:
 				model.free()
 			model = Node3D.new()
 			model.add_child(replacement)
 			model.set_meta("player_pine_v2", true)
+			model.set_meta("eden_variant", appearance)
 			pine_pilot = true
 			holder.set_meta("player_pine_v2", true)
 	var pivot := Node3D.new()
@@ -360,7 +381,22 @@ static func build_node(id: String, model: Node3D, at: Vector3, yaw: float, use_p
 	if is_hand_class(cls):
 		if model != null:
 			model.free()
-		model = _build_pickup(cls, absi(id.hash()))
+		model = _appearance(cls, appearance)
+		if model == null:
+			model = _build_pickup(cls, absi(id.hash()))
+	elif cls == "FLINT":
+		var rock := _appearance(cls, appearance)
+		depleted = _appearance("FLINT_depleted", appearance)
+		if rock != null and depleted != null:
+			if model != null:
+				model.free()
+			model = rock
+		else:
+			if rock != null:
+				rock.free()
+			if depleted != null:
+				depleted.free()
+			depleted = null
 	model.name = "Visual"
 	model.rotation.y = yaw
 	model.set_meta("seasonal_pick", absi(id.hash()))
@@ -380,9 +416,9 @@ static func build_node(id: String, model: Node3D, at: Vector3, yaw: float, use_p
 		if body != null:
 			body.rotation.y = yaw
 			holder.add_child(body)
-		if pine_pilot:
+		if depleted != null:
 			remains = Node3D.new()
-			remains.add_child((load(PLAYER_PINE_ROOT + "windbent_pine_stump.glb") as PackedScene).instantiate())
+			remains.add_child(depleted)
 		else:
 			remains = _build_remains(cls)
 	remains.name = "Remains"

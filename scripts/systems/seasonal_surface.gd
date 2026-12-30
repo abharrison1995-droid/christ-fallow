@@ -73,6 +73,11 @@ static func swap_resource(node: Node3D, season: int, kind: String = "") -> void:
 	if not id.is_empty():
 		if kind == "TREE" and node.has_meta("player_pine_v2"):
 			var path := "res://assets/models/environment/player_pine_v2/seasonal/" + id + ".glb"
+			var variant: String = node.get_meta("eden_variant", "")
+			if not variant.is_empty():
+				var candidate := "res://assets/models/final_four/eden/%s_v2__%s.glb" % [id, variant]
+				if ResourceLoader.exists(candidate, "PackedScene"):
+					path = candidate
 			if ResourceLoader.exists(path, "PackedScene"):
 				layer = (load(path) as PackedScene).instantiate() as Node3D
 		else:
