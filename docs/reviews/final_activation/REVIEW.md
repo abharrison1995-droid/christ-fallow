@@ -1,0 +1,38 @@
+# Christ Fallow — controlled asset activation
+30 December 2026. Isolated candidate for owner review; no production branch merge or push, no user saves touched.
+Genuine overhaul-o0 ancestor: 63076d15472ef99bc87475b936bdc1f862772311.
+1 GiB provisional assets cap remains. Owner approved assembled buildings above 2,000 triangles at 22:44 UTC provided overages are recorded, not as a general relaxation of art or collision requirements.
+
+## Previously sealed
+- A1/A2: three actual opening foes and 26 live prop families / 74 instances; 801 functional and 432 rendered marker checks. Four hind-leg marker centres calibrated without altering damage.
+- A3: three shields, actual rear grip geometry widened and anchored; 588 clean checks. The two original unarmed FP jab assertions fail identically in legacy/candidate, defer to combat feel.
+- A4: selected 101 of 112 expected character routes; 11 female Goliath/Peaksmen fit holds, not 101 actual distinct NPC spawns. 1,008 fit plus 565 creator checks; 15v15 and 30v30 matched actual battle runs; original IDs/role/allegiance/save.
+- Equipment: 94 selected paths including three shields, corresponding wearable/weapon routes, 473 equipment, 187 tunic, 77 physical throwing, 119 ammunition, 105 bench, 45 physical lanes. Generic flight arrow and broken shaft held for exact-fit source; not universal moving-hand clearance.
+- Audio: rejected melee swing cue suppressed at playback, archived takes/title/dialogue/contact cues retained; 434 + 25 + 25 checks.
+- Eden: player gathering variants deterministic, harvest/depletion/save/Continue, matched seasonal pine and stump for pn:0, 124 checks; no massive forest replacement.
+- Arena tier 1 default and tier 2 review route, matching saved building ID, 116/116 each, rollback 104; bench states 1854/1625/910/156, no collision changes.
+- Warband: totem 1181, first Healing Shack 1079, first Barracks 1296 assembled intact; real legal placement, worker jobs, attack damage, saves, rubble, rollback.
+
+## Hollow Jaw activation
+All five source paths map nine live cave creatures and exact rig/probes, including bat/salamander 720 matched rendered centreline samples, no misses. Actual three residents use the curated Cave-Kin candidates; twelve general/curated source mappings verified hash and 17-bone local rest transforms, not all twelve distinct encounters. 18 prop families, 65 initial live instances; original placement, collision, lore panels and flood states. The no-flag and legacy matched expedition route each passed 237 checks, real predator attack timings, flight/torch recoil, actual spear hits, bear, recruitment and warm/cold save.
+--legacy-expedition-art restores old models; --legacy-opening-art remains separate.
+Both approved Ash Horn forms use the actual existing encounter and prologue, with 37 rig/clip compatibility checks and 78/78 matched cinematic/encounter suites, preserving the existing humanoid physical contact rig, HP, rewards, warning, retry and transforms. --legacy-ash-art restores original art. New attacks/behaviour and extra clip-to-contact timing are not silently introduced.
+
+## Owner-authorised settlement overages
+See TRIANGLE_BUDGET.csv for maximum actually observed visible assembled stage, measured on main PC. The approved art exceptions are optimisation targets, not a reason to remove worker interaction or collision. Existing per-type stage/placement and gameplay rules remain. Tier upgrades beyond existing runtime identities are not fabricated; retained candidate packs are available for later gameplay work.
+--legacy-settlement-art restores the newly selected settlement visual routes; --legacy-warband-art, --legacy-bench-art, --legacy-arena-art remain independent.
+
+## Remaining guards
+- Other regional wildlife are approved geometry/motion packs, not indiscriminately enabled. The fox/bison pilot remains opt-in until next measured species-by-species combat/contact, motion, death, terrain, rider and performance checks. Other non-live demon pairs are previews, not new encounters.
+- Capital/roads/city specific placements, upgrade capacity changes, opening cinematic framework wider migration, advanced combat feel/menacing AI and actual weapon grips; human controller and listening validation remain separate planned work. User wants a genuine full opening-to-first-liberation playthrough and B2 refactor/trim after the safe activation candidate is reviewed.
+- No title rename, no multiplayer, no new story or map, no asset deletion, no release checks.
+
+## Final building route evidence
+All 19 owner-reviewed current base building families use the approved scene path in the combined candidate. Higher visual tiers remain review/placement assets unless supported by a genuine existing runtime identity; Grand Arena tier 2 verified via existing gallery review flag. Extra actual placement checks cover six distinct building types, no injected resolver in the final test. Added exception routes for the owner-approved overages; 19 measured families, plus both arena tier fittings. Dedicated gate test passes real capsule/nav traversal at eight rotations and save/damage. Outpost world economy passes exact candidate path, empty/half/full stock, site placement, workers, porter, warm/cold restore and destruction (full stock 1966 visible triangles). Weir final candidate and matched rollback each pass 35 checks: actual bank input, rejects ford, both bank rotations, unchanged seven crossing routes, construction/navigation, fishing clip and dry-bank work, 8 Food once after save/load, critical damage and rubble cleanup. Earlier legacy and candidate weir test failures were identical from outdated fixed screen click, retired KEY_C and generic Work clip assertions; fixed QA to use actual projected site, current Tribe Menu binding and the resolved fishing clip. No gameplay bypass.
+
+## Combined verification and disposition
+Tested combined runtime commit 78a0b63e3adb8c5fb4eb27231e8bd042843ad765, tree be370bd22b2f8be5b7623a4170581915e70bb719. Original agent's checkpoints, Big Steve's two cave commits and all building changes are in this isolated descendant. 501.701 MiB tracked assets (526071201 bytes), same asset bytes as shield activation. Genuine O0 ancestor confirmed.
+Combined actual first-liberation suite 186/186 clean (scripted route: no duplicate buildings or residents, no repeat speech/reward/reassignment, rebuilt settlement persists). Not a human unassisted playthrough.
+Combined main-PC real-time 30v30 at 1600×900 Vulkan Forward+: 202.31 median FPS (4.943ms), p95 11.21ms, 1% low 71.71 FPS, 32/62 actor roster new and 62 gear previews, 840418 primitives. One active run passed. Prior matched equipment benchmark candidate median 4.156ms, p95 10.513ms, 1% low 74.17; fallback median 4.202ms, p95 10.235ms, 1% low 77.05. Don't treat a single cross-check as stable FPS or claim zero performance cost.
+Actual opening full 436/436 (capture review), opening story 61/61, boss mechanics 64/64, Ash 78/78 candidate and 78/78 rollback, Hollow Jaw 237/237 candidate and 237/237 rollback. All final logs exit0 and empty stderr. Test receipt CSV stores exact console/stderr hashes and explicitly labels superseded attempts. Fresh-import editor warnings about CSV review fixtures interpreted as locale data are not runtime script failures.
+**GO for owner review of the controlled asset activation checkpoint.** NOT a complete animation rollout, release or production merge. All nine assembled overages listed separately. Little Steve has been asked by Alex via a handover prompt to work independently on Earthroot European Mouflon and Wild Yak as the next two opt-in wildlife motions. Integrate only after review, not concurrently into this sealed checkpoint.

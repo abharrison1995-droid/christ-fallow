@@ -1,0 +1,21 @@
+building,intact,damaged,critical,rubble,max_observed,above_2000,disposition,measurement
+FORAGER_LODGE,4228,4153,3166,150,4228,2228,owner-approved optimisation target,settlement_on
+STORAGE_PIT,3683,3623,2808,304,3683,1683,owner-approved optimisation target,extra_build_on
+CROP_FIELD,2895,2688,2207,162,2895,895,owner-approved optimisation target,farm_on
+CAMPFIRE,2849,2551,2119,440,2849,849,owner-approved optimisation target,settlement_on
+RIVER_FISH_WEIR,2811,not measured,not measured,not measured,2811,811,owner-approved optimisation target,weir_on_final2
+CRAFTING_PIT,2653,2440,1814,308,2653,653,owner-approved optimisation target,settlement_on
+SLEEPING_HUT,2647,2543,1836,392,2647,647,owner-approved optimisation target,extra_build_on
+ANIMAL_PEN,2380,2228,1428,210,2380,380,owner-approved optimisation target,farm_on
+WEAPON_RACK,2068,1936,1052,204,2068,68,owner-approved optimisation target,warband_all_on
+OUTPOST,1966,not measured,not measured,not measured,1966,0,within cap observed,outpost_on1600
+GRAND_ARENA_TIER_2,1863,1801,1042,760,1863,0,within cap observed,agent fit62 (fitting scene counts)
+WEAPON_BENCH,1854,1625,910,156,1854,0,within cap observed,built_bench
+GRAND_ARENA_TIER_1,1698,1658,1042,760,1698,0,within cap observed,agent fit61 (fitting scene counts)
+WATCHTOWER,1641,1541,840,328,1641,0,within cap observed,extra_build_on
+SKY_ROOST,1445,1299,1068,348,1445,0,within cap observed,extra_build_on
+BARRACKS,1296,1224,758,296,1296,0,within cap observed,warband_all_on
+SACRED_TOTEM,1181,1115,665,318,1181,0,within cap observed,warband_all_on
+STANDING_STONE_GATE,1136,1110,498,328,1136,0,within cap observed,extra_build_on
+SHAMAN_SHACK,1079,1023,341,188,1079,0,within cap observed,warband_all_on
+PALISADE_WALL,995,899,462,298,995,0,within cap observed,extra_build_on
