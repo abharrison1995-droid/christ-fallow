@@ -58,12 +58,17 @@ func _run() -> void:
 	var leader = state.get_faction_leader(0)
 	var rig = leader._skinned_trial
 	var body: MeshInstance3D = rig.find_child("TribesmanMesh", true, false)
+	var reviewed := 0
 	var normal_count := 0
 	var breakdown := {}
 	var sets := {}
 	for fid in [0, 1]:
 		for u in state.get_faction_units(fid):
 			var r = u._skinned_trial
+			if r != null:
+				var slot: Node = r._skeleton.get_node_or_null("Weapon")
+				if slot != null and slot.get_child_count() and "/gear/review" in slot.get_child(0).scene_file_path:
+					reviewed += 1
 			var is_norm: bool = r != null and r.normal_pilot
 			if is_norm:
 				normal_count += 1
@@ -120,6 +125,12 @@ func _run() -> void:
 				else:
 					near_cnt += 1
 	samples.sort()
+	# Two slowest frames out of 180 (ceil of one percent).
+	print("BATTLE weapon_previews=", reviewed, " low1_fps=", 2000.0 / (samples[-1] + samples[-2]))
+	if "--weapons30" in uargs and reviewed < size * 2:
+		push_error("FAIL preview coverage")
+		quit(1)
+		return
 	print("BATTLE median_fps=", 1000.0 / samples[90], " median_ms=", samples[90], " p95_ms=", samples[170],
 		" cam_dist=[%.1f..%.1f]" % [d_min, d_max], " normal_near=", near_cnt, " normal_far=", far_cnt,
 		" prims=", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
