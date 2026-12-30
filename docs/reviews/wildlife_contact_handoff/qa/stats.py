@@ -4,10 +4,17 @@ d=Path(os.environ['D'])
 for case in sys.argv[1:]:
  p=d/case/'cap'
  if (p/'perf.csv').exists():
-  rows=n.loadtxt(p/'perf.csv',delimiter=',',skiprows=1)
-  for i in [1,4,12]:
-   r=rows[rows[:,0]==i]
-   print(case,i,'frame/physics/process avg active, queries',n.round(n.percentile(r[:,[2,4,3]],[50,95],axis=0).flatten(),3),r[:,5:].mean(axis=0).round(2))
+  rows=n.genfromtxt(p/'perf.csv',delimiter=',',names=True,dtype=None,encoding='utf8')
+  for species in n.unique(rows['species']):
+   for i in [1,4,12]:
+    r=rows[(rows['count']==i)&(rows['species']==species)]
+    assert len(r)==240
+    # Discard the partial physics-to-idle interval immediately after warmup.
+    r=r[1:]
+    low=1000/n.sort(r['ms'])[-int(n.ceil(len(r)*0.01)):].mean()
+    timing=[n.percentile(r[field],[50,95]) for field in ('ms','cpu_ms','physics_ms')]
+    counters=[r['active'].mean()/i,r['queries'].mean(),r['draws'].mean()]
+    print(case,species,i,*n.round(n.r_[n.ravel(timing),low,counters],3))
   continue
  r=list(csv.DictReader(open(p/'trace.csv')))
  for key,stage in dict.fromkeys((v['species'],v['stage']) for v in r):

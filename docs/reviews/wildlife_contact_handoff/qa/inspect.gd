@@ -1,4 +1,7 @@
 extends "res://scripts/tools/verify_boss_mechanics.gd"
+const Solids = preload("res://scripts/systems/solid_props.gd")
+const Motion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 var Spawns
 const Catalog = preload("res://scripts/core/regional_wildlife_catalog.gd")
 var Shot
@@ -10,6 +13,7 @@ var station: Vector3
 var trace: FileAccess
 var profiles: Dictionary
 var nav
+var surface_log: FileAccess
 var movie := "--film" in OS.get_cmdline_user_args()
 
 func _run() -> void:
@@ -39,6 +43,8 @@ func _run() -> void:
 	game.world_node.add_child(cam)
 	cam.make_current()
 	game.hud_controller.hide()
+	surface_log=FileAccess.open(out_dir.path_join("skin.csv"),FileAccess.WRITE)
+	surface_log.store_line("species,stage,tick,active,vertices,min_gap")
 	trace=FileAccess.open(out_dir.path_join("trace.csv"),FileAccess.WRITE)
 	trace.store_line("species,stage,tick,x,y,z,speed,clip,active,leg,stance,sx,sy,sz,gap,anchor,clamp,grade,queries,head_delta,body_delta,floor,dy,vy")
 	if "--bench" in OS.get_cmdline_user_args():
@@ -49,6 +55,7 @@ func _run() -> void:
 		for key in IDS:
 			if "--extra" in OS.get_cmdline_user_args():break
 			await trial(key)
+	surface_log.close()
 	trace.close()
 	print("CONTACT checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)
@@ -78,7 +85,7 @@ func trial(key: String) -> void:
 	if flag:
 		if not _check(a._contact!=null and a._contact.active,"active"):return
 		print("MODEL ",a._contact.model.scene_file_path," scale ",a._contact.rig.global_basis.get_scale()," binds ",a._contact.rig.get_bone_count())
-		_check(FileAccess.get_sha256(a._contact.model.scene_file_path)==p.sha256 and a._contact.original.visible==false and a._contact.model.is_visible_in_tree(),"approved visible model")
+		_check(FileAccess.get_sha256(a._contact.model.scene_file_path)==p.sha256 and a._contact.skins.all(func(m): return not m.visible) and a._contact.model.is_visible_in_tree(),"approved visible model")
 	var hit_count:=0
 	var act:=0
 	for i in 360:
@@ -105,9 +112,9 @@ func trial(key: String) -> void:
 			var axis: Vector3=a.global_basis.x*2
 			var hit: Dictionary=a.projectile_contact(at+axis,at-axis)
 			if not hit.is_empty():hit_count+=1
-		if movie and i%2==0:
-			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_jpg(out_dir.path_join("%s-%03d.jpg"%[key.get_file(),i/2]),0.94)
+		await RenderingServer.frame_post_draw
+		if movie or i in [20,102,190,280]:
+			root.get_texture().get_image().save_jpg(out_dir.path_join("%s-%03d.jpg"%[key.get_file(),i]),0.94)
 	print("SAMPLES ",key," active ",act," hit probes ",hit_count)
 	_check(a._hit_zones._skeleton==old and hit_count>0,"Original hit registry")
 	a.queue_free()
@@ -117,6 +124,20 @@ func sample(a,key: String,stage: String,i: int) -> bool:
 	var active: bool=a._contact!=null and a._contact.active
 	var sk: Skeleton3D=a._contact.rig if active else a._hit_zones._skeleton
 	var player: AnimationPlayer=a._contact.player if active else a._bite_player
+	if i % 10 == 0:
+		# Sample the full deformed skin separately from sole markers and timing runs.
+		var low := INF
+		var count := 0
+		for mesh: MeshInstance3D in sk.find_children("*","MeshInstance3D",true,false):
+			if mesh.skin == null or not mesh.is_visible_in_tree(): continue
+			var posed := mesh.bake_mesh_from_current_skeleton_pose()
+			for surface in posed.get_surface_count():
+				var vertices: PackedVector3Array = posed.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				for vertex in vertices:
+					var world := mesh.to_global(vertex)
+					low = minf(low, world.y - nav.ground(world).y)
+				count += vertices.size()
+		surface_log.store_csv_line(PackedStringArray([key.get_file(),stage,i,int(active),count,low]))
 	var at: Vector3=a.global_position
 	var speed:=Vector2(a.velocity.x,a.velocity.z).length()
 	var grade: float=absf(nav.ground(at+a.global_basis.z*0.5).y-nav.ground(at-a.global_basis.z*0.5).y)
@@ -136,44 +157,53 @@ func sample(a,key: String,stage: String,i: int) -> bool:
 
 class TimerNode extends Node:
 	var stamp: int
+	var idle_stamp: int
+	func _process(_dt: float) -> void:
+		idle_stamp=Time.get_ticks_usec()
 	func _physics_process(_dt: float) -> void:
 		stamp=Time.get_ticks_usec()
 
 func bench() -> void:
 	var first:=TimerNode.new()
 	var last:=TimerNode.new()
+	first.process_priority=-5000
+	last.process_priority=5000
 	first.process_physics_priority=-5000
 	last.process_physics_priority=5000
 	root.add_child(first)
 	root.add_child(last)
 	var log:=FileAccess.open(out_dir.path_join("perf.csv"),FileAccess.WRITE)
-	log.store_line("count,frame,ms,cpu_ms,physics_ms,active,queries,draws")
-	for count in [1,4,12]:
-		var actors: Array=[]
-		var origin:=station+Vector3.RIGHT*4
-		cam.global_position=origin+Vector3(0,10,17)
-		cam.look_at(origin)
-		for i in count:
-			var a=spawn(IDS[i%2],origin+Vector3((i%4-1.5)*3,0,(i/4-1)*3))
-			a._roam_target=a.global_position+Vector3.LEFT*12
-			actors.append(a)
-		await _frames(50)
-		var t:=Time.get_ticks_usec()
-		for i in 240:
-			await process_frame
-			var t1:=Time.get_ticks_usec()
-			var active:=0
-			var queries:=0
+	log.store_line("count,frame,ms,cpu_ms,physics_ms,active,queries,draws,species,x,z")
+	for key in IDS:
+		for count in [1,4,12]:
+			var actors: Array=[]
+			var origin:=station+Vector3.RIGHT*4
+			cam.global_position=origin+Vector3(0,8,14)
+			cam.look_at(origin)
+			for i in count:
+				var a=spawn(key,origin+Vector3((i%4-1.5)*3,0,(i/4-1)*3))
+				a._roam_target=a.global_position+Vector3.LEFT*12
+				actors.append(a)
+			await _frames(50)
+			var t:=Time.get_ticks_usec()
+			for i in 240:
+				await process_frame
+				var t1:=Time.get_ticks_usec()
+				var active:=0
+				var queries:=0
+				for a in actors:
+					if i==100:a._roam_target=a.home_pos+Vector3.RIGHT*5
+					if a._contact!=null and a._contact.active:
+						active+=1
+						queries+=a._contact.queries
+				log.store_csv_line(PackedStringArray([count,i,(t1-t)*0.001,(last.idle_stamp-first.idle_stamp)*0.001,(last.stamp-first.stamp)*0.001,active,queries,Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),key.get_file(),actors[0].global_position.x,actors[0].global_position.z]))
+				t=t1
+			print("BENCH ",key," count ",count," end ",actors[0].global_position)
+			_check(actors.all(func(a): return a._contact != null and a._contact.active if flag else a._contact == null), "Benchmark models "+key+" x"+str(count))
+			log.flush()
 			for a in actors:
-				if i==100:a._roam_target=a.home_pos+Vector3.RIGHT*5
-				if a._contact!=null and a._contact.active:
-					active+=1
-					queries+=a._contact.queries
-			log.store_csv_line(PackedStringArray([count,i,(t1-t)*0.001,0,(last.stamp-first.stamp)*0.001,active,queries,Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)]))
-			t=t1
-		for a in actors:
-			a.queue_free()
-		await _frames(5)
+				a.queue_free()
+			await _frames(5)
 	log.close()
 
 func extra() -> void:
@@ -216,7 +246,11 @@ func extra() -> void:
 		_place(hero,home)
 		var aim: Vector3=a.projectile_hit_center()
 		var hp: float=a.hp
-		var shot=Shot.spawn(hero,0,aim+Vector3.RIGHT*4,aim,9,35,"ARROW")
+		var high := aim + Vector3.UP * (h+1.0)
+		Shot.spawn(hero,0,high+Vector3.RIGHT*4,high,9,35,"ARROW")
+		await _frames(14)
+		_check(a.hp == hp and not a.projectile_contact(high+Vector3.RIGHT*4,high-Vector3.RIGHT*4), "Miss above "+key)
+		Shot.spawn(hero,0,aim+Vector3.RIGHT*4,aim,9,35,"ARROW")
 		var hit:=false
 		var fallback:=true
 		var attacked:=false
@@ -224,6 +258,10 @@ func extra() -> void:
 		var start_hp: float=hero.hp
 		var count:=0
 		var clip: String=a._attack_clip
+		var resumed := false
+		var embedded_visible := true
+		var previous_hp := start_hp
+		var attacks: Array[int] = []
 		for i in 224:
 			await physics_frame
 			eye(a,h)
@@ -233,18 +271,28 @@ func extra() -> void:
 			if a._bite_player.current_animation==clip:
 				attacked=true
 				fallback=fallback and (not flag or not a._contact.active)
-			if hero.hp<start_hp:took=true
+			if attacked and a._bite_remaining <= 0 and a._bite_player.current_animation != clip and (not flag or a._contact.active):
+				resumed = true
+			if a._embedded_projectiles != null:
+				for shaft in a._embedded_projectiles._visuals:
+					embedded_visible = embedded_visible and shaft.is_visible_in_tree()
+			if hero.hp<previous_hp:
+				attacks.append(i)
+				previous_hp=hero.hp
+				took=true
 			if a.velocity.length()>a.move_speed*0.8:
 				if sample(a,key,"run",i):count+=1
 			if movie and i%2==0 and i<132:
 				await RenderingServer.frame_post_draw
-				root.get_texture().get_image().save_jpg(out_dir.path_join("%s-chase-%03d.jpg"%[key.get_file(),i/2]),0.94)
-		print("COMBAT ",key," attack=",clip," shot=",hp-a.hp," leader loss=",start_hp-hero.hp," run=",count)
+				root.get_texture().get_image().save_jpg(out_dir.path_join("%s-chase-%03d.jpg"%[key.get_file(),i]),0.94)
+		print("COMBAT ",key," attack=",clip," shot=",hp-a.hp," leader loss=",start_hp-hero.hp," run=",count," impacts=",attacks," cooldown=",a._attack_cd)
 		_check(hit and hp>a.hp and fallback,"Projectile reaction "+key)
 		_check(attacked and took and fallback,"Attack contact "+key)
+		_check(resumed and embedded_visible, "Recovery and attachment visibility "+key)
 		a.queue_free()
 		await _frames(5)
 		_place(hero,nav.ground(station+Vector3.BACK*45))
+	await obstacles()
 	for i in 2:
 		var a=spawn(IDS[i],station+Vector3.RIGHT*i*5)
 		eye(a,1.3)
@@ -262,3 +310,77 @@ func extra() -> void:
 	result.sort()
 	print("RESTORE ",ids," -> ",result)
 	_check(ids==result and result.size()>=2,"Stable species")
+
+# Stage one real stone footprint and use an existing authored cliff boundary.
+func obstacles() -> void:
+	var rock := Solids.node_body("STONE")
+	game.world_node.add_child(rock)
+	rock.global_position = nav.ground(station + Vector3.RIGHT*6)
+	Solids.add_node_obstacle(rock)
+	var record := Solids.record_from_body(rock)
+	var edge := cliff_lane()
+	_check(not edge.is_empty(), "Authored cliff lane")
+	for key in IDS:
+		var a = spawn(key,rock.global_position + Vector3.BACK*4)
+		var h: float = profiles[key].body_height_ref
+		eye(a,h)
+		await _frames(15)
+		a.set_rider(1)
+		_check(not flag or not a._contact.active, "Rider suppresses overlay "+key)
+		a.set_rider(0)
+		_place_wild(a,a.global_position + Vector3.UP*1.2)
+		await _frames(3)
+		_check(not a.is_on_floor() and (not flag or not a._contact.active), "Airborne "+key)
+		await _frames(30)
+		_check(a.is_on_floor() and (not flag or a._contact.active), "Replant "+key)
+		var home: Vector3 = a.global_position
+		_place_wild(a,nav.ground(home+Vector3.LEFT*3))
+		await _frames(6)
+		_check(not flag or (a._contact.active and a._contact.legs.all(func(leg): return leg.target.distance_to(a.global_position)<h)), "Near teleport "+key)
+		_place_wild(a,home)
+		await _frames(6)
+		a._roam_target = rock.global_position + Vector3.FORWARD*5
+		var closest := INF
+		for i in 175:
+			await physics_frame
+			eye(a,h)
+			sample(a,key,"stone",i)
+			var at: Vector3 = a.global_position
+			closest = minf(closest,Solids.footprint_distance(record,0,Vector2(at.x,at.z)))
+		print("STONE ",key," min ",closest," radius ",Motion.solid_radius(a)," end ",a.global_position)
+		_check(closest >= Motion.solid_radius(a)-0.005 and closest < 2.0, "Stone clearance "+key)
+		a.queue_free()
+		await _frames(3)
+		if edge.is_empty(): continue
+		a = spawn(key,edge[0])
+		eye(a,h)
+		await _frames(24)
+		a._roam_target = edge[1]
+		var crossed := false
+		for i in 135:
+			await physics_frame
+			eye(a,h)
+			sample(a,key,"cliff",i)
+			crossed = crossed or (nav.contact_flags(a.global_position) & Terrain.CLIFF) != 0
+		print("CLIFF ",key," ",edge," end ",a.global_position)
+		_check(not crossed and a.global_position.distance_to(edge[0])>1.0, "Cliff refusal "+key)
+		a.queue_free()
+		await _frames(3)
+
+
+func cliff_lane() -> Array:
+	for barrier in game.valley_layout.source.barriers:
+		if barrier.kind in ["river","lake","lava"]: continue
+		var line: PackedVector2Array = barrier.get("line",barrier.get("outline",PackedVector2Array()))
+		for i in range(1,line.size()):
+			var mid := line[i-1].lerp(line[i],0.5)
+			var axis := (line[i]-line[i-1]).normalized().orthogonal()
+			for signum in [-1,1]:
+				var dir: Vector3 = Vector3(axis.x,0,axis.y)*signum
+				var boundary := Vector3(mid.x,0,mid.y)+dir*float(barrier.get("half_width_m",0))
+				var start: Vector3 = nav.ground(boundary+dir*4)
+				var goal: Vector3 = nav.ground(boundary-dir*3)
+				if (nav.contact_flags(goal) & Terrain.CLIFF) == 0 or nav.contact_flags(start)!=0: continue
+				if absf(goal.y-start.y)<2 and game.world_node.footprint_obstruction(start,3).is_empty():
+					return [start,goal]
+	return []

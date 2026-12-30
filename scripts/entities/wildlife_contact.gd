@@ -1,6 +1,7 @@
 extends RefCounted
 ## Visual-only Earthroot pilot. The original actor still owns animation, markers and combat.
 const Builder = preload("res://scripts/core/world_mesh_builder.gd")
+const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
 const RANGE_SQ := 32.0 * 32.0
 static var profiles: Dictionary
@@ -10,7 +11,7 @@ var profile: Dictionary
 var model: Node3D
 var rig: Skeleton3D
 var player: AnimationPlayer
-var original: Node3D
+var skins: Array[MeshInstance3D] = []
 var body := -1
 var legs: Array[Dictionary] = []
 var floor_gap := INF
@@ -33,7 +34,10 @@ func _vector(a: Array) -> Vector3:
 
 func _bind(actor) -> bool:
 	if profiles.is_empty():
-		profiles = JSON.parse_string(FileAccess.get_file_as_string("res://scripts/entities/wildlife_contact_profiles.json"))
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://scripts/entities/wildlife_contact_profiles.json"))
+		if not data is Dictionary:
+			return false
+		profiles = data
 	profile = profiles.get(actor.regional_species, {})
 	var path := "res://assets/models/regional_review/%s.glb" % actor.regional_species
 	if profile.is_empty() or not ResourceLoader.exists(path):
@@ -43,7 +47,12 @@ func _bind(actor) -> bool:
 		return false
 	model.hide()
 	actor._visual_root.add_child(model)
-	original = actor._animal_pivot
+	# Keep legacy BoneAttachment3D children (including lodged projectiles) visible.
+	for mesh: MeshInstance3D in actor._animal_pivot.find_children("*", "MeshInstance3D", true, false):
+		if mesh.visible and mesh.skin != null:
+			skins.append(mesh)
+	if skins.is_empty():
+		return false
 	Builder._apply_psx_glb_materials(model)
 	for marker in model.find_children("HitZone*", "Node3D", true, false):
 		marker.hide()
@@ -52,9 +61,18 @@ func _bind(actor) -> bool:
 	if not rig or not player:
 		return false
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	# Never mutate an imported clip shared by another instance.
+	var loops := AnimationLibrary.new()
 	for clip in ["Idle", profile.walk_clip, profile.run_clip]:
 		if not player.has_animation(clip):
 			return false
+		var anim := player.get_animation(clip)
+		if anim.loop_mode == Animation.LOOP_NONE:
+			anim = anim.duplicate() as Animation
+			anim.loop_mode = Animation.LOOP_LINEAR
+		loops.add_animation(clip, anim)
+	player.remove_animation_library(&"")
+	player.add_animation_library(&"", loops)
 	body = rig.find_bone("Body")
 	if body < 0:
 		return false
@@ -76,7 +94,8 @@ func _bind(actor) -> bool:
 
 func reset() -> void:
 	if active:
-		original.show()
+		for skin in skins:
+			skin.show()
 		model.hide()
 		player.stop()
 		active = false
@@ -116,9 +135,9 @@ func update(actor, nav, dt: float) -> void:
 	# the vertical component against the actual heightfield tangent.
 	var surface: Vector3 = nav.ground(at)
 	var span := 0.32 if actor.animal_type == "WOLF" else 0.72
-	var right: Vector3 = nav.ground(at + Vector3.RIGHT*span)-surface
-	var back: Vector3 = nav.ground(at + Vector3.BACK*span)-surface
-	queries += 2
+	var right: Vector3 = nav.ground(at + Vector3.RIGHT*span)-nav.ground(at - Vector3.RIGHT*span)
+	var back: Vector3 = nav.ground(at + Vector3.BACK*span)-nav.ground(at - Vector3.BACK*span)
+	queries += 4
 	var normal := back.cross(right).normalized()
 	var gap := at.y-surface.y
 	# The capsule on a slope rests above the heightfield centre. Reuse
@@ -131,15 +150,24 @@ func update(actor, nav, dt: float) -> void:
 		reset()
 		return
 	if model == null and not _bind(actor):
+		if model != null:
+			model.get_parent().remove_child(model)
+			model.queue_free()
 		invalid = true
 		return
 	var local_normal: Vector3 = actor.global_basis.inverse()*normal
 	model.basis = Basis(Quaternion(Vector3.UP,local_normal))
 	model.position.y = surface.y-at.y
-	if active and facing.dot(actor.global_basis.z) < 0.85:
-		previous = Vector3.INF
-		phase = 0.0
-	facing = actor.global_basis.z
+	# A controller can reverse in one tick. Turn the skin around the root
+	# while each foot releases its existing anchor through the normal gait.
+	var heading: Vector3 = actor.global_basis.z
+	if active:
+		var yaw := heading.signed_angle_to(facing, Vector3.UP)
+		var residual := move_toward(yaw, 0.0, dt * 14.0)
+		model.basis *= Basis(Vector3.UP, residual)
+		facing = heading.rotated(Vector3.UP, residual)
+	else:
+		facing = heading
 	var realign := not previous.is_finite()
 	var velocity: Vector3 = actor.velocity if not previous.is_finite() else (at-previous)/dt
 	previous = at
@@ -156,15 +184,23 @@ func update(actor, nav, dt: float) -> void:
 	player.speed_scale = 1.0 if clip == "Idle" else clampf(cadence*player.get_animation(clip).length, 0.65, 1.85)
 	player.advance(dt)
 	_targets(nav, velocity, speed, dt, cadence, duty, realign)
+	# A single tilted body cannot follow a ledge. Relinquish the pose rather
+	# than stretching a planted limb across a discontinuity.
+	for leg in legs:
+		if (leg.stance and absf(normal.dot(leg.target - surface)) > profile.body_height_ref * 0.085) \
+				or (nav.contact_flags(leg.target) & (Terrain.CLIFF | Terrain.DEEP_WATER | Terrain.LAVA | Terrain.OUTSIDE)) != 0:
+			reset()
+			return
 	_pose(speed, dt)
-	original.hide()
+	if not active:
+		for skin in skins:
+			skin.hide()
 	model.show()
 	active = true
 
 
 func _targets(nav, velocity: Vector3, speed: float, dt: float, cadence: float, duty: float, realign: bool) -> void:
 	var moving := speed > 0.12
-	var trot := smoothstep(profile.slow, profile.roam, speed)
 	var gallop := smoothstep(profile.roam, profile.chase, speed)
 	var busy := legs.any(func(x): return not x.stance)
 	for j in legs.size():
@@ -178,7 +214,7 @@ func _targets(nav, velocity: Vector3, speed: float, dt: float, cadence: float, d
 			leg.time = 0.0
 			continue
 		leg.time += dt
-		var shift := j*0.25 if profile.body_height_ref > 1.0 else lerpf(lerpf(j*0.25, [0.0,0.5,0.5,0.0][j], trot), [0.5,0.0,0.62,0.12][j], gallop)
+		var shift := j*0.25 if profile.body_height_ref > 1.0 else lerpf(j*0.25, [0.5,0.0,0.62,0.12][j], gallop)
 		var gap := ((rest - Vector3(leg.target))*Vector3(1,0,1)).length()
 		var step := fposmod(phase+shift,1.0)
 		var release: bool = moving and (step >= duty or gap > length*0.52)

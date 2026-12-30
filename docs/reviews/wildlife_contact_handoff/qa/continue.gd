@@ -32,20 +32,33 @@ func _run() -> void:
 	var old:=hero.global_position
 	var spot: Vector3=actors[0].global_position
 	var pc: Node=game.player_controller
-	_key(KEY_W,true)
+	# Viewport.push_input dispatches an event but does not update the Input singleton.
+	var w := InputEventKey.new()
+	w.keycode = KEY_W
+	w.physical_keycode = KEY_W
+	w.pressed = true
+	Input.parse_input_event(w)
+	Input.flush_buffered_events()
+	_check(Input.is_key_pressed(KEY_W), "W held in player input")
+	print("START ",old," target ",spot," paused ",game.is_paused," blocked ",pc._world_input_blocked())
 	for frame in 470:
 		var diff:=spot-hero.global_position
 		pc.cam_yaw=rad_to_deg(atan2(-diff.x,-diff.z))
 		await physics_frame
 		for a in actors:
-			if a._contact!=null and a._contact.active:
+			if a._contact!=null and a._contact.active and a._contact.model.is_visible_in_tree() and a._contact.skins.all(func(m): return not m.visible):
 				seen[a.regional_species]=a._contact.model.scene_file_path
-			elif not pilot and a._contact==null and a._animal_pivot.visible:
+			elif not pilot and a._contact==null and a._animal_pivot != null and a._animal_pivot.is_visible_in_tree():
 				seen[a.regional_species]=a._animal_pivot.get_child(0).scene_file_path
+		if frame % 60 == 0:
+			print("APPROACH ",frame," ",hero.global_position," held ",Input.is_key_pressed(KEY_W)," seen ",seen)
 		if diff.length()<9:break
-	_key(KEY_W,false)
+	w.pressed = false
+	Input.parse_input_event(w)
+	Input.flush_buffered_events()
+	_check(not Input.is_key_pressed(KEY_W), "W released")
 	print("SEEN ",seen," distance ",hero.global_position.distance_to(old))
-	_check(seen.size()==2 and hero.global_position.distance_to(old)>15,"Live player approach")
+	_check(seen.size()==2 and hero.global_position.distance_to(old)>15 and hero.global_position.distance_to(spot)<12,"Live player approach")
 	for key in seen:
 		var prefix: String="regional_review" if pilot else "wildlife/regional"
 		_check(seen[key]=="res://assets/models/"+prefix+"/"+key+".glb",key+" correct asset")
