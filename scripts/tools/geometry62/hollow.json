@@ -1,0 +1,31 @@
+{
+  "hollow_jaw_cave_salamander": {
+    "original": "res://assets/models/cave/wildlife/hollow_jaw_cave_salamander.glb",
+    "original_sha256": "641ed1d4c5527e43ca4a5ff41bd97914e9041c7a642d0084e4d7c2b472eddf65",
+    "scene": "res://assets/models/geometry62/hollow/hollow_jaw_cave_salamander.glb",
+    "sha256": "b47b8bcb7ca59207460e9b0fdae2729ce9ef1eb1ec588da6b3426e430f29aa93",
+    "triangles": 4336,
+    "clips": [
+      "Crawl",
+      "Death",
+      "Hit",
+      "Idle"
+    ],
+    "master_sha256": "6c90ebd4bcd7a072b5e43fe9a53856494db673f5ffa78ab757a695262df05e25"
+  },
+  "hollow_jaw_giant_bat": {
+    "original": "res://assets/models/cave/wildlife/hollow_jaw_giant_bat.glb",
+    "original_sha256": "dea9ee85ae78a9d68dd3ee28964a6adbb62300879fef4e31a6edf54ef3b0d495",
+    "scene": "res://assets/models/geometry62/hollow/hollow_jaw_giant_bat.glb",
+    "sha256": "09c60d45fc935c60b1cf9a77e8436bb27ad81d6fddeb0ac47f31570931d98170",
+    "triangles": 4468,
+    "clips": [
+      "Death",
+      "FlightLoop",
+      "Hit",
+      "Swoop",
+      "TorchRecoil"
+    ],
+    "master_sha256": "11191f0c29979339819c23175d6764ad47ca684c1da1f20308df1b7f4235b5ac"
+  }
+}
