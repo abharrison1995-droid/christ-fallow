@@ -126,7 +126,7 @@ The proposed expansion would take Wave 1’s six states to about twelve. `SoundM
 - About 12 music tracks of 2 to 3 minutes each, as OGG, come to roughly 30 to 40 MB.
 - 16 region beds at 90 seconds come to about 15 MB.
 - Effects stay small.
-- The total must fit the `assets/` cap in AGENTS.md: 300 MB now, falling to 200 MB before the first V1 release. Measure the cap against the budget before Job 38 starts.
+- The total must fit the `assets/` cap in AGENTS.md: 500 MiB now, falling to 200 MB before the first V1 release. Measure the cap against the budget before Job 38 starts.
 
 ## Done when
 
