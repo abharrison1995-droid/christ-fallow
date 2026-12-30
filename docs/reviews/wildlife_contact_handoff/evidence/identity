@@ -1,0 +1,5 @@
+[('recommended_first', 2), ('quad_numerical_allowlist', 40), ('biped_experimental_allowlist', 11), ('hold', 11), ('defer', 8)]
+qualification.json True
+validation/final-inventory.json True
+earthroot_highlands/corsac_fox df3a137f8497a553ff7e7caa6b876d503fdc290581db16fcc1d48f5b2d316beb Bite Walk_Grounded Run_Grounded 603dce81408b8e06cc5ef8ddc80b9071ee7919063386c453c4fe0c0b29a2435c
+earthroot_highlands/steppe_bison 07550f1fb6dd3ede9d71cbd5383eaf823cc3c596c217cfc84bbc59efd05b21e7 Attack Walk Run 2b5f2899b3dd2a65c89d116724485de8df76c3cc29c4883de9aa71130e5eee6e

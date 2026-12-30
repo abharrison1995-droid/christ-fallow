@@ -1,0 +1,144 @@
+{
+  "source_base": "00523c156bde232e680bf77183fc5a41e8b3348e",
+  "source_prior_handoff": "fbf611e7e431915cf60bed7547e6bb22ed6707d2",
+  "gate": "numerical sandbox only; no live game approval",
+  "recommended_first": [
+    "corsac_fox",
+    "steppe_bison"
+  ],
+  "quad_numerical_allowlist": [
+    "bootherium",
+    "broad_fronted_moose",
+    "cave_lion",
+    "edmontosaurus",
+    "harrington_goat",
+    "ankylosaurus",
+    "corsac_fox",
+    "diplodocus",
+    "european_mouflon",
+    "homotherium",
+    "iguanodon",
+    "irish_elk",
+    "paraceratherium",
+    "plains_zebra",
+    "saiga",
+    "steppe_bison",
+    "styracosaurus",
+    "toxodon",
+    "wild_yak",
+    "amargasaurus",
+    "arctodus",
+    "cave_hyena",
+    "cougar",
+    "daeodon",
+    "desert_bighorn_sheep",
+    "golden_jackal",
+    "kentrosaurus",
+    "macrauchenia",
+    "american_mastodon",
+    "amphicyon",
+    "brachiosaurus_fernback",
+    "brown_bear",
+    "chalicotherium",
+    "eurasian_lynx",
+    "european_badger",
+    "gigantopithecus",
+    "mesopithecus",
+    "roe_deer",
+    "sivatherium",
+    "stegosaurus_mossplate"
+  ],
+  "biped_experimental_allowlist": [
+    "cryolophosaurus",
+    "albertosaurus",
+    "pachycephalosaurus",
+    "acrocanthosaurus",
+    "coelophysis",
+    "dilophosaurus",
+    "therizinosaurus",
+    "allosaurus",
+    "heterodontosaurus",
+    "microraptor",
+    "sinosauropteryx"
+  ],
+  "hold": [
+    {
+      "slug": "giant_pika",
+      "why": "chase:reach clamp; random:reach clamp; reverse:reach clamp"
+    },
+    {
+      "slug": "himalayan_marmot",
+      "why": "chase:reach clamp; random:reach clamp; reverse:reach clamp"
+    },
+    {
+      "slug": "european_ground_squirrel",
+      "why": "chase:reach clamp; random:reach clamp; reverse:reach clamp"
+    },
+    {
+      "slug": "titanohyrax",
+      "why": "chase:heavy gait airborne; random:heavy gait airborne; reverse:heavy gait airborne"
+    },
+    {
+      "slug": "chuckwalla",
+      "why": "chase:anchor error; chase:reach clamp; chase:stance drift; random:anchor error; random:reach clamp; random:stance drift; reverse:reach clamp; reverse:stance drift; roam:reach clamp; roam:stance drift; slow:anchor error; slow:reach clamp; slow:stance drift; turn:reach clamp; turn:stance drift"
+    },
+    {
+      "slug": "leptictidium",
+      "why": "turn:reach clamp; turn:stance drift"
+    },
+    {
+      "slug": "megalania",
+      "why": "chase:stance drift; random:anchor error; random:stance drift; reverse:anchor error; reverse:stance drift; stop:failed neutral settling; turn:reach clamp; turn:stance drift"
+    },
+    {
+      "slug": "ringtail",
+      "why": "chase:reach clamp; turn:reach clamp"
+    },
+    {
+      "slug": "rock_hyrax",
+      "why": "chase:reach clamp; random:reach clamp; reverse:reach clamp"
+    },
+    {
+      "slug": "pine_marten",
+      "why": "chase:reach clamp"
+    },
+    {
+      "slug": "red_squirrel",
+      "why": "chase:reach clamp; random:reach clamp; reverse:reach clamp"
+    }
+  ],
+  "defer": [
+    {
+      "slug": "alpine_chough",
+      "why": "avian or winged foot / flight rig; dedicated landing and gait solver required"
+    },
+    {
+      "slug": "golden_eagle",
+      "why": "avian or winged foot / flight rig; dedicated landing and gait solver required"
+    },
+    {
+      "slug": "common_kestrel",
+      "why": "avian or winged foot / flight rig; dedicated landing and gait solver required"
+    },
+    {
+      "slug": "great_bustard",
+      "why": "avian or winged foot / flight rig; dedicated landing and gait solver required"
+    },
+    {
+      "slug": "bearded_vulture",
+      "why": "avian or winged foot / flight rig; dedicated landing and gait solver required"
+    },
+    {
+      "slug": "canyon_wren",
+      "why": "avian or winged foot / flight rig; dedicated landing and gait solver required"
+    },
+    {
+      "slug": "tawny_owl",
+      "why": "avian or winged foot / flight rig; dedicated landing and gait solver required"
+    },
+    {
+      "slug": "wild_turkey",
+      "why": "avian or winged foot / flight rig; dedicated landing and gait solver required"
+    }
+  ]
+}

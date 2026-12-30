@@ -1,0 +1,251 @@
+extends RefCounted
+## Visual-only Earthroot pilot. The original actor still owns animation, markers and combat.
+const Builder = preload("res://scripts/core/world_mesh_builder.gd")
+const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
+const RANGE_SQ := 32.0 * 32.0
+static var profiles: Dictionary
+static var frame := -1
+static var used := 0
+var profile: Dictionary
+var model: Node3D
+var rig: Skeleton3D
+var player: AnimationPlayer
+var original: Node3D
+var body := -1
+var legs: Array[Dictionary] = []
+var floor_gap := INF
+var facing := Vector3.ZERO
+var phase := 0.0
+var offset := 0.0
+var previous := Vector3.INF
+var active := false
+var invalid := false
+var queries := 0
+
+
+static func enabled(actor) -> bool:
+	return TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact" in OS.get_cmdline_user_args()
+
+
+func _vector(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+
+func _bind(actor) -> bool:
+	if profiles.is_empty():
+		profiles = JSON.parse_string(FileAccess.get_file_as_string("res://scripts/entities/wildlife_contact_profiles.json"))
+	profile = profiles.get(actor.regional_species, {})
+	var path := "res://assets/models/regional_review/%s.glb" % actor.regional_species
+	if profile.is_empty() or not ResourceLoader.exists(path):
+		return false
+	model = Builder._instantiate_model(path)
+	if model == null:
+		return false
+	model.hide()
+	actor._visual_root.add_child(model)
+	original = actor._animal_pivot
+	Builder._apply_psx_glb_materials(model)
+	for marker in model.find_children("HitZone*", "Node3D", true, false):
+		marker.hide()
+	rig = model.find_child("Skeleton3D", true, false) as Skeleton3D
+	player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if not rig or not player:
+		return false
+	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	for clip in ["Idle", profile.walk_clip, profile.run_clip]:
+		if not player.has_animation(clip):
+			return false
+	body = rig.find_bone("Body")
+	if body < 0:
+		return false
+	for spec: Dictionary in profile.legs:
+		var u := rig.find_bone(spec.upper)
+		var l := rig.find_bone(spec.lower)
+		var f := rig.find_bone(spec.foot)
+		if mini(u, mini(l, f)) < 0 or rig.get_bone_parent(l) != u or rig.get_bone_parent(f) != l:
+			return false
+		var hip := rig.get_bone_global_rest(u).origin
+		var knee := rig.get_bone_global_rest(l).origin - hip
+		var axis := (rig.get_bone_global_rest(f).origin - hip).normalized()
+		legs.append({"u":u, "l":l, "f":f, "bend":knee.slide(axis), "sole":_vector(spec.sole_local),
+			"foot":rig.get_bone_global_rest(f).basis, "rest":_vector(spec.rest_sole) * Vector3(1,0,1),
+			"a":spec.lengths[0], "b":spec.lengths[1], "length":spec.lengths[0]+spec.lengths[1],
+			"target":Vector3.ZERO, "stance":true, "time":0.0, "reach":0.0})
+	return legs.size() == 4
+
+
+func reset() -> void:
+	if active:
+		original.show()
+		model.hide()
+		player.stop()
+		active = false
+	previous = Vector3.INF
+	floor_gap = INF
+	phase = 0.0
+	offset = 0.0
+
+
+func _curve(speed: float, points: Array) -> float:
+	var lo := 0.0
+	var index := 0
+	for hi: float in [profile.slow, profile.roam, profile.chase]:
+		if speed <= hi:
+			return lerpf(points[index], points[index+1], (speed-lo)/(hi-lo))
+		lo = hi
+		index += 1
+	return points[3]
+
+
+func update(actor, nav, dt: float) -> void:
+	queries = 0
+	var tick := Engine.get_physics_frames()
+	if frame != tick:
+		frame = tick
+		used = 0
+	if invalid or used >= 12 or nav == null or dt <= 0.0 or dt > 0.05 or actor.is_dead or actor.rider_unit_id > 0 \
+			or actor._bite_remaining > 0 or actor._hit_flash_timer > 0 or actor._knockback_vel.length_squared() > 0.04 \
+			or actor._bite_player == null or actor._bite_player.current_animation not in [&"Walk", &"Run", &"Idle"] \
+			or actor.is_rare_alpha or actor.regional_apex or actor.is_arena_opponent or actor.flight != null:
+		reset()
+		return
+	used += 1
+	var at: Vector3 = actor.global_position
+	queries = 1
+	# The controller adds vertical velocity to follow a walkable grade. Verify
+	# the vertical component against the actual heightfield tangent.
+	var surface: Vector3 = nav.ground(at)
+	var span := 0.32 if actor.animal_type == "WOLF" else 0.72
+	var right: Vector3 = nav.ground(at + Vector3.RIGHT*span)-surface
+	var back: Vector3 = nav.ground(at + Vector3.BACK*span)-surface
+	queries += 2
+	var normal := back.cross(right).normalized()
+	var gap := at.y-surface.y
+	# The capsule on a slope rests above the heightfield centre. Reuse
+	# only a witnessed floor offset, with continuous tangential travel.
+	if previous.is_finite() and at.distance_to(previous) > maxf(0.45, dt * actor.move_speed * 1.8):
+		reset()
+	if actor.is_on_floor():
+		floor_gap = gap
+	if absf(gap) > 0.09 or normal.y < 0.8 or (not actor.is_on_floor() and (absf(gap-floor_gap) > 0.003 or absf(normal.dot(actor.velocity)) > 0.25)):
+		reset()
+		return
+	if model == null and not _bind(actor):
+		invalid = true
+		return
+	var local_normal: Vector3 = actor.global_basis.inverse()*normal
+	model.basis = Basis(Quaternion(Vector3.UP,local_normal))
+	model.position.y = surface.y-at.y
+	if active and facing.dot(actor.global_basis.z) < 0.85:
+		previous = Vector3.INF
+		phase = 0.0
+	facing = actor.global_basis.z
+	var realign := not previous.is_finite()
+	var velocity: Vector3 = actor.velocity if not previous.is_finite() else (at-previous)/dt
+	previous = at
+	velocity.y = 0.0
+	var speed := velocity.length()
+	var cadence := _curve(speed, profile.cadence)
+	var duty := _curve(speed, profile.duty)
+	phase = fposmod(phase + cadence * dt, 1.0)
+	var clip: String = profile.run_clip if speed >= profile.roam * profile.run_switch else profile.walk_clip
+	if speed <= 0.3:
+		clip = "Idle"
+	if player.current_animation != clip:
+		player.play(clip, 0.12 if active else 0.0)
+	player.speed_scale = 1.0 if clip == "Idle" else clampf(cadence*player.get_animation(clip).length, 0.65, 1.85)
+	player.advance(dt)
+	_targets(nav, velocity, speed, dt, cadence, duty, realign)
+	_pose(speed, dt)
+	original.hide()
+	model.show()
+	active = true
+
+
+func _targets(nav, velocity: Vector3, speed: float, dt: float, cadence: float, duty: float, realign: bool) -> void:
+	var moving := speed > 0.12
+	var trot := smoothstep(profile.slow, profile.roam, speed)
+	var gallop := smoothstep(profile.roam, profile.chase, speed)
+	var busy := legs.any(func(x): return not x.stance)
+	for j in legs.size():
+		var leg := legs[j]
+		var rest := model.to_global(leg.rest)
+		var length: float = leg.length
+		if not active or realign:
+			leg.target = nav.ground(rest)
+			queries += 1
+			leg.stance = true
+			leg.time = 0.0
+			continue
+		leg.time += dt
+		var shift := j*0.25 if profile.body_height_ref > 1.0 else lerpf(lerpf(j*0.25, [0.0,0.5,0.5,0.0][j], trot), [0.5,0.0,0.62,0.12][j], gallop)
+		var gap := ((rest - Vector3(leg.target))*Vector3(1,0,1)).length()
+		var step := fposmod(phase+shift,1.0)
+		var release: bool = moving and (step >= duty or gap > length*0.52)
+		if leg.stance and (release or (not moving and not busy and gap > length*0.045)):
+			leg.stance = false
+			leg.time = 0.0
+			leg.start = model.to_local(leg.target)
+			leg.start = leg.rest+(leg.start-leg.rest).limit_length(length*0.45)
+			leg.duration = clampf((1.0-step)/cadence,dt,0.48) if moving else clampf(0.22+length*0.13,0.25,0.5)
+			leg.lift = length*(0.22+0.1*minf(1.0,speed/profile.chase)) if moving else length*0.12
+			busy = true
+		if not leg.stance:
+			var t := minf(1.0,leg.time/leg.duration)
+			var end := rest + (velocity*duty/(2*cadence)).limit_length(length*0.43)
+			var foot := model.to_global(leg.start).lerp(end,smoothstep(0,1,t))
+			leg.target = nav.ground(foot)+Vector3.UP*leg.lift*pow(sin(PI*t),2)
+			queries += 1
+			if t >= 1.0:
+				leg.stance = true
+				leg.time = 0.0
+
+
+func _pose(speed: float, dt: float) -> void:
+	var h: float = profile.body_height_ref
+	var drop := -h*_curve(speed,[0.0,0.05,0.075,0.093])+h*0.012*sin(phase*TAU*2)*minf(1.0,speed/profile.slow)
+	offset = move_toward(offset,drop,dt*h*1.25)
+	var parent := rig.get_bone_parent(body)
+	var basis := rig.get_bone_global_pose(parent).basis if parent >= 0 else Basis.IDENTITY
+	var rest := rig.get_bone_rest(body).origin
+	var up := basis.inverse()*rig.global_basis.inverse()*Vector3.UP
+	rig.set_bone_pose_position(body,rest+up*offset)
+	var extra := 0.0
+	for leg in legs:
+		if leg.stance:
+			var hip := rig.to_global(rig.get_bone_global_pose(leg.u).origin)
+			var diff: Vector3 = leg.target-rig.global_basis*leg.foot*leg.sole-hip
+			var space: float = pow(leg.length*0.997,2)-diff.x*diff.x-diff.z*diff.z
+			if space > 0:
+				extra = minf(extra,diff.y+sqrt(space))
+	rig.set_bone_pose_position(body,rest+up*(offset+maxf(extra,-h*0.09)))
+	var rotation := rig.get_bone_global_pose(body).basis*rig.get_bone_global_rest(body).basis.inverse()
+	for leg in legs:
+		_solve(leg,rotation)
+
+
+func _rotate(index: int, direction: Vector3, target: Vector3) -> void:
+	var world := rig.get_bone_global_pose(index).basis.get_rotation_quaternion()
+	var parent := rig.get_bone_global_pose(rig.get_bone_parent(index)).basis.get_rotation_quaternion()
+	rig.set_bone_pose_rotation(index,parent.inverse()*Quaternion(direction.normalized(),target.normalized())*world)
+
+
+func _solve(leg: Dictionary, rotation: Basis) -> void:
+	var hip := rig.get_bone_global_pose(leg.u).origin
+	var knee := rig.get_bone_global_pose(leg.l).origin
+	var delta: Vector3 = rig.to_local(leg.target)-leg.foot*leg.sole-hip
+	var distance := delta.length()
+	if distance < 0.00001:
+		return
+	var axis := delta/distance
+	var d := clampf(distance,absf(leg.a-leg.b)+0.001,leg.length*0.999)
+	leg.reach = absf(d-distance)
+	var projection: float = (leg.a*leg.a-leg.b*leg.b+d*d)/(2*d)
+	var bend := (rotation*Vector3(leg.bend)).slide(axis)
+	if bend.length_squared() < 0.00000001:
+		bend = axis.cross(Vector3.RIGHT)
+	var desired := axis*projection+bend.normalized()*sqrt(maxf(0,leg.a*leg.a-projection*projection))
+	_rotate(leg.u,knee-hip,desired)
+	knee = rig.get_bone_global_pose(leg.l).origin
+	_rotate(leg.l,rig.get_bone_global_pose(leg.f).origin-knee,hip+axis*d-knee)
+	rig.set_bone_pose_rotation(leg.f,rig.get_bone_global_pose(leg.l).basis.get_rotation_quaternion().inverse()*leg.foot.get_rotation_quaternion())

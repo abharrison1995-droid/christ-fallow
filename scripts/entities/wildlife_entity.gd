@@ -1,5 +1,8 @@
 extends CharacterBody3D
 
+const ContactPilot = preload("res://scripts/entities/wildlife_contact.gd")
+var _contact: ContactPilot
+
 const Data = preload("res://scripts/core/game_data.gd")
 const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
 
@@ -320,6 +323,8 @@ func _mount_visual() -> void:
 	if animal_type == Glassfin.TYPE:
 		Glassfin.add_hurt_markers(_visual_root)
 	_hit_zones.bind(_visual_root)
+	if ContactPilot.enabled(self):
+		_contact = ContactPilot.new()
 	_bite_player = _visual_root.find_child("BiteAnimation", true, false) as AnimationPlayer
 	if _bite_player != null:
 		_bite_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -337,6 +342,7 @@ func _mount_visual() -> void:
 
 
 func _unmount_visual() -> void:
+	_contact = null
 	cave_skeleton = null
 	_hit_zones.unbind()
 	if _visual_root == null or not is_instance_valid(_visual_root):
@@ -554,6 +560,8 @@ func harvest_livestock() -> void:
 
 
 func set_rider(unit_id: int) -> void:
+	if _contact != null:
+		_contact.reset()
 	rider_unit_id = unit_id
 	_collider.set_deferred("disabled", unit_id > 0)
 	velocity = Vector3.ZERO
@@ -680,6 +688,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	var applied := UnitStats.mitigated_damage(amount, armor) if armor > 0.0 else amount
 	hp -= applied
 	refresh_health_bar()
+	if _contact != null:
+		_contact.reset()
 	_hit_flash_timer = 0.14
 	# Committed cave strikes keep their authored contact poses. A hit can still interrupt a windup.
 	if not cave_actor_id.is_empty() and _bite_player != null and _bite_player.has_animation(&"Hit") \
@@ -757,6 +767,8 @@ func _paint_combat_hit(attacker: Node, damage_type: int, zone: HitZones.Zone, co
 
 
 func _die(killer: Node, killer_faction: int) -> void:
+	if _contact != null:
+		_contact.reset()
 	BossMechanics.stop(self)
 	MountedCombat.throw_rider(self, killer, killer_faction)
 	is_dead = true
@@ -971,6 +983,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var focus_d2 := HumanRagdoll.focus_distance_squared(self, GameState.nearest_player(global_position))
+	if _contact != null and (focus_d2 > ContactPilot.RANGE_SQ or is_rare_alpha or regional_apex or is_arena_opponent):
+		_contact.reset()
 	if not regional_species.is_empty():
 		if _visual_root == null and focus_d2 <= REGIONAL_VISUAL_LOAD_DIST_SQ:
 			_mount_visual()
@@ -1164,6 +1178,8 @@ func _physics_process(delta: float) -> void:
 	if Vector2(velocity.x, velocity.z).length() > 0.25:
 		var look_t := global_position + Vector3(velocity.x, 0.0, velocity.z)
 		look_at(look_t, Vector3.UP)
+	if _contact != null and focus_d2 <= ContactPilot.RANGE_SQ:
+		_contact.update(self, overhaul, delta)
 
 
 func _clamp_to_world_bounds() -> void:
@@ -1290,6 +1306,8 @@ func _perform_attack(target: Node) -> void:
 	if animal_type == Glassfin.TYPE and not is_raiding:
 		Glassfin.begin(self, target as Node3D)
 		return
+	if _contact != null:
+		_contact.reset()
 	var has_attack_clip := _bite_player != null and _bite_player.has_animation(_attack_clip)
 	if has_attack_clip or _attack_facing_dot > -1.0:
 		var aim: Vector3 = target.global_position

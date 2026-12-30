@@ -1,0 +1,49 @@
+# Christ Fallow | Regional wildlife contact-aware movement rollout
+
+## Scope
+Review-only standalone Godot 4.8 Forward+ preview. Exact pinned overhaul baseline 00523c156bde232e680bf77183fc5a41e8b3348e; prior review handoff fbf611e7e431915cf60bed7547e6bb22ed6707d2. No live game checkout edits, commits, merges or pushes. 70 approved LOD0 GLBs verified against the A3 matrix and published release ZIPs, not mutable staging files. 62 grounded rigs tested (51 four-chain, 11 two-chain), eight avian rigs deferred. No authored animation, mesh, skeleton, gameplay ID, marker, attachment, combat timing, AI or speed was changed. No saddles, shared/core species, other regions, Job 27 or game controller modifications.
+
+Source releases:
+- https://github.com/abharrison1995-droid/christ-fallow/releases/tag/little-steve-wildlife-20261230
+- https://github.com/abharrison1995-droid/christ-fallow/releases/tag/little-steve-sunbough-motion-20261230
+- https://github.com/abharrison1995-droid/christ-fallow/releases/tag/little-steve-mounts-compat-20261230
+
+## What changed since the original pilot
+The original fox/bison pilot knew the future root path. This rollout uses only current root transform, measured velocity, current heading and each leg's previous state. Foot sole markers are calibrated from the exact imported skin's weighted vertices. A finite stance holds an existing world anchor; a swing uses current velocity to propose touchdown, with limited ahead distance, and a length-preserving local 2-bone solve. It replants after sharp turns, speed changes and stops. Heavy planted species use staggered four-beat rather than generic gallop; biped experiments schedule two independent hind limbs and modest support-side body offset. AnimationPlayer uses explicit Idle/Walk/Run or named grounded clips for torso motion. The controller owns travel. Only local Body and limb pose transforms are modified. Rest/bind and clip bytes are unchanged.
+
+rollout.gd is a deterministic test scene, not a production class. physics_demo.gd uses actual Godot CharacterBody3D movement and rolling terrain collision/ray queries for representative models. It uses a simple capsule and a smooth X-direction rolling test surface, not production creature collision, navigation or terrain. speed_diag.gd can evaluate another requested movement speed in isolation; diagnostics never change the source controller. Real uneven rock/terrain/ledge contact, slopes in arbitrary directions, marker vs full skinned mesh penetration, collision, LOD swaps, terrain streaming, attacks/flight/jump transitions and crowd performance still need testing.
+
+## Qualification
+See validation/final-inventory.json, qualification.json and validation/final-metrics.csv. PASS means current-speed standalone numerical marker gate passed across flat, 10% grade, mirrored grade and rolling test paths with seed 1771. Every source root matches A/B; 248 final pairs, 496 runs, 1,735,680 actual bone-derived sole trace rows at manually stepped 60Hz. Intermediate refinement also tested seed 521 and other gait profiles. 51 numerical passes (40 quads, 11 bipeds), 11 holds, 8 avian deferrals. PASS does not authorize switching game defaults. Biped support, primate balance, Microraptor glide/wings and weighted mesh clearance are separate tests even when probes pass.
+
+Gate per moving stage: >=12 consecutive planted samples; p95 horizontal sole drift <=0.08m/s; stance-anchor p99 <= max(8mm,2.5% model height); all-pose p95 reach clamp <= max(12mm,3.5% height); floor penetration limited to max(15mm,2.5% height); body offset bounded; walking air fraction <=8%; roam/chase planted duty >=10%; four-beat heavy profiles <=5% all-air over locomotion. Final stopped probes settle on terrain. These are marker guardrails, not true physical foot collision or motion-capture realism. The smallest ground animals at inherited source speeds often fail the limb-reach constraint; never silently reduce gameplay speed. Diagnostic speed tests are proposals only.
+
+62 A/B screenshot sets rendered in actual Godot Forward+ at same camera and matched phase; all 124 flat render trace files byte-matched their numerical traces. Inspected 11 contact sheets including holds. Candidate often lowers feet toward floor, reducing old floating silhouette; compact creatures can look compressed at speed and high-spined/heavy models need gait timing checks. Still captures do not qualify every transition. The 8-species continuous excerpt reel explicitly labels held Chuckwalla. Foot dots are non-colliding calibrated probes. No FPS comparison.
+
+## Separate head-attack study
+attack_study.gd uses explicitly named original/candidate head clips only. Sixteen quadruped Bite/HornCharge/HeadDefence studies, 32 Godot timelines. Eight pass the visual plane/brace proxy gate; eight held (head point never crosses common reference plane). Some pass attacks on a locomotion-held model; never enable on that basis. No collision damage, timing, auto-special selection, changed aggression or authored clip edits. Passive remains passive. Head point is not true tooth/horn contact: inspect real hitzones and target collision. Tail, claw, tusk, stomp, pounce, jump, aerial and biped contact require tailored support/active-limb handling. Preserve existing named clips and selector until tested. Source windup and visual cues in attack-metrics are not damage events.
+
+## Run locally
+1. Unzip preview core and all four regional model ZIPs into the same isolated directory. Model packs contain the 62 exact previously shipped LOD0 models at preview/models/<slug>.glb. No replacement assets. Verify SHA-256 against validation/final-inventory.json. Eight deferred avian files remain in prior packs and are not needed here.
+2. From extracted root in PowerShell, set the actual Godot 4.8 console executable:
+
+    $root=(Get-Location).Path
+    $g='path-to-Godot_v4.8-stable_win64_console.exe'
+    & $g --headless --path "$root\preview" --editor --import --quit
+    & $g --headless --path "$root\preview" --script res://rollout.gd -- "--out=$root\test-results" --render=0 --seed=1771
+    & $g --path "$root\preview" --rendering-method forward_plus --rendering-driver vulkan --resolution 960x540 --script res://physics_demo.gd -- "--out=$root\manual" --species=corsac_fox --mode=candidate --autotest=0
+
+3. W walk, Ctrl+W roam, Shift+W run, A/D turn, Esc exit. Re-run with --mode=baseline. Automated physics route: change --autotest=1 and use distinct output folder. Script-based entrypoint required; project.godot does not define a game scene. Headless sampled route options: --species=slug,slug, --terrain=flat|grade|reverse_grade|rolling, --mode=baseline|candidate. --snapshots=1 with --render=1 writes six poses. --reel=1 captures labelled continuous excerpts. Attack demo: --script res://attack_study.gd -- "--out=$root\attacks" --render=0. All data standalone, no checkout needed. Historical authoring/preparation scripts are provenance only.
+
+## Big Steve integration order (not an integration patch)
+1. Reconcile actual integrated revision and asset SHA/scale; current baseline 00523c1 is not today's live checkout. Use explicit named-clip map; never pick first non-blacklisted special.
+2. Implement opt-in visual-only controller adapter for fox and bison on separate integration branch. Reuse authoritative controller velocity, transform, actual ground queries/state. Never drive root twice. Reset from sampled pose on spawn/teleport/LOD transitions; preserve old fallback. Disable overlay for airborne, death, ragdoll, hit, attack, climb, jump, pounce, riding or flight until specifically qualified. Test actual old/new inputs and terrain, real target hitzones (no staged damage).
+3. Apply one family at a time using allowlist: first similar mammals (canid/cat/bovid/ungulate), then heavy four-beat quads. Bipeds and primates after balance/forelimb clearance and performance passes. Small holds retain original motion until approved speed/stride design. Birds/flight separate. All 62 profiles provided for reproduction; use numerical allowlist only for evaluation.
+4. Performance: repeated force_update_all_bone_transforms needs close-visible actor budgets, cached leg indices, staggered rays, ordinary clip fallback beyond view/LOD distance. Profile 1/4/12 actor scenes and main-device encounters; no performance claim from this manual harness.
+5. Grounded bite/horn preview is a separate visual workstream, not an attack timing replacement. Verify actual contact, transition and eligibility; no changes to damage, windup/recovery/aggression without approval.
+6. Report actual camera, terrain, root authority, save/load/LOD/animation states, matched CPU timings and failures to Alex. No bulk default switches based on this pack.
+
+All original game files and approved GLBs are untouched.
+Visual caveat from attack boards: Styracosaurus/Wild Yak horns can appear to overlap the translucent plane even when the selected head-surface marker does not cross; this is failure of the conservative proxy gate, not proof of a real miss. Fit a horn-specific marker/hitzone before proposing contact timing.
+Actual representative physics gate: fox, bison, Cougar, Plains Zebra, Allosaurus and American Mastodon all passed identical A/B CharacterBody3D root paths, 960 grounded ticks per run, 95,203 candidate ground-ray hits and 0 misses, worst moving-stage persistent-stance p95 drift 0.000256 m/s. Same isolated rolling collision surface and simple capsule; not production gameplay or general terrain proof.
+Speed diagnostic (not gameplay tuning): seven of the 11 held rigs pass at 65% of source speed; nine pass at 45%. Chuckwalla and Megalania still fail even the lower envelope, requiring a species-appropriate low/sprawling leg solver. Current-speed hold remains in force for all 11. See speed-diagnostic.csv.

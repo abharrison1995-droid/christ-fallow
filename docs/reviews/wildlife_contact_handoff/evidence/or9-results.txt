@@ -1,0 +1,31 @@
+regional exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (332 checks)
+perf exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (24 checks)
+access exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (82 checks)
+walk exit=1 flags=4 Vulkan 1.4.312 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Ti
+boss exit=1 flags=4 PASS Cold Continue restores the same phase and neutral attack state
+normal exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (335 checks)
+outside exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (18 checks)
+trail exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (22 checks)
+bossBase exit=0 flags=0 BOSS MECHANICS VERIFICATION PASSED (64 checks)
+art exit=0 flags=0 CAPITAL models=21 markers=102 stages=16 original poses=364 additional poses=104 failures=0
+ash exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (63 checks)
+founding exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (18 checks)
+ashNormal exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (65 checks)
+bossOR9 exit=0 flags=0 BOSS MECHANICS VERIFICATION PASSED (64 checks)
+cues exit=0 flags=0 PHYSICAL COMBAT VERIFICATION PASSED (79 checks)
+bossPlainBase exit=0 flags=0 BOSS MECHANICS VERIFICATION PASSED (64 checks)
+hollow exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (63 checks)
+liberation exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (18 checks)
+projectiles exit=0 flags=0 PROJECTILE IMPACT VERIFICATION PASSED (13 checks)
+k1j exit=0 flags=0 PHYSICAL COMBAT VERIFICATION PASSED (26 checks)
+bossPlainRepeat exit=0 flags=0 BOSS MECHANICS VERIFICATION PASSED (64 checks)
+story exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (59 checks)
+rebuilding exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (18 checks)
+variants exit=0 flags=0 VARIANT SAVE VERIFICATION PASSED
+or8-founding exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (14 checks)
+motion exit=0 flags=0 MOTION REVIEW additions=446 added_poses=5798 models=112 clips=1147 poses=9113 max_position=0.00017815660976 max_axis=0.00016341025184 failures=0
+or8-liberation exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (14 checks)
+road exit=0 flags=0 ROAD REVIEW models=18 tris=1502 profiles=168 seams=504 failures=0
+legacy exit=0 flags=0 OPENING CAVERN VERIFICATION PASSED (367 checks)
+controls exit=0 flags=0 CONTROLS AND MENU SAFETY VERIFICATION PASSED (128 checks)
+title exit=0 flags=0 real title 300 frames
