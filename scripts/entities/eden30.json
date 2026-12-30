@@ -71,5 +71,76 @@
     ],
     "bones": 22,
     "sha256": "9e1551d74a6a98b66d4204f8a38a553dc212de9d01190ac20ac1dc4aa3098926"
+  },
+  "reedjaw": {
+    "group": "eden3",
+    "original": "res://assets/models/wildlife/reedjaw.glb",
+    "scene": "res://assets/models/wildlife/review30/reedjaw.scn",
+    "source_glb": "f97f57d9fb3824e4bba02498d0cabb0bf4043715a0f7e9974c359663b76cc051",
+    "triangles": 3060,
+    "clips": [
+      "Bite",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 22,
+    "sha256": "714cbef230a1fda71641d4d1fbc8d7c625c15ce999949e5dac27356ba7d537a8"
+  },
+  "cave_bear": {
+    "group": "eden3",
+    "original": "res://assets/models/wildlife/cave_bear.glb",
+    "scene": "res://assets/models/wildlife/review30/cave_bear.scn",
+    "source_glb": "469f08c11560a09e8529a7b6b7dd6568123d109bbf97bdf2a90afa0a7f3b31af",
+    "triangles": 2654,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Maul",
+      "Rear",
+      "Run-loop",
+      "Sniff",
+      "Swipe",
+      "Threat",
+      "Walk-loop"
+    ],
+    "bones": 22,
+    "sha256": "f24b198f9338a54f94ead9dccdffd982631edf0d61a306caf0c593ef87f49d3f"
+  },
+  "elk_wapiti": {
+    "group": "eden3",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/elk_wapiti.glb",
+    "scene": "res://assets/models/wildlife/review30/elk_wapiti.scn",
+    "source_glb": "55cfd7d2e6322d3d4549cec5a4ffd1082bd00fae25ab52526db15290fdde562e",
+    "triangles": 2680,
+    "clips": [
+      "Charge",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 20,
+    "sha256": "ea363b234aae69b0786375f3545affb0d3fccf41375056516d95bf9da2d8c225"
+  },
+  "western_horse": {
+    "group": "eden3",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/western_horse.glb",
+    "scene": "res://assets/models/wildlife/review30/western_horse.scn",
+    "source_glb": "05ce42011e6e9108f04ae01088a1cbc5f4c234a03d740085b9c8d4952ec16e4f",
+    "triangles": 2400,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 21,
+    "sha256": "3e41bba3f820e4f9a067dcb6421dc41bb86abf376ef4182b96ee47c7f3759af2"
   }
 }
