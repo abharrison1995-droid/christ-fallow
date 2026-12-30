@@ -292,6 +292,7 @@ func extra() -> void:
 		a.queue_free()
 		await _frames(5)
 		_place(hero,nav.ground(station+Vector3.BACK*45))
+	await zone_shots()
 	await obstacles()
 	for i in 2:
 		var a=spawn(IDS[i],station+Vector3.RIGHT*i*5)
@@ -352,6 +353,10 @@ func obstacles() -> void:
 		a.queue_free()
 		await _frames(3)
 		if edge.is_empty(): continue
+		var origin: Vector3 = hero.global_position
+		var outside: Vector3 = (edge[0]-edge[1])*Vector3(1,0,1)
+		_place(hero,nav.ground(edge[0]+outside.normalized()*22))
+		await _frames(15)
 		a = spawn(key,edge[0])
 		eye(a,h)
 		await _frames(24)
@@ -365,6 +370,7 @@ func obstacles() -> void:
 		print("CLIFF ",key," ",edge," end ",a.global_position)
 		_check(not crossed and a.global_position.distance_to(edge[0])>1.0, "Cliff refusal "+key)
 		a.queue_free()
+		_place(hero,origin)
 		await _frames(3)
 
 
@@ -373,14 +379,41 @@ func cliff_lane() -> Array:
 		if barrier.kind in ["river","lake","lava"]: continue
 		var line: PackedVector2Array = barrier.get("line",barrier.get("outline",PackedVector2Array()))
 		for i in range(1,line.size()):
-			var mid := line[i-1].lerp(line[i],0.5)
 			var axis := (line[i]-line[i-1]).normalized().orthogonal()
-			for signum in [-1,1]:
-				var dir: Vector3 = Vector3(axis.x,0,axis.y)*signum
-				var boundary := Vector3(mid.x,0,mid.y)+dir*float(barrier.get("half_width_m",0))
-				var start: Vector3 = nav.ground(boundary+dir*4)
-				var goal: Vector3 = nav.ground(boundary-dir*3)
-				if (nav.contact_flags(goal) & Terrain.CLIFF) == 0 or nav.contact_flags(start)!=0: continue
-				if absf(goal.y-start.y)<2 and game.world_node.footprint_obstruction(start,3).is_empty():
-					return [start,goal]
+			for step in range(1,100):
+				var mid := line[i-1].lerp(line[i],step*0.01)
+				for signum in [-1,1]:
+					var dir: Vector3 = Vector3(axis.x,0,axis.y)*signum
+					var boundary := Vector3(mid.x,0,mid.y)+dir*float(barrier.get("half_width_m",0))
+					var start: Vector3 = nav.ground(boundary+dir*4)
+					var goal: Vector3 = nav.ground(boundary-dir*3)
+					if (nav.contact_flags(goal) & Terrain.CLIFF) == 0 or nav.contact_flags(start)!=0:
+						continue
+					# Only the approach must be walkable. The goal lies inside the cliff.
+					var lip: Vector3 = nav.ground(boundary+dir*0.05)
+					if absf(lip.y-start.y) < 1.8 and game.world_node.footprint_obstruction(start,4.5).is_empty():
+						print("LANE ",barrier.id," lip ",lip)
+						return [start,goal]
 	return []
+
+# Diagnostic only. A marker ray is a prediction, the projectile must travel.
+# Keep the complete miss count in the report independently of the harness exit.
+func zone_shots() -> void:
+	for key in IDS:
+		for zone in ["Head","Body","Legs_FL"]:
+			var a = spawn(key,station)
+			eye(a,profiles[key].body_height_ref)
+			await _frames(20)
+			var visible_rig: Node3D = a._contact.model if flag else a._animal_pivot
+			var markers := visible_rig.find_children("HitZone_"+zone+"*","MeshInstance3D",true,false)
+			if _check(not markers.is_empty() and (not flag or a._contact.active),key+" visible rig marker "+zone):
+				var marker: MeshInstance3D = markers.front()
+				var aim := marker.to_global(marker.get_aabb().get_center())
+				var side: Vector3 = a.global_basis.x*2.0
+				var query: Dictionary = a.projectile_contact(aim+side,aim-side)
+				var hp: float = a.hp
+				Shot.spawn(hero,0,aim+side,aim,9,35,"ARROW")
+				await _frames(12)
+				print("ZONE ",key," ",zone," aim=",aim," query=",query.get("zone",-1)," damage=",hp-a.hp)
+			a.queue_free()
+			await _frames(4)
