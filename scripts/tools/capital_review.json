@@ -1,0 +1,988 @@
+{
+  "chief_residence_stages.glb": {
+    "path": "assets/models/capital_review/chief_residence_stages.glb",
+    "sha256": "ce872bab28a466cc8473f2290d406f7c17737d0dbc0879b93a6bc7b5185adba5",
+    "markers": {
+      "Approach_0": [
+        0,
+        0.02500000037252903,
+        2.8399999141693115
+      ],
+      "Bed_0": [
+        2.1600000858306885,
+        0.02500000037252903,
+        -1.1200000047683716
+      ],
+      "Chief_Seat": [
+        0,
+        0.47999998927116394,
+        -1.7799999713897705
+      ],
+      "Door_0": [
+        0,
+        0.02500000037252903,
+        2.2899999618530273
+      ],
+      "Meeting_0": [
+        -1.340000033378601,
+        0.02500000037252903,
+        -0.3499999940395355
+      ],
+      "Meeting_1": [
+        1.340000033378601,
+        0.02500000037252903,
+        -0.3499999940395355
+      ]
+    },
+    "stages": {
+      "Stage_Critical_ChiefSeat": 94,
+      "Stage_Critical_Roof": 8,
+      "Stage_Critical_Structure": 696,
+      "Stage_Critical": 798,
+      "Stage_Damaged_ChiefSeat": 224,
+      "Stage_Damaged_Roof": 134,
+      "Stage_Damaged_Structure": 1313,
+      "Stage_Damaged": 1671,
+      "Stage_Intact_ChiefSeat": 224,
+      "Stage_Intact_Roof": 144,
+      "Stage_Intact_Structure": 1327,
+      "Stage_Intact": 1695,
+      "Stage_Rubble_ChiefSeat": 94,
+      "Stage_Rubble_Structure": 568,
+      "Stage_Rubble": 662
+    },
+    "clips": [],
+    "triangles": 4826,
+    "textured": true,
+    "binds": 0
+  },
+  "training_dummy.glb": {
+    "path": "assets/models/capital_review/training_dummy.glb",
+    "sha256": "2e1ab16aaf9a2852e2b5e345a2de867b3fedaae223767c471780056bf5ef57f6",
+    "markers": {
+      "Approach_0": [
+        0,
+        0,
+        1.4800000190734863
+      ],
+      "Hit_0": [
+        0,
+        1.1200000047683716,
+        0.17000000178813934
+      ],
+      "Use_0": [
+        0,
+        0,
+        0.8500000238418579
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 204,
+    "textured": true,
+    "binds": 0
+  },
+  "training_lane_marker.glb": {
+    "path": "assets/models/capital_review/training_lane_marker.glb",
+    "sha256": "b0e898ba0bb496dc2cf3099e49f4498aaf9fe22a1c97f4ab9d6b5b043052c690",
+    "markers": {
+      "Use_0": [
+        0,
+        0,
+        0
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 50,
+    "textured": false,
+    "binds": 0
+  },
+  "training_target.glb": {
+    "path": "assets/models/capital_review/training_target.glb",
+    "sha256": "d449c661952cf387e0fdeefd2397af3411a25c1c5cfd56dc05da6d8f912064a2",
+    "markers": {
+      "Approach_0": [
+        0,
+        0,
+        2.799999952316284
+      ],
+      "Hit_0": [
+        0,
+        1.1200000047683716,
+        0.07900000363588333
+      ],
+      "Use_0": [
+        0,
+        0,
+        2.0999999046325684
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 150,
+    "textured": false,
+    "binds": 0
+  },
+  "lumber_cutting_rest.glb": {
+    "path": "assets/models/capital_review/lumber_cutting_rest.glb",
+    "sha256": "490a841cc496dba8670c402eccf1d7d261a6cca79901b6da234ed217917602aa",
+    "markers": {
+      "Approach_0": [
+        0,
+        0,
+        1.4199999570846558
+      ],
+      "Tool_0": [
+        0,
+        0.5699999928474426,
+        0.10000000149011612
+      ],
+      "Work_0": [
+        0,
+        0,
+        0.7900000214576721
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 144,
+    "textured": true,
+    "binds": 0
+  },
+  "lumber_log_stack.glb": {
+    "path": "assets/models/capital_review/lumber_log_stack.glb",
+    "sha256": "99ae70d2e7157f89c39c9c1fd0e8e899cc27a908329ead6268a12416bfc60959",
+    "markers": {
+      "Approach_0": [
+        0,
+        0,
+        1.5499999523162842
+      ],
+      "Haul_0": [
+        0,
+        0,
+        0.9200000166893005
+      ],
+      "Stack_0": [
+        0,
+        0.6600000262260437,
+        0
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 176,
+    "textured": true,
+    "binds": 0
+  },
+  "quarry_face_flint.glb": {
+    "path": "assets/models/capital_review/quarry_face_flint.glb",
+    "sha256": "f8fe713e2514aac8d4fd5661098a164cb35b03765338279eb2dd6822adb07ae6",
+    "markers": {
+      "Approach_0": [
+        0,
+        0,
+        1.9800000190734863
+      ],
+      "Hit_0": [
+        -0.7799999713897705,
+        1.149999976158142,
+        0.4325960874557495
+      ],
+      "Hit_1": [
+        0.7799999713897705,
+        1.149999976158142,
+        0.4351257085800171
+      ],
+      "Load_0": [
+        0,
+        0,
+        2.299999952316284
+      ],
+      "Work_0": [
+        -0.7799999713897705,
+        0,
+        1.3200000524520874
+      ],
+      "Work_1": [
+        0.7799999713897705,
+        0,
+        1.3200000524520874
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 376,
+    "textured": true,
+    "binds": 0
+  },
+  "quarry_face_stone.glb": {
+    "path": "assets/models/capital_review/quarry_face_stone.glb",
+    "sha256": "5e7e5120aa33f9b7b154fa5cc54bdb191613e864b86ad3709b4a0b97f9bb0472",
+    "markers": {
+      "Approach_0": [
+        0,
+        0,
+        1.9800000190734863
+      ],
+      "Hit_0": [
+        -0.7799999713897705,
+        1.149999976158142,
+        0.5028212070465088
+      ],
+      "Hit_1": [
+        0.7799999713897705,
+        1.149999976158142,
+        0.4949859380722046
+      ],
+      "Load_0": [
+        0,
+        0,
+        2.299999952316284
+      ],
+      "Work_0": [
+        -0.7799999713897705,
+        0,
+        1.3200000524520874
+      ],
+      "Work_1": [
+        0.7799999713897705,
+        0,
+        1.3200000524520874
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 276,
+    "textured": true,
+    "binds": 0
+  },
+  "quarry_sorted_flint.glb": {
+    "path": "assets/models/capital_review/quarry_sorted_flint.glb",
+    "sha256": "cef375bb21eaa9ffbfb99416f5ff5f972966ba925e0c693e93fb21a4f196f842",
+    "markers": {
+      "Approach_0": [
+        0,
+        0,
+        1.399999976158142
+      ],
+      "Haul_0": [
+        0,
+        0,
+        0.7799999713897705
+      ],
+      "Stack_0": [
+        0,
+        0.28999999165534973,
+        0
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 136,
+    "textured": true,
+    "binds": 0
+  },
+  "quarry_sorted_stone.glb": {
+    "path": "assets/models/capital_review/quarry_sorted_stone.glb",
+    "sha256": "9ea7965074a74fac795a22bfd4e4d006e7030f8a2edaa9762136174b0cccb24d",
+    "markers": {
+      "Approach_0": [
+        0,
+        0,
+        1.399999976158142
+      ],
+      "Haul_0": [
+        0,
+        0,
+        0.7799999713897705
+      ],
+      "Stack_0": [
+        0,
+        0.28999999165534973,
+        0
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 136,
+    "textured": true,
+    "binds": 0
+  },
+  "worksite_loading_bay.glb": {
+    "path": "assets/models/capital_review/worksite_loading_bay.glb",
+    "sha256": "e819b16fc8568e8ed63f5adafe50d26b4e6bbf45b3a2de0639ffca3b100791c0",
+    "markers": {
+      "Approach_0": [
+        0,
+        0,
+        1.6799999475479126
+      ],
+      "Load_0": [
+        -0.44999998807907104,
+        0,
+        1.2000000476837158
+      ],
+      "Load_1": [
+        0.44999998807907104,
+        0,
+        1.2000000476837158
+      ],
+      "Stock_0": [
+        0,
+        0.23000000417232513,
+        0
+      ]
+    },
+    "stages": {},
+    "clips": [],
+    "triangles": 168,
+    "textured": true,
+    "binds": 0
+  },
+  "tribal_forge_workshop_stages.glb": {
+    "path": "assets/models/capital_review/tribal_forge_workshop_stages.glb",
+    "sha256": "51df3e43c5db860d55f497f12705fb1b1c1549bd9fd37c4844e89bd651697c19",
+    "markers": {
+      "Approach_0": [
+        0,
+        0.02500000037252903,
+        2.3299999237060547
+      ],
+      "Door_0": [
+        0,
+        0.02500000037252903,
+        1.9900000095367432
+      ],
+      "FX_Ember_1": [
+        -1.8300000429153442,
+        0.5199999809265137,
+        -0.800000011920929
+      ],
+      "FX_Smoke_1": [
+        -1.8300000429153442,
+        1.6200000047683716,
+        -1.1699999570846558
+      ],
+      "Input_0": [
+        -2.430000066757202,
+        0.02500000037252903,
+        1.4800000190734863
+      ],
+      "Output_0": [
+        2.4800000190734863,
+        0.02500000037252903,
+        1.3300000429153442
+      ],
+      "Stock_0": [
+        2.9000000953674316,
+        0.3700000047683716,
+        0.1599999964237213
+      ],
+      "Tool_0": [
+        1.9500000476837158,
+        0.8450000286102295,
+        -1.2000000476837158
+      ],
+      "Work_0": [
+        -1.8300000429153442,
+        0.02500000037252903,
+        0.33000001311302185
+      ],
+      "Work_1": [
+        1.9500000476837158,
+        0.02500000037252903,
+        -0.3400000035762787
+      ]
+    },
+    "stages": {
+      "Stage_Critical_Heat": 120,
+      "Stage_Critical_Roof": 4,
+      "Stage_Critical_Stock": 16,
+      "Stage_Critical_Structure": 440,
+      "Stage_Critical": 580,
+      "Stage_Damaged_Heat": 529,
+      "Stage_Damaged_Roof": 76,
+      "Stage_Damaged_Stock": 240,
+      "Stage_Damaged_Structure": 886,
+      "Stage_Damaged": 1731,
+      "Stage_Intact_Heat": 529,
+      "Stage_Intact_Roof": 169,
+      "Stage_Intact_Stock": 240,
+      "Stage_Intact_Structure": 914,
+      "Stage_Intact": 1852,
+      "Stage_Rubble_Heat": 120,
+      "Stage_Rubble_Stock": 16,
+      "Stage_Rubble_Structure": 404,
+      "Stage_Rubble": 540
+    },
+    "clips": [],
+    "triangles": 4703,
+    "textured": true,
+    "binds": 0
+  },
+  "mammoth_skull_fountain.glb": {
+    "path": "assets/models/capital_review/mammoth_skull_fountain.glb",
+    "sha256": "12332b551b6e69947714df63cc3b8ff9c79c83b3d2bc5043134fea04baba8f83",
+    "markers": {
+      "Approach_0": [
+        0,
+        0.02500000037252903,
+        2.630000114440918
+      ],
+      "Social_0": [
+        -2.5799999237060547,
+        0.02500000037252903,
+        0.20000000298023224
+      ],
+      "Social_1": [
+        2.5799999237060547,
+        0.02500000037252903,
+        0.20000000298023224
+      ],
+      "Social_2": [
+        -1.899999976158142,
+        0.02500000037252903,
+        2
+      ],
+      "Social_3": [
+        1.899999976158142,
+        0.02500000037252903,
+        2
+      ],
+      "WaterVisual_0": [
+        0,
+        0.28999999165534973,
+        0
+      ]
+    },
+    "stages": {
+      "Stage_Intact_Basin": 240,
+      "Stage_Intact_MammothSkull": 1040,
+      "Stage_Intact_WaterVisual": 146,
+      "Stage_Intact": 1426
+    },
+    "clips": [],
+    "triangles": 1426,
+    "textured": true,
+    "binds": 0
+  },
+  "regional_rally_point_stages.glb": {
+    "path": "assets/models/capital_review/regional_rally_point_stages.glb",
+    "sha256": "f9c5b0a8f283afd99d4963379a98c4ae205542cf8fad26248677c4c9c6de620f",
+    "markers": {
+      "Approach_0": [
+        0,
+        0.02500000037252903,
+        4.920000076293945
+      ],
+      "Chief_Address": [
+        0,
+        0.02500000037252903,
+        -3.200000047683716
+      ],
+      "Exit_0": [
+        -5,
+        0.02500000037252903,
+        4.78000020980835
+      ],
+      "Exit_1": [
+        5,
+        0.02500000037252903,
+        4.78000020980835
+      ],
+      "Guard_0": [
+        -4.599999904632568,
+        0.02500000037252903,
+        3.9800000190734863
+      ],
+      "Guard_1": [
+        4.599999904632568,
+        0.02500000037252903,
+        3.9800000190734863
+      ],
+      "Muster_0": [
+        -4.099999904632568,
+        0.02500000037252903,
+        -2.1500000953674316
+      ],
+      "Muster_1": [
+        -2.5,
+        0.02500000037252903,
+        -2.1500000953674316
+      ],
+      "Muster_10": [
+        2.5,
+        0.02500000037252903,
+        -0.550000011920929
+      ],
+      "Muster_11": [
+        4.099999904632568,
+        0.02500000037252903,
+        -0.550000011920929
+      ],
+      "Muster_12": [
+        -4.099999904632568,
+        0.02500000037252903,
+        1.0499999523162842
+      ],
+      "Muster_13": [
+        -2.5,
+        0.02500000037252903,
+        1.0499999523162842
+      ],
+      "Muster_14": [
+        -0.8999999761581421,
+        0.02500000037252903,
+        1.0499999523162842
+      ],
+      "Muster_15": [
+        0.8999999761581421,
+        0.02500000037252903,
+        1.0499999523162842
+      ],
+      "Muster_16": [
+        2.5,
+        0.02500000037252903,
+        1.0499999523162842
+      ],
+      "Muster_17": [
+        4.099999904632568,
+        0.02500000037252903,
+        1.0499999523162842
+      ],
+      "Muster_18": [
+        -4.099999904632568,
+        0.02500000037252903,
+        2.6500000953674316
+      ],
+      "Muster_19": [
+        -2.5,
+        0.02500000037252903,
+        2.6500000953674316
+      ],
+      "Muster_2": [
+        -0.8999999761581421,
+        0.02500000037252903,
+        -2.1500000953674316
+      ],
+      "Muster_20": [
+        -0.8999999761581421,
+        0.02500000037252903,
+        2.6500000953674316
+      ],
+      "Muster_21": [
+        0.8999999761581421,
+        0.02500000037252903,
+        2.6500000953674316
+      ],
+      "Muster_22": [
+        2.5,
+        0.02500000037252903,
+        2.6500000953674316
+      ],
+      "Muster_23": [
+        4.099999904632568,
+        0.02500000037252903,
+        2.6500000953674316
+      ],
+      "Muster_3": [
+        0.8999999761581421,
+        0.02500000037252903,
+        -2.1500000953674316
+      ],
+      "Muster_4": [
+        2.5,
+        0.02500000037252903,
+        -2.1500000953674316
+      ],
+      "Muster_5": [
+        4.099999904632568,
+        0.02500000037252903,
+        -2.1500000953674316
+      ],
+      "Muster_6": [
+        -4.099999904632568,
+        0.02500000037252903,
+        -0.550000011920929
+      ],
+      "Muster_7": [
+        -2.5,
+        0.02500000037252903,
+        -0.550000011920929
+      ],
+      "Muster_8": [
+        -0.8999999761581421,
+        0.02500000037252903,
+        -0.550000011920929
+      ],
+      "Muster_9": [
+        0.8999999761581421,
+        0.02500000037252903,
+        -0.550000011920929
+      ]
+    },
+    "stages": {
+      "Stage_Critical_Banner": 2,
+      "Stage_Critical_Structure": 304,
+      "Stage_Critical": 306,
+      "Stage_Damaged_Banner": 7,
+      "Stage_Damaged_Structure": 440,
+      "Stage_Damaged": 447,
+      "Stage_Intact_Banner": 10,
+      "Stage_Intact_Structure": 440,
+      "Stage_Intact": 450,
+      "Stage_Rubble_Banner": 2,
+      "Stage_Rubble_Structure": 304,
+      "Stage_Rubble": 306
+    },
+    "clips": [],
+    "triangles": 1509,
+    "textured": true,
+    "binds": 0
+  },
+  "tribal_tavern_stages.glb": {
+    "path": "assets/models/capital_review/tribal_tavern_stages.glb",
+    "sha256": "6f4aa3b29f1e1eb364937f0592fabdb9ce5f5b5a79ad6dbbee321a53fa804fde",
+    "markers": {
+      "Approach_0": [
+        0,
+        0.02500000037252903,
+        3.309999942779541
+      ],
+      "Door_0": [
+        0,
+        0.02500000037252903,
+        2.9600000381469727
+      ],
+      "FX_Ember_1": [
+        0,
+        0.23000000417232513,
+        -2.0999999046325684
+      ],
+      "FX_Smoke_1": [
+        0,
+        0.41999998688697815,
+        -2.0999999046325684
+      ],
+      "Hearth_0": [
+        0,
+        0.02500000037252903,
+        -1.0700000524520874
+      ],
+      "Seat_0": [
+        2.140000104904175,
+        0.38999998569488525,
+        -0.6800000071525574
+      ],
+      "Seat_1": [
+        2.859999895095825,
+        0.38999998569488525,
+        -0.6800000071525574
+      ],
+      "Seat_2": [
+        2.140000104904175,
+        0.38999998569488525,
+        1.0399999618530273
+      ],
+      "Seat_3": [
+        2.859999895095825,
+        0.38999998569488525,
+        1.0399999618530273
+      ],
+      "Serve_0": [
+        -2.6700000762939453,
+        0.02500000037252903,
+        -1.7200000286102295
+      ],
+      "Social_0": [
+        -2.6500000953674316,
+        0.02500000037252903,
+        0.6299999952316284
+      ],
+      "Social_1": [
+        1.1100000143051147,
+        0.02500000037252903,
+        1.0399999618530273
+      ],
+      "Social_2": [
+        -2.6500000953674316,
+        0.02500000037252903,
+        1.6699999570846558
+      ],
+      "Social_3": [
+        1.1100000143051147,
+        0.02500000037252903,
+        -0.6800000071525574
+      ],
+      "Table_Approach": [
+        1.1200000047683716,
+        0.02500000037252903,
+        0.20000000298023224
+      ]
+    },
+    "stages": {
+      "Stage_Critical_Hearth": 80,
+      "Stage_Critical_Roof": 4,
+      "Stage_Critical_Structure": 476,
+      "Stage_Critical": 560,
+      "Stage_Damaged_Hearth": 210,
+      "Stage_Damaged_Roof": 178,
+      "Stage_Damaged_Serving": 80,
+      "Stage_Damaged_Structure": 858,
+      "Stage_Damaged": 1326,
+      "Stage_Intact_Hearth": 210,
+      "Stage_Intact_Roof": 188,
+      "Stage_Intact_Serving": 80,
+      "Stage_Intact_Structure": 864,
+      "Stage_Intact": 1342,
+      "Stage_Rubble_Hearth": 80,
+      "Stage_Rubble_Structure": 400,
+      "Stage_Rubble": 480
+    },
+    "clips": [],
+    "triangles": 3708,
+    "textured": true,
+    "binds": 0
+  },
+  "triceratops_ironfrill.glb": {
+    "path": "assets/models/mount_fit_review/triceratops_ironfrill.glb",
+    "sha256": "1823d3f5a0452efebcedba03091509607db58c053f8eedd18361ae8ce986b2e4",
+    "markers": {},
+    "stages": {},
+    "clips": [
+      "HeadCharge",
+      "Run-loop",
+      "Walk-loop",
+      "Idle-loop",
+      "Hit",
+      "Death",
+      "Idle_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Run_Grounded-loop",
+      "HeadCharge_Grounded"
+    ],
+    "triangles": 2234,
+    "original": "res://assets/models/wildlife/triceratops_ironfrill.glb",
+    "original_sha256": "c8359c8852021a278b75e7550045435f469d998e7b023df7628584d0bcb86c60",
+    "candidate": "res://assets/models/mount_fit_review/triceratops_ironfrill.glb",
+    "candidate_sha256": "1823d3f5a0452efebcedba03091509607db58c053f8eedd18361ae8ce986b2e4",
+    "retained": [
+      "HeadCharge",
+      "Run-loop",
+      "Walk-loop",
+      "Idle-loop",
+      "Hit",
+      "Death"
+    ],
+    "additional": [
+      "Idle_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Run_Grounded-loop",
+      "HeadCharge_Grounded"
+    ],
+    "mapping": {
+      "clips": [
+        {
+          "name": "Idle_Grounded-loop",
+          "seconds": 3.0,
+          "loop": true
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.3,
+          "loop": true
+        },
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true
+        },
+        {
+          "name": "HeadCharge_Grounded",
+          "seconds": 1.36,
+          "loop": false
+        }
+      ]
+    },
+    "seat": {
+      "published_actor_seat": [
+        0.0,
+        1.82,
+        0.22
+      ],
+      "proposed_rest_seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "body_local_anchor": [
+        -4.5098743503472506e-08,
+        0.11655927008389577,
+        0.7551579794678516
+      ]
+    },
+    "textured": false,
+    "binds": 20
+  },
+  "triceratops_redshield.glb": {
+    "path": "assets/models/mount_fit_review/triceratops_redshield.glb",
+    "sha256": "0291934868b9360eede4e1868ef1a51a11c826ae3618945a9180d5ca252100e6",
+    "markers": {},
+    "stages": {},
+    "clips": [
+      "HeadCharge",
+      "Run-loop",
+      "Walk-loop",
+      "Idle-loop",
+      "Hit",
+      "Death",
+      "Idle_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Run_Grounded-loop",
+      "HeadCharge_Grounded"
+    ],
+    "triangles": 2234,
+    "original": "res://assets/models/wildlife/triceratops_redshield.glb",
+    "original_sha256": "e5a41895db7aadb81ecf637b7549104ef1aca5abf795f33cb37d2213d47a88a1",
+    "candidate": "res://assets/models/mount_fit_review/triceratops_redshield.glb",
+    "candidate_sha256": "0291934868b9360eede4e1868ef1a51a11c826ae3618945a9180d5ca252100e6",
+    "retained": [
+      "HeadCharge",
+      "Run-loop",
+      "Walk-loop",
+      "Idle-loop",
+      "Hit",
+      "Death"
+    ],
+    "additional": [
+      "Idle_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Run_Grounded-loop",
+      "HeadCharge_Grounded"
+    ],
+    "mapping": {
+      "clips": [
+        {
+          "name": "Idle_Grounded-loop",
+          "seconds": 3.0,
+          "loop": true
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.3,
+          "loop": true
+        },
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true
+        },
+        {
+          "name": "HeadCharge_Grounded",
+          "seconds": 1.36,
+          "loop": false
+        }
+      ]
+    },
+    "seat": {
+      "published_actor_seat": [
+        0.0,
+        1.82,
+        0.22
+      ],
+      "proposed_rest_seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "body_local_anchor": [
+        -4.5098743503472506e-08,
+        0.11655927008389577,
+        0.7551579794678516
+      ]
+    },
+    "textured": false,
+    "binds": 20
+  },
+  "saddle_flyer_azhdarchid.glb": {
+    "path": "assets/models/mount_fit_review/saddle_flyer_azhdarchid.glb",
+    "sha256": "dd93eaf0dfbfe1f618e65a07db1bb823d9cb5421950e93d8053b0c52d08b73b1",
+    "markers": {},
+    "stages": {},
+    "clips": [],
+    "triangles": 1108,
+    "textured": false,
+    "binds": 0
+  },
+  "saddle_triceratops.glb": {
+    "path": "assets/models/mount_fit_review/saddle_triceratops.glb",
+    "sha256": "fab26ead14bc38698127a53e9da0f73ba87972435f44d5fad0e035f87bac121f",
+    "markers": {},
+    "stages": {},
+    "clips": [],
+    "triangles": 1060,
+    "textured": false,
+    "binds": 0
+  },
+  "saddle_triceratops_ochrefrill.glb": {
+    "path": "assets/models/mount_fit_review/saddle_triceratops_ochrefrill.glb",
+    "sha256": "ec8552283bb255839b33d645d5b08f28398c53dbfbaed5155d5ed5d2d3556227",
+    "markers": {},
+    "stages": {},
+    "clips": [],
+    "triangles": 1060,
+    "textured": false,
+    "binds": 0
+  },
+  "azhdarchid.glb": {
+    "path": "assets/models/wildlife/azhdarchid.glb",
+    "sha256": "3de1ab1bb996c30702b8f8b6ab4e9128ef9fb9e94d1c119dfec9bee38e2e2dd6",
+    "original": "res://assets/models/wildlife/azhdarchid.glb",
+    "original_sha256": "3de1ab1bb996c30702b8f8b6ab4e9128ef9fb9e94d1c119dfec9bee38e2e2dd6",
+    "candidate": "res://assets/models/wildlife/azhdarchid.glb",
+    "candidate_sha256": "3de1ab1bb996c30702b8f8b6ab4e9128ef9fb9e94d1c119dfec9bee38e2e2dd6",
+    "retained": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Dive",
+      "WingBeat",
+      "Bank-loop",
+      "Probe",
+      "TakeOff",
+      "Flap-loop",
+      "Glide-loop",
+      "Land",
+      "AirHit",
+      "AirDeath",
+      "Hit",
+      "Death"
+    ],
+    "additional": [],
+    "mapping": {
+      "clips": []
+    },
+    "seat": {
+      "published_actor_seat": [
+        0.0,
+        1.72,
+        0.15
+      ],
+      "proposed_rest_seat": [
+        0.0,
+        1.3117726898513056,
+        0.15
+      ],
+      "body_local_anchor": [
+        0.0,
+        0.3717726898513056,
+        0.15
+      ]
+    },
+    "textured": false,
+    "binds": 21
+  }
+}
