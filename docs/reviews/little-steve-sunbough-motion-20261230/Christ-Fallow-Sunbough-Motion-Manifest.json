@@ -1,0 +1,5398 @@
+{
+  "status": "Art-only review candidates; not approved or integrated",
+  "source_base": "00523c156bde232e680bf77183fc5a41e8b3348e",
+  "instruction_tip": "ec6462440b87caa4e0df70c5578444f533c81610",
+  "species": 20,
+  "original_clips": 117,
+  "new_clips": 93,
+  "variants": [
+    "new (LOD0)",
+    "lod1",
+    "lod2"
+  ],
+  "triangle_totals": {
+    "new": 93362,
+    "lod1": 52904,
+    "lod2": 24412
+  },
+  "godot_version": "4.8-stable (isolated; source game target may differ)",
+  "notes": [
+    "Existing clip names, durations, loops and pose data preserved. glTF suffix -loop imports as a Godot loop, suffix stripped by importer.",
+    "New clips sampled at 24 fps; no root X/Z displacement. Visual local pelvis Y varies; controller owns movement.",
+    "No game integration or damage/AI phase binding. Contact times are artistic proposals, not damage windows.",
+    "No actual terrain, live target contact, controller translation, blend graph or performance qualification. Speed seeds estimate backward foot point motion locally; not verified controller speeds.",
+    "Single-wing-bone and folded mesh limitations; FlightLoop is a review-only flight candidate. Flight ground clearance is not meaningful; preview carries a display-only height offset."
+  ],
+  "records": [
+    {
+      "slug": "allosaurus",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/allosaurus.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 66% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 84% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "Bite_Grounded",
+          "reason": "Original Bite has 16% depth beyond 5% hip-height threshold; grounded timing alternative, both preserved."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true,
+          "tracks": 32,
+          "samples": 20,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0891346336993347,
+            "max": -0.042668266339957496
+          },
+          "mesh_ground_delta": {
+            "min": -0.002665999889373985,
+            "max": -0.0026659998893736585
+          },
+          "ground_clearance_correction": {
+            "min": -0.0031704190379791496,
+            "max": 0.03914538542338555
+          },
+          "stance_ankle_error": {
+            "min": 0.002486451937269025,
+            "max": 0.03914538057659489
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.3,
+          "loop": true,
+          "tracks": 32,
+          "samples": 32,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.049220838787772156,
+            "max": 0.011605201865695941
+          },
+          "mesh_ground_delta": {
+            "min": -0.002665999889373959,
+            "max": -0.0026659998893736087
+          },
+          "ground_clearance_correction": {
+            "min": -0.003047811477430339,
+            "max": 0.05494334329239386
+          },
+          "stance_ankle_error": {
+            "min": 0.002548671494852843,
+            "max": 0.05494333969892523
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Bite_Grounded",
+          "seconds": 1.36,
+          "loop": false,
+          "tracks": 32,
+          "samples": 34,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.059984997510910035,
+            "max": 0.015995999336242676
+          },
+          "mesh_ground_delta": {
+            "min": -5.438510740720824e-05,
+            "max": 8.990893956953554e-06
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 6.736090074350496e-16,
+            "max": 4.7531025088683415e-09
+          },
+          "contact_proposal": 0.653
+        },
+        {
+          "name": "Threat",
+          "seconds": 2.2,
+          "loop": false,
+          "tracks": 32,
+          "samples": 54,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -9.723125082850004e-16,
+            "max": 9.232802988478738e-06
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 6.736090074350496e-16,
+            "max": 1.1286804826293095e-09
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 1.899999976158142,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Bite",
+          "duration": 0.8333333134651184,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.021064776219980832,
+          "max": 6.783113706480999e-05,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": 0.013965925191384933,
+          "max": 0.12218274476172991,
+          "air_fraction": 0.65625,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": 0.0289132115844157,
+          "max": 0.2108743264181789,
+          "air_fraction": 0.84375,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Bite",
+          "min": -0.07123350698616106,
+          "max": 0.06530558901571962,
+          "air_fraction": 0.1875,
+          "penetration_fraction": 0.15625
+        }
+      ],
+      "source_hashes": {
+        "new": "c894f8ea9fdb15dccdc5616d4c90f7ea7b496337344683504d5e0872d0a9f01b",
+        "lod1": "542ca4ff2fd3de3fe6e43cf872212a797accd2c331956c9147c4361beb24e34c",
+        "lod2": "cad6a2a0f2ed28a5d2b58a342f4cbc84b1f56cf337027647ce60326730108aa5"
+      },
+      "output_hashes": {
+        "new": "a1fdd32eb2b56d8311c55969e5e8fb7e3c6107bcd1a9e63d8f41d7cd8bbeb753",
+        "lod1": "39c302c8c5dc28ac1dad40748d764a44c9f9a54ac08b77c3f17042ac4e3d64fa",
+        "lod2": "03471d2712b98fa61eb97566e08722984d3eb94858dbf935be5e590ad85534e0"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 5556,
+        "lod1": 3143,
+        "lod2": 1443
+      },
+      "species": "Forest Allosaurus",
+      "ecology": "TERRITORIAL_PREDATOR",
+      "speed_seeds": [
+        {
+          "slug": "allosaurus",
+          "species": "Forest Allosaurus",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 1.2999999523162842,
+          "estimated": {
+            "median_mps": 0.507,
+            "middle_50pct_mps": [
+              0.506,
+              0.507
+            ],
+            "samples": 106
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "allosaurus",
+          "species": "Forest Allosaurus",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.800000011920929,
+          "estimated": {
+            "median_mps": 1.571,
+            "middle_50pct_mps": [
+              1.569,
+              1.572
+            ],
+            "samples": 84
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "american_mastodon",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/american_mastodon.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "existing",
+          "clip": "Walk-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 53% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "TuskSweep_Grounded",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true,
+          "tracks": 48,
+          "samples": 20,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.07782719489320923,
+            "max": -0.05284559865071328
+          },
+          "mesh_ground_delta": {
+            "min": -0.002323199987411687,
+            "max": -0.0023231999874113816
+          },
+          "ground_clearance_correction": {
+            "min": -0.002323444028400395,
+            "max": 0.020698925876496868
+          },
+          "stance_ankle_error": {
+            "min": 0.001107654241837685,
+            "max": 0.02069892587649702
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "TuskSweep_Grounded",
+          "seconds": 1.36,
+          "loop": false,
+          "tracks": 48,
+          "samples": 34,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.05227199971675873,
+            "max": 0.013939199924468994
+          },
+          "mesh_ground_delta": {
+            "min": -4.030192883336328e-09,
+            "max": 0.010369604281710873
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 1.2990696732191425e-10,
+            "max": 0.03606775301095823
+          },
+          "contact_proposal": 0.653
+        },
+        {
+          "name": "TrunkBrowse-loop",
+          "seconds": 3.3,
+          "loop": true,
+          "tracks": 48,
+          "samples": 80,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": 2.4403580173700937e-07,
+            "max": 2.4403580173700937e-07
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0007758146949197279,
+            "max": 0.0007758146949197279
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.299999952316284,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.3666666746139526,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.8999999761581421,
+          "loop": true
+        },
+        {
+          "name": "Attack",
+          "duration": 1.0333333015441895,
+          "loop": false
+        },
+        {
+          "name": "Browse",
+          "duration": 1.2333333492279053,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.03788398251872114,
+          "max": 9.273561807722384e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.020254277767259035,
+          "max": 0.04047256998555955,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.018629863984033046,
+          "max": 0.12716273653432594,
+          "air_fraction": 0.53125,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Attack",
+          "min": -0.428375684369927,
+          "max": 9.273561807722384e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.8125
+        },
+        {
+          "clip": "Browse",
+          "min": 9.27921394898381e-08,
+          "max": 9.27921394898381e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        }
+      ],
+      "source_hashes": {
+        "new": "f4515dd0709a87695ec900bbd3e278295c6adbcd3b316c7b4880637897ab8c97",
+        "lod1": "e59c431923661c6e708032f5bf5b4d9800ee62a5b8d28355762ffe73a9501ca4",
+        "lod2": "2995c390a1b39ad45c6b6df25c40e3fbefeb41da521418728bfda01e813736a3"
+      },
+      "output_hashes": {
+        "new": "9213ab4f4fa66c6dba2cbbcfd7337c11044252c210ed95db886a917d619e5e31",
+        "lod1": "8560d2576fd5a21bd704bd08d9f0a9860ecff56791f7ea361e33247af5a0805f",
+        "lod2": "b8c1a4600d3d60dc1f4328bdce21d724ed2c2419be26329c8a044956c8a0cf60"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 5060,
+        "lod1": 2865,
+        "lod2": 1319
+      },
+      "species": "Forest Mastodon",
+      "ecology": "PASSIVE_GRAZER",
+      "speed_seeds": [
+        {
+          "slug": "american_mastodon",
+          "species": "Forest Mastodon",
+          "category": "Walk",
+          "clip": "Walk-loop",
+          "seconds": 1.3666666746139526,
+          "estimated": {
+            "median_mps": 0.87,
+            "middle_50pct_mps": [
+              0.569,
+              1.254
+            ],
+            "samples": 123
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "american_mastodon",
+          "species": "Forest Mastodon",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.800000011920929,
+          "estimated": {
+            "median_mps": 1.369,
+            "middle_50pct_mps": [
+              1.361,
+              1.372
+            ],
+            "samples": 122
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "amphicyon",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/amphicyon.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 38% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "existing",
+          "clip": "Run-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Jump",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "new",
+          "clip": "Pounce",
+          "reason": "Short natural prey-capture pose with windup and landing."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "Bite_Grounded",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.08,
+          "loop": true,
+          "tracks": 42,
+          "samples": 27,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.033734655892231895,
+            "max": -0.007054696588466386
+          },
+          "mesh_ground_delta": {
+            "min": -0.0017888000011445403,
+            "max": -0.0017888000011443287
+          },
+          "ground_clearance_correction": {
+            "min": -0.002430655872204728,
+            "max": 0.016352235924283344
+          },
+          "stance_ankle_error": {
+            "min": 0.0017750362471336077,
+            "max": 0.016352240619382875
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Jump",
+          "seconds": 1.12,
+          "loop": false,
+          "tracks": 42,
+          "samples": 28,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0801190733632524,
+            "max": 0.22259133053925448
+          },
+          "mesh_ground_delta": {
+            "min": -1.5449880957918438e-16,
+            "max": 0.37832107373527724
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.006972675549116588
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Pounce",
+          "seconds": 1.26,
+          "loop": false,
+          "tracks": 42,
+          "samples": 31,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.14086470567361858,
+            "max": 0.16868091919233055
+          },
+          "mesh_ground_delta": {
+            "min": -1.5449880957918438e-16,
+            "max": 0.3247989159977875
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.007526191110927868
+          },
+          "contact_proposal": 0.63
+        },
+        {
+          "name": "Bite_Grounded",
+          "seconds": 1.04,
+          "loop": false,
+          "tracks": 42,
+          "samples": 26,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.04024800002574921,
+            "max": 0.010732800006866456
+          },
+          "mesh_ground_delta": {
+            "min": -6.407114508306423e-07,
+            "max": 0.0009694164598464587
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 1.1983210615419905e-15,
+            "max": 0.009410332905959348
+          },
+          "contact_proposal": 0.499
+        },
+        {
+          "name": "Threat",
+          "seconds": 1.7,
+          "loop": false,
+          "tracks": 42,
+          "samples": 42,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -9.567917849864077e-07,
+            "max": 0.0009788500267114007
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 1.2462222543165673e-15,
+            "max": 0.032205535133532755
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Bite",
+          "duration": 0.7666666507720947,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.04343083788920367,
+          "max": 0.00030052627900796584,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.03939649627516323,
+          "max": 0.08511689610536448,
+          "air_fraction": 0.375,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.07689144925452081,
+          "max": 0.19923153900244497,
+          "air_fraction": 0.28125,
+          "penetration_fraction": 0.1875
+        },
+        {
+          "clip": "Bite",
+          "min": -0.10800068898430196,
+          "max": 0.035483758644352985,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.25
+        }
+      ],
+      "source_hashes": {
+        "new": "ff570f1cb3505bae4d8459524e9a1df8505905cb84816c41683a4925a33e540b",
+        "lod1": "46612cc998d6eb7bbc7315712641531b5c57482a6c3161c5fc0bf576209066ca",
+        "lod2": "d2ae2f9dde95fbeba6ebeba01f52bb64789ce3efba068ca0ac570c9fce980f0f"
+      },
+      "output_hashes": {
+        "new": "4e8df8935c768c50a517ccd26ccfa8052f4c66563993eb16b8225f5ef7898f21",
+        "lod1": "17b5205aa2e5bd275fc41754b6d982f942e9a92e6716ae3b5ec784eacfeae929",
+        "lod2": "10e1211983ee9aa8878411d56ac187898bb3bc8a18f388114c0bfea3260c904b"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4466,
+        "lod1": 2531,
+        "lod2": 1170
+      },
+      "species": "Bear-Dog",
+      "ecology": "TERRITORIAL_PREDATOR",
+      "speed_seeds": [
+        {
+          "slug": "amphicyon",
+          "species": "Bear-Dog",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 1.0800000429153442,
+          "estimated": {
+            "median_mps": 0.512,
+            "middle_50pct_mps": [
+              0.511,
+              0.512
+            ],
+            "samples": 208
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "amphicyon",
+          "species": "Bear-Dog",
+          "category": "Run",
+          "clip": "Run-loop",
+          "seconds": 0.699999988079071,
+          "estimated": {
+            "median_mps": 4.708,
+            "middle_50pct_mps": [
+              4.671,
+              4.764
+            ],
+            "samples": 6
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "brachiosaurus_fernback",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/brachiosaurus_fernback.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "existing",
+          "clip": "Walk-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 44% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "TailDefence",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true,
+          "tracks": 44,
+          "samples": 20,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.10183999925217085,
+            "max": -0.0704360833163049
+          },
+          "mesh_ground_delta": {
+            "min": -0.0030399999618534036,
+            "max": -0.003039999961852736
+          },
+          "ground_clearance_correction": {
+            "min": -0.003040014709532038,
+            "max": 0.025799864070353246
+          },
+          "stance_ankle_error": {
+            "min": 0.0030399855695515637,
+            "max": 0.025799864054401326
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "TailDefence",
+          "seconds": 1.36,
+          "loop": false,
+          "tracks": 44,
+          "samples": 34,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.06839999914169312,
+            "max": 0.018239999771118166
+          },
+          "mesh_ground_delta": {
+            "min": -7.811018179638088e-09,
+            "max": 0.009672618856039605
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 4.138731999104202e-09,
+            "max": 0.03707983653388356
+          },
+          "contact_proposal": 0.653
+        },
+        {
+          "name": "Brace",
+          "seconds": 2.2,
+          "loop": false,
+          "tracks": 44,
+          "samples": 54,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.11399999856948852,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -5.0655794066153784e-08,
+            "max": 1.505406485117529e-07
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 6.771113546549917e-09,
+            "max": 0.0014545368966059496
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Browse",
+          "duration": 1.2333333492279053,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.036041503071813356,
+          "max": 1.9924057744320784e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.018915724128793977,
+          "max": 0.04069759954314266,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.008820271324312524,
+          "max": 0.1080188413401669,
+          "air_fraction": 0.4375,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Browse",
+          "min": 1.9924057744320784e-08,
+          "max": 1.9924057744320784e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        }
+      ],
+      "source_hashes": {
+        "new": "519950acdebc0ff011bb4fb19900a2714dafa09ddf484ae85589bd9da5c63384",
+        "lod1": "7568a9f98d497f8399d0fc894900e29bc1e980741f067296d8a9cd079adaf0c4",
+        "lod2": "a195ea092cc1007b4f1a8342207ab187156daa97e1c459dbb70f4a9868faf383"
+      },
+      "output_hashes": {
+        "new": "e1f4f3f2a3af923aaadd2c3aace8e6db3f11af115bacf7ce98c3e7cb53505be7",
+        "lod1": "2a19f0fc14c84e05707f4d41d0c63abdd02017036887e58ace657bbec2416593",
+        "lod2": "984e6527c6c7cbf39654f52ca83a935764b05adadca2e7156ed6d715240f6c7b"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4572,
+        "lod1": 2591,
+        "lod2": 1196
+      },
+      "species": "Fernback Brachiosaurus",
+      "ecology": "PASSIVE_GRAZER",
+      "speed_seeds": [
+        {
+          "slug": "brachiosaurus_fernback",
+          "species": "Fernback Brachiosaurus",
+          "category": "Walk",
+          "clip": "Walk-loop",
+          "seconds": 1.100000023841858,
+          "estimated": {
+            "median_mps": 1.407,
+            "middle_50pct_mps": [
+              0.774,
+              2.089
+            ],
+            "samples": 156
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "brachiosaurus_fernback",
+          "species": "Fernback Brachiosaurus",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.800000011920929,
+          "estimated": {
+            "median_mps": 1.456,
+            "middle_50pct_mps": [
+              1.451,
+              1.458
+            ],
+            "samples": 137
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "brown_bear",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/brown_bear.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "existing",
+          "clip": "Walk-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 16% suspended, 25% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "ClawSwipe_Grounded",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true,
+          "tracks": 40,
+          "samples": 20,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.06029650006341661,
+            "max": -0.04147338400549859
+          },
+          "mesh_ground_delta": {
+            "min": -0.0017999999523163682,
+            "max": -0.0017999999523161726
+          },
+          "ground_clearance_correction": {
+            "min": -0.0018092057185481116,
+            "max": 0.015508426152652927
+          },
+          "stance_ankle_error": {
+            "min": 0.0017911447601920432,
+            "max": 0.015508427253236938
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "ClawSwipe_Grounded",
+          "seconds": 1.36,
+          "loop": false,
+          "tracks": 40,
+          "samples": 34,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.04049999892711639,
+            "max": 0.020944052267748522
+          },
+          "mesh_ground_delta": {
+            "min": -0.0017999999523164415,
+            "max": 5.369974847184607e-06
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.010144052553850817
+          },
+          "stance_ankle_error": {
+            "min": 1.056171682913856e-15,
+            "max": 0.010144052553847593
+          },
+          "contact_proposal": 0.653
+        },
+        {
+          "name": "Threat",
+          "seconds": 2.2,
+          "loop": false,
+          "tracks": 40,
+          "samples": 54,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -8.666713225839772e-07,
+            "max": 6.210465948271594e-06
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 1.056171682913856e-15,
+            "max": 0.03806755439985646
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "ClawSwipe",
+          "duration": 0.8999999761581421,
+          "loop": false
+        },
+        {
+          "name": "Rear",
+          "duration": 0.9666666388511658,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.042241712385151176,
+          "max": -2.597354693237993e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.03130271070409272,
+          "max": 0.05449945268900942,
+          "air_fraction": 0.15625,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.07437473484310907,
+          "max": 0.10847955310128346,
+          "air_fraction": 0.15625,
+          "penetration_fraction": 0.25
+        },
+        {
+          "clip": "ClawSwipe",
+          "min": -0.7003322992247999,
+          "max": 5.372692665938368e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.84375
+        },
+        {
+          "clip": "Rear",
+          "min": -2.597354693237993e-08,
+          "max": 0.3132635493504583,
+          "air_fraction": 0.875,
+          "penetration_fraction": 0.0
+        }
+      ],
+      "source_hashes": {
+        "new": "23fc23a9217dfba2445242ab849b973c3cf43e483e52e2bc588e79c1c3d2b05d",
+        "lod1": "d6a31d4a37700587db38b9dcad4869720388c745d37e8c635091569a8e1592a2",
+        "lod2": "6bad5d624ab77dab1527aa29ea5a9f8c30ea7455ac4b1dbdabb9778cbcf7e732"
+      },
+      "output_hashes": {
+        "new": "331b619dd883c4f067b376e6f637c07814b8481fb8bc20b036b5e6feb851ce47",
+        "lod1": "21c5e1c158cae14e11744077a4d094b12de6acb081c6c66beb2f6f6ebdcece09",
+        "lod2": "88f9b6010f3e27fa452083ad658a2aa99ec6ce054b8df1918b6c2b0858c924c1"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4730,
+        "lod1": 2679,
+        "lod2": 1236
+      },
+      "species": "Brown Bear",
+      "ecology": "TERRITORIAL_PREDATOR",
+      "speed_seeds": [
+        {
+          "slug": "brown_bear",
+          "species": "Brown Bear",
+          "category": "Walk",
+          "clip": "Walk-loop",
+          "seconds": 1.100000023841858,
+          "estimated": {
+            "median_mps": 0.848,
+            "middle_50pct_mps": [
+              0.427,
+              1.133
+            ],
+            "samples": 45
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "brown_bear",
+          "species": "Brown Bear",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.800000011920929,
+          "estimated": {
+            "median_mps": 1.061,
+            "middle_50pct_mps": [
+              1.058,
+              1.062
+            ],
+            "samples": 80
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "chalicotherium",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/chalicotherium.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 41% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 59% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "ForelimbDefence",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true,
+          "tracks": 42,
+          "samples": 20,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.05762000925591389,
+            "max": -0.04339095228991725
+          },
+          "mesh_ground_delta": {
+            "min": -0.0017200000286103244,
+            "max": -0.0017200000286101474
+          },
+          "ground_clearance_correction": {
+            "min": -0.001901934612801932,
+            "max": 0.011058335320431437
+          },
+          "stance_ankle_error": {
+            "min": 0.001719994042958023,
+            "max": 0.011058336723275336
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.3,
+          "loop": true,
+          "tracks": 42,
+          "samples": 32,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.03182000562969276,
+            "max": -0.005574983511481901
+          },
+          "mesh_ground_delta": {
+            "min": -0.0017200000286104525,
+            "max": -0.0017200000286101236
+          },
+          "ground_clearance_correction": {
+            "min": -0.0018988394151187983,
+            "max": 0.019651399093505658
+          },
+          "stance_ankle_error": {
+            "min": 0.001019423771274319,
+            "max": 0.019651402358816863
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "ForelimbDefence",
+          "seconds": 1.36,
+          "loop": false,
+          "tracks": 42,
+          "samples": 34,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.038700000643730165,
+            "max": 0.010320000171661377
+          },
+          "mesh_ground_delta": {
+            "min": -2.3189666901145267e-09,
+            "max": 4.065344935580244e-09
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 1.6136471996107275e-15,
+            "max": 0.008403734609643485
+          },
+          "contact_proposal": 0.653
+        },
+        {
+          "name": "Browse",
+          "seconds": 2.8,
+          "loop": false,
+          "tracks": 42,
+          "samples": 68,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.017200000286102295,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -9.954060145589416e-16,
+            "max": 8.912955729370453e-10
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 8.671119018262734e-16,
+            "max": 1.5465048185212163e-08
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.04127249948294335,
+          "max": -1.258723397978439e-07,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.02349821748971789,
+          "max": 0.07887314981731425,
+          "air_fraction": 0.40625,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.032533530671151695,
+          "max": 0.2576056578137215,
+          "air_fraction": 0.59375,
+          "penetration_fraction": 0.0
+        }
+      ],
+      "source_hashes": {
+        "new": "b8173d74b343b2efc7336fd545690a2fc57526eee3684348b428993310c80858",
+        "lod1": "27f5a7b6226e6de0ccf25b7813401a5f83b1dd10fde68b1d2235294b48c91790",
+        "lod2": "7c42f848dbbcaf20baed72efb363d342d5a970748777516a7e062f1d8d4e3061"
+      },
+      "output_hashes": {
+        "new": "067a710798009edd2762bb66f3becba9eb8d9b2611e69dca2f651e7df9daca52",
+        "lod1": "3727520b09af6dccd610491f83f5018b12d3e160e0ec21503e49148d08b19c11",
+        "lod2": "9547e0d36cd75763fa6e3ca1600de119085f634188965693e885ed2b673bdae0"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 5608,
+        "lod1": 3172,
+        "lod2": 1456
+      },
+      "species": "Chalicotherium",
+      "ecology": "PASSIVE_GRAZER",
+      "speed_seeds": [
+        {
+          "slug": "chalicotherium",
+          "species": "Chalicotherium",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 1.2999999523162842,
+          "estimated": {
+            "median_mps": 0.327,
+            "middle_50pct_mps": [
+              0.326,
+              0.327
+            ],
+            "samples": 200
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "chalicotherium",
+          "species": "Chalicotherium",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.800000011920929,
+          "estimated": {
+            "median_mps": 1.013,
+            "middle_50pct_mps": [
+              1.01,
+              1.015
+            ],
+            "samples": 135
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "eurasian_lynx",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/eurasian_lynx.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 44% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 22% suspended, 28% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Jump",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "new",
+          "clip": "Pounce",
+          "reason": "Short natural prey-capture pose with windup and landing."
+        },
+        "JumpAttack": {
+          "status": "new",
+          "clip": "JumpAttack",
+          "reason": "Species-specific aerial contact, gameplay event not authored."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "Bite_Grounded",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.64,
+          "loop": true,
+          "tracks": 40,
+          "samples": 16,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.03968209502254622,
+            "max": -0.02969546210469949
+          },
+          "mesh_ground_delta": {
+            "min": -0.0011840000152588798,
+            "max": -0.0011840000152587159
+          },
+          "ground_clearance_correction": {
+            "min": -0.0015048048701745303,
+            "max": 0.008218852337509923
+          },
+          "stance_ankle_error": {
+            "min": 0.0011751758593341085,
+            "max": 0.008218857923178197
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.08,
+          "loop": true,
+          "tracks": 40,
+          "samples": 27,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.021913809845794857,
+            "max": -0.004119749410533911
+          },
+          "mesh_ground_delta": {
+            "min": -0.0011840000152588664,
+            "max": -0.0011840000152587011
+          },
+          "ground_clearance_correction": {
+            "min": -0.0014028123048912323,
+            "max": 0.013709451437352785
+          },
+          "stance_ankle_error": {
+            "min": 0.0011762601548113392,
+            "max": 0.013709451436388215
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Jump",
+          "seconds": 1.12,
+          "loop": false,
+          "tracks": 40,
+          "samples": 28,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.05303051432464348,
+            "max": 0.3830641549220101
+          },
+          "mesh_ground_delta": {
+            "min": -6.387852901191572e-06,
+            "max": 0.4872050679341392
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0036526695710156383
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Pounce",
+          "seconds": 1.26,
+          "loop": false,
+          "tracks": 40,
+          "samples": 31,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.09323782063969532,
+            "max": 0.2901741679034891
+          },
+          "mesh_ground_delta": {
+            "min": -1.0012632846283784e-05,
+            "max": 0.39437425132403314
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0022153965074805863
+          },
+          "contact_proposal": 0.63
+        },
+        {
+          "name": "JumpAttack",
+          "seconds": 1.34,
+          "loop": false,
+          "tracks": 40,
+          "samples": 33,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.052763935628974315,
+            "max": 0.3397970430145008
+          },
+          "mesh_ground_delta": {
+            "min": -6.371100994419178e-06,
+            "max": 0.4638423884280641
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0030409754870248922
+          },
+          "contact_proposal": 0.67
+        },
+        {
+          "name": "Bite_Grounded",
+          "seconds": 1.04,
+          "loop": false,
+          "tracks": 40,
+          "samples": 26,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.026640000343322753,
+            "max": 0.007104000091552734
+          },
+          "mesh_ground_delta": {
+            "min": -4.795444514738478e-06,
+            "max": 3.1677149706050645e-06
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 6.764620867324401e-16,
+            "max": 0.0016867488940502412
+          },
+          "contact_proposal": 0.499
+        },
+        {
+          "name": "Stalk-loop",
+          "seconds": 1.84,
+          "loop": true,
+          "tracks": 40,
+          "samples": 45,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.03753673361883861,
+            "max": -0.031044393758149366
+          },
+          "mesh_ground_delta": {
+            "min": -0.0011840000152589006,
+            "max": 1.1868813698802621e-06
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.01920767670733201
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "EvadeHop",
+          "seconds": 0.82,
+          "loop": false,
+          "tracks": 40,
+          "samples": 21,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.049836735336148005,
+            "max": 0.18329412920284865
+          },
+          "mesh_ground_delta": {
+            "min": -6.187610553773338e-06,
+            "max": 0.2873518199535414
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0030409754870248922
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Bite",
+          "duration": 0.699999988079071,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.046090354026878576,
+          "max": 3.734879457505229e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.03262821350520418,
+          "max": 0.10325938791810631,
+          "air_fraction": 0.4375,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.11129488546711702,
+          "max": 0.25168042189094797,
+          "air_fraction": 0.21875,
+          "penetration_fraction": 0.28125
+        },
+        {
+          "clip": "Bite",
+          "min": -0.1283870679661122,
+          "max": 0.05083968237799318,
+          "air_fraction": 0.03125,
+          "penetration_fraction": 0.28125
+        }
+      ],
+      "source_hashes": {
+        "new": "891d848f3935ec92dbedcd371e697f06c9a678d56528c1ea2bd9e7ca8d1d46c0",
+        "lod1": "b98d3acb5a5cf4af9a11c5fae4ea088a1b737638819799a11e88140ed8d64c54",
+        "lod2": "e0c6156ff7140276f118b32870437ff66619610fcc7d362acb4f57de25a6c270"
+      },
+      "output_hashes": {
+        "new": "a4c049857c63158bc9e9e5bc883bda3709e7f2aabad6b9e206408d50d15d6c7b",
+        "lod1": "3a8ffdb1c11f25e91bb682cfd6626a5fba94a2cf79fba0dfba371a6988eb544c",
+        "lod2": "40712473e765df42ef3c36cdf465686beaa5dcfc1c6edf421394a9a7adc87ba1"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4772,
+        "lod1": 2703,
+        "lod2": 1247
+      },
+      "species": "Forest Lynx",
+      "ecology": "TERRITORIAL_PREDATOR",
+      "speed_seeds": [
+        {
+          "slug": "eurasian_lynx",
+          "species": "Forest Lynx",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 1.0800000429153442,
+          "estimated": {
+            "median_mps": 0.339,
+            "middle_50pct_mps": [
+              0.338,
+              0.339
+            ],
+            "samples": 177
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "eurasian_lynx",
+          "species": "Forest Lynx",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.6399999856948853,
+          "estimated": {
+            "median_mps": 1.09,
+            "middle_50pct_mps": [
+              1.085,
+              1.092
+            ],
+            "samples": 101
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "european_badger",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/european_badger.glb",
+      "coverage": {
+        "Idle": {
+          "status": "new",
+          "clip": "Idle_Grounded-loop",
+          "reason": "Inherited Idle-loop: 0% suspended, 56% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 44% suspended, 22% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 25% suspended, 69% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "DefensiveBite",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.54,
+          "loop": true,
+          "tracks": 40,
+          "samples": 14,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.016967381479834585,
+            "max": -0.00269091580041929
+          },
+          "mesh_ground_delta": {
+            "min": -0.0005303999781608834,
+            "max": -0.0005303999781608201
+          },
+          "ground_clearance_correction": {
+            "min": -0.0011141688314779395,
+            "max": 0.013630689694205804
+          },
+          "stance_ankle_error": {
+            "min": 6.822432927622487e-05,
+            "max": 0.013630696881723078
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 0.88,
+          "loop": true,
+          "tracks": 40,
+          "samples": 22,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.008731232259244378,
+            "max": 0.008209902309907115
+          },
+          "mesh_ground_delta": {
+            "min": -0.0005303999781608884,
+            "max": -0.0005303999781608036
+          },
+          "ground_clearance_correction": {
+            "min": -0.0006429020291789104,
+            "max": 0.016732045793923903
+          },
+          "stance_ankle_error": {
+            "min": 0.00018239031636384682,
+            "max": 0.016732045793191014
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Idle_Grounded-loop",
+          "seconds": 2.4,
+          "loop": true,
+          "tracks": 40,
+          "samples": 59,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0005303999781606937,
+            "max": 0.0016692742924722284
+          },
+          "mesh_ground_delta": {
+            "min": -0.0005303999781609006,
+            "max": -0.0005303999781608143
+          },
+          "ground_clearance_correction": {
+            "min": -0.0006201977234759605,
+            "max": -0.00017474567749108019
+          },
+          "stance_ankle_error": {
+            "min": 0.00017474567747743921,
+            "max": 0.0006201977234547436
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "DefensiveBite",
+          "seconds": 1.04,
+          "loop": false,
+          "tracks": 40,
+          "samples": 26,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.011767197037117268,
+            "max": 0.003182399868965149
+          },
+          "mesh_ground_delta": {
+            "min": -0.0005303999781608737,
+            "max": 0.0002080931781308778
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.00016680247150204115
+          },
+          "stance_ankle_error": {
+            "min": 4.3405540753420105e-16,
+            "max": 0.0006634791967166381
+          },
+          "contact_proposal": 0.499
+        },
+        {
+          "name": "Sniff",
+          "seconds": 2.1,
+          "loop": false,
+          "tracks": 40,
+          "samples": 51,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.005303999781608582,
+            "max": 0.027083524513777553
+          },
+          "mesh_ground_delta": {
+            "min": -0.0005303999781609424,
+            "max": -1.6447346956605102e-16
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.03238752429538613
+          },
+          "stance_ankle_error": {
+            "min": 4.3405540753420105e-16,
+            "max": 0.03238752429581408
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Bite",
+          "duration": 0.699999988079071,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.08531784063091162,
+          "max": -1.8166413342533157e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.5625
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.10041559849453235,
+          "max": 0.11536826196521327,
+          "air_fraction": 0.4375,
+          "penetration_fraction": 0.21875
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.33542089781266654,
+          "max": 0.35006681008851404,
+          "air_fraction": 0.25,
+          "penetration_fraction": 0.6875
+        },
+        {
+          "clip": "Bite",
+          "min": -0.24273350030613713,
+          "max": 0.08537487187695987,
+          "air_fraction": 0.25,
+          "penetration_fraction": 0.34375
+        }
+      ],
+      "source_hashes": {
+        "new": "9fd196ce9886946ed182ccbec0f5c4983383c5ffda575bdc719622408fd72ad3",
+        "lod1": "fd1368c969bab749373f4279d6b4da35aa9e0ca730942981c49fa02f664c56ff",
+        "lod2": "987e65949f454bdeee6ff640429df8062e3f9329d9d41410745269816baeb1ea"
+      },
+      "output_hashes": {
+        "new": "2b4b536e4927a1a73956cbd6d293d0c5bbce0c8ceb0c51cb9fce2746d4cb005d",
+        "lod1": "38d145dd7405df8b61b2dc7ca5bb60c861d17649fa846cda44bcedd8c7ddd069",
+        "lod2": "b5163f2243f9de12c4d3caef237c4cd495f866c9fa2b415276b7dca56a3527b1"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4342,
+        "lod1": 2463,
+        "lod2": 1138
+      },
+      "species": "Forest Badger",
+      "ecology": "AMBIENT_FAUNA",
+      "speed_seeds": [
+        {
+          "slug": "european_badger",
+          "species": "Forest Badger",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 0.8799999952316284,
+          "estimated": {
+            "median_mps": 0.186,
+            "middle_50pct_mps": [
+              0.186,
+              0.187
+            ],
+            "samples": 130
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "european_badger",
+          "species": "Forest Badger",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.5400000214576721,
+          "estimated": {
+            "median_mps": 0.579,
+            "middle_50pct_mps": [
+              0.572,
+              0.582
+            ],
+            "samples": 106
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "gigantopithecus",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/gigantopithecus.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "existing",
+          "clip": "Walk-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 56% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "GroundSlam_Grounded",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true,
+          "tracks": 40,
+          "samples": 20,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.052260001034676255,
+            "max": -0.033875851830021175
+          },
+          "mesh_ground_delta": {
+            "min": -0.0015599999427796196,
+            "max": -0.001559999942779478
+          },
+          "ground_clearance_correction": {
+            "min": -0.0023972937456214582,
+            "max": 0.01550838313720931
+          },
+          "stance_ankle_error": {
+            "min": 0.0015599953241071834,
+            "max": 0.015508381530917431
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "GroundSlam_Grounded",
+          "seconds": 1.36,
+          "loop": false,
+          "tracks": 40,
+          "samples": 34,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.05459999799728394,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -6.992246542828489e-09,
+            "max": -1.5444890544195681e-15
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 1.0284555048505842e-15,
+            "max": 1.0692451057203697e-08
+          },
+          "contact_proposal": 0.653
+        },
+        {
+          "name": "Threat",
+          "seconds": 2.2,
+          "loop": false,
+          "tracks": 40,
+          "samples": 54,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -9.960354312989717e-11,
+            "max": -1.5444890544195681e-15
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 1.0284555048505842e-15,
+            "max": 0.03509389440546471
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "GroundSlam",
+          "duration": 0.9666666388511658,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.04835761971033544,
+          "max": 3.610494761132736e-09,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.020933518903570997,
+          "max": 0.060047096549405155,
+          "air_fraction": 0.21875,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.02183627825260191,
+          "max": 0.19676587742375545,
+          "air_fraction": 0.5625,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "GroundSlam",
+          "min": -0.3002105994250089,
+          "max": 0.18580654329008628,
+          "air_fraction": 0.3125,
+          "penetration_fraction": 0.4375
+        }
+      ],
+      "source_hashes": {
+        "new": "e987ea3a0b49615d6a9443735fd202e6f91840753671dc0659a6e5610ae83d62",
+        "lod1": "d7c38b8e67b586871df488a7f703380f73a9339492c54200d15d6cd626cc8861",
+        "lod2": "f4f0953d5d487f7573e2e9a5c66662b6498424ccd1ddc0047dc4062c2f69a61a"
+      },
+      "output_hashes": {
+        "new": "d639b87da17c4bbbb4768d06a121bdfcdad554f9aa26aaf9db9a7e8426c7d858",
+        "lod1": "032bfbe288797dda8412e0e375e7d39b7d7edee56542686eaafdde72535d2078",
+        "lod2": "9a38a3386b6d8a169d530e42cf0ba0e48492db6b0273c0a228b64fd747ae35d6"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 5214,
+        "lod1": 2951,
+        "lod2": 1357
+      },
+      "species": "Gigantopithecus",
+      "ecology": "PASSIVE_GRAZER",
+      "speed_seeds": [
+        {
+          "slug": "gigantopithecus",
+          "species": "Gigantopithecus",
+          "category": "Walk",
+          "clip": "Walk-loop",
+          "seconds": 1.100000023841858,
+          "estimated": {
+            "median_mps": 1.467,
+            "middle_50pct_mps": [
+              1.403,
+              2.027
+            ],
+            "samples": 12
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "gigantopithecus",
+          "species": "Gigantopithecus",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.800000011920929,
+          "estimated": {
+            "median_mps": 0.919,
+            "middle_50pct_mps": [
+              0.914,
+              0.921
+            ],
+            "samples": 122
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "heterodontosaurus",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/heterodontosaurus.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 69% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 94% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Jump",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "N/A",
+          "reason": "Ambient or prey; escape, foraging or flight is more appropriate."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.54,
+          "loop": true,
+          "tracks": 32,
+          "samples": 14,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.036316539336527294,
+            "max": -0.019015249240014083
+          },
+          "mesh_ground_delta": {
+            "min": -0.0010880000591278903,
+            "max": -0.0010880000591277136
+          },
+          "ground_clearance_correction": {
+            "min": -0.002096742048799419,
+            "max": 0.014464970357256123
+          },
+          "stance_ankle_error": {
+            "min": 0.0009565398188530351,
+            "max": 0.014464967433055604
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 0.88,
+          "loop": true,
+          "tracks": 32,
+          "samples": 22,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.020056092312589553,
+            "max": 0.003913152879284575
+          },
+          "mesh_ground_delta": {
+            "min": -0.001088000059127865,
+            "max": -0.001088000059127719
+          },
+          "ground_clearance_correction": {
+            "min": -0.001991395382781711,
+            "max": 0.022196945018747936
+          },
+          "stance_ankle_error": {
+            "min": 0.000998093704160066,
+            "max": 0.022196943237452516
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Jump",
+          "seconds": 0.82,
+          "loop": false,
+          "tracks": 32,
+          "samples": 21,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.04579592085614496,
+            "max": 0.2968662648576223
+          },
+          "mesh_ground_delta": {
+            "min": -6.122532065303628e-05,
+            "max": 0.46543491854269153
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 2.579099689255286e-09
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Forage",
+          "seconds": 2.1,
+          "loop": false,
+          "tracks": 32,
+          "samples": 51,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.010880000591278076,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -1.777898295017143e-05,
+            "max": 2.710505431213761e-17
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 1.760893866893587e-16,
+            "max": 1.0490296066590735e-09
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "EvadeHop",
+          "seconds": 0.68,
+          "loop": false,
+          "tracks": 32,
+          "samples": 17,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.04848578069620404,
+            "max": 0.14252983191846186
+          },
+          "mesh_ground_delta": {
+            "min": -6.468437074083914e-05,
+            "max": 0.31109561573886546
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 2.545358733186008e-09
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 1.899999976158142,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.024023881940320225,
+          "max": 0.0016695373110508247,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": 0.024022841036230782,
+          "max": 0.13133949002402792,
+          "air_fraction": 0.6875,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": 0.0463496775946665,
+          "max": 0.26367697166309745,
+          "air_fraction": 0.9375,
+          "penetration_fraction": 0.0
+        }
+      ],
+      "source_hashes": {
+        "new": "35f1920432b9941bdf06214cf0e6bc4d2cf79079d6abcb7af19edddd21a0877c",
+        "lod1": "d5c4f68962f8b2467a5674e49a8be2faa6097d3b79e4e2fa696751cfd570696f",
+        "lod2": "6f98c79c142e42308218144a1aff58b382f15f58022684f6bbbbf8eef4b04086"
+      },
+      "output_hashes": {
+        "new": "23ef2abb7742486b3ce3842763924673beb71e4cd2548be2b2f8b1a5c3d8ac2d",
+        "lod1": "3815e2b609845fae128bcf0819a33dc44485a0d3a8bbc6a75060d9d478469a0f",
+        "lod2": "4b4410db54e77413d53519fa41de3e295ce226e9eb5f22430c030ffa50f8ab62"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4462,
+        "lod1": 2530,
+        "lod2": 1169
+      },
+      "species": "Heterodontosaurus",
+      "ecology": "SKITTISH_PREY",
+      "speed_seeds": [
+        {
+          "slug": "heterodontosaurus",
+          "species": "Heterodontosaurus",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 0.8799999952316284,
+          "estimated": {
+            "median_mps": 0.382,
+            "middle_50pct_mps": [
+              0.381,
+              0.382
+            ],
+            "samples": 104
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "heterodontosaurus",
+          "species": "Heterodontosaurus",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.5400000214576721,
+          "estimated": {
+            "median_mps": 1.187,
+            "middle_50pct_mps": [
+              1.186,
+              1.188
+            ],
+            "samples": 77
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "mesopithecus",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/mesopithecus.glb",
+      "coverage": {
+        "Idle": {
+          "status": "new",
+          "clip": "Idle_Grounded-loop",
+          "reason": "Inherited Idle-loop: 0% suspended, 25% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 56% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 28% suspended, 53% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Jump",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "N/A",
+          "reason": "Ambient or prey; escape, foraging or flight is more appropriate."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.54,
+          "loop": true,
+          "tracks": 42,
+          "samples": 14,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.024187778853378878,
+            "max": -0.017377447488221474
+          },
+          "mesh_ground_delta": {
+            "min": -0.0007192000150680912,
+            "max": -0.0007192000150680184
+          },
+          "ground_clearance_correction": {
+            "min": -0.002056369726304618,
+            "max": 0.0056670328891856225
+          },
+          "stance_ankle_error": {
+            "min": 0.0006999972784517278,
+            "max": 0.0056670329011896965
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 0.88,
+          "loop": true,
+          "tracks": 42,
+          "samples": 22,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.013286666539704407,
+            "max": -0.0009285914134791557
+          },
+          "mesh_ground_delta": {
+            "min": -0.000719200015068081,
+            "max": -0.0007192000150680078
+          },
+          "ground_clearance_correction": {
+            "min": -0.0013141804386203955,
+            "max": 0.008752944631592546
+          },
+          "stance_ankle_error": {
+            "min": 0.000408229817013564,
+            "max": 0.008752944656831494
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Idle_Grounded-loop",
+          "seconds": 2.4,
+          "loop": true,
+          "tracks": 42,
+          "samples": 59,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0007192000150677589,
+            "max": 0.0021554359806463036
+          },
+          "mesh_ground_delta": {
+            "min": -0.000719200015068097,
+            "max": -0.0007192000150680047
+          },
+          "ground_clearance_correction": {
+            "min": -0.0007213640796259133,
+            "max": -0.0007192000150677589
+          },
+          "stance_ankle_error": {
+            "min": 0.0007192000150680056,
+            "max": 0.0021081612664673047
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Jump",
+          "seconds": 0.82,
+          "loop": false,
+          "tracks": 42,
+          "samples": 21,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.030272449613833907,
+            "max": 0.23190897555419213
+          },
+          "mesh_ground_delta": {
+            "min": -1.6674397234110944e-05,
+            "max": 0.2959180596667762
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0037842647658670268
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Forage",
+          "seconds": 2.1,
+          "loop": false,
+          "tracks": 42,
+          "samples": 51,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.007192000150680542,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -2.3454438047960328e-06,
+            "max": -2.953366717850514e-16
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 3.438780286458794e-16,
+            "max": 6.685225151365429e-10
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "EvadeHop",
+          "seconds": 0.68,
+          "loop": false,
+          "tracks": 42,
+          "samples": 17,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.03205052602226009,
+            "max": 0.11133879965006706
+          },
+          "mesh_ground_delta": {
+            "min": -1.7096913942542063e-05,
+            "max": 0.17534825192252546
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.000872176660333465
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.06035495337612753,
+          "max": -6.59892593769769e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.25
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.010979588496625406,
+          "max": 0.13400967744175993,
+          "air_fraction": 0.5625,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.1774116604455704,
+          "max": 0.34886041930931605,
+          "air_fraction": 0.28125,
+          "penetration_fraction": 0.53125
+        }
+      ],
+      "source_hashes": {
+        "new": "e476fa5d5a4940e03581ac61118cb8be2ac267eb799e88ff2dc4ee3bcc84b170",
+        "lod1": "587edecc682eb9ec6290f927fb2ea2c15609aa6e712a6358e7ec887cc4cf72b3",
+        "lod2": "51e06cd7d65f970aea55c82d4e00e73991f82c90d80fc41ba684e64456b4f37c"
+      },
+      "output_hashes": {
+        "new": "3e5e786200a679cd9d142d8892bead7c5ea5302a8306b2ba02026b9440f86494",
+        "lod1": "27dc3bace5ed75af59031537f5e3a804853de349a84afc050fa090a84127b80d",
+        "lod2": "340fe5d9fc0e8dd52a0d7e012619aeb5c82d1e116581a15cb3eebbeb5e8dce70"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4562,
+        "lod1": 2585,
+        "lod2": 1194
+      },
+      "species": "Canopy Monkey",
+      "ecology": "AMBIENT_FAUNA",
+      "speed_seeds": [
+        {
+          "slug": "mesopithecus",
+          "species": "Canopy Monkey",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 0.8799999952316284,
+          "estimated": {
+            "median_mps": 0.252,
+            "middle_50pct_mps": [
+              0.252,
+              0.253
+            ],
+            "samples": 188
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "mesopithecus",
+          "species": "Canopy Monkey",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.5400000214576721,
+          "estimated": {
+            "median_mps": 0.785,
+            "middle_50pct_mps": [
+              0.782,
+              0.786
+            ],
+            "samples": 98
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "microraptor",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/microraptor.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 72% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 97% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Jump",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "N/A",
+          "reason": "Ambient or prey; escape, foraging or flight is more appropriate."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.64,
+          "loop": true,
+          "tracks": 32,
+          "samples": 16,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.028167452597166482,
+            "max": -0.01302974638426542
+          },
+          "mesh_ground_delta": {
+            "min": -0.0008432000279426828,
+            "max": -0.0008432000279426212
+          },
+          "ground_clearance_correction": {
+            "min": -0.0011283939578878828,
+            "max": 0.013258298196016628
+          },
+          "stance_ankle_error": {
+            "min": 0.000763452213869319,
+            "max": 0.013258297551798888
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.08,
+          "loop": true,
+          "tracks": 32,
+          "samples": 27,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0156736635814582,
+            "max": 0.0023903091420922305
+          },
+          "mesh_ground_delta": {
+            "min": -0.0008432000279426915,
+            "max": -0.0008432000279426158
+          },
+          "ground_clearance_correction": {
+            "min": -0.001118558065850388,
+            "max": 0.016291705078019632
+          },
+          "stance_ankle_error": {
+            "min": 0.0007888813048397091,
+            "max": 0.016291704339138128
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Jump",
+          "seconds": 1.12,
+          "loop": false,
+          "tracks": 32,
+          "samples": 28,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0377663265068281,
+            "max": 0.20145511557468632
+          },
+          "mesh_ground_delta": {
+            "min": -3.8603611058512285e-05,
+            "max": 0.3323233396297955
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 3.411787101415449e-09
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "GlideLoop-loop",
+          "seconds": 1.45,
+          "loop": true,
+          "tracks": 32,
+          "samples": 36,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": 0.0,
+            "max": 0.012622541853522087
+          },
+          "mesh_ground_delta": {
+            "min": 0.0444434410214602,
+            "max": 0.05706598288061396
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "GlideLand",
+          "seconds": 1.18,
+          "loop": false,
+          "tracks": 32,
+          "samples": 29,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.010337431274606991,
+            "max": 0.25296000838279725
+          },
+          "mesh_ground_delta": {
+            "min": 1.5113778284447932e-16,
+            "max": 0.29740344972840627
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 1.899999976158142,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Glide",
+          "duration": 0.8333333134651184,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.025905332999551067,
+          "max": 0.0014123984830320209,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": 0.029206453963445286,
+          "max": 0.13515486825115036,
+          "air_fraction": 0.71875,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": 0.047025800343313995,
+          "max": 0.22201967736928988,
+          "air_fraction": 0.96875,
+          "penetration_fraction": 0.0
+        }
+      ],
+      "source_hashes": {
+        "new": "336757bf4c5790ca1ae07cc48d530193ba607e1d6fcbf9bf913806d44e474942",
+        "lod1": "7cc1c96307e022fbb53a107373be2350510b35d905899071c7e320711962ff2b",
+        "lod2": "976ce8952c05a845ef16650c7fd91481e581a9ffb3ca8b923bb0525acec1faf0"
+      },
+      "output_hashes": {
+        "new": "e67dedd8d59828a464184551e090e8742ca1715025cc3c5e48fa0340e2ebebba",
+        "lod1": "cc6c1c916fefec7818af2eda10dddef3313aa528a8ce5a40d437eb7d88d3a015",
+        "lod2": "ec5c64c3feb4ca5bd45ed9e51e6414132ced227f1fa8f9f6e94d645e614babde"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 5484,
+        "lod1": 3102,
+        "lod2": 1425
+      },
+      "species": "Microraptor",
+      "ecology": "AMBIENT_FAUNA",
+      "speed_seeds": [
+        {
+          "slug": "microraptor",
+          "species": "Microraptor",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 1.0800000429153442,
+          "estimated": {
+            "median_mps": 0.241,
+            "middle_50pct_mps": [
+              0.241,
+              0.241
+            ],
+            "samples": 116
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "microraptor",
+          "species": "Microraptor",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.6399999856948853,
+          "estimated": {
+            "median_mps": 0.776,
+            "middle_50pct_mps": [
+              0.775,
+              0.777
+            ],
+            "samples": 87
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "pine_marten",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/pine_marten.glb",
+      "coverage": {
+        "Idle": {
+          "status": "new",
+          "clip": "Idle_Grounded-loop",
+          "reason": "Inherited Idle-loop: 0% suspended, 56% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 59% suspended, 12% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 25% suspended, 66% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Jump",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "new",
+          "clip": "Pounce",
+          "reason": "Short natural prey-capture pose with windup and landing."
+        },
+        "JumpAttack": {
+          "status": "new",
+          "clip": "JumpAttack",
+          "reason": "Species-specific aerial contact, gameplay event not authored."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "DefensiveBite",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.54,
+          "loop": true,
+          "tracks": 42,
+          "samples": 14,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.016043765493839,
+            "max": -0.006966543221379745
+          },
+          "mesh_ground_delta": {
+            "min": -0.0004607999920845164,
+            "max": -0.0004607999920844915
+          },
+          "ground_clearance_correction": {
+            "min": -0.001740126061362578,
+            "max": 0.007213313476217405
+          },
+          "stance_ankle_error": {
+            "min": 0.0004726420883207211,
+            "max": 0.007213315386338039
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 0.88,
+          "loop": true,
+          "tracks": 42,
+          "samples": 22,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.009641624030537265,
+            "max": 0.004498026357337265
+          },
+          "mesh_ground_delta": {
+            "min": -0.0004607999920845264,
+            "max": -0.0004607999920844856
+          },
+          "ground_clearance_correction": {
+            "min": -0.0015776241690584605,
+            "max": 0.01013080822167571
+          },
+          "stance_ankle_error": {
+            "min": 0.0004210660718036664,
+            "max": 0.010130808221675447
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Idle_Grounded-loop",
+          "seconds": 2.4,
+          "loop": true,
+          "tracks": 42,
+          "samples": 59,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.00046079999208450007,
+            "max": 0.001387372546438226
+          },
+          "mesh_ground_delta": {
+            "min": -0.00046079999208452935,
+            "max": -0.0004607999920844804
+          },
+          "ground_clearance_correction": {
+            "min": -0.00046761133658309743,
+            "max": -0.00044341930456125015
+          },
+          "stance_ankle_error": {
+            "min": 0.000443419304559281,
+            "max": 0.0004676119770861749
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Jump",
+          "seconds": 0.82,
+          "loop": false,
+          "tracks": 42,
+          "samples": 21,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.019395918034169134,
+            "max": 0.18744075957360373
+          },
+          "mesh_ground_delta": {
+            "min": -0.00046079999208450034,
+            "max": 0.22926026496830615
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.010156423308826655
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.001143697146687026
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Pounce",
+          "seconds": 0.96,
+          "loop": false,
+          "tracks": 42,
+          "samples": 24,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.036740382940312996,
+            "max": 0.142372318948096
+          },
+          "mesh_ground_delta": {
+            "min": -1.6632819597099593e-05,
+            "max": 0.13136009249927377
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 8.857083981768795e-09
+          },
+          "contact_proposal": 0.48
+        },
+        {
+          "name": "JumpAttack",
+          "seconds": 1.12,
+          "loop": false,
+          "tracks": 42,
+          "samples": 28,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.02063890225178057,
+            "max": 0.16738740335723218
+          },
+          "mesh_ground_delta": {
+            "min": -0.00046079999208454496,
+            "max": 0.17322056511452916
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.009103552259676892
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0019787929431240026
+          },
+          "contact_proposal": 0.56
+        },
+        {
+          "name": "DefensiveBite",
+          "seconds": 1.04,
+          "loop": false,
+          "tracks": 42,
+          "samples": 26,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.01036799982190132,
+            "max": 0.002764799952507019
+          },
+          "mesh_ground_delta": {
+            "min": -1.7853581654353283e-05,
+            "max": 0.001287996642823848
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 2.8202997483103253e-16,
+            "max": 0.002343091112113579
+          },
+          "contact_proposal": 0.499
+        },
+        {
+          "name": "Sniff",
+          "seconds": 2.1,
+          "loop": false,
+          "tracks": 42,
+          "samples": 51,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.004607999920845032,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -8.66277535815918e-17,
+            "max": 4.6370312825192404e-05
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 2.8202997483103253e-16,
+            "max": 6.080447096257343e-09
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "EvadeHop",
+          "seconds": 0.68,
+          "loop": false,
+          "tracks": 42,
+          "samples": 17,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.020535152708477226,
+            "max": 0.08998597509223927
+          },
+          "mesh_ground_delta": {
+            "min": -0.0004607999920844411,
+            "max": 0.13180655799490465
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.020474784778779946
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0003925942372981175
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.09400663696272507,
+          "max": 0.0011203133942419203,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.5625
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.06672815741275677,
+          "max": 0.1468872811892785,
+          "air_fraction": 0.59375,
+          "penetration_fraction": 0.125
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.3385601271157063,
+          "max": 0.43589250885341413,
+          "air_fraction": 0.25,
+          "penetration_fraction": 0.65625
+        }
+      ],
+      "source_hashes": {
+        "new": "402c3ee1b0d2aa269819540ad6139cc31956bc65e3891593e3f0eedab7f4f19d",
+        "lod1": "b9fdebc57c3511968267b5db48ef6eceb7ff8df704919d0a77a30e1d1f0df53f",
+        "lod2": "b2fcbc263b186f9e7c784309e11270fff3034eaac2df8600996f62464c998aee"
+      },
+      "output_hashes": {
+        "new": "e0a8d5bd11138b984f26db13da85fd49ba119963fe908675e3e9f9330debbd3b",
+        "lod1": "55097ef8114e936a942aa6673a3870d7f0b19fc8eece3404f8dd7e127368ca59",
+        "lod2": "03a0c6dfb3fa8c0dacc426d3ddb019af81e92328aae5ba3410452779c2811057"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4222,
+        "lod1": 2396,
+        "lod2": 1109
+      },
+      "species": "Pine Marten",
+      "ecology": "AMBIENT_FAUNA",
+      "speed_seeds": [
+        {
+          "slug": "pine_marten",
+          "species": "Pine Marten",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 0.8799999952316284,
+          "estimated": {
+            "median_mps": 0.162,
+            "middle_50pct_mps": [
+              0.161,
+              0.162
+            ],
+            "samples": 127
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "pine_marten",
+          "species": "Pine Marten",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.5400000214576721,
+          "estimated": {
+            "median_mps": 0.503,
+            "middle_50pct_mps": [
+              0.5,
+              0.505
+            ],
+            "samples": 81
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "red_squirrel",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/red_squirrel.glb",
+      "coverage": {
+        "Idle": {
+          "status": "new",
+          "clip": "Idle_Grounded-loop",
+          "reason": "Inherited Idle-loop: 0% suspended, 66% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 66% suspended, 19% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 28% suspended, 66% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Jump",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "N/A",
+          "reason": "Ambient or prey; escape, foraging or flight is more appropriate."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.54,
+          "loop": true,
+          "tracks": 42,
+          "samples": 14,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.011450475185856446,
+            "max": -0.0008960443871896262
+          },
+          "mesh_ground_delta": {
+            "min": -0.0003264000117778904,
+            "max": -0.00032640001177786353
+          },
+          "ground_clearance_correction": {
+            "min": -0.0014064094900923417,
+            "max": 0.009148021308574478
+          },
+          "stance_ankle_error": {
+            "min": 2.3336627591652188e-06,
+            "max": 0.009148021308574374
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 0.88,
+          "loop": true,
+          "tracks": 42,
+          "samples": 22,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0064105955380215724,
+            "max": 0.0068018706181881125
+          },
+          "mesh_ground_delta": {
+            "min": -0.0003264000117779043,
+            "max": -0.0003264000117778566
+          },
+          "ground_clearance_correction": {
+            "min": -0.0010778701668619425,
+            "max": 0.012022299091869772
+          },
+          "stance_ankle_error": {
+            "min": 4.7199243697604403e-07,
+            "max": 0.0120222990918697
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Idle_Grounded-loop",
+          "seconds": 2.4,
+          "loop": true,
+          "tracks": 42,
+          "samples": 59,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0003264000117778141,
+            "max": 0.0009496691104363528
+          },
+          "mesh_ground_delta": {
+            "min": -0.00032640001177789823,
+            "max": -0.000326400011777854
+          },
+          "ground_clearance_correction": {
+            "min": -0.0003559309366751584,
+            "max": -0.0003264000117778141
+          },
+          "stance_ankle_error": {
+            "min": 0.0003264000117778956,
+            "max": 0.0003559309366751445
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Jump",
+          "seconds": 0.82,
+          "loop": false,
+          "tracks": 42,
+          "samples": 21,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.013738776005956589,
+            "max": 0.1376272859109123
+          },
+          "mesh_ground_delta": {
+            "min": -0.0002469880129690426,
+            "max": 0.16932473238235232
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0007267106882923277
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Forage",
+          "seconds": 2.1,
+          "loop": false,
+          "tracks": 42,
+          "samples": 51,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.003264000117778778,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -2.9470155010118647e-05,
+            "max": -6.331740687315346e-17
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 1.457167719820518e-16,
+            "max": 1.1178645799213791e-10
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "EvadeHop",
+          "seconds": 0.68,
+          "loop": false,
+          "tracks": 42,
+          "samples": 17,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.014545733943238274,
+            "max": 0.06607130467309247
+          },
+          "mesh_ground_delta": {
+            "min": -0.0002531943802676923,
+            "max": 0.09779170026806479
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0005511424720521947
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.09482717975276873,
+          "max": 2.9737938898841557e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.65625
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.10212905657010012,
+          "max": 0.23873354656284898,
+          "air_fraction": 0.65625,
+          "penetration_fraction": 0.1875
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.4776828267664159,
+          "max": 0.567361114034294,
+          "air_fraction": 0.28125,
+          "penetration_fraction": 0.65625
+        }
+      ],
+      "source_hashes": {
+        "new": "0a96ba3fc2dae2ffec9e70db68dd9c942c4408c9325eae02defa5ead86bf2e28",
+        "lod1": "6255c4887488cfbfa367d5c42bf97486a1aaaaeeb1f211c92301dafe78dcf713",
+        "lod2": "c125c9aae30f550b3ac54cef6bcaf8691af51c0d1b8e21b548b21c75cc0173d5"
+      },
+      "output_hashes": {
+        "new": "6bd5b6802a1a467afc2d1be9784135c579711ec4fc5d309db128adad33ed2e7d",
+        "lod1": "3398de2c3858de6ba1902fd9dcb3c4a12bc61b208cc91950e9f4c1cebbb5e2b1",
+        "lod2": "bd046a9743badddb6e9f9f0fac7f0685e756795f138bf2668fdaa50f41d69600"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4346,
+        "lod1": 2465,
+        "lod2": 1140
+      },
+      "species": "Red Squirrel",
+      "ecology": "AMBIENT_FAUNA",
+      "speed_seeds": [
+        {
+          "slug": "red_squirrel",
+          "species": "Red Squirrel",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 0.8799999952316284,
+          "estimated": {
+            "median_mps": 0.115,
+            "middle_50pct_mps": [
+              0.114,
+              0.115
+            ],
+            "samples": 125
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "red_squirrel",
+          "species": "Red Squirrel",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.5400000214576721,
+          "estimated": {
+            "median_mps": 0.356,
+            "middle_50pct_mps": [
+              0.353,
+              0.358
+            ],
+            "samples": 111
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "roe_deer",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/roe_deer.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 38% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "existing",
+          "clip": "Run-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Jump",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "AntlerGore_Grounded",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.08,
+          "loop": true,
+          "tracks": 40,
+          "samples": 27,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.028674274231471498,
+            "max": -0.01530276749799339
+          },
+          "mesh_ground_delta": {
+            "min": -0.0015504000186921602,
+            "max": -0.0015504000186919557
+          },
+          "ground_clearance_correction": {
+            "min": -0.0015495738492589447,
+            "max": 0.01111887690924362
+          },
+          "stance_ankle_error": {
+            "min": 0.00016700394353789686,
+            "max": 0.011118878852043353
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Jump",
+          "seconds": 1.12,
+          "loop": false,
+          "tracks": 40,
+          "samples": 28,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.06944130856468263,
+            "max": 0.4012855846604128
+          },
+          "mesh_ground_delta": {
+            "min": -3.756394554855848e-05,
+            "max": 0.5346011007675734
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.008318584787256963
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "AntlerGore_Grounded",
+          "seconds": 1.04,
+          "loop": false,
+          "tracks": 40,
+          "samples": 26,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.034884000420570375,
+            "max": 0.009302400112152099
+          },
+          "mesh_ground_delta": {
+            "min": -2.9199761961541618e-05,
+            "max": 5.535373751154382e-09
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 3.2957919968262575e-16,
+            "max": 0.004720868441527181
+          },
+          "contact_proposal": 0.499
+        },
+        {
+          "name": "Browse",
+          "seconds": 2.8,
+          "loop": false,
+          "tracks": 40,
+          "samples": 68,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.015504000186920166,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -7.4669666187821905e-06,
+            "max": 7.843805671238599e-17
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 3.2957919968262575e-16,
+            "max": 9.568366933135133e-09
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "EvadeHop",
+          "seconds": 0.82,
+          "loop": false,
+          "tracks": 40,
+          "samples": 21,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0652591844602507,
+            "max": 0.19203163311850624
+          },
+          "mesh_ground_delta": {
+            "min": -3.661328634634592e-05,
+            "max": 0.325337837619755
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.005131290181591151
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.03497145816062531,
+          "max": -6.183536155791046e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.021196257744910386,
+          "max": 0.10034651572277607,
+          "air_fraction": 0.375,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.07184680183180288,
+          "max": 0.2209414468001511,
+          "air_fraction": 0.28125,
+          "penetration_fraction": 0.125
+        }
+      ],
+      "source_hashes": {
+        "new": "1bf15590ab7e8dc31babf022b5da3face2eea552b1e91326d62991adc699a13b",
+        "lod1": "d18115e3a0caa2afa95cbdb766bd7d6583a565871db8f1c677dcfc933a7a5a3c",
+        "lod2": "949ab113d3899781a52ce57dd3ebc11e3bc1d53e2f430e095b42e8da36988094"
+      },
+      "output_hashes": {
+        "new": "a5fd50d85ca9c94f3e4df3e8feef135726835ab9b2697891110cc97b157b7096",
+        "lod1": "1aa95c67317840c191aad3cc7da471220bb48d011e25b8ab72d2ac9a8731574e",
+        "lod2": "4bbe2d9032c7c505da0eb188c1c880fc3ea8675648585a44ab31992570f0f432"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4654,
+        "lod1": 2636,
+        "lod2": 1217
+      },
+      "species": "Roe Deer",
+      "ecology": "SKITTISH_PREY",
+      "speed_seeds": [
+        {
+          "slug": "roe_deer",
+          "species": "Roe Deer",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 1.0800000429153442,
+          "estimated": {
+            "median_mps": 0.443,
+            "middle_50pct_mps": [
+              0.443,
+              0.444
+            ],
+            "samples": 228
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "roe_deer",
+          "species": "Roe Deer",
+          "category": "Run",
+          "clip": "Run-loop",
+          "seconds": 0.699999988079071,
+          "estimated": {
+            "median_mps": 3.871,
+            "middle_50pct_mps": [
+              3.795,
+              3.908
+            ],
+            "samples": 5
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "sinosauropteryx",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/sinosauropteryx.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 72% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 91% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Jump",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "N/A",
+          "reason": "Ambient or prey; escape, foraging or flight is more appropriate."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.54,
+          "loop": true,
+          "tracks": 32,
+          "samples": 14,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.032803200188417994,
+            "max": -0.017084476718956156
+          },
+          "mesh_ground_delta": {
+            "min": -0.0009792000055313312,
+            "max": -0.0009792000055312588
+          },
+          "ground_clearance_correction": {
+            "min": -0.0011088682337415945,
+            "max": 0.013047719451251372
+          },
+          "stance_ankle_error": {
+            "min": 3.305321245480635e-05,
+            "max": 0.013047719452825068
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 0.88,
+          "loop": true,
+          "tracks": 32,
+          "samples": 22,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.018115200103208332,
+            "max": 0.0034662456540302186
+          },
+          "mesh_ground_delta": {
+            "min": -0.00097920000553135,
+            "max": -0.0009792000055312475
+          },
+          "ground_clearance_correction": {
+            "min": -0.0011088682335220756,
+            "max": 0.01992165777822454
+          },
+          "stance_ankle_error": {
+            "min": 0.000979200005307382,
+            "max": 0.01992165777871177
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Jump",
+          "seconds": 0.82,
+          "loop": false,
+          "tracks": 32,
+          "samples": 21,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.041216326763435285,
+            "max": 0.2623228847009393
+          },
+          "mesh_ground_delta": {
+            "min": -4.092103175409867e-13,
+            "max": 0.41431579992764567
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 7.000716335781128e-11
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Forage",
+          "seconds": 2.1,
+          "loop": false,
+          "tracks": 32,
+          "samples": 51,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.00979200005531311,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -5.251875323519783e-16,
+            "max": 1.7977497745666482e-13
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 5.608068829092913e-16,
+            "max": 8.657750162474607e-12
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "EvadeHop",
+          "seconds": 0.68,
+          "loop": false,
+          "tracks": 32,
+          "samples": 17,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.04363720050160013,
+            "max": 0.1259456069630825
+          },
+          "mesh_ground_delta": {
+            "min": -3.8482026809907866e-13,
+            "max": 0.277971176396079
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 7.30416156753109e-11
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 1.899999976158142,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.025657340592499907,
+          "max": 0.00048057131791851633,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": 0.026953722703053812,
+          "max": 0.13344698050531467,
+          "air_fraction": 0.71875,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": 0.046354761823638416,
+          "max": 0.2610632609302754,
+          "air_fraction": 0.90625,
+          "penetration_fraction": 0.0
+        }
+      ],
+      "source_hashes": {
+        "new": "eaf5dab68cbc5b3c705a0286548f8f313ed6b74431acee35b1fc0f611e322cfb",
+        "lod1": "b9dabe967b494f973c6a9d476f6fcdf9a50be4e53ab5ce0abecaf2d270a135f3",
+        "lod2": "bd9e8da55248559cdb52114a1962e856afcebf0af1a4e1c2afcac3528a0a1331"
+      },
+      "output_hashes": {
+        "new": "8e5f0c6c60ccc3b75a12ab09db9f56766287ec73710f0c458753f87ec0945786",
+        "lod1": "a5c3cf268b1c5e691ea2fa226d49d1f7c418228662caaca861b379f23f37d7a9",
+        "lod2": "3f5a6d67fa87f2a161f74de957e232096bd024927c19d170b697b0341ef7236b"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4942,
+        "lod1": 2799,
+        "lod2": 1289
+      },
+      "species": "Sinosauropteryx",
+      "ecology": "SKITTISH_PREY",
+      "speed_seeds": [
+        {
+          "slug": "sinosauropteryx",
+          "species": "Sinosauropteryx",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 0.8799999952316284,
+          "estimated": {
+            "median_mps": 0.344,
+            "middle_50pct_mps": [
+              0.343,
+              0.344
+            ],
+            "samples": 103
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "sinosauropteryx",
+          "species": "Sinosauropteryx",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.5400000214576721,
+          "estimated": {
+            "median_mps": 1.069,
+            "middle_50pct_mps": [
+              1.067,
+              1.069
+            ],
+            "samples": 77
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "sivatherium",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/sivatherium.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "existing",
+          "clip": "Walk-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run_Grounded-loop",
+          "reason": "Inherited Run-loop: 50% suspended, 0% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "HeadButt_Grounded",
+          "reason": "Explicit species-specific strike/defence candidate; inherited clips retained."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true,
+          "tracks": 42,
+          "samples": 20,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.09132466400640442,
+            "max": -0.06968932303181631
+          },
+          "mesh_ground_delta": {
+            "min": -0.0027279999256134917,
+            "max": -0.0027279999256132397
+          },
+          "ground_clearance_correction": {
+            "min": -0.0027280050301492042,
+            "max": 0.009308929251731608
+          },
+          "stance_ankle_error": {
+            "min": 0.002663926179917284,
+            "max": 0.009308929256651726
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "HeadButt_Grounded",
+          "seconds": 1.36,
+          "loop": false,
+          "tracks": 42,
+          "samples": 34,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.061379998326301574,
+            "max": 0.01636799955368042
+          },
+          "mesh_ground_delta": {
+            "min": -3.749243635765047e-05,
+            "max": 3.960745902069885e-09
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 2.1355566272775288e-15,
+            "max": 0.012739334863721764
+          },
+          "contact_proposal": 0.653
+        },
+        {
+          "name": "Browse",
+          "seconds": 2.8,
+          "loop": false,
+          "tracks": 42,
+          "samples": 68,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.027279999256134033,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -9.928576779822715e-06,
+            "max": -9.632949161191923e-16
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 2.1355566272775288e-15,
+            "max": 3.3832133712190934e-08
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.027011518177124317,
+          "max": -6.374343155780586e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.025836798074748323,
+          "max": 0.064667635000189,
+          "air_fraction": 0.25,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.03607048547157399,
+          "max": 0.24794446022596717,
+          "air_fraction": 0.5,
+          "penetration_fraction": 0.0
+        }
+      ],
+      "source_hashes": {
+        "new": "be181eedf68a129c0186f979aab4c2b53c240be11efa5bd0248146b49af374c7",
+        "lod1": "10b5ede46711101cb9c99ce11d13eb1097957b98974059351904932a68aa22ed",
+        "lod2": "8671ddd3055a1722ee6b0824a83ac3c85f270f01b681fa1ddce793aec5013b9f"
+      },
+      "output_hashes": {
+        "new": "7c82df1d682bf7e6d21c9842d801ae4a24416a746c637028f13b5f56be5a6445",
+        "lod1": "06c7d8c9d80adfa6b6b5489948ec5348b687ddacc786e1949419cd132fcf348f",
+        "lod2": "d5e23a941cadc1fa632fe12b8da6006ee00cea31c0d67353118f511ce36d9821"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 4946,
+        "lod1": 2801,
+        "lod2": 1290
+      },
+      "species": "Sivatherium",
+      "ecology": "PASSIVE_GRAZER",
+      "speed_seeds": [
+        {
+          "slug": "sivatherium",
+          "species": "Sivatherium",
+          "category": "Walk",
+          "clip": "Walk-loop",
+          "seconds": 1.100000023841858,
+          "estimated": {
+            "median_mps": 1.951,
+            "middle_50pct_mps": [
+              0.607,
+              2.862
+            ],
+            "samples": 21
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "sivatherium",
+          "species": "Sivatherium",
+          "category": "Run",
+          "clip": "Run_Grounded-loop",
+          "seconds": 0.800000011920929,
+          "estimated": {
+            "median_mps": 1.608,
+            "middle_50pct_mps": [
+              1.605,
+              1.608
+            ],
+            "samples": 110
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "stegosaurus_mossplate",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/stegosaurus_mossplate.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "existing",
+          "clip": "Walk-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Run": {
+          "status": "existing",
+          "clip": "Run-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "existing",
+          "clip": "TailSweep",
+          "reason": "Distinct existing TailSweep/FrontRam clips held floor in audit; no redundant re-authoring. Preserve both exactly."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Brace",
+          "seconds": 2.2,
+          "loop": false,
+          "tracks": 40,
+          "samples": 54,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.07575,
+            "max": 0.0
+          },
+          "mesh_ground_delta": {
+            "min": -3.8996588156275914e-14,
+            "max": 6.47815362570922e-14
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 8.267243157291123e-14
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.4000000953674316,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.2899999618530273,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.8399999737739563,
+          "loop": true
+        },
+        {
+          "name": "Threat",
+          "duration": 1.5800000429153442,
+          "loop": false
+        },
+        {
+          "name": "FrontRam",
+          "duration": 1.2799999713897705,
+          "loop": false
+        },
+        {
+          "name": "TailSweep",
+          "duration": 1.690000057220459,
+          "loop": false
+        },
+        {
+          "name": "Graze",
+          "duration": 2.380000114440918,
+          "loop": false
+        },
+        {
+          "name": "Display",
+          "duration": 2.0399999618530273,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6100000143051147,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.7899999618530273,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -9.442319918250627e-09,
+          "max": -9.442319918250627e-09,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -5.3450982335662695e-05,
+          "max": -2.9633164428389528e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Run-loop",
+          "min": -0.0003131918684596358,
+          "max": 1.4283795300317712e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Threat",
+          "min": -9.442319918250627e-09,
+          "max": -9.442319918250627e-09,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "FrontRam",
+          "min": -0.00037721213210879155,
+          "max": 2.6172701039568402e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "TailSweep",
+          "min": -9.442319918250627e-09,
+          "max": -9.442319918250627e-09,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Graze",
+          "min": -9.442319918250627e-09,
+          "max": -9.442319918250627e-09,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Display",
+          "min": -9.442319918250627e-09,
+          "max": -9.442319918250627e-09,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        }
+      ],
+      "source_hashes": {
+        "new": "0eb367351bcd655d55c0d51076b2f75d9444b3220f96ffc207a7efe1ada2e891",
+        "lod1": "9fbe36e3c85d91ac9f6c3166abad9da3983f5cfce67b7436222fbb0d325821e0",
+        "lod2": "7c487eba091c33c02407ca190eb5285c301c0a4b464a956a2fb312cfad7efe4f"
+      },
+      "output_hashes": {
+        "new": "008b5ca90afb45f7d900f27eeb9ba30e1438e30fd6fada1d086c6034e5df912b",
+        "lod1": "81e66a66c97aaafb838d49a1ffe867b1c289bd247d5c73b28fe7101a13fa02db",
+        "lod2": "4b6a6044c2f7af1043b116a845d1b98e1e01260f44f06f31ddba7d0164ec2691"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 5206,
+        "lod1": 2947,
+        "lod2": 1355
+      },
+      "species": "Mossplate Stegosaurus",
+      "ecology": "PASSIVE_GRAZER",
+      "speed_seeds": [
+        {
+          "slug": "stegosaurus_mossplate",
+          "species": "Mossplate Stegosaurus",
+          "category": "Walk",
+          "clip": "Walk-loop",
+          "seconds": 1.2899999618530273,
+          "estimated": {
+            "median_mps": 0.526,
+            "middle_50pct_mps": [
+              0.526,
+              0.526
+            ],
+            "samples": 194
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "stegosaurus_mossplate",
+          "species": "Mossplate Stegosaurus",
+          "category": "Run",
+          "clip": "Run-loop",
+          "seconds": 0.8399999737739563,
+          "estimated": {
+            "median_mps": 1.185,
+            "middle_50pct_mps": [
+              1.185,
+              1.186
+            ],
+            "samples": 192
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "tawny_owl",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/tawny_owl.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 0% suspended, 38% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "N/A",
+          "reason": "Flying bird uses flight for sustained fast travel."
+        },
+        "Jump": {
+          "status": "N/A",
+          "reason": "Heavy or low-slung body, or aerial flight instead of jumping."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "new",
+          "clip": "TalonStrike",
+          "reason": "Species-specific aerial contact, gameplay event not authored."
+        },
+        "Attack": {
+          "status": "new",
+          "clip": "TalonStrike",
+          "reason": "Aerial hunting study, not live aggression switch."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 0.88,
+          "loop": true,
+          "tracks": 22,
+          "samples": 22,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0004032000005244965,
+            "max": 0.011479628642379607
+          },
+          "mesh_ground_delta": {
+            "min": -0.0004032000005245529,
+            "max": -0.0004032000005244826
+          },
+          "ground_clearance_correction": {
+            "min": 0.0020160000026226287,
+            "max": 0.013898828645526731
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "TalonStrike",
+          "seconds": 1.12,
+          "loop": false,
+          "tracks": 22,
+          "samples": 28,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": 0.036905611671251025,
+            "max": 0.1451520001888275
+          },
+          "mesh_ground_delta": {
+            "min": -0.0004032000005245919,
+            "max": 0.14515200018882748
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.00216868485225326
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": 0.56
+        },
+        {
+          "name": "FlightLoop-loop",
+          "seconds": 1.28,
+          "loop": true,
+          "tracks": 22,
+          "samples": 32,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": 0.0,
+            "max": 0.010054141402974535
+          },
+          "mesh_ground_delta": {
+            "min": -0.033164150711739664,
+            "max": 0.0005168004456591272
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Land",
+          "seconds": 1.33,
+          "loop": false,
+          "tracks": 22,
+          "samples": 33,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0011990671324699702,
+            "max": 0.1310400001704693
+          },
+          "mesh_ground_delta": {
+            "min": -0.00040320000052453554,
+            "max": 0.12206052759190948
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.010026013703603079
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 1.7666666507720947,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 0.8999999761581421,
+          "loop": true
+        },
+        {
+          "name": "Takeoff",
+          "duration": 0.8999999761581421,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 0.9666666388511658,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.04097547362066641,
+          "max": 3.3191896027818366e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.1141603226223954,
+          "max": 0.026443690702049265,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.375
+        }
+      ],
+      "source_hashes": {
+        "new": "1af3766bd4f42f8d44c1dfac79737aeacb2f0d8bedccca0f672ecfb77f9a5df1",
+        "lod1": "6011aba152a734ec3941ead3761ee2c1ffca4522ad8d1328765716b3b231d739",
+        "lod2": "0c729bc991204bd7320bf1492e84423a01c1da8f9bc762b766a64b7ea061e29c"
+      },
+      "output_hashes": {
+        "new": "8cdd0cf5402ee65ce42877f4a4de812b0cdde1f3d09fe0e705b13ac3657bc76f",
+        "lod1": "213744ad039ba7673260fbec5934905833589f7f0df3e6991b78b07d0b3d3b91",
+        "lod2": "d5a4a988b2d7fe8d6f41ca9035de1693f21dbe4d0965e0fd4731adb78d6a2cf5"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 2610,
+        "lod1": 1493,
+        "lod2": 706
+      },
+      "species": "Tawny Owl",
+      "ecology": "AMBIENT_FAUNA",
+      "speed_seeds": [
+        {
+          "slug": "tawny_owl",
+          "species": "Tawny Owl",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 0.8799999952316284,
+          "estimated": {
+            "median_mps": 0.109,
+            "middle_50pct_mps": [
+              0.069,
+              0.127
+            ],
+            "samples": 106
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    },
+    {
+      "slug": "wild_turkey",
+      "region": "sunbough_forest",
+      "path": "assets/models/wildlife/regional/sunbough_forest/wild_turkey.glb",
+      "coverage": {
+        "Idle": {
+          "status": "existing",
+          "clip": "Idle-loop",
+          "reason": "Existing named clip, floor/pose audited before deciding if candidate needed."
+        },
+        "Walk": {
+          "status": "new",
+          "clip": "Walk_Grounded-loop",
+          "reason": "Inherited Walk-loop: 0% suspended, 53% penetrated (5% hip-height threshold); distinct contact alternative."
+        },
+        "Run": {
+          "status": "new",
+          "clip": "Run-loop",
+          "reason": "Turkey runs on ground; new conservative running loop."
+        },
+        "Jump": {
+          "status": "new",
+          "clip": "Hop",
+          "reason": "Agile species, obstacle clearance, local pose only."
+        },
+        "Pounce": {
+          "status": "N/A",
+          "reason": "Not an agile pouncing hunter; no forced pounce."
+        },
+        "JumpAttack": {
+          "status": "N/A",
+          "reason": "Aerial contact not appropriate on this rig/species."
+        },
+        "Attack": {
+          "status": "N/A",
+          "reason": "Ambient or prey; escape, foraging or flight is more appropriate."
+        }
+      },
+      "new_clips": [
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 0.88,
+          "loop": true,
+          "tracks": 22,
+          "samples": 22,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0005059999823569909,
+            "max": 0.014136356814693503
+          },
+          "mesh_ground_delta": {
+            "min": -0.0005059999823570391,
+            "max": -0.000505999982356987
+          },
+          "ground_clearance_correction": {
+            "min": 0.00252999991178516,
+            "max": 0.017172356708835653
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Run-loop",
+          "seconds": 0.54,
+          "loop": true,
+          "tracks": 22,
+          "samples": 14,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0005059999823569909,
+            "max": 0.025471932178216524
+          },
+          "mesh_ground_delta": {
+            "min": -0.0005059999823570391,
+            "max": -0.0005059999823569974
+          },
+          "ground_clearance_correction": {
+            "min": 0.00252999991178516,
+            "max": 0.028507932072358674
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Hop",
+          "seconds": 0.82,
+          "loop": false,
+          "tracks": 22,
+          "samples": 21,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.005876909099386519,
+            "max": 0.07030238638091998
+          },
+          "mesh_ground_delta": {
+            "min": -0.0005059999823570471,
+            "max": 0.0895635294231788
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.026879174637556586
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "FlightLoop-loop",
+          "seconds": 1.28,
+          "loop": true,
+          "tracks": 22,
+          "samples": 32,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": 0.0,
+            "max": 0.012617548030510871
+          },
+          "mesh_ground_delta": {
+            "min": -0.043820971264978636,
+            "max": -0.013177465880918181
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Land",
+          "seconds": 1.33,
+          "loop": false,
+          "tracks": 22,
+          "samples": 33,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.011366530856538049,
+            "max": 0.16444999426603318
+          },
+          "mesh_ground_delta": {
+            "min": -0.000505999982357048,
+            "max": 0.15275389673038908
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0018350430696163344
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "ForagePeck",
+          "seconds": 2.1,
+          "loop": false,
+          "tracks": 22,
+          "samples": 51,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.00032243967924434783,
+            "max": 0.004059483114694703
+          },
+          "mesh_ground_delta": {
+            "min": -0.0005059999823570705,
+            "max": 1.452830911130576e-17
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.009119482938264955
+          },
+          "stance_ankle_error": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "contact_proposal": null
+        }
+      ],
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 1.7666666507720947,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 0.8999999761581421,
+          "loop": true
+        },
+        {
+          "name": "Takeoff",
+          "duration": 0.8999999761581421,
+          "loop": false
+        },
+        {
+          "name": "Display",
+          "duration": 1.0333333015441895,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 0.9666666388511658,
+          "loop": false
+        }
+      ],
+      "original_gait_audit": [
+        {
+          "clip": "Idle-loop",
+          "min": -0.038168622897029075,
+          "max": 2.483719037354719e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.0
+        },
+        {
+          "clip": "Walk-loop",
+          "min": -0.18274188770957386,
+          "max": 0.02729119780749024,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.53125
+        },
+        {
+          "clip": "Display",
+          "min": -0.06325299747592664,
+          "max": 2.483719037354719e-08,
+          "air_fraction": 0.0,
+          "penetration_fraction": 0.375
+        }
+      ],
+      "source_hashes": {
+        "new": "0d8977ce16bfabc0b9d6c487f6663f830d37f05872776f1be6af352c2d280b4c",
+        "lod1": "723153f861b811d39d463caf075ab51f8e13653e9e095ae9d95e2921eb5b0923",
+        "lod2": "92f0d3cf2b0fadcf78d4acd8359d979d57fe2541f1dc2d1a8c8f3a19183207c8"
+      },
+      "output_hashes": {
+        "new": "2fff1093147e49c3729bea48dd91adcbbef06878dcfc6f5d5dbdbb0c1402f8c0",
+        "lod1": "8cdb4d12d2c38be716cc8889e328051de03970897e8b738a909ee9e37a2fe8cd",
+        "lod2": "ea98e6ef47603a3797c43099c33400f804c146a0d8c17b284bdc2bf08fe45d91"
+      },
+      "method": "Authored additive local animation tracks. Original geometry, rig, skins, markers, and original animation accessors/buffer bytes held exact. 24 fps samples; horizontal root never added; vertical motion local visual only. Standalone physical/controller contact not inferred.",
+      "triangle_counts": {
+        "new": 3608,
+        "lod1": 2052,
+        "lod2": 956
+      },
+      "species": "Wild Turkey",
+      "ecology": "AMBIENT_FAUNA",
+      "speed_seeds": [
+        {
+          "slug": "wild_turkey",
+          "species": "Wild Turkey",
+          "category": "Walk",
+          "clip": "Walk_Grounded-loop",
+          "seconds": 0.8799999952316284,
+          "estimated": {
+            "median_mps": 0.134,
+            "middle_50pct_mps": [
+              0.088,
+              0.163
+            ],
+            "samples": 106
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        },
+        {
+          "slug": "wild_turkey",
+          "species": "Wild Turkey",
+          "category": "Run",
+          "clip": "Run-loop",
+          "seconds": 0.5400000214576721,
+          "estimated": {
+            "median_mps": 0.249,
+            "middle_50pct_mps": [
+              0.137,
+              0.342
+            ],
+            "samples": 110
+          },
+          "limitations": "In-place foot/lower-leg point backward velocity near its cycle minimum. No live controller speed, terrain, actual footprint or physical contact inferred. Bird lower-leg proxy and slow/fast gait transitions require manual fitting."
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "species": 20,
+    "clip_instances": 747,
+    "bone_pose_samples": 183703,
+    "failures": 0,
+    "loop_seam_reports": 0,
+    "method": "Actual Godot import and sampled playback, 13 times per clip and comparison across three LODs and original subset.",
+    "original_gait_ground_audit": "32 samples per original gait; flags use 5% hip-height threshold, 35% suspended walk, 80% suspended run, or 25% penetrated; 33 grounded alternatives for 19 species; idle and ordinary heavy gait bounds also audited."
+  }
+}
