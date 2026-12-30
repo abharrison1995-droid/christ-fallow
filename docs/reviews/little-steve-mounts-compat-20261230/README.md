@@ -39,3 +39,6 @@ The downloader uses release assets and verifies exact sizes and SHA-256. It will
 - [Sunbough animation handoff](../little-steve-sunbough-motion-20261230/README.md): 20 species, 93 added clips, 117 retained.
 
 Big Steve owns integration sequencing. Do not substitute these review assets into production by default or merge this branch.
+
+## Follow-up: owner-accepted mounted rider polish
+[Mounted rider polish handoff](../little-steve-mounted-rider-20261230/README.md) provides the dedicated Teratorn opt-in seat/tack and eight-model riding pose review, following this audit. The prerequisite separate seat decision was approved for isolated fitting and visual review. No earlier release assets were modified, and all live qualification gates remain.

@@ -1,0 +1,626 @@
+[
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "before",
+    "clip": "Idle",
+    "start_seconds": 4.778,
+    "end_seconds": 6.667
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "after",
+    "clip": "Idle",
+    "start_seconds": 6.667,
+    "end_seconds": 8.556
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "before",
+    "clip": "Walk",
+    "start_seconds": 8.556,
+    "end_seconds": 9.722
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "after",
+    "clip": "Walk",
+    "start_seconds": 9.722,
+    "end_seconds": 10.889
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "before",
+    "clip": "Run",
+    "start_seconds": 10.889,
+    "end_seconds": 12.556
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "after",
+    "clip": "Run",
+    "start_seconds": 12.556,
+    "end_seconds": 14.222
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "before",
+    "clip": "Flap",
+    "start_seconds": 14.222,
+    "end_seconds": 16.0
+  },
+  {
+    "batch": "air",
+    "slug": "teratorn",
+    "variant": "after",
+    "clip": "Flap",
+    "start_seconds": 16.0,
+    "end_seconds": 17.778
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "before",
+    "clip": "Glide",
+    "start_seconds": 17.778,
+    "end_seconds": 19.167
+  },
+  {
+    "batch": "air",
+    "slug": "teratorn",
+    "variant": "after",
+    "clip": "Glide",
+    "start_seconds": 19.167,
+    "end_seconds": 20.556
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "before",
+    "clip": "Bank",
+    "start_seconds": 20.556,
+    "end_seconds": 21.944
+  },
+  {
+    "batch": "air",
+    "slug": "teratorn",
+    "variant": "after",
+    "clip": "Bank",
+    "start_seconds": 21.944,
+    "end_seconds": 23.333
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "before",
+    "clip": "Land",
+    "start_seconds": 23.333,
+    "end_seconds": 24.278
+  },
+  {
+    "batch": "air",
+    "slug": "teratorn",
+    "variant": "after",
+    "clip": "Land",
+    "start_seconds": 24.278,
+    "end_seconds": 25.222
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "teratorn",
+    "variant": "before",
+    "clip": "TakeOff",
+    "start_seconds": 25.222,
+    "end_seconds": 26.167
+  },
+  {
+    "batch": "air",
+    "slug": "teratorn",
+    "variant": "after",
+    "clip": "TakeOff",
+    "start_seconds": 26.167,
+    "end_seconds": 27.111
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "before",
+    "clip": "Idle",
+    "start_seconds": 29.389,
+    "end_seconds": 31.778
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "after",
+    "clip": "Idle",
+    "start_seconds": 31.778,
+    "end_seconds": 34.167
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "before",
+    "clip": "Walk",
+    "start_seconds": 34.167,
+    "end_seconds": 35.333
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "after",
+    "clip": "Walk",
+    "start_seconds": 35.333,
+    "end_seconds": 36.5
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "before",
+    "clip": "Run",
+    "start_seconds": 36.5,
+    "end_seconds": 37.833
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "after",
+    "clip": "Run",
+    "start_seconds": 37.833,
+    "end_seconds": 39.167
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "before",
+    "clip": "Flap",
+    "start_seconds": 39.167,
+    "end_seconds": 40.222
+  },
+  {
+    "batch": "air",
+    "slug": "azhdarchid",
+    "variant": "after",
+    "clip": "Flap",
+    "start_seconds": 40.222,
+    "end_seconds": 41.278
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "before",
+    "clip": "Glide",
+    "start_seconds": 41.278,
+    "end_seconds": 43.667
+  },
+  {
+    "batch": "air",
+    "slug": "azhdarchid",
+    "variant": "after",
+    "clip": "Glide",
+    "start_seconds": 43.667,
+    "end_seconds": 46.056
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "before",
+    "clip": "Bank",
+    "start_seconds": 46.056,
+    "end_seconds": 48.222
+  },
+  {
+    "batch": "air",
+    "slug": "azhdarchid",
+    "variant": "after",
+    "clip": "Bank",
+    "start_seconds": 48.222,
+    "end_seconds": 50.389
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "before",
+    "clip": "Land",
+    "start_seconds": 50.389,
+    "end_seconds": 52.056
+  },
+  {
+    "batch": "air",
+    "slug": "azhdarchid",
+    "variant": "after",
+    "clip": "Land",
+    "start_seconds": 52.056,
+    "end_seconds": 53.722
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "azhdarchid",
+    "variant": "before",
+    "clip": "TakeOff",
+    "start_seconds": 53.722,
+    "end_seconds": 55.389
+  },
+  {
+    "batch": "air",
+    "slug": "azhdarchid",
+    "variant": "after",
+    "clip": "TakeOff",
+    "start_seconds": 55.389,
+    "end_seconds": 57.056
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "deer",
+    "variant": "before",
+    "clip": "Idle",
+    "start_seconds": 59.333,
+    "end_seconds": 61.611
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "deer",
+    "variant": "after",
+    "clip": "Idle",
+    "start_seconds": 61.611,
+    "end_seconds": 63.889
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "deer",
+    "variant": "before",
+    "clip": "Walk",
+    "start_seconds": 63.889,
+    "end_seconds": 65.0
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "deer",
+    "variant": "after",
+    "clip": "Walk",
+    "start_seconds": 65.0,
+    "end_seconds": 66.111
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "deer",
+    "variant": "before",
+    "clip": "Run",
+    "start_seconds": 66.111,
+    "end_seconds": 67.222
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "deer",
+    "variant": "after",
+    "clip": "Run",
+    "start_seconds": 67.222,
+    "end_seconds": 68.333
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "tusked_boar",
+    "variant": "before",
+    "clip": "Idle",
+    "start_seconds": 70.611,
+    "end_seconds": 72.889
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "tusked_boar",
+    "variant": "after",
+    "clip": "Idle",
+    "start_seconds": 72.889,
+    "end_seconds": 75.167
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "tusked_boar",
+    "variant": "before",
+    "clip": "Walk",
+    "start_seconds": 75.167,
+    "end_seconds": 76.278
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "tusked_boar",
+    "variant": "after",
+    "clip": "Walk",
+    "start_seconds": 76.278,
+    "end_seconds": 77.389
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "tusked_boar",
+    "variant": "before",
+    "clip": "Run",
+    "start_seconds": 77.389,
+    "end_seconds": 78.611
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "tusked_boar",
+    "variant": "after",
+    "clip": "Run",
+    "start_seconds": 78.611,
+    "end_seconds": 79.833
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ironfrill",
+    "variant": "before",
+    "clip": "Idle_Grounded",
+    "start_seconds": 82.111,
+    "end_seconds": 85.111
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ironfrill",
+    "variant": "after",
+    "clip": "Idle_Grounded",
+    "start_seconds": 85.111,
+    "end_seconds": 88.111
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ironfrill",
+    "variant": "before",
+    "clip": "Walk_Grounded",
+    "start_seconds": 88.111,
+    "end_seconds": 89.389
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ironfrill",
+    "variant": "after",
+    "clip": "Walk_Grounded",
+    "start_seconds": 89.389,
+    "end_seconds": 90.667
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ironfrill",
+    "variant": "before",
+    "clip": "Run_Grounded",
+    "start_seconds": 90.667,
+    "end_seconds": 92.278
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ironfrill",
+    "variant": "after",
+    "clip": "Run_Grounded",
+    "start_seconds": 92.278,
+    "end_seconds": 93.889
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ironfrill",
+    "variant": "before",
+    "clip": "HeadCharge_Grounded",
+    "start_seconds": 93.889,
+    "end_seconds": 95.222
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ironfrill",
+    "variant": "after",
+    "clip": "HeadCharge_Grounded",
+    "start_seconds": 95.222,
+    "end_seconds": 96.556
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ochrefrill",
+    "variant": "before",
+    "clip": "Idle",
+    "start_seconds": 98.833,
+    "end_seconds": 101.222
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ochrefrill",
+    "variant": "after",
+    "clip": "Idle",
+    "start_seconds": 101.222,
+    "end_seconds": 103.611
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ochrefrill",
+    "variant": "before",
+    "clip": "Walk",
+    "start_seconds": 103.611,
+    "end_seconds": 104.944
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ochrefrill",
+    "variant": "after",
+    "clip": "Walk",
+    "start_seconds": 104.944,
+    "end_seconds": 106.278
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ochrefrill",
+    "variant": "before",
+    "clip": "Run",
+    "start_seconds": 106.278,
+    "end_seconds": 107.833
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ochrefrill",
+    "variant": "after",
+    "clip": "Run",
+    "start_seconds": 107.833,
+    "end_seconds": 109.389
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ochrefrill",
+    "variant": "before",
+    "clip": "HeadCharge",
+    "start_seconds": 109.389,
+    "end_seconds": 110.778
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_ochrefrill",
+    "variant": "after",
+    "clip": "HeadCharge",
+    "start_seconds": 110.778,
+    "end_seconds": 112.167
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_redshield",
+    "variant": "before",
+    "clip": "Idle_Grounded",
+    "start_seconds": 114.444,
+    "end_seconds": 117.444
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_redshield",
+    "variant": "after",
+    "clip": "Idle_Grounded",
+    "start_seconds": 117.444,
+    "end_seconds": 120.444
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_redshield",
+    "variant": "before",
+    "clip": "Walk_Grounded",
+    "start_seconds": 120.444,
+    "end_seconds": 121.722
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_redshield",
+    "variant": "after",
+    "clip": "Walk_Grounded",
+    "start_seconds": 121.722,
+    "end_seconds": 123.0
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_redshield",
+    "variant": "before",
+    "clip": "Run_Grounded",
+    "start_seconds": 123.0,
+    "end_seconds": 124.611
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_redshield",
+    "variant": "after",
+    "clip": "Run_Grounded",
+    "start_seconds": 124.611,
+    "end_seconds": 126.222
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_redshield",
+    "variant": "before",
+    "clip": "HeadCharge_Grounded",
+    "start_seconds": 126.222,
+    "end_seconds": 127.556
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "triceratops_redshield",
+    "variant": "after",
+    "clip": "HeadCharge_Grounded",
+    "start_seconds": 127.556,
+    "end_seconds": 128.889
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "before",
+    "clip": "Idle",
+    "start_seconds": 131.167,
+    "end_seconds": 133.556
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "after",
+    "clip": "Idle",
+    "start_seconds": 133.556,
+    "end_seconds": 135.944
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "before",
+    "clip": "Walk",
+    "start_seconds": 135.944,
+    "end_seconds": 137.611
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "after",
+    "clip": "Walk",
+    "start_seconds": 137.611,
+    "end_seconds": 139.278
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "before",
+    "clip": "Run",
+    "start_seconds": 139.278,
+    "end_seconds": 140.278
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "after",
+    "clip": "Run",
+    "start_seconds": 140.278,
+    "end_seconds": 141.278
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "before",
+    "clip": "Stomp",
+    "start_seconds": 141.278,
+    "end_seconds": 142.833
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "after",
+    "clip": "Stomp",
+    "start_seconds": 142.833,
+    "end_seconds": 144.389
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "before",
+    "clip": "TuskSweep",
+    "start_seconds": 144.389,
+    "end_seconds": 146.167
+  },
+  {
+    "batch": "rider-v2",
+    "slug": "mammoth",
+    "variant": "after",
+    "clip": "TuskSweep",
+    "start_seconds": 146.167,
+    "end_seconds": 147.944
+  }
+]

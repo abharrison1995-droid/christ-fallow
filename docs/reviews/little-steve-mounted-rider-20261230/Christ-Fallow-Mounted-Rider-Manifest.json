@@ -1,0 +1,3383 @@
+{
+  "source_base": "00523c156bde232e680bf77183fc5a41e8b3348e",
+  "prior_handoff": "124192353ef298134dae09d805185e4cd028bc4a",
+  "scope": "Standalone reference-rider polish only. All 8 bodies, original tack and prior 3 tack candidates unchanged; dedicated Teratorn tack and proposed rider pose parameters.",
+  "bodies": [
+    {
+      "slug": "deer",
+      "source_sha256": "f65bbc06d3811fbbd451d533f18460c890870cdad8fe12530ddcbc06920d999a",
+      "seat": [
+        0,
+        1.52,
+        0.12
+      ],
+      "spread": 18,
+      "saddle": "saddle_deer",
+      "follow": true,
+      "source": "Published pinned source; existing seat contract retained"
+    },
+    {
+      "slug": "tusked_boar",
+      "source_sha256": "43d1dea2fc61a100b9046050b81bd37f275682395c2be7bf15135db07d2c7263",
+      "seat": [
+        0,
+        1.49,
+        0.15
+      ],
+      "spread": 35,
+      "saddle": "saddle_boar",
+      "follow": true,
+      "source": "Published pinned source; existing seat contract retained"
+    },
+    {
+      "slug": "azhdarchid",
+      "source_sha256": "3de1ab1bb996c30702b8f8b6ab4e9128ef9fb9e94d1c119dfec9bee38e2e2dd6",
+      "seat": [
+        0.0,
+        1.3117726898513056,
+        0.15
+      ],
+      "spread": 38,
+      "saddle": "saddle_flyer",
+      "follow": true,
+      "source": "Owner accepted LS-A2 fit candidate"
+    },
+    {
+      "slug": "teratorn",
+      "source_sha256": "a1e4c5ec6abeb99a858fac428a09ba2040827e88739fca06c316ea0cbff030de",
+      "seat": [
+        0,
+        1.25,
+        0.1
+      ],
+      "spread": 28,
+      "saddle": "saddle_flyer",
+      "follow": false,
+      "source": "Published pinned source; existing seat contract retained"
+    },
+    {
+      "slug": "triceratops_ironfrill",
+      "source_sha256": "1823d3f5a0452efebcedba03091509607db58c053f8eedd18361ae8ce986b2e4",
+      "seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "spread": 50,
+      "saddle": "saddle_triceratops",
+      "follow": true,
+      "source": "Owner accepted LS-A2 fit candidate"
+    },
+    {
+      "slug": "triceratops_ochrefrill",
+      "source_sha256": "8b219efad6d87b5e0c39e49f7f6096dce1e2b41789c96fb278c7d4ac5d60af93",
+      "seat": [
+        0,
+        1.82,
+        0.22
+      ],
+      "spread": 50,
+      "saddle": "saddle_triceratops",
+      "follow": false,
+      "source": "Published pinned source; existing seat contract retained"
+    },
+    {
+      "slug": "triceratops_redshield",
+      "source_sha256": "0291934868b9360eede4e1868ef1a51a11c826ae3618945a9180d5ca252100e6",
+      "seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "spread": 50,
+      "saddle": "saddle_triceratops",
+      "follow": true,
+      "source": "Owner accepted LS-A2 fit candidate"
+    },
+    {
+      "slug": "mammoth",
+      "source_sha256": "965f6aa50131d95f5bfb4f6281b52f8342d78a98d9c39087ac9176a40598e325",
+      "seat": [
+        0,
+        2.76,
+        0.06
+      ],
+      "spread": 63.0,
+      "saddle": "",
+      "follow": true,
+      "source": "Published bareback Mount profile, no new tack."
+    }
+  ],
+  "rider_sha256": "fae6bfe48840879dd9223cedd62b7bf3f65924f293373775253b1005cf99cdc9",
+  "alternate_riders": [
+    {
+      "name": "fen_tidal_braided",
+      "source_path": "assets/models/characters/lineages/fen_tidal/fen_tidal_braided.glb",
+      "sha256": "5d370e16bb30ce907429942d6e83dcda283b6fde202d7caab9fec11d143b134f",
+      "joint_names_identical": true,
+      "rest_exact": true
+    },
+    {
+      "name": "crag_born_broad",
+      "source_path": "assets/models/characters/lineages/crag_born/crag_born_broad.glb",
+      "sha256": "e9d63bc27052c8c0a08b076dbab2fd01290b36658a09561630861662c220b647",
+      "joint_names_identical": true,
+      "rest_exact": true
+    }
+  ],
+  "preserved_saddles": [
+    {
+      "name": "saddle_boar.glb",
+      "triangles": 728,
+      "sha256": "b1fc7d9372067ce1648880c449d15d5ef2d5da2c505dad41bd9923000e2ab008",
+      "bytes": 36452
+    },
+    {
+      "name": "saddle_deer.glb",
+      "triangles": 472,
+      "sha256": "a37b0412a74194cb193b3b7630e2b640a473aeb0986d5e8f9178193affd25353",
+      "bytes": 24936
+    },
+    {
+      "name": "saddle_flyer.glb",
+      "triangles": 132,
+      "sha256": "bbb2463a739862f24100869be7c1e82d1d6561eaa8b6394a7e62e99ce7f82c30",
+      "bytes": 11184
+    },
+    {
+      "name": "saddle_triceratops.glb",
+      "triangles": 1088,
+      "sha256": "5078de5313d2e7622053ce9f4a268f96fc3b914661943f79a53c1c10adfad661",
+      "bytes": 52836
+    },
+    {
+      "name": "saddle_flyer_azhdarchid.glb",
+      "triangles": 1108,
+      "sha256": "dd93eaf0dfbfe1f618e65a07db1bb823d9cb5421950e93d8053b0c52d08b73b1",
+      "bytes": 57848,
+      "local_vertex_bounds": [
+        [
+          -0.2532348036766052,
+          -0.5748353600502014,
+          -0.126706063747406
+        ],
+        [
+          0.2532348036766052,
+          0.08949422836303711,
+          0.22210365533828735
+        ]
+      ],
+      "master_sha256": "2650a728ecf13117d282f3e7012f29bdfa9ca916108e2738076c9f35cbfed6ce",
+      "rig": "Rigid tack; attach using existing saddle root transform."
+    },
+    {
+      "name": "saddle_triceratops.glb",
+      "triangles": 1060,
+      "sha256": "fab26ead14bc38698127a53e9da0f73ba87972435f44d5fad0e035f87bac121f",
+      "bytes": 57404,
+      "local_vertex_bounds": [
+        [
+          -0.7337948083877563,
+          -1.3334656953811646,
+          -0.270626038312912
+        ],
+        [
+          0.7329186797142029,
+          0.08241006731987,
+          0.28162476420402527
+        ]
+      ],
+      "master_sha256": "aa6acb2a71d97affb27e055c45e1fb2ed26895c13e418e80888606eedefd8f4e",
+      "rig": "Rigid tack; attach using existing saddle root transform."
+    },
+    {
+      "name": "saddle_triceratops_ochrefrill.glb",
+      "triangles": 1060,
+      "sha256": "ec8552283bb255839b33d645d5b08f28398c53dbfbaed5155d5ed5d2d3556227",
+      "bytes": 58416,
+      "local_vertex_bounds": [
+        [
+          -0.6990908980369568,
+          -1.1848163604736328,
+          -0.2713523209095001
+        ],
+        [
+          0.6990908980369568,
+          0.122224360704422,
+          0.28135231137275696
+        ]
+      ],
+      "master_sha256": "b7b0e4821be2ffc3f22584a8083dee329270eded4da28db9ebd5409cbb29d8d1",
+      "rig": "Rigid tack; attach using existing saddle root transform."
+    }
+  ],
+  "new_teratorn_saddle": {
+    "filename": "saddle_flyer_teratorn.glb",
+    "triangles": 1108,
+    "sha256": "cfdf1e6ee2f7d2457c20bd77ec005683f5fb50f50ededc07ba929df9a1f546ba",
+    "master_sha256": "4b6fa3d95718388a898da82d7388998814422dafdc5c6c3b91fed8b5350f009c"
+  },
+  "seat_contracts": [
+    {
+      "slug": "deer",
+      "original_seat": [
+        0.0,
+        1.52,
+        0.12
+      ],
+      "source_back_y": 1.3187907778813945,
+      "rest_hip_clearance": 0.20120922211860548,
+      "proposed_seat": [
+        0.0,
+        1.52,
+        0.12
+      ],
+      "proposed_follow": true,
+      "proposed_body_local_seat": [
+        0.0,
+        0.51,
+        0.12
+      ],
+      "original_follow": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "bounds": [
+        [
+          -0.289000004529953,
+          -2.0181465387736353e-09,
+          -1.4073330354690552
+        ],
+        [
+          0.289000004529953,
+          2.181000003814697,
+          1.110000021068573
+        ]
+      ],
+      "before_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.20027409825917925,
+          "max_hip_back_clearance": 0.20222428389275693,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.19969418716317794,
+          "max_hip_back_clearance": 0.20294629064881212,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.19969418716304363,
+          "max_hip_back_clearance": 0.20294629064881214,
+          "samples": 13
+        }
+      ],
+      "after_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.20027409825917925,
+          "max_hip_back_clearance": 0.20222428389275693,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.19969418716317794,
+          "max_hip_back_clearance": 0.20294629064881212,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.19969418716304363,
+          "max_hip_back_clearance": 0.20294629064881214,
+          "samples": 13
+        }
+      ]
+    },
+    {
+      "slug": "tusked_boar",
+      "original_seat": [
+        0.0,
+        1.49,
+        0.15
+      ],
+      "source_back_y": 1.3854999958106593,
+      "rest_hip_clearance": 0.10450000418934069,
+      "proposed_seat": [
+        0.0,
+        1.49,
+        0.15
+      ],
+      "proposed_follow": true,
+      "proposed_body_local_seat": [
+        0.0,
+        0.67,
+        0.15
+      ],
+      "original_follow": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "bounds": [
+        [
+          -0.46101050446510317,
+          -2.17334750196585e-09,
+          -1.4720000147819519
+        ],
+        [
+          0.46101050446510317,
+          1.5549800467491148,
+          1.2560000484313965
+        ]
+      ],
+      "before_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.10450000418934045,
+          "max_hip_back_clearance": 0.10450000418934068,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.10450000418934045,
+          "max_hip_back_clearance": 0.10450000418934068,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.10450000418934045,
+          "max_hip_back_clearance": 0.10450000418934068,
+          "samples": 13
+        }
+      ],
+      "after_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.10450000418934045,
+          "max_hip_back_clearance": 0.10450000418934068,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.10450000418934045,
+          "max_hip_back_clearance": 0.10450000418934068,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.10450000418934045,
+          "max_hip_back_clearance": 0.10450000418934068,
+          "samples": 13
+        }
+      ]
+    },
+    {
+      "slug": "azhdarchid",
+      "original_seat": [
+        0.0,
+        1.3117726898513056,
+        0.15
+      ],
+      "source_back_y": 1.2317726898513055,
+      "rest_hip_clearance": 0.08000000000000007,
+      "proposed_seat": [
+        0.0,
+        1.3117726898513056,
+        0.15
+      ],
+      "proposed_follow": true,
+      "proposed_body_local_seat": [
+        0.0,
+        0.3717726898513056,
+        0.15
+      ],
+      "original_follow": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Flap",
+        "Glide",
+        "Bank",
+        "Land",
+        "TakeOff"
+      ],
+      "bounds": [
+        [
+          -2.9432372760772703,
+          -2.17334750196585e-09,
+          -2.1700000500679018
+        ],
+        [
+          2.9432372760772703,
+          2.8379999923706056,
+          1.1900000358200074
+        ]
+      ],
+      "before_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.07993073328694862,
+          "max_hip_back_clearance": 0.08010318564514611,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.0799025515449299,
+          "max_hip_back_clearance": 0.08019169966892613,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.07990255154488803,
+          "max_hip_back_clearance": 0.08019169966892613,
+          "samples": 13
+        },
+        {
+          "clip": "Flap",
+          "min_hip_back_clearance": 0.07993073328701673,
+          "max_hip_back_clearance": 0.08010318564514611,
+          "samples": 13
+        },
+        {
+          "clip": "Glide",
+          "min_hip_back_clearance": 0.07993073328694845,
+          "max_hip_back_clearance": 0.08010318564514618,
+          "samples": 13
+        },
+        {
+          "clip": "Bank",
+          "min_hip_back_clearance": 0.07999999999999982,
+          "max_hip_back_clearance": 0.08000000000000031,
+          "samples": 13
+        },
+        {
+          "clip": "Land",
+          "min_hip_back_clearance": 0.07999999999999988,
+          "max_hip_back_clearance": 0.0800000000000001,
+          "samples": 13
+        },
+        {
+          "clip": "TakeOff",
+          "min_hip_back_clearance": 0.07999999999999988,
+          "max_hip_back_clearance": 0.0800000000000001,
+          "samples": 13
+        }
+      ],
+      "after_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.07993073328694862,
+          "max_hip_back_clearance": 0.08010318564514611,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.0799025515449299,
+          "max_hip_back_clearance": 0.08019169966892613,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.07990255154488803,
+          "max_hip_back_clearance": 0.08019169966892613,
+          "samples": 13
+        },
+        {
+          "clip": "Flap",
+          "min_hip_back_clearance": 0.07993073328701673,
+          "max_hip_back_clearance": 0.08010318564514611,
+          "samples": 13
+        },
+        {
+          "clip": "Glide",
+          "min_hip_back_clearance": 0.07993073328694845,
+          "max_hip_back_clearance": 0.08010318564514618,
+          "samples": 13
+        },
+        {
+          "clip": "Bank",
+          "min_hip_back_clearance": 0.07999999999999982,
+          "max_hip_back_clearance": 0.08000000000000031,
+          "samples": 13
+        },
+        {
+          "clip": "Land",
+          "min_hip_back_clearance": 0.07999999999999988,
+          "max_hip_back_clearance": 0.0800000000000001,
+          "samples": 13
+        },
+        {
+          "clip": "TakeOff",
+          "min_hip_back_clearance": 0.07999999999999988,
+          "max_hip_back_clearance": 0.0800000000000001,
+          "samples": 13
+        }
+      ]
+    },
+    {
+      "slug": "teratorn",
+      "original_seat": [
+        0.0,
+        1.25,
+        0.1
+      ],
+      "source_back_y": 1.2705232293473696,
+      "rest_hip_clearance": -0.02052322934736961,
+      "proposed_seat": [
+        0.0,
+        1.3805232293473697,
+        0.1
+      ],
+      "proposed_follow": true,
+      "proposed_body_local_seat": [
+        -2.851558062524484e-08,
+        0.27736628986676537,
+        0.474717720924048
+      ],
+      "original_follow": false,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Flap",
+        "Glide",
+        "Bank",
+        "Land",
+        "TakeOff"
+      ],
+      "bounds": [
+        [
+          -2.2206512757628327,
+          -4.2101319186457846e-07,
+          -1.2195959386730688
+        ],
+        [
+          2.2219853203589723,
+          1.505032901923243,
+          1.2799554563544053
+        ]
+      ],
+      "before_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": -0.0013628873476417335,
+          "max_hip_back_clearance": 0.043680141971210375,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": -0.05105354165460386,
+          "max_hip_back_clearance": 0.016548296861784717,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": -0.07575981049094856,
+          "max_hip_back_clearance": 0.016548296861784956,
+          "samples": 13
+        },
+        {
+          "clip": "Flap",
+          "min_hip_back_clearance": -0.159422230292305,
+          "max_hip_back_clearance": 0.11923433059662629,
+          "samples": 13
+        },
+        {
+          "clip": "Glide",
+          "min_hip_back_clearance": -0.020523229347369602,
+          "max_hip_back_clearance": -0.020523229347369575,
+          "samples": 13
+        },
+        {
+          "clip": "Bank",
+          "min_hip_back_clearance": -0.025716981016366353,
+          "max_hip_back_clearance": -0.025716981016366353,
+          "samples": 13
+        },
+        {
+          "clip": "Land",
+          "min_hip_back_clearance": -0.1425243383146811,
+          "max_hip_back_clearance": 0.03914193587911677,
+          "samples": 13
+        },
+        {
+          "clip": "TakeOff",
+          "min_hip_back_clearance": -0.2939125652455625,
+          "max_hip_back_clearance": -0.020523229347369602,
+          "samples": 13
+        }
+      ],
+      "after_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.10999999999999951,
+          "max_hip_back_clearance": 0.11000000000000013,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.10999999999999968,
+          "max_hip_back_clearance": 0.11000000000000004,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.10999999999999964,
+          "max_hip_back_clearance": 0.11000000000000006,
+          "samples": 13
+        },
+        {
+          "clip": "Flap",
+          "min_hip_back_clearance": 0.10999999999999963,
+          "max_hip_back_clearance": 0.11000000000000029,
+          "samples": 13
+        },
+        {
+          "clip": "Glide",
+          "min_hip_back_clearance": 0.11000000000000014,
+          "max_hip_back_clearance": 0.11000000000000014,
+          "samples": 13
+        },
+        {
+          "clip": "Bank",
+          "min_hip_back_clearance": 0.11000000000000018,
+          "max_hip_back_clearance": 0.11000000000000018,
+          "samples": 13
+        },
+        {
+          "clip": "Land",
+          "min_hip_back_clearance": 0.1099999999999999,
+          "max_hip_back_clearance": 0.11000000000000029,
+          "samples": 13
+        },
+        {
+          "clip": "TakeOff",
+          "min_hip_back_clearance": 0.10999999999999976,
+          "max_hip_back_clearance": 0.11000000000000021,
+          "samples": 13
+        }
+      ]
+    },
+    {
+      "slug": "triceratops_ironfrill",
+      "original_seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "source_back_y": 2.0221362835208065,
+      "rest_hip_clearance": 0.08000000000000007,
+      "proposed_seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "proposed_follow": true,
+      "proposed_body_local_seat": [
+        -4.5098743503472506e-08,
+        0.11655927008389577,
+        0.7551579794678516
+      ],
+      "original_follow": true,
+      "clips": [
+        "Idle_Grounded",
+        "Walk_Grounded",
+        "Run_Grounded",
+        "HeadCharge_Grounded"
+      ],
+      "bounds": [
+        [
+          -0.9017615318298413,
+          -3.07032970490402e-07,
+          -2.3462627162364535
+        ],
+        [
+          0.903741061687467,
+          2.3760434596021365,
+          2.595978231012919
+        ]
+      ],
+      "before_seat_metrics": [
+        {
+          "clip": "Idle_Grounded",
+          "min_hip_back_clearance": 0.07959790213895174,
+          "max_hip_back_clearance": 0.0805051589106648,
+          "samples": 13
+        },
+        {
+          "clip": "Walk_Grounded",
+          "min_hip_back_clearance": 0.08000000000000002,
+          "max_hip_back_clearance": 0.080000000000001,
+          "samples": 13
+        },
+        {
+          "clip": "Run_Grounded",
+          "min_hip_back_clearance": 0.08000000000000015,
+          "max_hip_back_clearance": 0.08000000000000085,
+          "samples": 13
+        },
+        {
+          "clip": "HeadCharge_Grounded",
+          "min_hip_back_clearance": 0.0800000000000001,
+          "max_hip_back_clearance": 0.0800000000000013,
+          "samples": 13
+        }
+      ],
+      "after_seat_metrics": [
+        {
+          "clip": "Idle_Grounded",
+          "min_hip_back_clearance": 0.07959790213895174,
+          "max_hip_back_clearance": 0.0805051589106648,
+          "samples": 13
+        },
+        {
+          "clip": "Walk_Grounded",
+          "min_hip_back_clearance": 0.08000000000000002,
+          "max_hip_back_clearance": 0.080000000000001,
+          "samples": 13
+        },
+        {
+          "clip": "Run_Grounded",
+          "min_hip_back_clearance": 0.08000000000000015,
+          "max_hip_back_clearance": 0.08000000000000085,
+          "samples": 13
+        },
+        {
+          "clip": "HeadCharge_Grounded",
+          "min_hip_back_clearance": 0.0800000000000001,
+          "max_hip_back_clearance": 0.0800000000000013,
+          "samples": 13
+        }
+      ]
+    },
+    {
+      "slug": "triceratops_ochrefrill",
+      "original_seat": [
+        0.0,
+        1.82,
+        0.22
+      ],
+      "source_back_y": 1.7873831835037135,
+      "rest_hip_clearance": 0.03261681649628656,
+      "proposed_seat": [
+        0.0,
+        1.82,
+        0.22
+      ],
+      "proposed_follow": true,
+      "proposed_body_local_seat": [
+        0.0,
+        0.6400000000000001,
+        0.22
+      ],
+      "original_follow": false,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "HeadCharge"
+      ],
+      "bounds": [
+        [
+          -1.1050000190734863,
+          -1.5525436491969913e-09,
+          -2.33699987411499
+        ],
+        [
+          1.1050000190734863,
+          2.4849999475479123,
+          2.6099999294738767
+        ]
+      ],
+      "before_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.03147244431105506,
+          "max_hip_back_clearance": 0.03389057986425088,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.03873201395179092,
+          "max_hip_back_clearance": 0.0654940051934864,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.045566851261258284,
+          "max_hip_back_clearance": 0.09263402651764412,
+          "samples": 13
+        },
+        {
+          "clip": "HeadCharge",
+          "min_hip_back_clearance": 0.027065625235872984,
+          "max_hip_back_clearance": 0.11959191483325846,
+          "samples": 13
+        }
+      ],
+      "after_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.03147239185896772,
+          "max_hip_back_clearance": 0.03389052741216354,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.03077880087725282,
+          "max_hip_back_clearance": 0.0348140115640309,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.030778800888434436,
+          "max_hip_back_clearance": 0.0348140115640309,
+          "samples": 13
+        },
+        {
+          "clip": "HeadCharge",
+          "min_hip_back_clearance": 0.03261681649628654,
+          "max_hip_back_clearance": 0.032616816496286546,
+          "samples": 13
+        }
+      ]
+    },
+    {
+      "slug": "triceratops_redshield",
+      "original_seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "source_back_y": 2.0221362835208065,
+      "rest_hip_clearance": 0.08000000000000007,
+      "proposed_seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "proposed_follow": true,
+      "proposed_body_local_seat": [
+        -4.5098743503472506e-08,
+        0.11655927008389577,
+        0.7551579794678516
+      ],
+      "original_follow": true,
+      "clips": [
+        "Idle_Grounded",
+        "Walk_Grounded",
+        "Run_Grounded",
+        "HeadCharge_Grounded"
+      ],
+      "bounds": [
+        [
+          -0.9017615318298413,
+          -3.07032970490402e-07,
+          -2.3462627162364535
+        ],
+        [
+          0.903741061687467,
+          2.3760434596021365,
+          2.595978231012919
+        ]
+      ],
+      "before_seat_metrics": [
+        {
+          "clip": "Idle_Grounded",
+          "min_hip_back_clearance": 0.07959790213895174,
+          "max_hip_back_clearance": 0.0805051589106648,
+          "samples": 13
+        },
+        {
+          "clip": "Walk_Grounded",
+          "min_hip_back_clearance": 0.08000000000000002,
+          "max_hip_back_clearance": 0.080000000000001,
+          "samples": 13
+        },
+        {
+          "clip": "Run_Grounded",
+          "min_hip_back_clearance": 0.08000000000000015,
+          "max_hip_back_clearance": 0.08000000000000085,
+          "samples": 13
+        },
+        {
+          "clip": "HeadCharge_Grounded",
+          "min_hip_back_clearance": 0.0800000000000001,
+          "max_hip_back_clearance": 0.0800000000000013,
+          "samples": 13
+        }
+      ],
+      "after_seat_metrics": [
+        {
+          "clip": "Idle_Grounded",
+          "min_hip_back_clearance": 0.07959790213895174,
+          "max_hip_back_clearance": 0.0805051589106648,
+          "samples": 13
+        },
+        {
+          "clip": "Walk_Grounded",
+          "min_hip_back_clearance": 0.08000000000000002,
+          "max_hip_back_clearance": 0.080000000000001,
+          "samples": 13
+        },
+        {
+          "clip": "Run_Grounded",
+          "min_hip_back_clearance": 0.08000000000000015,
+          "max_hip_back_clearance": 0.08000000000000085,
+          "samples": 13
+        },
+        {
+          "clip": "HeadCharge_Grounded",
+          "min_hip_back_clearance": 0.0800000000000001,
+          "max_hip_back_clearance": 0.0800000000000013,
+          "samples": 13
+        }
+      ]
+    },
+    {
+      "slug": "mammoth",
+      "original_seat": [
+        0.0,
+        2.76,
+        0.06
+      ],
+      "source_back_y": 2.6211752138670534,
+      "rest_hip_clearance": 0.13882478613294635,
+      "proposed_seat": [
+        0.0,
+        2.76,
+        0.06
+      ],
+      "proposed_follow": true,
+      "proposed_body_local_seat": [
+        0.0,
+        1.1799999999999997,
+        0.06
+      ],
+      "original_follow": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Stomp",
+        "TuskSweep"
+      ],
+      "bounds": [
+        [
+          -0.8972434997558594,
+          -7.1405792390066836e-09,
+          -3.0058545923233035
+        ],
+        [
+          0.8972434997558594,
+          2.9484998750686646,
+          2.0074097696456907
+        ]
+      ],
+      "before_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.1378402652395063,
+          "max_hip_back_clearance": 0.14014989007106615,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.13736225387670548,
+          "max_hip_back_clearance": 0.14123404764303432,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.1373622538658958,
+          "max_hip_back_clearance": 0.14123404764303432,
+          "samples": 13
+        },
+        {
+          "clip": "Stomp",
+          "min_hip_back_clearance": 0.13882478613294655,
+          "max_hip_back_clearance": 0.13882478613294658,
+          "samples": 13
+        },
+        {
+          "clip": "TuskSweep",
+          "min_hip_back_clearance": 0.13882478613294655,
+          "max_hip_back_clearance": 0.13882478613294655,
+          "samples": 13
+        }
+      ],
+      "after_seat_metrics": [
+        {
+          "clip": "Idle",
+          "min_hip_back_clearance": 0.1378402652395063,
+          "max_hip_back_clearance": 0.14014989007106615,
+          "samples": 13
+        },
+        {
+          "clip": "Walk",
+          "min_hip_back_clearance": 0.13736225387670548,
+          "max_hip_back_clearance": 0.14123404764303432,
+          "samples": 13
+        },
+        {
+          "clip": "Run",
+          "min_hip_back_clearance": 0.1373622538658958,
+          "max_hip_back_clearance": 0.14123404764303432,
+          "samples": 13
+        },
+        {
+          "clip": "Stomp",
+          "min_hip_back_clearance": 0.13882478613294655,
+          "max_hip_back_clearance": 0.13882478613294658,
+          "samples": 13
+        },
+        {
+          "clip": "TuskSweep",
+          "min_hip_back_clearance": 0.13882478613294655,
+          "max_hip_back_clearance": 0.13882478613294655,
+          "samples": 13
+        }
+      ]
+    }
+  ],
+  "pose_fit": [
+    {
+      "slug": "deer",
+      "original_pose": [
+        67,
+        18,
+        0,
+        84,
+        0,
+        0,
+        0
+      ],
+      "proposed_pose": [
+        67,
+        18,
+        12,
+        84,
+        17.0,
+        0,
+        28
+      ],
+      "parameter_order": [
+        "upper_flex_deg",
+        "spread_yaw_deg",
+        "abduction_deg",
+        "knee_flex_deg",
+        "ankle_comp_deg",
+        "lower_leg_counter_roll_deg",
+        "toe_steer_max_deg"
+      ],
+      "sample_poses": 12,
+      "before": {
+        "score": 0.04214125845715416,
+        "leg": {
+          "mean_depth": 0.01495582350539767,
+          "max_depth": 0.11637600467373818,
+          "fraction_gt_3cm": 0.1996527777777778,
+          "mean_excess_lateral_gap": 0.007452809672107899
+        },
+        "lower_leg": {
+          "mean_depth": 0.018920666158095827,
+          "max_depth": 0.10753111530735146,
+          "fraction_gt_3cm": 0.262037037037037,
+          "mean_excess_lateral_gap": 0.0012027624421990452
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.3028616884786462,
+            -0.20923904610713617,
+            -0.334575751110831
+          ],
+          "Foot.L": [
+            -0.24566625930241984,
+            -0.5629063537507015,
+            -0.20409440447332194
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.22446018203769091,
+            -0.20094485000758833,
+            -0.382172619487613
+          ],
+          "Foot.R": [
+            0.2026088254393658,
+            -0.5558554825106632,
+            -0.24455639738455087
+          ]
+        }
+      },
+      "seat_only": {
+        "score": 0.04214125845715416,
+        "leg": {
+          "mean_depth": 0.01495582350539767,
+          "max_depth": 0.11637600467373818,
+          "fraction_gt_3cm": 0.1996527777777778,
+          "mean_excess_lateral_gap": 0.007452809672107899
+        },
+        "lower_leg": {
+          "mean_depth": 0.018920666158095827,
+          "max_depth": 0.10753111530735146,
+          "fraction_gt_3cm": 0.262037037037037,
+          "mean_excess_lateral_gap": 0.0012027624421990452
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.3028616884786462,
+            -0.20923904610713617,
+            -0.334575751110831
+          ],
+          "Foot.L": [
+            -0.24566625930241984,
+            -0.5629063537507015,
+            -0.20409440447332194
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.22446018203769091,
+            -0.20094485000758833,
+            -0.382172619487613
+          ],
+          "Foot.R": [
+            0.2026088254393658,
+            -0.5558554825106632,
+            -0.24455639738455087
+          ]
+        }
+      },
+      "after": {
+        "score": 0.00863779647148733,
+        "leg": {
+          "mean_depth": 0.0009570842108444828,
+          "max_depth": 0.03468374497819007,
+          "fraction_gt_3cm": 0.00798611111111111,
+          "mean_excess_lateral_gap": 0.022735893486586025
+        },
+        "lower_leg": {
+          "mean_depth": 0.0008379946044586264,
+          "max_depth": 0.03468374497819007,
+          "fraction_gt_3cm": 0.009259259259259259,
+          "mean_excess_lateral_gap": 0.015405914314052367
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.33136366870123846,
+            -0.17860787989968363,
+            -0.3320031579584718
+          ],
+          "Foot.L": [
+            -0.34838659685770645,
+            -0.5339513995928026,
+            -0.19482274257812449
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.2519925962493676,
+            -0.16943232718959256,
+            -0.3846577807217632
+          ],
+          "Foot.R": [
+            0.3043754719204569,
+            -0.5236841748242418,
+            -0.25374205890538337
+          ]
+        }
+      },
+      "top_five": [
+        {
+          "pose": [
+            67,
+            18,
+            12,
+            84,
+            17.0,
+            0,
+            28
+          ],
+          "score": 0.00863779647148733
+        },
+        {
+          "pose": [
+            78,
+            18,
+            12,
+            84,
+            6.0,
+            0,
+            28
+          ],
+          "score": 0.009325550661191787
+        },
+        {
+          "pose": [
+            62,
+            18,
+            12,
+            84,
+            22.0,
+            0,
+            28
+          ],
+          "score": 0.009343188756079406
+        },
+        {
+          "pose": [
+            67,
+            18,
+            12,
+            84,
+            17.0,
+            15,
+            28
+          ],
+          "score": 0.00944843365960505
+        },
+        {
+          "pose": [
+            67,
+            30,
+            0,
+            68,
+            1.0,
+            0,
+            28
+          ],
+          "score": 0.009506049459681854
+        }
+      ],
+      "limitations": "Conservative torso outer-ray envelope, 25 mm cell, actual rider skinned vertex sample (240 legs, 180 lower legs); not full triangle collision or actual game rider."
+    },
+    {
+      "slug": "tusked_boar",
+      "original_pose": [
+        67,
+        35,
+        0,
+        84,
+        0,
+        0,
+        0
+      ],
+      "proposed_pose": [
+        67,
+        35,
+        12,
+        52,
+        -15.0,
+        0,
+        28
+      ],
+      "parameter_order": [
+        "upper_flex_deg",
+        "spread_yaw_deg",
+        "abduction_deg",
+        "knee_flex_deg",
+        "ankle_comp_deg",
+        "lower_leg_counter_roll_deg",
+        "toe_steer_max_deg"
+      ],
+      "sample_poses": 12,
+      "before": {
+        "score": 0.15027955649629976,
+        "leg": {
+          "mean_depth": 0.05440618472611659,
+          "max_depth": 0.2173834636729215,
+          "fraction_gt_3cm": 0.5041666666666665,
+          "mean_excess_lateral_gap": 0.010874254952714846
+        },
+        "lower_leg": {
+          "mean_depth": 0.07297806726463978,
+          "max_depth": 0.2173834636729215,
+          "fraction_gt_3cm": 0.6611111111111112,
+          "mean_excess_lateral_gap": 0.0012202759182642269
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.39968873885294975,
+            -0.21084008993374348,
+            -0.2703515850794151
+          ],
+          "Foot.L": [
+            -0.3064611139948624,
+            -0.5639159203177706,
+            -0.1607006325218185
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.33122249273749826,
+            -0.19934366002948478,
+            -0.33632476004681844
+          ],
+          "Foot.R": [
+            0.27019133950359453,
+            -0.5548458161134755,
+            -0.21275017208710528
+          ]
+        }
+      },
+      "seat_only": {
+        "score": 0.15027955649629976,
+        "leg": {
+          "mean_depth": 0.05440618472611659,
+          "max_depth": 0.2173834636729215,
+          "fraction_gt_3cm": 0.5041666666666665,
+          "mean_excess_lateral_gap": 0.010874254952714846
+        },
+        "lower_leg": {
+          "mean_depth": 0.07297806726463978,
+          "max_depth": 0.2173834636729215,
+          "fraction_gt_3cm": 0.6611111111111112,
+          "mean_excess_lateral_gap": 0.0012202759182642269
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.39968873885294975,
+            -0.21084008993374348,
+            -0.2703515850794151
+          ],
+          "Foot.L": [
+            -0.3064611139948624,
+            -0.5639159203177706,
+            -0.1607006325218185
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.33122249273749826,
+            -0.19934366002948478,
+            -0.33632476004681844
+          ],
+          "Foot.R": [
+            0.27019133950359453,
+            -0.5548458161134755,
+            -0.21275017208710528
+          ]
+        }
+      },
+      "after": {
+        "score": 0.012753844762797908,
+        "leg": {
+          "mean_depth": 0.0010393092730600806,
+          "max_depth": 0.026190263174339257,
+          "fraction_gt_3cm": 0.0,
+          "mean_excess_lateral_gap": 0.02669315129072294
+        },
+        "lower_leg": {
+          "mean_depth": 0.000940642847863051,
+          "max_depth": 0.026190263174339257,
+          "fraction_gt_3cm": 0.0,
+          "mean_excess_lateral_gap": 0.023266521041310575
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.42629780655631894,
+            -0.15892359016311286,
+            -0.26794987751763233
+          ],
+          "Foot.L": [
+            -0.5446118826246704,
+            -0.5187926721057122,
+            -0.3112304508084792
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.3561989035046109,
+            -0.14661578326168256,
+            -0.33857924057537153
+          ],
+          "Foot.R": [
+            0.4760214758024959,
+            -0.5027392337858736,
+            -0.4033544203369917
+          ]
+        }
+      },
+      "top_five": [
+        {
+          "pose": [
+            67,
+            35,
+            12,
+            52,
+            -15.0,
+            0,
+            28
+          ],
+          "score": 0.012753844762797908
+        },
+        {
+          "pose": [
+            67,
+            35,
+            24,
+            84,
+            17.0,
+            0,
+            28
+          ],
+          "score": 0.013369038315630487
+        },
+        {
+          "pose": [
+            62,
+            35,
+            12,
+            52,
+            -10.0,
+            0,
+            28
+          ],
+          "score": 0.013410327019415967
+        },
+        {
+          "pose": [
+            62,
+            35,
+            24,
+            84,
+            22.0,
+            0,
+            28
+          ],
+          "score": 0.0138422440092183
+        },
+        {
+          "pose": [
+            67,
+            35,
+            24,
+            84,
+            17.0,
+            15,
+            28
+          ],
+          "score": 0.013947366720287699
+        }
+      ],
+      "limitations": "Conservative torso outer-ray envelope, 25 mm cell, actual rider skinned vertex sample (240 legs, 180 lower legs); not full triangle collision or actual game rider."
+    },
+    {
+      "slug": "azhdarchid",
+      "original_pose": [
+        67,
+        38,
+        0,
+        84,
+        0,
+        0,
+        0
+      ],
+      "proposed_pose": [
+        67,
+        38,
+        0,
+        84,
+        17.0,
+        0,
+        28
+      ],
+      "parameter_order": [
+        "upper_flex_deg",
+        "spread_yaw_deg",
+        "abduction_deg",
+        "knee_flex_deg",
+        "ankle_comp_deg",
+        "lower_leg_counter_roll_deg",
+        "toe_steer_max_deg"
+      ],
+      "sample_poses": 32,
+      "before": {
+        "score": 0.007687200111941133,
+        "leg": {
+          "mean_depth": 0.0022897927473228843,
+          "max_depth": 0.247101354662345,
+          "fraction_gt_3cm": 0.02877604166666667,
+          "mean_excess_lateral_gap": 0.016269515203114364
+        },
+        "lower_leg": {
+          "mean_depth": 0.000772848270853243,
+          "max_depth": 0.14865079582184773,
+          "fraction_gt_3cm": 0.008333333333333333,
+          "mean_excess_lateral_gap": 0.017976107097853133
+        },
+        "wing_vertex_risk": {
+          "min_vertex_distance_m": 0.019809872754252472,
+          "mean_fraction_within_35mm": 0.0005208333333333333,
+          "sample_poses": 32,
+          "note": "Nearest wing vertex proximity only; not full surface intersection test."
+        },
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.4146013170212677,
+            -0.21109270369079391,
+            -0.2561722026985501
+          ],
+          "Foot.L": [
+            -0.31572990387058375,
+            -0.5640738097172788,
+            -0.15126249921624585
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.34843306304535754,
+            -0.19909101245277183,
+            -0.32504486578308983
+          ],
+          "Foot.R": [
+            0.28100035207897317,
+            -0.554687904051921,
+            -0.20512429368811436
+          ]
+        }
+      },
+      "seat_only": {
+        "score": 0.007550732121373636,
+        "leg": {
+          "mean_depth": 0.00228783933673339,
+          "max_depth": 0.27111014452910764,
+          "fraction_gt_3cm": 0.027083333333333334,
+          "mean_excess_lateral_gap": 0.016587872520664987
+        },
+        "lower_leg": {
+          "mean_depth": 0.0007430828218067284,
+          "max_depth": 0.16015063518068584,
+          "fraction_gt_3cm": 0.006944444444444444,
+          "mean_excess_lateral_gap": 0.018395681773235712
+        },
+        "wing_vertex_risk": {
+          "min_vertex_distance_m": 0.03838593671393273,
+          "mean_fraction_within_35mm": 0.0,
+          "sample_poses": 32,
+          "note": "Nearest wing vertex proximity only; not full surface intersection test."
+        },
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.4146013170212677,
+            -0.21109270369079391,
+            -0.2561722026985501
+          ],
+          "Foot.L": [
+            -0.31572990387058375,
+            -0.5640738097172788,
+            -0.15126249921624585
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.34843306304535754,
+            -0.19909101245277183,
+            -0.32504486578308983
+          ],
+          "Foot.R": [
+            0.28100035207897317,
+            -0.554687904051921,
+            -0.20512429368811436
+          ]
+        }
+      },
+      "after": {
+        "score": 0.0075804284540397105,
+        "leg": {
+          "mean_depth": 0.002288054054234379,
+          "max_depth": 0.27111014452910764,
+          "fraction_gt_3cm": 0.027083333333333334,
+          "mean_excess_lateral_gap": 0.014578974142102283
+        },
+        "lower_leg": {
+          "mean_depth": 0.0007433691118080474,
+          "max_depth": 0.16015063518068584,
+          "fraction_gt_3cm": 0.006944444444444444,
+          "mean_excess_lateral_gap": 0.0157672492458672
+        },
+        "wing_vertex_risk": {
+          "min_vertex_distance_m": 0.03838593671393273,
+          "mean_fraction_within_35mm": 0.0,
+          "sample_poses": 32,
+          "note": "Nearest wing vertex proximity only; not full surface intersection test."
+        },
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.4146013170212677,
+            -0.21109270369079391,
+            -0.2561722026985501
+          ],
+          "Foot.L": [
+            -0.31572990387058375,
+            -0.5640738097172788,
+            -0.15126249921624585
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.34843306304535754,
+            -0.19909101245277183,
+            -0.32504486578308983
+          ],
+          "Foot.R": [
+            0.28100035207897317,
+            -0.554687904051921,
+            -0.20512429368811436
+          ]
+        }
+      },
+      "top_five": [
+        {
+          "pose": [
+            67,
+            38,
+            0,
+            84,
+            17.0,
+            0,
+            28
+          ],
+          "score": 0.0075804284540397105
+        },
+        {
+          "pose": [
+            67,
+            38,
+            0,
+            84,
+            17.0,
+            15,
+            28
+          ],
+          "score": 0.008096116339400059
+        },
+        {
+          "pose": [
+            62,
+            38,
+            0,
+            84,
+            22.0,
+            0,
+            28
+          ],
+          "score": 0.008191054942016652
+        },
+        {
+          "pose": [
+            62,
+            38,
+            0,
+            68,
+            6.0,
+            0,
+            28
+          ],
+          "score": 0.008200080357152214
+        },
+        {
+          "pose": [
+            67,
+            38,
+            0,
+            84,
+            17.0,
+            30,
+            28
+          ],
+          "score": 0.008589986261028647
+        }
+      ],
+      "limitations": "Conservative torso outer-ray envelope, 25 mm cell, actual rider skinned vertex sample (240 legs, 180 lower legs); not full triangle collision or actual game rider."
+    },
+    {
+      "slug": "triceratops_ironfrill",
+      "original_pose": [
+        67,
+        50,
+        0,
+        84,
+        0,
+        0,
+        0
+      ],
+      "proposed_pose": [
+        67,
+        50,
+        36,
+        68,
+        1.0,
+        0,
+        28
+      ],
+      "parameter_order": [
+        "upper_flex_deg",
+        "spread_yaw_deg",
+        "abduction_deg",
+        "knee_flex_deg",
+        "ankle_comp_deg",
+        "lower_leg_counter_roll_deg",
+        "toe_steer_max_deg"
+      ],
+      "sample_poses": 16,
+      "before": {
+        "score": 0.5979810564992935,
+        "leg": {
+          "mean_depth": 0.24631000644225737,
+          "max_depth": 0.49593315906211527,
+          "fraction_gt_3cm": 0.8588541666666667,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "lower_leg": {
+          "mean_depth": 0.3064226107659618,
+          "max_depth": 0.49593315906211527,
+          "fraction_gt_3cm": 0.9930555555555556,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.466250303031999,
+            -0.21198844166981134,
+            -0.1922625130155995
+          ],
+          "Foot.L": [
+            -0.3475061587580456,
+            -0.5646289475677555,
+            -0.10906536621640109
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.41069119985559255,
+            -0.19819511830316294,
+            -0.2714166217938468
+          ],
+          "Foot.R": [
+            0.31981901127948903,
+            -0.5541326625618479,
+            -0.16929917291597396
+          ]
+        }
+      },
+      "seat_only": {
+        "score": 0.5981975086961621,
+        "leg": {
+          "mean_depth": 0.24643657400823246,
+          "max_depth": 0.49444411582633646,
+          "fraction_gt_3cm": 0.8588541666666667,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "lower_leg": {
+          "mean_depth": 0.30651480414134147,
+          "max_depth": 0.49444411582633646,
+          "fraction_gt_3cm": 0.99375,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.466250303031999,
+            -0.21198844166981134,
+            -0.1922625130155995
+          ],
+          "Foot.L": [
+            -0.3475061587580456,
+            -0.5646289475677555,
+            -0.10906536621640109
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.41069119985559255,
+            -0.19819511830316294,
+            -0.2714166217938468
+          ],
+          "Foot.R": [
+            0.31981901127948903,
+            -0.5541326625618479,
+            -0.16929917291597396
+          ]
+        }
+      },
+      "after": {
+        "score": 0.014682879329548147,
+        "leg": {
+          "mean_depth": 0.002561222281345477,
+          "max_depth": 0.1357407005669519,
+          "fraction_gt_3cm": 0.032812499999999994,
+          "mean_excess_lateral_gap": 0.008624335324188843
+        },
+        "lower_leg": {
+          "mean_depth": 0.001829344622612725,
+          "max_depth": 0.05297217524712505,
+          "fraction_gt_3cm": 0.022569444444444448,
+          "mean_excess_lateral_gap": 0.020276669766605998
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.49814203262219625,
+            -0.00212912583174496,
+            -0.18938419407373563
+          ],
+          "Foot.L": [
+            -0.6915891089849233,
+            -0.3276232242161783,
+            -0.14456161083744834
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.4360204687646101,
+            0.012564194477641455,
+            -0.2737031620260673
+          ],
+          "Foot.R": [
+            0.6444250320108876,
+            -0.3066092147792969,
+            -0.26515235821710575
+          ]
+        }
+      },
+      "top_five": [
+        {
+          "pose": [
+            67,
+            50,
+            36,
+            68,
+            1.0,
+            0,
+            28
+          ],
+          "score": 0.014682879329548147
+        },
+        {
+          "pose": [
+            67,
+            62,
+            36,
+            68,
+            1.0,
+            15,
+            28
+          ],
+          "score": 0.01514478909315815
+        },
+        {
+          "pose": [
+            78,
+            62,
+            24,
+            68,
+            -10.0,
+            0,
+            28
+          ],
+          "score": 0.015894746641307758
+        },
+        {
+          "pose": [
+            62,
+            62,
+            36,
+            68,
+            6.0,
+            0,
+            28
+          ],
+          "score": 0.016265101510814423
+        },
+        {
+          "pose": [
+            67,
+            50,
+            36,
+            52,
+            -15.0,
+            15,
+            28
+          ],
+          "score": 0.016563387803931538
+        }
+      ],
+      "limitations": "Conservative torso outer-ray envelope, 25 mm cell, actual rider skinned vertex sample (240 legs, 180 lower legs); not full triangle collision or actual game rider."
+    },
+    {
+      "slug": "triceratops_ochrefrill",
+      "original_pose": [
+        67,
+        50,
+        0,
+        84,
+        0,
+        0,
+        0
+      ],
+      "proposed_pose": [
+        67,
+        50,
+        36,
+        52,
+        -15.0,
+        0,
+        28
+      ],
+      "parameter_order": [
+        "upper_flex_deg",
+        "spread_yaw_deg",
+        "abduction_deg",
+        "knee_flex_deg",
+        "ankle_comp_deg",
+        "lower_leg_counter_roll_deg",
+        "toe_steer_max_deg"
+      ],
+      "sample_poses": 16,
+      "before": {
+        "score": 0.5219302936908302,
+        "leg": {
+          "mean_depth": 0.21817159810463443,
+          "max_depth": 0.4314877266020873,
+          "fraction_gt_3cm": 0.8447916666666666,
+          "mean_excess_lateral_gap": 0.00029147857381509875
+        },
+        "lower_leg": {
+          "mean_depth": 0.2638525868092357,
+          "max_depth": 0.4314877266020873,
+          "fraction_gt_3cm": 0.982638888888889,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.466250303031999,
+            -0.21198844166981134,
+            -0.1922625130155995
+          ],
+          "Foot.L": [
+            -0.3475061587580456,
+            -0.5646289475677555,
+            -0.10906536621640109
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.41069119985559255,
+            -0.19819511830316294,
+            -0.2714166217938468
+          ],
+          "Foot.R": [
+            0.31981901127948903,
+            -0.5541326625618479,
+            -0.16929917291597396
+          ]
+        }
+      },
+      "seat_only": {
+        "score": 0.5354699415745506,
+        "leg": {
+          "mean_depth": 0.2296690144091961,
+          "max_depth": 0.4215828361608524,
+          "fraction_gt_3cm": 0.8708333333333333,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "lower_leg": {
+          "mean_depth": 0.2680095259158156,
+          "max_depth": 0.4215828361608524,
+          "fraction_gt_3cm": 0.9944444444444445,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.466250303031999,
+            -0.21198844166981134,
+            -0.1922625130155995
+          ],
+          "Foot.L": [
+            -0.3475061587580456,
+            -0.5646289475677555,
+            -0.10906536621640109
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.41069119985559255,
+            -0.19819511830316294,
+            -0.2714166217938468
+          ],
+          "Foot.R": [
+            0.31981901127948903,
+            -0.5541326625618479,
+            -0.16929917291597396
+          ]
+        }
+      },
+      "after": {
+        "score": 0.01978179395185476,
+        "leg": {
+          "mean_depth": 0.0033342566952336635,
+          "max_depth": 0.16877720078248232,
+          "fraction_gt_3cm": 0.03333333333333333,
+          "mean_excess_lateral_gap": 0.014803264190417212
+        },
+        "lower_leg": {
+          "mean_depth": 0.002176769598927659,
+          "max_depth": 0.0583639955158729,
+          "fraction_gt_3cm": 0.027777777777777776,
+          "mean_excess_lateral_gap": 0.03005410065154599
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.49814203262219625,
+            -0.00212912583174496,
+            -0.18938419407373563
+          ],
+          "Foot.L": [
+            -0.7614237037183409,
+            -0.27737509759513446,
+            -0.20669319321725
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.4360204687646101,
+            0.012564194477641455,
+            -0.2737031620260673
+          ],
+          "Foot.R": [
+            0.7004065661402604,
+            -0.25438213642283736,
+            -0.3386403061866564
+          ]
+        }
+      },
+      "top_five": [
+        {
+          "pose": [
+            67,
+            50,
+            36,
+            52,
+            -15.0,
+            0,
+            28
+          ],
+          "score": 0.01978179395185476
+        },
+        {
+          "pose": [
+            67,
+            62,
+            36,
+            52,
+            -15.0,
+            15,
+            28
+          ],
+          "score": 0.021312091513790505
+        },
+        {
+          "pose": [
+            78,
+            62,
+            24,
+            52,
+            -22.0,
+            15,
+            28
+          ],
+          "score": 0.02296550321573411
+        },
+        {
+          "pose": [
+            78,
+            62,
+            24,
+            52,
+            -22.0,
+            0,
+            28
+          ],
+          "score": 0.023351791345486823
+        },
+        {
+          "pose": [
+            67,
+            74,
+            36,
+            68,
+            1.0,
+            0,
+            28
+          ],
+          "score": 0.023423310867133836
+        }
+      ],
+      "limitations": "Conservative torso outer-ray envelope, 25 mm cell, actual rider skinned vertex sample (240 legs, 180 lower legs); not full triangle collision or actual game rider."
+    },
+    {
+      "slug": "triceratops_redshield",
+      "original_pose": [
+        67,
+        50,
+        0,
+        84,
+        0,
+        0,
+        0
+      ],
+      "proposed_pose": [
+        67,
+        50,
+        36,
+        68,
+        1.0,
+        0,
+        28
+      ],
+      "parameter_order": [
+        "upper_flex_deg",
+        "spread_yaw_deg",
+        "abduction_deg",
+        "knee_flex_deg",
+        "ankle_comp_deg",
+        "lower_leg_counter_roll_deg",
+        "toe_steer_max_deg"
+      ],
+      "sample_poses": 16,
+      "before": {
+        "score": 0.5979810564992935,
+        "leg": {
+          "mean_depth": 0.24631000644225737,
+          "max_depth": 0.49593315906211527,
+          "fraction_gt_3cm": 0.8588541666666667,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "lower_leg": {
+          "mean_depth": 0.3064226107659618,
+          "max_depth": 0.49593315906211527,
+          "fraction_gt_3cm": 0.9930555555555556,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.466250303031999,
+            -0.21198844166981134,
+            -0.1922625130155995
+          ],
+          "Foot.L": [
+            -0.3475061587580456,
+            -0.5646289475677555,
+            -0.10906536621640109
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.41069119985559255,
+            -0.19819511830316294,
+            -0.2714166217938468
+          ],
+          "Foot.R": [
+            0.31981901127948903,
+            -0.5541326625618479,
+            -0.16929917291597396
+          ]
+        }
+      },
+      "seat_only": {
+        "score": 0.5981975086961621,
+        "leg": {
+          "mean_depth": 0.24643657400823246,
+          "max_depth": 0.49444411582633646,
+          "fraction_gt_3cm": 0.8588541666666667,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "lower_leg": {
+          "mean_depth": 0.30651480414134147,
+          "max_depth": 0.49444411582633646,
+          "fraction_gt_3cm": 0.99375,
+          "mean_excess_lateral_gap": 0.0
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.466250303031999,
+            -0.21198844166981134,
+            -0.1922625130155995
+          ],
+          "Foot.L": [
+            -0.3475061587580456,
+            -0.5646289475677555,
+            -0.10906536621640109
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.41069119985559255,
+            -0.19819511830316294,
+            -0.2714166217938468
+          ],
+          "Foot.R": [
+            0.31981901127948903,
+            -0.5541326625618479,
+            -0.16929917291597396
+          ]
+        }
+      },
+      "after": {
+        "score": 0.014682879329548147,
+        "leg": {
+          "mean_depth": 0.002561222281345477,
+          "max_depth": 0.1357407005669519,
+          "fraction_gt_3cm": 0.032812499999999994,
+          "mean_excess_lateral_gap": 0.008624335324188843
+        },
+        "lower_leg": {
+          "mean_depth": 0.001829344622612725,
+          "max_depth": 0.05297217524712505,
+          "fraction_gt_3cm": 0.022569444444444448,
+          "mean_excess_lateral_gap": 0.020276669766605998
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.49814203262219625,
+            -0.00212912583174496,
+            -0.18938419407373563
+          ],
+          "Foot.L": [
+            -0.6915891089849233,
+            -0.3276232242161783,
+            -0.14456161083744834
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.4360204687646101,
+            0.012564194477641455,
+            -0.2737031620260673
+          ],
+          "Foot.R": [
+            0.6444250320108876,
+            -0.3066092147792969,
+            -0.26515235821710575
+          ]
+        }
+      },
+      "top_five": [
+        {
+          "pose": [
+            67,
+            50,
+            36,
+            68,
+            1.0,
+            0,
+            28
+          ],
+          "score": 0.014682879329548147
+        },
+        {
+          "pose": [
+            67,
+            62,
+            36,
+            68,
+            1.0,
+            15,
+            28
+          ],
+          "score": 0.01514478909315815
+        },
+        {
+          "pose": [
+            78,
+            62,
+            24,
+            68,
+            -10.0,
+            0,
+            28
+          ],
+          "score": 0.015894746641307758
+        },
+        {
+          "pose": [
+            62,
+            62,
+            36,
+            68,
+            6.0,
+            0,
+            28
+          ],
+          "score": 0.016265101510814423
+        },
+        {
+          "pose": [
+            67,
+            50,
+            36,
+            52,
+            -15.0,
+            15,
+            28
+          ],
+          "score": 0.016563387803931538
+        }
+      ],
+      "limitations": "Conservative torso outer-ray envelope, 25 mm cell, actual rider skinned vertex sample (240 legs, 180 lower legs); not full triangle collision or actual game rider."
+    },
+    {
+      "slug": "mammoth",
+      "original_pose": [
+        67,
+        63.0,
+        0,
+        84,
+        0,
+        0,
+        0
+      ],
+      "proposed_pose": [
+        78,
+        63.0,
+        24,
+        84,
+        6.0,
+        0,
+        28
+      ],
+      "parameter_order": [
+        "upper_flex_deg",
+        "spread_yaw_deg",
+        "abduction_deg",
+        "knee_flex_deg",
+        "ankle_comp_deg",
+        "lower_leg_counter_roll_deg",
+        "toe_steer_max_deg"
+      ],
+      "sample_poses": 20,
+      "before": {
+        "score": 0.4942065907305386,
+        "leg": {
+          "mean_depth": 0.1953764522174319,
+          "max_depth": 0.5724631611912534,
+          "fraction_gt_3cm": 0.6712499999999998,
+          "mean_excess_lateral_gap": 0.00932955958930588
+        },
+        "lower_leg": {
+          "mean_depth": 0.25645294017926734,
+          "max_depth": 0.5724631611912534,
+          "fraction_gt_3cm": 0.8666666666666668,
+          "mean_excess_lateral_gap": 0.0003651635928837274
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.5058807115754453,
+            -0.21271885646706634,
+            -0.11258123011704646
+          ],
+          "Foot.L": [
+            -0.37121371750810245,
+            -0.5650720822435182,
+            -0.05700004239463629
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.46394914102375767,
+            -0.1974645028489559,
+            -0.20011959891136294
+          ],
+          "Foot.R": [
+            0.3524664262542823,
+            -0.5536893962892608,
+            -0.1223205434163868
+          ]
+        }
+      },
+      "seat_only": {
+        "score": 0.4942065907305386,
+        "leg": {
+          "mean_depth": 0.1953764522174319,
+          "max_depth": 0.5724631611912534,
+          "fraction_gt_3cm": 0.6712499999999998,
+          "mean_excess_lateral_gap": 0.00932955958930588
+        },
+        "lower_leg": {
+          "mean_depth": 0.25645294017926734,
+          "max_depth": 0.5724631611912534,
+          "fraction_gt_3cm": 0.8666666666666668,
+          "mean_excess_lateral_gap": 0.0003651635928837274
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.5058807115754453,
+            -0.21271885646706634,
+            -0.11258123011704646
+          ],
+          "Foot.L": [
+            -0.37121371750810245,
+            -0.5650720822435182,
+            -0.05700004239463629
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.46394914102375767,
+            -0.1974645028489559,
+            -0.20011959891136294
+          ],
+          "Foot.R": [
+            0.3524664262542823,
+            -0.5536893962892608,
+            -0.1223205434163868
+          ]
+        }
+      },
+      "after": {
+        "score": 0.015305233748170591,
+        "leg": {
+          "mean_depth": 0.0003344142269430772,
+          "max_depth": 0.04102033937734251,
+          "fraction_gt_3cm": 0.004375,
+          "mean_excess_lateral_gap": 0.02164374617977737
+        },
+        "lower_leg": {
+          "mean_depth": 0.00042096727113101413,
+          "max_depth": 0.04102033937734251,
+          "fraction_gt_3cm": 0.005833333333333332,
+          "mean_excess_lateral_gap": 0.045454957353232586
+        },
+        "wing_vertex_risk": null,
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.526075650583333,
+            0.023399047624050318,
+            -0.12046111847657076
+          ],
+          "Foot.L": [
+            -0.6133734726759356,
+            -0.3451844491167544,
+            -0.0768427780330331
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.47503126782705224,
+            0.03914532351669364,
+            -0.21082260299169017
+          ],
+          "Foot.R": [
+            0.5801825243006291,
+            -0.32641115828761746,
+            -0.18457502581356644
+          ]
+        }
+      },
+      "top_five": [
+        {
+          "pose": [
+            78,
+            63.0,
+            24,
+            84,
+            6.0,
+            0,
+            28
+          ],
+          "score": 0.015305233748170591
+        },
+        {
+          "pose": [
+            67,
+            63.0,
+            24,
+            68,
+            1.0,
+            0,
+            28
+          ],
+          "score": 0.015862823405101544
+        },
+        {
+          "pose": [
+            78,
+            63.0,
+            24,
+            84,
+            6.0,
+            15,
+            28
+          ],
+          "score": 0.016048447979801084
+        },
+        {
+          "pose": [
+            67,
+            63.0,
+            36,
+            84,
+            17.0,
+            30,
+            28
+          ],
+          "score": 0.016495316332647853
+        },
+        {
+          "pose": [
+            62,
+            63.0,
+            36,
+            84,
+            22.0,
+            15,
+            28
+          ],
+          "score": 0.017186703468597783
+        }
+      ],
+      "limitations": "Conservative torso outer-ray envelope, 25 mm cell, actual rider skinned vertex sample (240 legs, 180 lower legs); not full triangle collision or actual game rider."
+    },
+    {
+      "slug": "teratorn",
+      "original_pose": [
+        67,
+        28,
+        0,
+        84,
+        0,
+        0,
+        0
+      ],
+      "proposed_pose": [
+        67,
+        40,
+        36,
+        84,
+        17.0,
+        0,
+        28
+      ],
+      "parameter_order": [
+        "upper_flex_deg",
+        "spread_yaw_deg",
+        "abduction_deg",
+        "knee_flex_deg",
+        "ankle_comp_deg",
+        "lower_leg_counter_roll_deg",
+        "toe_steer_max_deg"
+      ],
+      "sample_poses": 32,
+      "before": {
+        "score": 0.20596111338049594,
+        "leg": {
+          "mean_depth": 0.07142547391733467,
+          "max_depth": 0.31735178812855896,
+          "fraction_gt_3cm": 0.57578125,
+          "mean_excess_lateral_gap": 0.002479775342176192
+        },
+        "lower_leg": {
+          "mean_depth": 0.06706029523192428,
+          "max_depth": 0.26537190184547915,
+          "fraction_gt_3cm": 0.5673611111111111,
+          "mean_excess_lateral_gap": 0.0029041447005290592
+        },
+        "wing_vertex_risk": {
+          "min_vertex_distance_m": 0.007595535754385698,
+          "mean_fraction_within_35mm": 0.013671875,
+          "sample_poses": 32,
+          "note": "Nearest wing vertex proximity only; not full surface intersection test."
+        },
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.3621609069065957,
+            -0.2102125021663217,
+            -0.3002626176018893
+          ],
+          "Foot.L": [
+            -0.283008966302161,
+            -0.563521823265327,
+            -0.18074375985152857
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.2889452173013277,
+            -0.19997131768097265,
+            -0.3590324532610861
+          ],
+          "Foot.R": [
+            0.24352923632690768,
+            -0.5552399603872616,
+            -0.22826990657205304
+          ]
+        }
+      },
+      "seat_only": {
+        "score": 0.30960989311369785,
+        "leg": {
+          "mean_depth": 0.11005896604330856,
+          "max_depth": 0.49668370858106187,
+          "fraction_gt_3cm": 0.7385416666666667,
+          "mean_excess_lateral_gap": 4.391480244355351e-05
+        },
+        "lower_leg": {
+          "mean_depth": 0.12511173414731522,
+          "max_depth": 0.49668370858106187,
+          "fraction_gt_3cm": 0.8340277777777778,
+          "mean_excess_lateral_gap": 5.070751964058129e-06
+        },
+        "wing_vertex_risk": {
+          "min_vertex_distance_m": 0.009568974012092332,
+          "mean_fraction_within_35mm": 0.009505208333333334,
+          "sample_poses": 32,
+          "note": "Nearest wing vertex proximity only; not full surface intersection test."
+        },
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.3621609069065957,
+            -0.2102125021663217,
+            -0.3002626176018893
+          ],
+          "Foot.L": [
+            -0.283008966302161,
+            -0.563521823265327,
+            -0.18074375985152857
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.2889452173013277,
+            -0.19997131768097265,
+            -0.3590324532610861
+          ],
+          "Foot.R": [
+            0.24352923632690768,
+            -0.5552399603872616,
+            -0.22826990657205304
+          ]
+        }
+      },
+      "after": {
+        "score": 0.03169764679141798,
+        "leg": {
+          "mean_depth": 0.00619794451594518,
+          "max_depth": 0.35894027388131833,
+          "fraction_gt_3cm": 0.049609375,
+          "mean_excess_lateral_gap": 0.029521390779301906
+        },
+        "lower_leg": {
+          "mean_depth": 0.0065611783290986,
+          "max_depth": 0.2560242453536634,
+          "fraction_gt_3cm": 0.05364583333333333,
+          "mean_excess_lateral_gap": 0.04555737045977603
+        },
+        "wing_vertex_risk": {
+          "min_vertex_distance_m": 0.037757175662117864,
+          "mean_fraction_within_35mm": 0.0,
+          "sample_poses": 32,
+          "note": "Nearest wing vertex proximity only; not full surface intersection test."
+        },
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.4644889769013256,
+            -0.02905308722867317,
+            -0.24265058307667053
+          ],
+          "Foot.L": [
+            -0.5862766951913619,
+            -0.3692032316565588,
+            -0.12081916531329463
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.3942318670769276,
+            -0.015546375645146826,
+            -0.32016006084093407
+          ],
+          "Foot.R": [
+            0.5464135168945341,
+            -0.3513872819963251,
+            -0.2230575659458505
+          ]
+        }
+      },
+      "top_five": [
+        {
+          "pose": [
+            67,
+            40,
+            36,
+            84,
+            17.0,
+            0,
+            28
+          ],
+          "score": 0.03169764679141798
+        },
+        {
+          "pose": [
+            62,
+            40,
+            36,
+            84,
+            22.0,
+            0,
+            28
+          ],
+          "score": 0.03310814536039714
+        },
+        {
+          "pose": [
+            67,
+            52,
+            36,
+            84,
+            17.0,
+            30,
+            28
+          ],
+          "score": 0.033837790887095716
+        },
+        {
+          "pose": [
+            78,
+            52,
+            24,
+            84,
+            6.0,
+            0,
+            28
+          ],
+          "score": 0.03393701968311164
+        },
+        {
+          "pose": [
+            67,
+            52,
+            36,
+            84,
+            17.0,
+            15,
+            28
+          ],
+          "score": 0.03442915359689741
+        }
+      ],
+      "limitations": "Conservative torso outer-ray envelope, 25 mm cell, actual rider skinned vertex sample (240 legs, 180 lower legs); not full triangle collision or actual game rider."
+    }
+  ],
+  "airborne_tuck_fit": [
+    {
+      "slug": "teratorn",
+      "old": {
+        "leg": {
+          "mean_depth": 0.0651413722838164,
+          "max_depth": 0.3204616306673926,
+          "fraction_gt_3cm": 0.5311904761904761,
+          "mean_excess_lateral_gap": 0.0024746611760193002
+        },
+        "lower": {
+          "mean_depth": 0.05786575353041668,
+          "max_depth": 0.24338105180263672,
+          "fraction_gt_3cm": 0.5047619047619047,
+          "mean_excess_lateral_gap": 0.002931816214359428
+        },
+        "wing_min_sampled_surface_distance_m": 0.0022055063661027756,
+        "wing_near_fraction": 0.05083333333333333,
+        "wing_worst_pose_fraction": 0.07083333333333333,
+        "pose": [
+          67,
+          28,
+          0,
+          84,
+          0,
+          0,
+          0
+        ],
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.3621609069065957,
+            -0.2102125021663217,
+            -0.3002626176018893
+          ],
+          "Foot.L": [
+            -0.283008966302161,
+            -0.563521823265327,
+            -0.18074375985152857
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.2889452173013277,
+            -0.19997131768097265,
+            -0.3590324532610861
+          ],
+          "Foot.R": [
+            0.24352923632690768,
+            -0.5552399603872616,
+            -0.22826990657205304
+          ]
+        }
+      },
+      "static_candidate": {
+        "leg": {
+          "mean_depth": 0.009324330014411781,
+          "max_depth": 0.35894027388131833,
+          "fraction_gt_3cm": 0.0748809523809524,
+          "mean_excess_lateral_gap": 0.028186146217865662
+        },
+        "lower": {
+          "mean_depth": 0.01019739394953384,
+          "max_depth": 0.2560242453536634,
+          "fraction_gt_3cm": 0.08555555555555555,
+          "mean_excess_lateral_gap": 0.04292559284618021
+        },
+        "wing_min_sampled_surface_distance_m": 0.0018429046418361877,
+        "wing_near_fraction": 0.2680952380952381,
+        "wing_worst_pose_fraction": 0.36666666666666664,
+        "pose": [
+          67,
+          40,
+          36,
+          84,
+          17.0,
+          0,
+          28
+        ],
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.4644889769013256,
+            -0.02905308722867317,
+            -0.24265058307667053
+          ],
+          "Foot.L": [
+            -0.5862766951913619,
+            -0.3692032316565588,
+            -0.12081916531329463
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.3942318670769276,
+            -0.015546375645146826,
+            -0.32016006084093407
+          ],
+          "Foot.R": [
+            0.5464135168945341,
+            -0.3513872819963251,
+            -0.2230575659458505
+          ]
+        }
+      },
+      "flight_candidate": {
+        "leg": {
+          "mean_depth": 0.006361817114634102,
+          "max_depth": 0.3606628781276948,
+          "fraction_gt_3cm": 0.04666666666666667,
+          "mean_excess_lateral_gap": 0.023662426125068702
+        },
+        "lower": {
+          "mean_depth": 0.009175361932813906,
+          "max_depth": 0.24646716226155355,
+          "fraction_gt_3cm": 0.06777777777777778,
+          "mean_excess_lateral_gap": 0.03865259465921195
+        },
+        "wing_min_sampled_surface_distance_m": 0.0021797970970005532,
+        "wing_near_fraction": 0.012023809523809523,
+        "wing_worst_pose_fraction": 0.0375,
+        "pose": [
+          98,
+          20,
+          36,
+          68,
+          -22.0,
+          0,
+          28
+        ],
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.25599341656255936,
+            0.09138764601878147,
+            -0.3535390677572929
+          ],
+          "Foot.L": [
+            -0.5155344729631022,
+            -0.1562802967938436,
+            -0.48267571456914227
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.16559909382989355,
+            0.09801879889229692,
+            -0.3915926254987737
+          ],
+          "Foot.R": [
+            0.40542709400013266,
+            -0.14179460983595726,
+            -0.5658031381919726
+          ]
+        }
+      },
+      "poses": 35,
+      "wing_sample_points_per_pose": 39993,
+      "scope": "Approximate dense barycentric skin surface samples at 35mm rest edge target, 7 frames per aerial clip, not full mesh collision."
+    },
+    {
+      "slug": "azhdarchid",
+      "old": {
+        "leg": {
+          "mean_depth": 0.002697869032474794,
+          "max_depth": 0.247101354662345,
+          "fraction_gt_3cm": 0.032976190476190465,
+          "mean_excess_lateral_gap": 0.015693741097798912
+        },
+        "lower": {
+          "mean_depth": 0.0009986378419817301,
+          "max_depth": 0.14865079582184773,
+          "fraction_gt_3cm": 0.011428571428571429,
+          "mean_excess_lateral_gap": 0.01735001452695776
+        },
+        "wing_min_sampled_surface_distance_m": 0.0015469877264755521,
+        "wing_near_fraction": 0.11511904761904762,
+        "wing_worst_pose_fraction": 0.1875,
+        "pose": [
+          67,
+          38,
+          0,
+          84,
+          0,
+          0,
+          0
+        ],
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.4146013170212677,
+            -0.21109270369079391,
+            -0.2561722026985501
+          ],
+          "Foot.L": [
+            -0.31572990387058375,
+            -0.5640738097172788,
+            -0.15126249921624585
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.34843306304535754,
+            -0.19909101245277183,
+            -0.32504486578308983
+          ],
+          "Foot.R": [
+            0.28100035207897317,
+            -0.554687904051921,
+            -0.20512429368811436
+          ]
+        }
+      },
+      "static_candidate": {
+        "leg": {
+          "mean_depth": 0.002717751950654218,
+          "max_depth": 0.27111014452910764,
+          "fraction_gt_3cm": 0.03119047619047618,
+          "mean_excess_lateral_gap": 0.014225136804418592
+        },
+        "lower": {
+          "mean_depth": 0.0010058162707944763,
+          "max_depth": 0.16015063518068584,
+          "fraction_gt_3cm": 0.010476190476190476,
+          "mean_excess_lateral_gap": 0.015499853896629825
+        },
+        "wing_min_sampled_surface_distance_m": 0.0015469877264755521,
+        "wing_near_fraction": 0.12202380952380952,
+        "wing_worst_pose_fraction": 0.1875,
+        "pose": [
+          67,
+          38,
+          0,
+          84,
+          17.0,
+          0,
+          28
+        ],
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.4146013170212677,
+            -0.21109270369079391,
+            -0.2561722026985501
+          ],
+          "Foot.L": [
+            -0.31572990387058375,
+            -0.5640738097172788,
+            -0.15126249921624585
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.34843306304535754,
+            -0.19909101245277183,
+            -0.32504486578308983
+          ],
+          "Foot.R": [
+            0.28100035207897317,
+            -0.554687904051921,
+            -0.20512429368811436
+          ]
+        }
+      },
+      "flight_candidate": {
+        "leg": {
+          "mean_depth": 0.00012374101475225556,
+          "max_depth": 0.16442359663591255,
+          "fraction_gt_3cm": 0.0009523809523809524,
+          "mean_excess_lateral_gap": 0.052487264836915216
+        },
+        "lower": {
+          "mean_depth": 0.0001517187710393879,
+          "max_depth": 0.10813395787668434,
+          "fraction_gt_3cm": 0.0019047619047619048,
+          "mean_excess_lateral_gap": 0.07125483382442475
+        },
+        "wing_min_sampled_surface_distance_m": 0.005375677544407395,
+        "wing_near_fraction": 0.007738095238095239,
+        "wing_worst_pose_fraction": 0.04583333333333333,
+        "pose": [
+          98,
+          20,
+          36,
+          68,
+          -22.0,
+          15,
+          28
+        ],
+        "joint_positions": {
+          "UpperLeg.L": [
+            -0.1387573828404136,
+            -0.057782664858354926,
+            0.02173275160534189
+          ],
+          "LowerLeg.L": [
+            -0.25599341656255936,
+            0.09138764601878147,
+            -0.3535390677572929
+          ],
+          "Foot.L": [
+            -0.49303081843031915,
+            -0.17311789720151394,
+            -0.49220172492192205
+          ],
+          "UpperLeg.R": [
+            0.1221497857180614,
+            -0.053678908165494255,
+            -0.0018171506062824253
+          ],
+          "LowerLeg.R": [
+            0.16559909382989355,
+            0.09801879889229692,
+            -0.3915926254987737
+          ],
+          "Foot.R": [
+            0.382118020562513,
+            -0.1593527956596783,
+            -0.5711940215255236
+          ]
+        }
+      },
+      "poses": 35,
+      "wing_sample_points_per_pose": 45316,
+      "scope": "Approximate dense barycentric skin surface samples at 35mm rest edge target, 7 frames per aerial clip, not full mesh collision."
+    }
+  ],
+  "render_logs": {
+    "rider-v2": {
+      "shots": 78,
+      "frames": 2290,
+      "actual_joint_samples": 78
+    },
+    "close-v2": {
+      "shots": 64,
+      "frames": 64,
+      "actual_joint_samples": 64
+    },
+    "alternate": {
+      "shots": 64,
+      "frames": 64,
+      "actual_joint_samples": 64
+    },
+    "air": {
+      "shots": 10,
+      "frames": 277,
+      "actual_joint_samples": 10
+    },
+    "air-close": {
+      "shots": 40,
+      "frames": 40,
+      "actual_joint_samples": 40
+    }
+  },
+  "verified_joint_samples": 256,
+  "max_reference_rider_joint_difference_m": 5.041931868190497e-05,
+  "max_alternate_rider_joint_difference_m": 5.041931868190497e-05,
+  "remarks": [
+    "Conservative torso envelope and dense wing surface proximity are not a triangle intersection proof. Residual wing near-contacts; alternate rider visual checks, not all outfits.",
+    "Proposed Teratorn Body-follow hip y +0.130523m at unchanged x/z; optional Ochrefrill Body-follow at same rest seat, not runtime changes. All other rest seats held.",
+    "Tuck before first flight wingbeat, hold through flight and landing, release to grounded pose only after wing fold. Actual transitions/weapon controls/terrain/dismount/real clothing and camera tests pending.",
+    "Mammoth bareback. Slateback not eligible. No gameplay edits, no push, no new animation clip or bone rest mutation."
+  ]
+}
