@@ -1,5 +1,6 @@
 extends RefCounted
-## Visual-only Earthroot pilot. The original actor still owns animation, markers and combat.
+## Opt-in Earthroot poses. The actor still owns travel, attack timing and damage.
+const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const Builder = preload("res://scripts/core/world_mesh_builder.gd")
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
@@ -7,6 +8,8 @@ const RANGE_SQ := 32.0 * 32.0
 static var profiles: Dictionary
 static var frame := -1
 static var used := 0
+var zones := HitZones.new()
+var _legacy_markers: Dictionary[MeshInstance3D, MeshInstance3D] = {}
 var profile: Dictionary
 var model: Node3D
 var rig: Skeleton3D
@@ -54,8 +57,6 @@ func _bind(actor) -> bool:
 	if skins.is_empty():
 		return false
 	Builder._apply_psx_glb_materials(model)
-	for marker in model.find_children("HitZone*", "Node3D", true, false):
-		marker.hide()
 	rig = model.find_child("Skeleton3D", true, false) as Skeleton3D
 	player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if not rig or not player:
@@ -89,11 +90,75 @@ func _bind(actor) -> bool:
 			"foot":rig.get_bone_global_rest(f).basis, "rest":_vector(spec.rest_sole) * Vector3(1,0,1),
 			"a":spec.lengths[0], "b":spec.lengths[1], "length":spec.lengths[0]+spec.lengths[1],
 			"target":Vector3.ZERO, "stance":true, "time":0.0, "reach":0.0})
-	return legs.size() == 4
+	if legs.size() != 4 or not _bind_zones(actor._hit_zones):
+		return false
+	if actor.regional_species == "earthroot_highlands/corsac_fox" and profile.sha256 == "df3a137f8497a553ff7e7caa6b876d503fdc290581db16fcc1d48f5b2d316beb":
+		# The preserved original hind markers are centred behind the new
+		# articulated thigh in idle. Re-centre only these two runtime proxies
+		# using medians of the actual >55% weighted Hind vertices. Preserve
+		# marker orientation, dimensions, semantic zone and original GLB.
+		for marker in zones._markers:
+			if marker.name == "HitZone_Legs_HL":
+				marker.position = Vector3(0.0178, 0.0925, -0.0109)
+			elif marker.name == "HitZone_Legs_HR":
+				marker.position = Vector3(-0.0256, 0.0701, 0.0245)
+	return true
+
+
+func _bind_zones(legacy: HitZones) -> bool:
+	# Each GLB supplies its own oriented bounds and local offset. Pair by
+	# attachment name and bone, never by import order or skeleton index.
+	zones.bind(model)
+	if zones._markers.size() != 6 or legacy._markers.size() != 6:
+		return false
+	for marker in zones._markers:
+		var mount := marker.get_parent() as BoneAttachment3D
+		if mount == null or mount.get_parent() != rig:
+			return false
+		for other in legacy._markers:
+			if other.name != marker.name:
+				continue
+			var source := other.get_parent() as BoneAttachment3D
+			if source == null or source.get_parent() != legacy._skeleton or source.bone_name != mount.bone_name:
+				return false
+			_legacy_markers[marker] = other
+			break
+	return _legacy_markers.size() == 6
+
+
+func first_contact(from: Vector3, to: Vector3) -> Dictionary:
+	var hit := zones.first_contact(from, to)
+	if not hit.is_empty():
+		# The shot calls take_damage (which restores the original rig) before
+		# embedding. Preserve both the world hit and its bone-local frame.
+		var marker: MeshInstance3D = hit.marker
+		hit["impact_frame"] = marker.get_parent().global_transform.affine_inverse()
+	return hit
+
+
+func reaction_hit(hit: Dictionary) -> Dictionary:
+	if not hit.has("impact_frame"):
+		return hit
+	var marker: MeshInstance3D = _legacy_markers[hit.marker]
+	var remap: Transform3D = marker.get_parent().global_transform * hit.impact_frame
+	return hit.merged({"marker":marker, "point":remap * Vector3(hit.point), "rotation":remap.basis}, true)
+
+
+func _transfer_arrows(to_pilot: bool) -> void:
+	# Preserve the impact in the paired bone frame, even if the visible
+	# proxy was re-centred. The old collision proxy is not an impact anchor.
+	for marker in _legacy_markers:
+		var pilot := marker.get_parent()
+		var legacy := _legacy_markers[marker].get_parent()
+		var source := legacy if to_pilot else pilot
+		for child in source.get_children():
+			if child.is_in_group("stuck_projectile"):
+				child.reparent(pilot if to_pilot else legacy, false)
 
 
 func reset() -> void:
 	if active:
+		_transfer_arrows(false)
 		for skin in skins:
 			skin.show()
 		model.hide()
@@ -193,6 +258,7 @@ func update(actor, nav, dt: float) -> void:
 			return
 	_pose(speed, dt)
 	if not active:
+		_transfer_arrows(true)
 		for skin in skins:
 			skin.hide()
 	model.show()

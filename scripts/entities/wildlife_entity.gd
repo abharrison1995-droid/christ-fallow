@@ -626,16 +626,22 @@ func _refresh_interaction_label() -> void:
 	Husbandry._refresh_interaction_label(self)
 
 
+func _visible_zones() -> HitZones:
+	return _contact.zones if _contact != null and _contact.active else _hit_zones
+
+
 func projectile_hit_center() -> Vector3:
-	return _hit_zones.center(HitZones.Zone.BODY, global_position + Vector3.UP * _projectile_hit_height)
+	return _visible_zones().center(HitZones.Zone.BODY, global_position + Vector3.UP * _projectile_hit_height)
 
 
 func projectile_head_center() -> Vector3:
 	var fallback := to_global(_projectile_head_offset) if projectile_head_radius > 0.0 else _hit_zones.posed_head(projectile_hit_center())
-	return _hit_zones.center(HitZones.Zone.HEAD, fallback)
+	return _visible_zones().center(HitZones.Zone.HEAD, fallback)
 
 
 func projectile_contact(from: Vector3, to: Vector3) -> Dictionary:
+	if _contact != null and _contact.active:
+		return _contact.first_contact(from, to)
 	if _hit_zones.has_markers():
 		return _hit_zones.first_contact(from, to)
 
@@ -660,6 +666,9 @@ func projectile_contact(from: Vector3, to: Vector3) -> Dictionary:
 func embed_projectile(hit: Dictionary, kind: String, tier: int, basis: Basis) -> void:
 	if _animal_pivot == null:
 		return
+	if _contact != null and not _contact.active and hit.has("impact_frame"):
+		hit = _contact.reaction_hit(hit)
+		basis = hit.rotation * basis
 	var anchor := _hit_zones.attachment_for(hit, _animal_pivot)
 	var point: Vector3 = hit["point"]
 	if not hit.has("marker") and hit["zone"] != HitZones.Zone.HEAD:
@@ -721,6 +730,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	CombatVFX.spawn_damage_popup(self, "-%d" % roundi(applied), Color(1.0, 0.88, 0.28),
 		1.25 if is_boss else 1.0, 2.9 if is_boss else 1.85, CombatMarks.hit(damage_type, mark_zone))
 	if damage_type >= 0:
+		if _contact != null:
+			contact = _contact.reaction_hit(contact)
 		_paint_combat_hit(attacker, damage_type, zone, contact, applied)
 
 	if not is_arena_opponent and flees_when_hit and attacker != null and is_instance_valid(attacker) and attacker is Node3D:
