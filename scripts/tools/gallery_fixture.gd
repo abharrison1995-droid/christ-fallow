@@ -4,7 +4,7 @@ extends RefCounted
 
 static func select() -> bool:
 	var args := OS.get_cmdline_user_args()
-	if not ("--gallery-1" in args or "--gallery-2" in args):
+	if "--legacy-arena-art" in args:
 		return true
 	var name := "grand_arena_tier2_stages.glb" if "--gallery-2" in args else "grand_arena_stages.glb"
 	var path := "res://assets/models/buildings/approved/" + name

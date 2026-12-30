@@ -88,7 +88,7 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 
 func _place(kind: String, point: Vector3) -> Node:
 	var model_file := "res://assets/models/buildings/building_%s_o9_stages.glb" % kind.to_lower()
-	if kind == "WEAPON_BENCH" and "--bench-pilot" in OS.get_cmdline_user_args():
+	if kind == "WEAPON_BENCH" and "--legacy-bench-art" not in OS.get_cmdline_user_args():
 		model_file = model_file.replace("/buildings/", "/buildings/approved/")
 	var packed := load(model_file) as PackedScene
 	if not _check(packed != null, "%s has a production GLB" % kind):
@@ -153,7 +153,7 @@ func _report_visible(building: Node) -> void:
 	for mesh: MeshInstance3D in building.find_children("*", "MeshInstance3D", true, false):
 		if mesh.is_visible_in_tree() and mesh.mesh != null:
 			total += mesh.mesh.get_faces().size() / 3
-	if building.building_type == "WEAPON_BENCH" and "--bench-pilot" in OS.get_cmdline_user_args():
+	if building.building_type == "WEAPON_BENCH" and "--legacy-bench-art" not in OS.get_cmdline_user_args():
 		_check(total > 0 and total <= 2000, "Assembled Weapon Bench within 2000 triangles")
 	print("VISIBLE ", building.building_type, " stage=", building.damage_stage, " triangles=", total)
 

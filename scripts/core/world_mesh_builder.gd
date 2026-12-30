@@ -67,7 +67,7 @@ static func building_scene_path(building_type: String) -> String:
 		return _building_paths[building_type]
 	if building_type == "GRAND_ARENA":
 		var args := OS.get_cmdline_user_args()
-		if "--gallery-1" in args or "--gallery-2" in args:
+		if "--legacy-arena-art" not in args:
 			var gallery := "grand_arena_tier2_stages.glb" if "--gallery-2" in args else "grand_arena_stages.glb"
 			var alternate := "res://assets/models/buildings/approved/" + gallery
 			if ResourceLoader.exists(alternate, "PackedScene"):
@@ -77,7 +77,7 @@ static func building_scene_path(building_type: String) -> String:
 	var found := ""
 	for file: String in ["building_%s_o9_stages.glb" % slug, "%s_stages.glb" % slug]:
 		var path := "res://assets/models/buildings/" + file
-		if building_type == "WEAPON_BENCH" and "--bench-pilot" in OS.get_cmdline_user_args():
+		if building_type == "WEAPON_BENCH" and "--legacy-bench-art" not in OS.get_cmdline_user_args():
 			var candidate := "res://assets/models/buildings/approved/" + file
 			if ResourceLoader.exists(candidate, "PackedScene"):
 				path = candidate

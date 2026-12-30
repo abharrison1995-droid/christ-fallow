@@ -178,7 +178,7 @@ func _exercise() -> void:
 	while _state.arena_intro != null:
 		await process_frame
 	check(_state.player_controller.is_spectating_arena, "Normal finish hands control to spectate")
-	if "--gallery-1" in OS.get_cmdline_user_args() or "--gallery-2" in OS.get_cmdline_user_args():
+	if "--legacy-arena-art" not in OS.get_cmdline_user_args():
 		await _gallery()
 	var rival: Node = _state.arena_bout.opponent_nodes[0]
 	var lead := _find_unit_by_id(_state.arena_bout.combatant_ids[0])
