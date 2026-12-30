@@ -1,0 +1,128 @@
+{
+  "apex_bog_snapper": {
+    "original": "res://assets/models/wildlife/apex_bog_snapper.glb",
+    "original_sha256": "319a480a94a4aca840c0e5c5dbd9fcf924316ae63518db432a285678ca0c98b7",
+    "scene": "res://assets/models/geometry62/apex/apex_bog_snapper.glb",
+    "sha256": "1a1db7db0825d72f1921e650ade285bd3f20e7ea2d2dcd7fec38d15f274e79a3",
+    "triangles": 9911,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Attack",
+      "CrushClamp",
+      "Guard",
+      "Wade-loop",
+      "Bask",
+      "Hit",
+      "Death"
+    ],
+    "master_sha256": "1adbd9451b2c1b00b1e6c598b5cfdc112508f0df56b23a8dba8aca5f1553bb14"
+  },
+  "apex_frost_megacerops": {
+    "original": "res://assets/models/wildlife/apex_frost_megacerops.glb",
+    "original_sha256": "1f39bee1ad2eb88ab11a09dbf9be7f44728aae48c03c5f0ffb0fcf5495155ba6",
+    "scene": "res://assets/models/geometry62/apex/apex_frost_megacerops.glb",
+    "sha256": "d0e78da778a2807ac3990339310d0556dd04f1177c46f17d924a3f0b641ae786",
+    "triangles": 9872,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Attack",
+      "HornToss",
+      "Bellow",
+      "Shovel",
+      "Brace",
+      "Hit",
+      "Death"
+    ],
+    "master_sha256": "60db983d36277a56bac48ddee95e31ccfaca83073cc7aebb328322aaa737a637"
+  },
+  "apex_iron_aurochs": {
+    "original": "res://assets/models/wildlife/apex_iron_aurochs.glb",
+    "original_sha256": "a475a69d161c2a4664043727eb938e4dd07641eecf8daeafa98c92448fe9d528",
+    "scene": "res://assets/models/geometry62/apex/apex_iron_aurochs.glb",
+    "sha256": "de1dc76e06c21c10e020e468ea71f438d32f38fd759256cd282b2eaf535cd9e3",
+    "triangles": 9871,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Attack",
+      "TrampleCharge",
+      "Paw",
+      "Bellow",
+      "Graze",
+      "Hit",
+      "Death"
+    ],
+    "master_sha256": "47340a662c62c591fa1c637bf55e26100ae1ccb7a61ba29953a9861d012ca856"
+  },
+  "apex_mire_leviathan": {
+    "original": "res://assets/models/wildlife/apex_mire_leviathan.glb",
+    "original_sha256": "3e487769d5b7e9d8d5372e15106b1275a5ee1538d7ffdea06ab2663a00ca1ce8",
+    "scene": "res://assets/models/geometry62/apex/apex_mire_leviathan.glb",
+    "sha256": "9e019890177cad0b8e00ff7b85ae3f91c4a95c093a3cb126180e0edf865cd883",
+    "triangles": 9911,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Attack",
+      "TailSlam",
+      "Swim-loop",
+      "Wade-loop",
+      "Submerge",
+      "Hit",
+      "Death"
+    ],
+    "master_sha256": "8dc43da8054e0f95795c2ee7a5a5a31f03c609cfea4291c88327f73c72d6f4ea"
+  },
+  "apex_ochre_terrorbird": {
+    "original": "res://assets/models/wildlife/apex_ochre_terrorbird.glb",
+    "original_sha256": "ce5a2bbd6dbb85f68b4f6e62055ab2b48d9213da3603c3afdde8ae63f678bbb0",
+    "scene": "res://assets/models/geometry62/apex/apex_ochre_terrorbird.glb",
+    "sha256": "f5dc6a8bd374bafcd679ad269f5ec0b828fb3206ed457f3013c397a2086ed3aa",
+    "triangles": 9848,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Attack",
+      "BeakCleave",
+      "Fan",
+      "Call",
+      "Peck",
+      "Hit",
+      "Death"
+    ],
+    "master_sha256": "35c3e815aefdb96babcc2290d4bab6aad7623497be1fb81bcf3b2a22b330c1ec"
+  },
+  "apex_shadow_stalker": {
+    "original": "res://assets/models/wildlife/apex_shadow_stalker.glb",
+    "original_sha256": "068a6f3a1f168be7bcc22b7905344e8c5d316c98376c1e8dda9d2e1b003d6396",
+    "scene": "res://assets/models/geometry62/apex/apex_shadow_stalker.glb",
+    "sha256": "a7003817b5353cebb428b465728c78cafcff54f75a0a4b9752c9625fdf640d08",
+    "triangles": 8727,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Attack",
+      "ShadowPounce",
+      "Stalk-loop",
+      "Hiss",
+      "Watch",
+      "Hit",
+      "Death"
+    ],
+    "master_sha256": "6ccc0a6b3454eaaec9dba07a071c58138a44eab666e81f1af864f2899f2d8d10"
+  }
+}
