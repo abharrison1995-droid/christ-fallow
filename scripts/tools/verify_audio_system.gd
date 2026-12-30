@@ -223,10 +223,13 @@ func _run() -> void:
 	check(not _sound.play_ui_sfx("ui_click"), "play_ui_sfx throttles duplicate trigger inside cooldown")
 	check(_sound.get_cue_play_count("ui_click") == 1, "throttled ui_click does not increment telemetry")
 
-	check(_sound.play_sfx_3d("melee_swing", Vector3(2.0, 0.0, 3.0)), "play_sfx_3d plays melee_swing")
-	check(_sound.get_cue_play_count("melee_swing") == 1, "melee_swing telemetry incremented to 1")
-	check(not _sound.play_sfx_3d("melee_swing", Vector3(2.0, 0.0, 3.0)), "play_sfx_3d throttles duplicate trigger inside cooldown")
-	check(_sound.get_cue_play_count("melee_swing") == 1, "throttled melee_swing does not increment telemetry")
+	check(not _sound.play_sfx_3d("melee_swing", Vector3.ZERO) and not _sound.play_ui_sfx("melee_swing"),
+		"Air swings are silent through both pools")
+	check(_sound.get_cue_play_count("melee_swing") == 0, "No air swing was scheduled")
+	check(_sound.play_sfx_3d("melee_hit", Vector3(2.0, 0.0, 3.0)), "play_sfx_3d plays melee_hit")
+	check(_sound.get_cue_play_count("melee_hit") == 1, "melee_hit telemetry incremented to 1")
+	check(not _sound.play_sfx_3d("melee_hit", Vector3(2.0, 0.0, 3.0)), "play_sfx_3d throttles duplicate trigger inside cooldown")
+	check(_sound.get_cue_play_count("melee_hit") == 1, "throttled melee_hit does not increment telemetry")
 
 	# Fill the 3D pool with long cues before exercising recycling and per-cue throttling.
 	check(_sound._ui_pool.size() == 6 and _sound._sfx_3d_pool.size() == 16, "SoundManager builds six 2D and sixteen 3D players")

@@ -593,6 +593,8 @@ func _apply_equal_power_crossfade(t: float, incoming: AudioStreamPlayer, outgoin
 
 
 func play_ui_sfx(cue: String, pitch_jitter: float = 0.05) -> bool:
+	if cue == "melee_swing":
+		return false
 	if _shutting_down or _is_sfx_muted():
 		return false
 	var stream: AudioStream = _get_sfx_stream(cue)
@@ -613,6 +615,8 @@ func play_ui_sfx(cue: String, pitch_jitter: float = 0.05) -> bool:
 
 
 func play_sfx_3d(cue: String, world_pos: Vector3, pitch_jitter: float = 0.08, volume_db: float = 0.0) -> bool:
+	if cue == "melee_swing":
+		return false
 	if _shutting_down or _is_sfx_muted():
 		return false
 	var stream: AudioStream = _get_sfx_stream(cue)
@@ -664,6 +668,8 @@ func play_order_acknowledgement(squad: Array[Node]) -> bool:
 
 
 func play_unit_voice(cue: String, unit: Node3D) -> bool:
+	if cue == "melee_swing":
+		return false
 	var stream := _get_sfx_stream(cue)
 	if stream == null or _shutting_down or _is_sfx_muted():
 		return false
@@ -699,6 +705,8 @@ func play_unit_voice(cue: String, unit: Node3D) -> bool:
 
 ## Create Your Chieftain's Preview: one take from a voice group, flat on the UI bus at the Chieftain's pitch.
 func play_voice_preview(cue: String, pitch: float) -> bool:
+	if cue == "melee_swing":
+		return false
 	if _shutting_down or _is_sfx_muted() or _ui_pool.is_empty():
 		return false
 	var stream := _get_sfx_stream(cue)
