@@ -2,6 +2,24 @@ extends "res://scripts/tools/verify_first_liberation.gd"
 ## Runs the real story first. Teleports, forced hits and synthetic trial finishes
 ## exercise the campaign gates without claiming a full manual regional clear.
 
+func _cold_continue(where: String) -> bool:
+	if where not in ["after founding", "after liberation"]:
+		return await super._cold_continue(where)
+	var room: Node = state.opening_cavern()
+	var lessons: Array = room.story.lessons.duplicate()
+	var ids := ["kou_ugh", "barrius_of_ugh"]
+	if not _check([room.story.companion.get_meta("party_id", ""), room.follower_unit().get_meta("party_id", "")] == ids, "Both story IDs before Continue " + where):
+		return false
+	if not await super._cold_continue(where):
+		return false
+	room = state.opening_cavern()
+	if not _check(is_instance_valid(room.story.companion) and is_instance_valid(room.follower_unit()), "Both followers present " + where):
+		return false
+	_check([room.story.companion.get_meta("party_id", ""), room.follower_unit().get_meta("party_id", "")] == ids, "Both story IDs restored " + where)
+	_check(not state.can_assign_player_role(room.story.companion) and not state.can_assign_player_role(room.follower_unit()), "Neither follower reassignable " + where)
+	return _check(room.story.lessons == lessons and state.hud_controller.dialogue() == null, "No lesson replay " + where)
+
+
 func _verify_founding(button: bool) -> void:
 	await super._verify_founding(button)
 	if failures != 0:
