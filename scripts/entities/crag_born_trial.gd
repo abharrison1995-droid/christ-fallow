@@ -152,8 +152,8 @@ static var _move_libraries := {}
 static var _base_clips_cache: Dictionary = {}
 static var _scene_cache: Dictionary = {}
 # Only isolated QA sessions opt in. Preserve original resource paths and cache keys.
-static var _review_weapons: Dictionary = {}
-static var _review_enabled := "--weapons30" in OS.get_cmdline_user_args() and not OS.get_environment("CHRIST_FALLOW_QA_APPDATA").is_empty()
+static var _review_gear: Dictionary = {}
+static var _review_pending := not OS.get_environment("CHRIST_FALLOW_QA_APPDATA").is_empty()
 static var _scene_requests: Dictionary = {} # path -> true while a background load runs
 static var _warmed_regional_bodies: Dictionary = {}
 static var _gear_warmed := false
@@ -1455,19 +1455,22 @@ func _mount_item(skeleton: Skeleton3D, bone_name: String, slot_name: String, ite
 
 
 static func _instantiate_model(path: String) -> Node3D:
-	if _review_enabled:
-		if _review_weapons.is_empty():
-			var table := "res://scripts/entities/weapons30.json"
+	if _review_pending:
+		_review_pending = false
+		for group in ["weapons30", "wearables30"]:
+			if not ("--" + group) in OS.get_cmdline_user_args():
+				continue
+			var table: String = "res://scripts/entities/" + group + ".json"
 			if FileAccess.file_exists(table):
 				var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(table))
 				if parsed is Dictionary:
-					_review_weapons = parsed
-		if _review_weapons.has(path):
-			var candidate: String = _review_weapons[path].path
-			if ResourceLoader.exists(candidate, "PackedScene"):
-				var replacement := _instantiate_original(candidate)
-				if replacement != null:
-					return replacement
+					_review_gear.merge(parsed)
+	if _review_gear.has(path):
+		var candidate: String = _review_gear[path].path
+		if ResourceLoader.exists(candidate, "PackedScene"):
+			var replacement := _instantiate_original(candidate)
+			if replacement != null:
+				return replacement
 	return _instantiate_original(path)
 
 
