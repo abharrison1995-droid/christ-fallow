@@ -285,6 +285,9 @@ static func begin(actor: CharacterBody3D, target: Node3D, move: String) -> bool:
 	data["move"] = move
 	data["mode"] = "windup"
 	data["timer"] = spec["windup"]
+	if actor.has_meta("opening_boss"):
+		data["motion_timing"] = {"windup": spec["windup"], "travel": spec["travel"]}
+		data["motion_committed"] = false
 	data["target_id"] = target.get_instance_id()
 	data["start"] = start
 	data["destination"] = destination
@@ -303,6 +306,8 @@ static func _commit(actor: CharacterBody3D, target: Node3D, data: Dictionary, sp
 		data["timer"] = spec["travel"]
 		return
 	if _ranged(move):
+		if actor.has_meta("opening_boss"):
+			data["motion_committed"] = true
 		_fire(actor, target, data, spec)
 		_recover(actor, data)
 	else:
@@ -323,6 +328,8 @@ static func _travel(actor: CharacterBody3D, target: Node3D, data: Dictionary) ->
 
 
 static func _impact(actor: CharacterBody3D, target: Node3D, data: Dictionary, center: Vector3) -> void:
+	if actor.has_meta("opening_boss"):
+		data["motion_committed"] = true
 	var spec: Dictionary = MOVES[data["move"]]
 	var start: Vector3 = data["start"] if data["move"] == "charge" else center
 	var radius := float(spec["width"])
@@ -392,6 +399,8 @@ static func _recover(actor: CharacterBody3D, data: Dictionary, duration: float =
 	data["last_move"] = data["move"]
 	data["mode"] = "recover"
 	data["timer"] = duration
+	if actor.has_meta("opening_boss"):
+		data["motion_recover"] = duration
 	data["cooldown"] = [3.1, 2.4, 1.7][hp_phase(actor) - 1]
 	actor.velocity = Vector3.ZERO
 

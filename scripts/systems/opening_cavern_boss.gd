@@ -236,6 +236,8 @@ static func start_vow(cavern, unit, at: Vector3) -> void:
 	data.center = center
 	data.phase = "VOW"
 	data.timer = VOW_SECONDS
+	data.motion_duration = VOW_SECONDS
+	data.motion_attack = "VOW"
 	_face(unit, center)
 	data.bash_warning = CombatVFX.spawn_boss_warning(unit, center, center, BossMechanics.MOVES.shockwave.width, "ring",
 		func(point: Vector3) -> Vector3:
@@ -277,7 +279,7 @@ static func _animate(unit: Node, delta: float) -> void:
 	unit.set("_knockback_vel", Vector3.ZERO)
 	unit._update_procedural_animation(delta)
 	unit.set("_knockback_vel", push)
-	unit.get_node("AshHornBody").advance(unit, delta, phase(unit), {})
+	unit.get_node("AshHornBody").advance(unit, delta, phase(unit), unit.get_meta(BossMechanics.META, {}))
 
 
 ## The timers HumanUnit would run in its own frame: guard, posture, stun and the hit flash.
@@ -379,7 +381,9 @@ static func start_attack(cavern, unit: Node, attack: String) -> void:
 	if attack == "BASH":
 		data["phase"] = "BASH_TELL"
 		data["timer"] = BASH_TELL
+		data["motion_duration"] = BASH_TELL
 		data["last_bash"] = ""
+		data["motion_hit_timer"] = -1.0
 		unit.is_crouching = true
 		var start: Vector3 = unit.global_position
 		var finish := start - (unit as Node3D).global_basis.z * (BASH_LUNGE_DISTANCE + BASH_REACH)
@@ -393,7 +397,9 @@ static func start_attack(cavern, unit: Node, attack: String) -> void:
 	else:
 		data["phase"] = "THRUST_TELL"
 		data["timer"] = THRUST_TELL
+		data["motion_duration"] = THRUST_TELL
 		data["last_thrust"] = ""
+		data["motion_hit_timer"] = -1.0
 		# The javelin draw pulls the spear back to the shoulder: the thrust's tell.
 		unit._ranged_aim_remaining = THRUST_TELL
 		CombatVFX.spawn_damage_popup(unit, "Spear thrust!", TELL_COLOR, 1.1, 1.6)
@@ -424,6 +430,8 @@ static func _tick_tell(cavern, unit: Node, data: Dictionary, leader: CharacterBo
 		data["lunged"] = 0.0
 		data["phase"] = "BASH_LUNGE"
 		data["timer"] = BASH_LUNGE
+		data["motion_duration"] = BASH_LUNGE
+		data["motion_attack"] = "BASH_LUNGE"
 		# The shield leads the lunge, so a strike into it is guarded.
 		unit._npc_guard_remaining = BASH_LUNGE
 		cavern._play_sfx("melee_swing", unit.global_position, 0.05, -2.0)
@@ -438,6 +446,8 @@ static func _tick_tell(cavern, unit: Node, data: Dictionary, leader: CharacterBo
 		unit._npc_melee_swing = swing
 	data["phase"] = "THRUST"
 	data["timer"] = duration
+	data["motion_duration"] = duration
+	data["motion_attack"] = "THRUST"
 	data["fallback"] = unit._npc_melee_swing == null
 	data["hitstop"] = 0.0
 	unit.play_attack_animation("SPEAR_THRUST", duration)
@@ -478,6 +488,7 @@ static func _tick_thrust(cavern, unit: Node, data: Dictionary, leader: Character
 static func _land_thrust(cavern, unit: Node, data: Dictionary, leader: CharacterBody3D, blade: PackedVector3Array, contact: Dictionary) -> void:
 	var controller: Node = GameState.player_controller
 	data["hitstop"] = ChieftainCombat.HITSTOP_SECONDS
+	data["motion_hit_timer"] = maxf(0.0, float(data["timer"]))
 	if is_instance_valid(controller) and controller.leader_unit == leader:
 		if controller.try_deflect_melee(unit, blade):
 			data["last_thrust"] = "DEFLECT"
@@ -537,6 +548,7 @@ static func _tick_lunge(cavern, unit: Node, data: Dictionary, leader: CharacterB
 
 ## A bash through a held guard breaks it: the guard drops, the Chieftain loses posture and staggers.
 static func _land_bash(cavern, unit: Node, data: Dictionary, leader: CharacterBody3D, direction: Vector3) -> void:
+	data["motion_hit_timer"] = maxf(0.0, float(data["timer"]))
 	var controller: Node = GameState.player_controller
 	var combat: RefCounted = controller._chieftain_combat if is_instance_valid(controller) and controller.leader_unit == leader else null
 	var contact := {"point": leader.global_position + Vector3.UP * 1.1, "direction": direction}
@@ -581,6 +593,7 @@ static func _begin_stagger(cavern, unit: Node, data: Dictionary) -> void:
 	data["engaged"] = true
 	data["phase"] = "STAGGER"
 	data["timer"] = STAGGER_SECONDS
+	data["motion_duration"] = STAGGER_SECONDS
 	data["step"] = 0
 	unit._stun_remaining = STAGGER_SECONDS
 	unit._stagger_remaining = STAGGER_SECONDS
@@ -717,6 +730,7 @@ static func _recover(data: Dictionary, seconds: float) -> void:
 	_clear_bash_warning(data)
 	data["phase"] = "RECOVER"
 	data["timer"] = seconds
+	data["motion_duration"] = seconds
 	data["cd"] = seconds + (ENRAGED_GAP if data["enraged"] == true else ATTACK_GAP) * 0.5
 	data["guard_cd"] = maxf(float(data["guard_cd"]), seconds)
 

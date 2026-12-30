@@ -13,6 +13,26 @@ var source: Skeleton3D
 var beast := false
 var stride := 0.0
 var limbs: Array[Vector4i] = []
+# Motion is presentation only. The boss state machine owns all damage,
+# movement, warnings and cancellation. Keep a matched rollback on the same skins.
+var motion_enabled := "--legacy-ash-motion" not in OS.get_cmdline_user_args() and "--legacy-ash-art" not in OS.get_cmdline_user_args()
+var motion_clip := ""
+var motion_progress := 0.0
+var recovery_started := false
+var recovery_from := 0.0
+var masked_recover_started := false
+var masked_recover_from := 0.0
+
+const MASK_SPECIALS := {
+	"spear": ["Heavy_Magma_Cleave", 0.42, 0.56],
+	"leap": ["Special_Horn_Gore_Lunge", 0.30, 0.62],
+}
+const BEAST_SPECIALS := {
+	"slam": ["Heavy_Magma_Ground_Slam", 0.36, 0.53],
+	"shockwave": ["Heavy_Magma_Ground_Slam", 0.36, 0.53],
+	"charge": ["Special_Wing_Vortex_Rush", 0.29, 0.68],
+	"leap": ["Ultimate_Infernal_Dive_Cataclysm", 0.32, 0.65],
+}
 
 
 func mount(unit, ascended: bool) -> void:
@@ -54,7 +74,12 @@ func _set_form(ascended: bool) -> void:
 		remove_child(model)
 		model.queue_free()
 	beast = ascended
+	motion_clip = ""
+	motion_progress = 0.0
+	recovery_started = false
+	masked_recover_started = false
 	model = form_scene(beast).instantiate()
+	motion_enabled = "--legacy-ash-motion" not in OS.get_cmdline_user_args() and model.scene_file_path.begins_with("res://assets/models/demons/review30/")
 	add_child(model)
 	model.rotation.y = PI
 	rig = model.find_children("*", "Skeleton3D", true, false)[0]
@@ -129,7 +154,154 @@ func _follow_limb(pair: Vector4i) -> void:
 		rig.set_bone_global_pose(pair.x, pose)
 
 
+## Seek an authored pose from the authoritative phase clock, not wall time.
+## No animation method track is allowed to apply damage. The source spear and
+## shield still define the armed form's contact, even when the chest acts.
+func _sample(clip: String, fraction: float) -> void:
+	if not player.has_animation(clip):
+		_play("Idle_Breathe", 0.0)
+		return
+	if player.current_animation != clip:
+		player.stop()
+		player.play(clip)
+		player.advance(0.0)
+	motion_clip = clip
+	motion_progress = clampf(fraction, 0.0, 1.0)
+	player.seek(motion_progress * player.current_animation_length, true)
+
+
+func _recover_to_idle(clip: String, fraction: float, progress: float) -> void:
+	_sample(clip, fraction)
+	var strikes: Array[Transform3D] = []
+	for index in rig.get_bone_count():
+		strikes.append(rig.get_bone_pose(index))
+	# Sample the approved neutral stance, not the rig's unposed rest.
+	_sample("Idle_Breathe", 0.0)
+	for index in rig.get_bone_count():
+		var blended := strikes[index].interpolate_with(rig.get_bone_pose(index), smoothstep(0.0, 1.0, progress))
+		rig.set_bone_pose_position(index, blended.origin)
+		rig.set_bone_pose_rotation(index, blended.basis.get_rotation_quaternion())
+		rig.set_bone_pose_scale(index, blended.basis.get_scale())
+	motion_clip = clip
+	motion_progress = fraction
+
+
+## The den owns world travel and the leap arc. Suppress authored root
+## displacement so the skin never doubles the physics motion or drifts
+## away from the committed lane. Keep crouch and small weight shifts.
+func _anchor_motion_root() -> void:
+	var pelvis := rig.find_bone("Pelvis")
+	if pelvis < 0:
+		return
+	var rest := rig.get_bone_rest(pelvis).origin
+	var pose := rig.get_bone_pose_position(pelvis)
+	pose.x = rest.x
+	pose.z = rest.z
+	pose.y = clampf(pose.y, rest.y - 0.42, rest.y + 0.24)
+	rig.set_bone_pose_position(pelvis, pose)
+
+
+func _phase_progress(timer: float, duration: float) -> float:
+	return clampf(1.0 - timer / maxf(duration, 0.001), 0.0, 1.0)
+
+
+func _contact_fraction(data: Dictionary, timer: float, duration: float, start: float, strike: float, follow: float) -> float:
+	var hit_timer := float(data.get("motion_hit_timer", -1.0))
+	if hit_timer >= 0.0:
+		return lerpf(strike, follow, _phase_progress(timer, hit_timer))
+	return lerpf(start, strike, _phase_progress(timer, duration))
+
+
+func _motion(unit, delta: float, phase: String, move: Dictionary, opening: Dictionary) -> void:
+	var timer := float(opening.get("timer", 0.0))
+	var mode := str(move.get("mode", ""))
+	var special := str(move.get("move", ""))
+	var table := BEAST_SPECIALS if beast else MASK_SPECIALS
+	var spec: Array = table.get(special, [])
+	# The commit tick transitions straight to recovery on instant impacts.
+	# Start that frame at the impact key, then run only the recover segment.
+	if not spec.is_empty() and mode in ["windup", "travel", "recover"]:
+		var timing: Dictionary = move.get("motion_timing", {})
+		var tell := float(spec[1])
+		var impact := float(spec[2])
+		if mode == "windup":
+			recovery_started = false
+			var end := tell if float(timing.get("travel", 0.0)) > 0.0 else impact
+			_sample(spec[0], end * _phase_progress(float(move.timer), float(timing.get("windup", 1.0))))
+		elif mode == "travel":
+			recovery_started = false
+			_sample(spec[0], lerpf(tell, impact, _phase_progress(float(move.timer), float(timing.get("travel", 1.0)))))
+		else:
+			if not recovery_started:
+				recovery_started = true
+				recovery_from = impact if move.get("motion_committed", false) else motion_progress
+			var recover_to := 1.0 if move.get("motion_committed", false) else 0.0
+			_sample(spec[0], lerpf(recovery_from, recover_to, _phase_progress(float(move.timer), float(move.get("motion_recover", 1.15)))))
+		return
+	recovery_started = false
+	if not beast:
+		if phase != "RECOVER":
+			masked_recover_started = false
+		var duration := float(opening.get("motion_duration", 1.0))
+		match phase:
+			"VOW":
+				_sample("Ultimate_Ash_Eruption", 0.62 * _phase_progress(timer, duration))
+				return
+			"THRUST_TELL":
+				_sample("Attack_Slash_Combo", 0.19 * _phase_progress(timer, duration))
+				return
+			"THRUST":
+				_sample("Attack_Slash_Combo", _contact_fraction(opening, timer, duration, 0.19, 0.38, 0.52))
+				return
+			"BASH_TELL":
+				_sample("Special_Horn_Gore_Lunge", 0.30 * _phase_progress(timer, duration))
+				return
+			"BASH_LUNGE":
+				_sample("Special_Horn_Gore_Lunge", _contact_fraction(opening, timer, duration, 0.30, 0.62, 0.72))
+				return
+			"RECOVER":
+				var previous := str(opening.get("motion_attack", ""))
+				var clip := {"VOW": "Ultimate_Ash_Eruption", "THRUST": "Attack_Slash_Combo", "BASH_LUNGE": "Special_Horn_Gore_Lunge"}.get(previous, "") as String
+				if not clip.is_empty():
+					var strike := 0.38 if previous == "THRUST" else 0.62
+					if not masked_recover_started:
+						masked_recover_started = true
+						# A physical contact can resolve the swing on this very
+						# tick. Show at least the strike key, never a later
+						# follow-through key before the actual contact.
+						masked_recover_from = maxf(strike, motion_progress) if motion_clip == clip else strike
+					var impact := masked_recover_from
+					var progress := _phase_progress(timer, duration)
+					if previous == "THRUST":
+						# The second slash in this authored combo has no second
+						# spear contact. Blend its first follow-through to idle.
+						_recover_to_idle(clip, impact, progress)
+					else:
+						_sample(clip, lerpf(impact, 1.0, progress))
+					return
+			"STAGGER":
+				_sample("Hit_React_Heavy", _phase_progress(timer, duration))
+				return
+	if unit._npc_guard_remaining > 0.0 and not beast:
+		motion_clip = "Guard_Block"
+		_play(motion_clip, delta)
+		return
+	var speed: float = unit.velocity.length()
+	motion_clip = ("Run_Lope" if speed > 3.0 else "Walk_Prowl") if beast and speed > 0.15 else ("Walk_Stalk" if speed > 0.15 else "Idle_Breathe")
+	_play(motion_clip, delta)
+
+
 func advance(unit, delta: float, phase: String, move: Dictionary) -> void:
+	if motion_enabled:
+		_motion(unit, delta, phase, move, unit.get_meta("opening_boss", {}))
+		_anchor_motion_root()
+		if not beast:
+			for i in range(0, limbs.size(), CHAINS.size()):
+				_fit_arm(limbs[i], limbs[i + 1])
+				_follow_limb(limbs[i + 2])
+				_follow_limb(limbs[i + 3])
+		position.y = move_toward(position.y, 0.0, delta * 2.0)
+		return
 	if not beast:
 		_play("Idle_Breathe", delta)
 		for i in range(0, limbs.size(), CHAINS.size()):
