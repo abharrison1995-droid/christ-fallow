@@ -1,0 +1,198 @@
+{
+  "oryctodromeus": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/oryctodromeus.glb",
+    "scene": "res://assets/models/review_or8/reedwater/oryctodromeus.glb",
+    "sha256": "d563b833ee33f9ef7497cf200fd2fe3a35de7d56c69099d5f550a9d9b7131cea",
+    "triangles": 4804,
+    "master_sha256": "047a4452951c8bfe4252b95ea558973afe5738c66b38c2410281b2ae9d873c45",
+    "original_sha256": "6e7bde38bc00bd87456f35d2af9792a0220f736be4de4eeebc200b5d8a0ebc3f",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "anzu": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/anzu.glb",
+    "scene": "res://assets/models/review_or8/reedwater/anzu.glb",
+    "sha256": "eb33bcd2dca82942d73da8ddb4670833ba32a0b3feb47dd84551a79fc445c752",
+    "triangles": 5350,
+    "master_sha256": "4707292862a46b76669d0b050706902c0ca39040968387af2844c4ef26729e37",
+    "original_sha256": "b10cfb06d45311adcf9cad1737b68a0f4ca4bfa51707ae2f2db4302768ef528e",
+    "clips": [
+      "BeakStrike",
+      "Death",
+      "Display",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "parasaurolophus_reedbank": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/parasaurolophus_reedbank.glb",
+    "scene": "res://assets/models/review_or8/reedwater/parasaurolophus_reedbank.glb",
+    "sha256": "7ec2902d64c90f4dcd615db00917cf71db80250cceb7b671600977804415a0cc",
+    "triangles": 5288,
+    "master_sha256": "a9138ca71fccb8a553675ade162af79daf16fabec31c5ee6040630a306409d66",
+    "original_sha256": "c431a21e582ce22bd970137f31564a687ea338339656cc1899721b0af2023359",
+    "clips": [
+      "Attack",
+      "Call",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "scelidosaurus": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/scelidosaurus.glb",
+    "scene": "res://assets/models/review_or8/reedwater/scelidosaurus.glb",
+    "sha256": "314f1cc5e4ebb0441dd2f230b2ebdc60c32bc5959ce14579659d46d1659a6233",
+    "triangles": 5782,
+    "master_sha256": "a4f065ad52ba18f3d6f95a05bb6957bae4744d9342639a1296cfb6db06e29d1e",
+    "original_sha256": "18c7ef09d31c3c8eee970ee217f2b0e1fd01a92ecacc206e5f68535897d79f47",
+    "clips": [
+      "Attack",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Swim",
+      "Walk-loop"
+    ]
+  },
+  "giant_beaver": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/giant_beaver.glb",
+    "scene": "res://assets/models/review_or8/reedwater/giant_beaver.glb",
+    "sha256": "325fe2f78fe23b3f13c333fffd86db451d342a55683c51d84ff682344deb1c5e",
+    "triangles": 5166,
+    "master_sha256": "b397a457eb2b1b7ad4b3847db3ac52e8a78d4a0e4a527522ed5bb90a9ef9c9df",
+    "original_sha256": "b2bd77430ce38f38b2435c13d27ddc3b8b5eb3d82549f72b804620e7fbf564e6",
+    "clips": [
+      "Bite",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Swim",
+      "Walk-loop"
+    ]
+  },
+  "stupendemys": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/stupendemys.glb",
+    "scene": "res://assets/models/review_or8/reedwater/stupendemys.glb",
+    "sha256": "12077af664c277fd669a73786084abd407c57d4cd6320d6787dd2909b0d212af",
+    "triangles": 4964,
+    "master_sha256": "01d7f06539e129de2599b425bbbe49634373c11dff866ba765022d86696a1a54",
+    "original_sha256": "af30794748732328a24184b66e528cbcffdbad86b1ac2b222c5115cd7cb5b251",
+    "clips": [
+      "Attack",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Swim",
+      "Walk-loop"
+    ]
+  },
+  "baryonyx": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/baryonyx.glb",
+    "scene": "res://assets/models/review_or8/reedwater/baryonyx.glb",
+    "sha256": "2d2f7b23d66337c8204c45e32eaaa53b3f7966418f342bcb5b1c15bd1fed64ba",
+    "triangles": 5588,
+    "master_sha256": "f6d21b2ad4e530173742e85a9652f7f2c9e2fb1527148e9633332492a8f5159b",
+    "original_sha256": "2ebf8cc3f640a5de8abf1261f2d95bc0700464e500b1500725dff9e712a086e3",
+    "clips": [
+      "Death",
+      "FishStrike",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "champsosaurus": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/champsosaurus.glb",
+    "scene": "res://assets/models/review_or8/reedwater/champsosaurus.glb",
+    "sha256": "c617d743d529fbef9883480307f64b943e5c3db681a23e50ab9e962b4f0e9bfe",
+    "triangles": 5322,
+    "master_sha256": "969244dbaefc939714e6f657dcdb0c767447732c5a59a1c4f86c12f16039fa5f",
+    "original_sha256": "fb91de96090d6d3c152b3a6f682a738f948b75ccfb0e62a334c8570a76cebfb1",
+    "clips": [
+      "Bite",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Swim",
+      "Walk-loop"
+    ]
+  },
+  "north_american_river_otter": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/north_american_river_otter.glb",
+    "scene": "res://assets/models/review_or8/reedwater/north_american_river_otter.glb",
+    "sha256": "015ce86a05e2d74eebac1a5e336b4010be66fa3d28a63d163c9bec330c59ed16",
+    "triangles": 4382,
+    "master_sha256": "e168405227d1265bfe59d0270218b1f80de0a175f139b3e8275a3167b15d66e2",
+    "original_sha256": "b33f4e566f75a67f44e1e3eba50726a186dd0dc38910570c92fc1d3c2047048a",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Swim",
+      "Walk-loop"
+    ]
+  },
+  "painted_turtle": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/painted_turtle.glb",
+    "scene": "res://assets/models/review_or8/reedwater/painted_turtle.glb",
+    "sha256": "a46f8c897e43cf3a4e7bdd1e6cb1806d531ba5bba88639552a13e1eb8a8d35b1",
+    "triangles": 4108,
+    "master_sha256": "43249beb7cb54f8a3737b452fcc9024aa4d5c504f714b6c53922049a98157d32",
+    "original_sha256": "a3ae8c93f0b807ff908f492682546846d41b23d8a38366c54a7bd226cc8ff82d",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Swim",
+      "Walk-loop"
+    ]
+  },
+  "common_kingfisher": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/common_kingfisher.glb",
+    "scene": "res://assets/models/review_or8/reedwater/common_kingfisher.glb",
+    "sha256": "603f4831e71b402968500b2c7f473444b5b8317203f21da10007965a48185a67",
+    "triangles": 4698,
+    "master_sha256": "caad158ff80bb6b4e833927ed8c14a8b93afbc01f4f1dcae2c59f6a928ff6979",
+    "original_sha256": "da1aa57e511961bcc04b9c753934459657220c791e125f5e503e1c4d77a8103c",
+    "clips": [
+      "Death",
+      "Dive",
+      "Hit",
+      "Idle-loop",
+      "Takeoff",
+      "Walk-loop"
+    ]
+  },
+  "common_loon": {
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/common_loon.glb",
+    "scene": "res://assets/models/review_or8/reedwater/common_loon.glb",
+    "sha256": "95b6d9874fd479f43dc9f884be61a7b159c25f39904700e312cee27cdfafe48b",
+    "triangles": 4726,
+    "master_sha256": "4a8381406370fd3831ed87ddb4f13b36b8a7168010d141e5970a15b9c0a085d3",
+    "original_sha256": "aea13b4376fd3154b1967694e63e58a289726b8e8740f75badb4d8803a01f6c9",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Takeoff",
+      "Walk-loop"
+    ]
+  }
+}

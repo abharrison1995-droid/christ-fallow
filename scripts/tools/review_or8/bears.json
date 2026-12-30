@@ -1,0 +1,33 @@
+{
+  "hollow_jaw_brown_bear": {
+    "original": "res://assets/models/cave/wildlife/hollow_jaw_brown_bear.glb",
+    "scene": "res://assets/models/review_or8/bears/hollow_jaw_brown_bear.glb",
+    "sha256": "4776742eefbdeaee7b265c57db41169ea3b1980537822dabf722e370a31dc8e6",
+    "triangles": 8198,
+    "master_sha256": "a281132f0499ae887ab24fe36ebc3e556c5cfd7b8be435dbfa24f320cd8836d8",
+    "original_sha256": "60cfb5a03eedb92b6fc9491c930f65254f0936d42d7677cac134feb07051b001",
+    "clips": [
+      "Death",
+      "GroundedWalk",
+      "Hit",
+      "Idle",
+      "Swipe"
+    ]
+  },
+  "cave_bear_alpha": {
+    "original": "res://assets/models/cave/wildlife/cave_bear_alpha.glb",
+    "scene": "res://assets/models/review_or8/bears/cave_bear_alpha.glb",
+    "sha256": "46a22f2cf72e5af392380ac381e0a9c103af652d246e1f8c2603e97304ad964c",
+    "triangles": 8198,
+    "master_sha256": "9a9d9f7ba470cffdc24d169a4ca0c0e39e15e451635c396cb9d14a5e1cc8661f",
+    "original_sha256": "b8b3e14eb99b5fa1adfe86a4c0cb881f32f2cbf0fb654a24d8a064afc48c0fed",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Swipe",
+      "Walk-loop"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "cave_lion_alpha": {
+    "original": "res://assets/models/cave/wildlife/cave_lion_alpha.glb",
+    "scene": "res://assets/models/review_or8/legacy/cave_lion_alpha.glb",
+    "sha256": "d8af05cf199e42ef9d44cde10ce8f93cecaaf6270f8088beb6286aa1ac9ec14f",
+    "triangles": 6410,
+    "master_sha256": "25d6a8004df99971e8ab8aace4dfca688cfe8059366fa66b3d0bed3af7b768a4",
+    "original_sha256": "fa376a26e45ba82e1fa52d13fb1e6efacc3a9a68b1feaff3f4f69ae2f4a3012e",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Snarl",
+      "Walk-loop"
+    ]
+  },
+  "cave_hyena_den": {
+    "original": "res://assets/models/cave/wildlife/cave_hyena_den.glb",
+    "scene": "res://assets/models/review_or8/legacy/cave_hyena_den.glb",
+    "sha256": "59b5f60689636dffdcd4e06a5f81eeca449b7cb643ae64a605a77a3e2cd12ff3",
+    "triangles": 5274,
+    "master_sha256": "b3d3e125b1247467209ae249bf5734696364ce78488a482cbd33724b9c880a09",
+    "original_sha256": "e2565f555b8571a8fd9c225034ff1bcb5b24709e245507ec3871473ce0878b8d",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Snap",
+      "Walk-loop"
+    ]
+  },
+  "giant_cave_bat": {
+    "original": "res://assets/models/cave/wildlife/giant_cave_bat.glb",
+    "scene": "res://assets/models/review_or8/legacy/giant_cave_bat.glb",
+    "sha256": "71dddc1c5c47373fe86d126f72334cf008430356b431954334a326dca923e999",
+    "triangles": 3060,
+    "master_sha256": "cb5557f2ef9c736d4e1db88604c59667e728f3a6d9045a4240d647cc44f4b7f4",
+    "original_sha256": "7759fb2c817b480a8ac16e44eb9ec2e702db625e60587fe9f0476f2a1197876e",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Swoop"
+    ]
+  },
+  "blind_cave_salamander": {
+    "original": "res://assets/models/cave/wildlife/blind_cave_salamander.glb",
+    "scene": "res://assets/models/review_or8/legacy/blind_cave_salamander.glb",
+    "sha256": "baddce43a4581a064c95a0253a706b2da6693bfafa1c92eba9b701599649dbc5",
+    "triangles": 5436,
+    "master_sha256": "95cef832e72c2a32b267a577f200e77a67be9baebc5830a6f2d10b5c9266adc5",
+    "original_sha256": "694eaf7a025978244faa2f370cb08d9e9b2b1c8a6d8e1b90d515403aa619c772",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Walk-loop"
+    ]
+  }
+}
