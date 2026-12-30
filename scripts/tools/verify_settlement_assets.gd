@@ -29,14 +29,13 @@ func _run() -> void:
 		return
 	var kinds: Array = GROUPS[group]
 	var sheet := out_dir.path_join("%s-buildings.png" % group)
-	if group == "bench":
-		await _capture_buildings(kinds, sheet)
-		await process_frame
-		_stage.free()
-		await process_frame
+	# Capture before entering campaign; release the preview scene before
+	# threaded live templates and save restores. This mirrors the bench run.
+	await _capture_buildings(kinds, sheet)
+	await process_frame
+	_stage.free()
+	await process_frame
 	await _verify_campaign_buildings(kinds, group)
-	if group != "bench":
-		await _capture_buildings(kinds, sheet)
 	if _issues.is_empty():
 		print("SETTLEMENT ASSET VERIFICATION PASSED")
 	quit(0 if _issues.is_empty() else 1)
@@ -46,11 +45,10 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	_state.start_new_campaign("Ena", "Asset Review", GameData.Lineage.CRAG_BORN, _state.Layout.DEFAULT_ID, true, 48219 if group == "bench" else 0)
-	if group == "bench":
-		_state.colony_simulation.auto_hysteresis = false
-		for i in 30:
-			await process_frame
+	_state.start_new_campaign("Ena", "Asset Review", GameData.Lineage.CRAG_BORN, _state.Layout.DEFAULT_ID, true, 48219)
+	_state.colony_simulation.auto_hysteresis = false
+	for i in 30:
+		await process_frame
 	for resource in ["food", "wood", "stone", "flint", "bone", "hide", "faith"]:
 		_state.add_resource(0, resource, 95.0)
 	_state.add_resource(0, "fish_reeds", 1.0)
@@ -70,10 +68,8 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 		if group == "bench" and "--measure-bench" in OS.get_cmdline_user_args():
 			await _measure_bench(buildings["WEAPON_BENCH"])
 		await _verify_damage_and_reload(buildings)
-	if group != "bench":
-		main.free()
-		await process_frame
-		return
+	# Release the campaign and drain pending visual requests before freeing it,
+	# including non-bench groups. Direct main.free() can hang on Linux teardown.
 	_state.end_campaign()
 	root.remove_child(main)
 	main.queue_free()
@@ -90,6 +86,10 @@ func _place(kind: String, point: Vector3) -> Node:
 	var model_file := "res://assets/models/buildings/building_%s_o9_stages.glb" % kind.to_lower()
 	if kind == "WEAPON_BENCH" and "--legacy-bench-art" not in OS.get_cmdline_user_args():
 		model_file = model_file.replace("/buildings/", "/buildings/approved/")
+	if "--legacy-warband-art" not in OS.get_cmdline_user_args() and kind in ["SACRED_TOTEM", "SHAMAN_SHACK", "BARRACKS"]:
+		model_file = model_file.replace("/buildings/", "/buildings/approved/")
+		if kind == "BARRACKS":
+			model_file = model_file.replace("barracks_o9", "barracks_tier1_o9")
 	var packed := load(model_file) as PackedScene
 	if not _check(packed != null, "%s has a production GLB" % kind):
 		return null
@@ -104,13 +104,13 @@ func _place(kind: String, point: Vector3) -> Node:
 		"%s uses the unlit imported intact preview" % kind)
 	player.blueprint_rot_y = PI * 0.25
 	ghost.global_position = point
-	if kind == "WEAPON_BENCH":
+	if kind != "RIVER_FISH_WEIR":
 		for i in 128:
 			if player.blueprint_placement_message().is_empty():
 				break
 			var offset := Vector3(i % 16 - 8, 0, floori(i / 16.0) - 4) * 3.0
 			ghost.global_position = _state.ground_for_overhaul(point + offset)
-		print("BENCH SITE ", ghost.global_position, " ", player.blueprint_placement_message(), " paused=", _state.is_paused)
+		print("PLACEMENT SITE ", kind, " ", ghost.global_position, " ", player.blueprint_placement_message(), " paused=", _state.is_paused)
 	player._try_place_blueprint()
 	var found: Array = _state.get_faction_buildings(0, kind)
 	if not _check(found.size() == 1, "%s can be placed" % kind):
@@ -124,6 +124,8 @@ func _place(kind: String, point: Vector3) -> Node:
 	if kind == "WEAPON_BENCH":
 		_check(building._visual_root.scene_file_path == model_file, "Weapon Bench mounts the selected GLB")
 		_check(not building._col_shape.disabled and building._col_shape.shape.size.is_equal_approx(Vector3(2.2, 0.9, 1.3)), "Bench keeps original collision")
+	if kind in ["SACRED_TOTEM", "SHAMAN_SHACK", "BARRACKS"]:
+		_check(building._visual_root.scene_file_path == model_file, kind + " mounts exact chosen model")
 	_report_visible(building)
 	return building
 
@@ -155,6 +157,9 @@ func _report_visible(building: Node) -> void:
 			total += mesh.mesh.get_faces().size() / 3
 	if building.building_type == "WEAPON_BENCH" and "--legacy-bench-art" not in OS.get_cmdline_user_args():
 		_check(total > 0 and total <= 2000, "Assembled Weapon Bench within 2000 triangles")
+	if building.building_type in ["SACRED_TOTEM", "SHAMAN_SHACK", "BARRACKS"] and "--legacy-warband-art" not in OS.get_cmdline_user_args():
+		_check(total > 0 and total <= 2000, "Assembled " + building.building_type + " within 2000 triangles")
+		_check(building._visual_root.scene_file_path.contains("/buildings/approved/"), "Approved warband model persists through stage and restore")
 	print("VISIBLE ", building.building_type, " stage=", building.damage_stage, " triangles=", total)
 
 

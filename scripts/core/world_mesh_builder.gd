@@ -73,6 +73,19 @@ static func building_scene_path(building_type: String) -> String:
 			if ResourceLoader.exists(alternate, "PackedScene"):
 				_building_paths[building_type] = alternate
 				return alternate
+	# These exact existing Tier 1 routes passed assembled stage, worker and
+	# save tests. Other approved building art remains held until qualified.
+	if "--legacy-warband-art" not in OS.get_cmdline_user_args():
+		var warband: String = {
+			"SACRED_TOTEM": "building_sacred_totem_o9_stages.glb",
+			"SHAMAN_SHACK": "building_shaman_shack_o9_stages.glb",
+			"BARRACKS": "building_barracks_tier1_o9_stages.glb",
+		}.get(building_type, "")
+		if not warband.is_empty():
+			var alternate := "res://assets/models/buildings/approved/" + warband
+			if ResourceLoader.exists(alternate, "PackedScene"):
+				_building_paths[building_type] = alternate
+				return alternate
 	var slug := building_type.to_lower()
 	var found := ""
 	for file: String in ["building_%s_o9_stages.glb" % slug, "%s_stages.glb" % slug]:
