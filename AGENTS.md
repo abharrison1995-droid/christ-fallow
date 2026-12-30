@@ -58,6 +58,8 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `wild_bands.gd` · `wild_band_placement.gd` · `wild_band_life.gd` · `entities/wild_band_activity.gd` — Campaign band records, seeded homes and reserves, distance streaming (members and the `WildBandCamps` camp dressing), disposition, the midnight band life (refill, relevel, takeovers, re-forming) and the exterior feral schedule. `world_generator.gd` restores linked actors and places the NPC-only forage patches.
 - `systems/solid_props.gd` — The Chieftain-only solid layer (16), streamed dressing bodies, the walker grid (`steer`, `clearance`), node body registration and standing state, and Build footprint checks (`footprint_obstruction`).
 
+- `systems/cinematic_player.gd` owns campaign camera, pause, Skip, framing, effects and cue restoration. `systems/hollow_story.gd` supplies B4 shot lists for first contact and the survivor only. `ui/story_caption.gd` and `ui/hollow_lesson.gd` own captions and lesson cards. See [B4 authoring and migration](docs/reviews/B4_CINEMATICS.md) and run `scripts/tools/verify_b4.gd` and `scripts/tools/verify_b4_controls.gd`.
+
 ### World and actors (`systems/`, `core/`, `entities/`)
 
 - `systems/world_generator.gd` · `systems/world_spawners.gd` · `core/world_placement.gd` · `systems/world_sites.gd` — Population, teardown, terrain, seeded sites and cave mouths; wildlife, apex, winter and daily-wanderer spawns.
