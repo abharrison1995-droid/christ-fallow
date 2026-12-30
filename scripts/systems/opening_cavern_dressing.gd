@@ -23,6 +23,37 @@ const TOTEM := HOLLOW + "hollow_skull_totem.glb"
 const SCONCE := LIGHT + "cave_light_wall_sconce.glb"
 const WORMS := LIGHT + "cave_light_glow_worm_patch.glb"
 
+## Exact approved model replacements for this opening loader only.
+const REVIEWED_OPENING_PROPS := {
+	"res://assets/models/cave/cave_entry_and_light/cave_light_ember_pit.glb": "res://assets/models/review_or8/props/cave_light_ember_pit.glb",
+	"res://assets/models/cave/cave_sound_and_lore/tipped_pot.glb": "res://assets/models/review_or8/props/tipped_pot.glb",
+	"res://assets/models/cave/waking_hollow/hollow_sleeping_pelt.glb": "res://assets/models/review_or8/props/hollow_sleeping_pelt.glb",
+	"res://assets/models/cave/waking_hollow/hollow_skull_totem.glb": "res://assets/models/review_or8/props/hollow_skull_totem.glb",
+	"res://assets/models/cave/waking_hollow/hollow_flint_nodule.glb": "res://assets/models/review_or8/props/hollow_flint_nodule.glb",
+	"res://assets/models/cave/waking_hollow/hollow_deadwood.glb": "res://assets/models/review_or8/props/hollow_deadwood.glb",
+	"res://assets/models/cave/cave_sound_and_lore/shroom_inkcap.glb": "res://assets/models/review_or8/props/shroom_inkcap.glb",
+	"res://assets/models/cave/waking_hollow/hollow_loot_bundle.glb": "res://assets/models/review_or8/props/hollow_loot_bundle.glb",
+	"res://assets/models/cave/waking_hollow/hollow_hunter_remains.glb": "res://assets/models/review_or8/props/hollow_hunter_remains.glb",
+	"res://assets/models/cave/waking_hollow/hollow_hide_target.glb": "res://assets/models/review_or8/props/hollow_hide_target.glb",
+	"res://assets/models/cave/waking_hollow/hollow_captive_stake.glb": "res://assets/models/review_or8/props/hollow_captive_stake.glb",
+	"res://assets/models/cave/waking_hollow/hollow_captive_bindings.glb": "res://assets/models/review_or8/props/hollow_captive_bindings.glb",
+	"res://assets/models/cave/waking_hollow/hollow_gate_tusks.glb": "res://assets/models/review_or8/props/hollow_gate_tusks.glb",
+	"res://assets/models/cave/waking_hollow/hollow_bone_fence.glb": "res://assets/models/review_or8/props/hollow_bone_fence.glb",
+	"res://assets/models/cave/waking_hollow/hollow_bone_pile.glb": "res://assets/models/review_or8/props/hollow_bone_pile.glb",
+	"res://assets/models/cave/traversal/rockfall_scatter.glb": "res://assets/models/review_or8/props/rockfall_scatter.glb",
+	"res://assets/models/cave/cave_entry_and_light/cave_light_wall_sconce.glb": "res://assets/models/final_four/caves/cave_light_wall_sconce.glb",
+	"res://assets/models/cave/cave_entry_and_light/cave_light_glow_fungus.glb": "res://assets/models/final_four/caves/cave_light_glow_fungus.glb",
+	"res://assets/models/cave/cave_entry_and_light/cave_light_glow_worm_patch.glb": "res://assets/models/final_four/caves/cave_light_glow_worm_patch.glb",
+	"res://assets/models/cave/cave_sound_and_lore/shroom_shelf_fungus.glb": "res://assets/models/final_four/caves/shroom_shelf_fungus.glb",
+	"res://assets/models/cave/cave_sound_and_lore/cave_flint_vein.glb": "res://assets/models/final_four/caves/cave_flint_vein.glb",
+	"res://assets/models/cave/cave_sound_and_lore/cave_ochre_vein.glb": "res://assets/models/final_four/caves/cave_ochre_vein.glb",
+	"res://assets/models/cave/cave_sound_and_lore/shroom_ochre_bracket.glb": "res://assets/models/final_four/caves/shroom_ochre_bracket.glb",
+	"res://assets/models/cave/cave_sound_and_lore/cave_stalagmite_small.glb": "res://assets/models/final_four/caves/cave_stalagmite_small.glb",
+	"res://assets/models/cave/cave_sound_and_lore/cave_cavein_debris.glb": "res://assets/models/final_four/caves/cave_cavein_debris.glb",
+	"res://assets/models/cave/shrine/shrine_altar.glb": "res://assets/models/final_four/caves/shrine_altar.glb",
+}
+
+
 ## A solid piece keeps at least this far (metres, centre to the nearest leg of Layout.ROUTE) from the route.
 const SOLID_CLEARANCE := 1.4
 ## The most lights the art pass may put in the interior, and the most that may reach one room's station.
@@ -208,12 +239,16 @@ static func flicker(flames: Array[OmniLight3D], time: float) -> void:
 
 
 static func add_asset(host: Node3D, path: String, label: String, at: Vector3, size: float = 1.0, yaw: float = 0.0) -> Node3D:
-	if not ResourceLoader.exists(path, "PackedScene"):
-		push_warning("Waking Hollow dressing is missing %s" % path)
-		return null
-	var packed := load(path) as PackedScene
+	var selected: String = REVIEWED_OPENING_PROPS.get(path, path) if "--legacy-opening-art" not in OS.get_cmdline_user_args() else path
+	var packed := load(selected) as PackedScene if ResourceLoader.exists(selected, "PackedScene") else null
 	var node := packed.instantiate() as Node3D if packed != null else null
+	if node == null and selected != path:
+		push_warning("Waking Hollow approved art unavailable; keeping %s" % path)
+		selected = path
+		packed = load(path) as PackedScene if ResourceLoader.exists(path, "PackedScene") else null
+		node = packed.instantiate() as Node3D if packed != null else null
 	if node == null:
+		push_warning("Waking Hollow dressing is missing %s" % path)
 		return null
 	node.name = label
 	node.position = at

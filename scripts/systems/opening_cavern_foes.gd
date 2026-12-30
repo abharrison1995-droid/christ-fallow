@@ -15,6 +15,22 @@ const VISUAL := "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb"
 const LION_APPROVED := "res://assets/models/wildlife/review30/hollow_jaw_cave_lion.scn"
 const HYENA_APPROVED := "res://assets/models/wildlife/review30/hollow_jaw_cave_hyena.scn"
 
+## The approved meshes' lower hind legs differ from the old skin despite
+## matching the legacy gameplay rig. Re-centre only the two hind markers of
+## these exact reviewed scenes, using the median of >55%-weighted lower-leg
+## vertices in marker-bone rest space. Preserve dimensions, classes, probes,
+## clips, damage, and the old fallback untouched.
+static func fit_hind_markers(model: Node3D) -> void:
+	var lion := model.scene_file_path == LION_APPROVED
+	if not lion and model.scene_file_path != HYENA_APPROVED:
+		return
+	for marker: MeshInstance3D in model.find_children("HitZone_*", "MeshInstance3D", true, false):
+		if marker.name == "HitZone_Legs_HindL":
+			marker.position = Vector3(0.007467, 0.076726, 0.144956) if lion else Vector3(0.007129, 0.031883, 0.079384)
+		elif marker.name == "HitZone_Legs_HindR":
+			marker.position = Vector3(0.006699, 0.083274, 0.149715) if lion else Vector3(0.004882, 0.033571, 0.079004)
+
+
 static func visual_path(lion: bool) -> String:
 	var legacy := LION if lion else VISUAL
 	var candidate := LION_APPROVED if lion else HYENA_APPROVED
@@ -66,6 +82,8 @@ static func spawn(host: Node3D, foe_id: String, index: int) -> CharacterBody3D:
 	var pivot := actor.get("_animal_pivot") as Node3D
 	if pivot != null:
 		pivot.scale = Vector3.ONE * size
+		if pivot.get_child_count() > 0 and pivot.get_child(0) is Node3D:
+			fit_hind_markers(pivot.get_child(0) as Node3D)
 	var collider := actor.get("_collider") as CollisionShape3D
 	if collider != null and collider.shape is CapsuleShape3D:
 		var capsule := collider.shape as CapsuleShape3D
