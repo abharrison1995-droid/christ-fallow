@@ -1,0 +1,184 @@
+{
+  "res://assets/models/gear/hide_hood.glb": {
+    "id": "HIDE_HOOD",
+    "path": "res://assets/models/gear/wear30/hide_hood.glb",
+    "sha256": "f507a7202a128d4060fe632c0fcb7b488858e1304f05c95e3a42a93747148558",
+    "triangles": 1064,
+    "mount": "Headgear \u2192 Head \u2022 hood fit\u00b9"
+  },
+  "res://assets/models/gear/hide_leggings.glb": {
+    "id": "HIDE_LEGGINGS",
+    "path": "res://assets/models/gear/wear30/hide_leggings.glb",
+    "sha256": "e7f33d690790310c7d8fc2263b2f403b2f8163adca569285d2cb7d3b4c5ddcd8",
+    "triangles": 808,
+    "mount": "LegwearL,R \u2192 LowerLeg.L,R \u00d72"
+  },
+  "res://assets/models/gear/hide_wraps.glb": {
+    "id": "HIDE_WRAPS",
+    "path": "res://assets/models/gear/wear30/hide_wraps.glb",
+    "sha256": "3ac90c4c98da3be5d48bee89312ccb60752ac2a95a9d019ea3fb2bb0f4160b06",
+    "triangles": 772,
+    "mount": "FootwearL,R \u2192 Foot.L,R \u00d72"
+  },
+  "res://assets/models/gear/pelt_boots.glb": {
+    "id": "PELT_BOOTS + RIDGE_STRIDERS",
+    "path": "res://assets/models/gear/wear30/pelt_boots.glb",
+    "sha256": "1b0d87f25ccea4ac7120f4e6a902993d503218ac27500535860f232c81c264cd",
+    "triangles": 1184,
+    "mount": "FootwearL,R \u2192 Foot.L,R \u00d72 \u2022 tint\u00b2"
+  },
+  "res://assets/models/gear/bone_greaves.glb": {
+    "id": "BONE_GREAVES + OBSIDIAN_GREAVES",
+    "path": "res://assets/models/gear/wear30/bone_greaves.glb",
+    "sha256": "513f588c30068a6282677f36b0d793199edfb063270b21e594863dec59284afa",
+    "triangles": 856,
+    "mount": "LegwearL,R \u2192 LowerLeg.L,R \u00d72 \u2022 tint\u00b2"
+  },
+  "res://assets/models/gear/forager/workwear.glb": {
+    "id": "HIDE_TUNIC",
+    "path": "res://assets/models/gear/wear30/workwear.glb",
+    "sha256": "0c86ac22b4f24864ea295a90e862711b0029470a4d069704b011d66eee2881da",
+    "triangles": 678,
+    "mount": "Chest \u2192 Armor or Chestwear \u2022 Z \u2212.038, trainee zero"
+  },
+  "res://assets/models/gear/spearman/bone_guard.glb": {
+    "id": "BONE_GUARD + OBSIDIAN_PLATE",
+    "path": "res://assets/models/gear/wear30/bone_guard.glb",
+    "sha256": "d56a280be768a40ac1474cea92d3696fbd1934da4d232d141ee5386fc6f90f75",
+    "triangles": 814,
+    "mount": "Chest \u2192 Armor or Chestwear \u2022 fit\u00b3, tint\u00b2"
+  },
+  "res://assets/models/gear/caveman/trophy_pelt.glb": {
+    "id": "PELT_MANTLE",
+    "path": "res://assets/models/gear/wear30/trophy_pelt.glb",
+    "sha256": "959e192ddbe5d7a1dba7b93053d0ae32f5e63e2121814a40fbc7818cb79db644",
+    "triangles": 914,
+    "mount": "Chest \u2192 Armor or Chestwear"
+  },
+  "res://assets/models/gear/hunter/pelt_capelet.glb": {
+    "id": "HUNTER / Chestwear",
+    "path": "res://assets/models/gear/wear30/pelt_capelet.glb",
+    "sha256": "dee4537e940b4ef328b5638747103a62029d79664e3ed8f8e71e542656c32e58",
+    "triangles": 974,
+    "mount": "Chest"
+  },
+  "res://assets/models/gear/seasonal/pelt_capelet_t2.glb": {
+    "id": "HUNTER / tier \u22652",
+    "path": "res://assets/models/gear/wear30/pelt_capelet_t2.glb",
+    "sha256": "5f625c7f0fa7d9b17575492c88e106b6a89ae33d509823fd1fb9d7ea7356f5e7",
+    "triangles": 978,
+    "mount": "Chest \u2022 fallback hunter/pelt_capelet"
+  },
+  "res://assets/models/gear/leader/bone_crown.glb": {
+    "id": "LEADER / Crown",
+    "path": "res://assets/models/gear/wear30/bone_crown.glb",
+    "sha256": "99d3fedefcc541f4ef6a86dd09d5a0002cb2a819192fa1dee2e1fcb3435dad93",
+    "triangles": 708,
+    "mount": "Head + (0,.177,.005)"
+  },
+  "res://assets/models/gear/leader/split_mantle.glb": {
+    "id": "LEADER / Cape",
+    "path": "res://assets/models/gear/wear30/split_mantle.glb",
+    "sha256": "d590898d1234bdc62ee92b6bd424a4978e4d2e946e81db8e6179e1639843ea3c",
+    "triangles": 892,
+    "mount": "Chest + (0,.05,.206)"
+  },
+  "res://assets/models/gear/knife_raider/sheaths.glb": {
+    "id": "KNIFE_RAIDER / Back",
+    "path": "res://assets/models/gear/wear30/sheaths.glb",
+    "sha256": "3c4a2310aaa658c22c352b7006f5547e7bac394b3ce6ba220be122dce90904a7",
+    "triangles": 748,
+    "mount": "Chest + (0,0,.22)"
+  },
+  "res://assets/models/gear/brute/trophy_rack.glb": {
+    "id": "BRUTE / Back",
+    "path": "res://assets/models/gear/wear30/trophy_rack.glb",
+    "sha256": "5ff55a0c63b037eb1f0e800336faa428ae3e92311885a26b5672ffe68f8e7103",
+    "triangles": 656,
+    "mount": "Chest + (0,0,.21)"
+  },
+  "res://assets/models/gear/lumberjack/timber_pack.glb": {
+    "id": "LUMBERJACK + BUILDER_CRAFTER / Back",
+    "path": "res://assets/models/gear/wear30/timber_pack.glb",
+    "sha256": "768548cfd748596210a7bd883e1ac3db588408dd1dac3507a6def680b07800b7",
+    "triangles": 704,
+    "mount": "Chest + (0,0,.27) or (0,\u2212.07,.26) Z rotation .41"
+  },
+  "res://assets/models/gear/stoneknapper/stone_satchel.glb": {
+    "id": "STONEKNAPPER / Back",
+    "path": "res://assets/models/gear/wear30/stone_satchel.glb",
+    "sha256": "63567bc12fa7ec626dce410d6becb0a0f0c1fbc8b88862c3f290a10343503b8b",
+    "triangles": 784,
+    "mount": "Chest + (0,\u2212.09,.24)"
+  },
+  "res://assets/models/gear/forager/reed_basket.glb": {
+    "id": "FORAGER / Back",
+    "path": "res://assets/models/gear/wear30/reed_basket.glb",
+    "sha256": "c8a8261403616e6043799190d134d94bc8ead6df90292c7712adbaa1e6524f8f",
+    "triangles": 848,
+    "mount": "Chest + (0,0,.326)"
+  },
+  "res://assets/models/gear/curated/elder_rank_medallion.glb": {
+    "id": "ElderMedallion",
+    "path": "res://assets/models/gear/wear30/elder_rank_medallion.glb",
+    "sha256": "63323428ff29b4ea0aebfa01f44267c326fd310e3aabd5934006b5dd9cc05ba4",
+    "triangles": 592,
+    "mount": "Chest + (0,\u2212.14,\u2212.155) \u00d7.58"
+  },
+  "res://assets/models/gear/curated/ash_walker_fringe.glb": {
+    "id": "ash_walker / Fringe",
+    "path": "res://assets/models/gear/wear30/ash_walker_fringe.glb",
+    "sha256": "289fca5e335cced59d95b132ede238b10d2e03a9c612e7f41935494aa8629d0e",
+    "triangles": 610,
+    "mount": "Chest + (0,0,\u2212.038)"
+  },
+  "res://assets/models/gear/curated/crag_born_fringe.glb": {
+    "id": "crag_born / Fringe",
+    "path": "res://assets/models/gear/wear30/crag_born_fringe.glb",
+    "sha256": "bd82b21d33e4d7ad13b28a6e50c99ec41a0f1e2ac5653911694e665b797521c8",
+    "triangles": 610,
+    "mount": "Chest + (0,0,\u2212.038)"
+  },
+  "res://assets/models/gear/curated/fen_tidal_fringe.glb": {
+    "id": "fen_tidal / Fringe",
+    "path": "res://assets/models/gear/wear30/fen_tidal_fringe.glb",
+    "sha256": "6ecd710a6fcf7cd9f32d133d64f6e378462ea54e7c2890a541afb5086d5e9b86",
+    "triangles": 610,
+    "mount": "Chest + (0,0,\u2212.038)"
+  },
+  "res://assets/models/gear/curated/goliath_fringe.glb": {
+    "id": "goliath / Fringe",
+    "path": "res://assets/models/gear/wear30/goliath_fringe.glb",
+    "sha256": "47a5edce3dfd169c15ee3fc2856e254d00636a9bdce50004279363c4aae7d0c9",
+    "triangles": 476,
+    "mount": "Chest + (0,0,\u2212.038)"
+  },
+  "res://assets/models/gear/curated/peaksmen_fringe.glb": {
+    "id": "peaksmen / Fringe",
+    "path": "res://assets/models/gear/wear30/peaksmen_fringe.glb",
+    "sha256": "374b798cdc2bc890c5589a29965b707151ba2ebbb3996bb035754afcdd8a8a2c",
+    "triangles": 476,
+    "mount": "Chest + (0,0,\u2212.038)"
+  },
+  "res://assets/models/gear/curated/stalker_fringe.glb": {
+    "id": "stalker / Fringe",
+    "path": "res://assets/models/gear/wear30/stalker_fringe.glb",
+    "sha256": "c47d65d5835470d4a1b2d3a570a10f16eaf370b84fa9586d03cfa90afa951373",
+    "triangles": 610,
+    "mount": "Chest + (0,0,\u2212.038)"
+  },
+  "res://assets/models/gear/curated/swift_kin_fringe.glb": {
+    "id": "swift_kin / Fringe",
+    "path": "res://assets/models/gear/wear30/swift_kin_fringe.glb",
+    "sha256": "16e1c6153cc50881fbf37d6ac64f98364c2d474f3846ed3844cda9a1570a5c3e",
+    "triangles": 610,
+    "mount": "Chest + (0,0,\u2212.038)"
+  },
+  "res://assets/models/gear/curated/caveman_fringe.glb": {
+    "id": "caveman / Fringe",
+    "path": "res://assets/models/gear/wear30/caveman_fringe.glb",
+    "sha256": "99643a3ba3cf0acf25c43708ffe134164bf43f7cad2ac600a9bc0257cd04b379",
+    "triangles": 610,
+    "mount": "Chest + (0,0,\u2212.038)"
+  }
+}

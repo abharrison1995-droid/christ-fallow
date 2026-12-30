@@ -151,6 +151,9 @@ const KIT_ITEMS := {
 static var _move_libraries := {}
 static var _base_clips_cache: Dictionary = {}
 static var _scene_cache: Dictionary = {}
+# Only isolated QA sessions opt in. Preserve original resource paths and cache keys.
+static var _review_gear: Dictionary = {}
+static var _review_pending := not OS.get_environment("CHRIST_FALLOW_QA_APPDATA").is_empty()
 static var _scene_requests: Dictionary = {} # path -> true while a background load runs
 static var _warmed_regional_bodies: Dictionary = {}
 static var _gear_warmed := false
@@ -172,6 +175,7 @@ var _force_obsidian_weapon: bool = false
 ## The tribal attire this rig wears, or "" when it wears its own clothes.
 var _attire: String = ""
 var normal_pilot := false
+var roster_set := ""
 var _normal_key := ""
 var _normal_source: Mesh
 var _normal_layers: PackedByteArray
@@ -546,16 +550,35 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 		body_path = regional_body_override
 		using_regional = true
 	normal_pilot = false
+	roster_set = ""
 	if pilot.is_empty() and body_path == fallback_body_path and variant in ["broad", "cropped", "braided", "twin_knots"] and key != "caveman":
 		var uargs := OS.get_cmdline_user_args()
 		var use_normal := "--normal-roster" in uargs or ("--normal-lineage=" + key) in uargs \
 			or ("--normal-chief" in uargs and class_key == "LEADER" and key == "crag_born" and variant == "broad")
-		if use_normal:
+		var review := ""
+		if "--possessed-roster" in uargs:
+			review = "possessed"
+		elif "--worshipper-roster" in uargs:
+			review = "worshipper"
+		elif "--mixed-roster" in uargs:
+			# Keep campaign identities and spawns intact during the comparison.
+			if class_key == "LEADER":
+				use_normal = true
+			else:
+				review = "possessed" if variant in ["broad", "braided"] else "worshipper"
+		if use_normal or not review.is_empty():
 			var slot := variant
 			if class_key == "LEADER":
 				slot = "chief_female" if variant in ["braided", "twin_knots"] else "chief_male"
 			var normal_path := "res://assets/models/characters/normal/%s_%s.glb" % [key, slot]
+			if not review.is_empty() and not (review == "worshipper" and class_key == "LEADER"):
+				var candidate := "res://assets/models/characters/variants/%s_%s_%s.scn" % [review, key, slot]
+				if ResourceLoader.exists(candidate, "PackedScene"):
+					normal_path = candidate
+					roster_set = review
 			if ResourceLoader.exists(normal_path, "PackedScene"):
+				if roster_set.is_empty():
+					roster_set = "normal"
 				body_path = normal_path
 				normal_pilot = true
 				_normal_key = key
@@ -1432,6 +1455,26 @@ func _mount_item(skeleton: Skeleton3D, bone_name: String, slot_name: String, ite
 
 
 static func _instantiate_model(path: String) -> Node3D:
+	if _review_pending:
+		_review_pending = false
+		for group in ["weapons30", "wearables30"]:
+			if not ("--" + group) in OS.get_cmdline_user_args():
+				continue
+			var table: String = "res://scripts/entities/" + group + ".json"
+			if FileAccess.file_exists(table):
+				var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(table))
+				if parsed is Dictionary:
+					_review_gear.merge(parsed)
+	if _review_gear.has(path):
+		var candidate: String = _review_gear[path].path
+		if ResourceLoader.exists(candidate, "PackedScene"):
+			var replacement := _instantiate_original(candidate)
+			if replacement != null:
+				return replacement
+	return _instantiate_original(path)
+
+
+static func _instantiate_original(path: String) -> Node3D:
 	var scene: PackedScene = null
 	if _scene_cache.has(path):
 		scene = _scene_cache[path] as PackedScene

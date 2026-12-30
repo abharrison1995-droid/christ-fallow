@@ -1,4 +1,5 @@
 extends RefCounted
+const ImpactAudio = preload("res://scripts/entities/impact_audio.gd")
 ## Held physical weapons and fists for the local Chieftain.
 ## LMB drives the left arm, RMB drives the right arm, both together take a two-hand grip on the
 ## Stone Spear, and holding the Thrust binding (default T) locks onto a straight thrust line.
@@ -1538,7 +1539,7 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 				sh_dir = (target.global_position - leader_u.global_position).normalized()
 			sh_pb.apply_shield_block_impulse(sh_dir, float(impact["momentum"]))
 		c.register_impact("GUARDED", clampf(float(impact["force"]), 0.4, 1.4))
-		p._play_sfx_3d("shield_block", contact["entry"], 0.08, -1.0)
+		p._play_sfx_3d(ImpactAudio.shield(int(impact["band"])), contact["entry"], 0.08, -1.0)
 		GameState.notify_combat_audio(14.0)
 		return
 

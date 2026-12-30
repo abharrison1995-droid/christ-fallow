@@ -116,6 +116,9 @@ const LIE_SECONDS := 0.8
 const SINK_SECONDS := 0.6
 const FALL_DEGREES := 86.0
 const REGROW_SECONDS := 0.9
+# Opt-in player-only art pilot. Ground-rooted base is independent of the moving pivot.
+const PLAYER_PINE_ROOT := "res://assets/models/environment/player_pine_v2/"
+const PINE_CUT_Y := 0.45
 ## How far a struck tree sways about its base before it settles.
 const SHAKE_DEGREES := 3.5
 
@@ -330,7 +333,7 @@ static func aim_point(node: Node3D) -> Vector3:
 
 ## Builds the live node: a holder that carries the meta, a pivot that topples, the model and the hidden remains.
 ## A hand pickup builds its own small procedural pile and has no body, so it stays walkable; `model` may be null.
-static func build_node(id: String, model: Node3D, at: Vector3, yaw: float) -> Node3D:
+static func build_node(id: String, model: Node3D, at: Vector3, yaw: float, use_pine_pilot: bool = false) -> Node3D:
 	var cls := node_class(id)
 	var data := class_data(cls)
 	var holder := Node3D.new()
@@ -340,6 +343,17 @@ static func build_node(id: String, model: Node3D, at: Vector3, yaw: float) -> No
 	holder.set_meta("player_node_id", id)
 	holder.set_meta("player_node_class", cls)
 	holder.set_meta("wear_scale", 1.0)
+	var pine_pilot := false
+	if use_pine_pilot and cls == "TREE" and ResourceLoader.exists(PLAYER_PINE_ROOT + "windbent_pine.glb") and ResourceLoader.exists(PLAYER_PINE_ROOT + "windbent_pine_stump.glb"):
+		var replacement := (load(PLAYER_PINE_ROOT + "windbent_pine.glb") as PackedScene).instantiate() as Node3D
+		if replacement != null:
+			if model != null:
+				model.free()
+			model = Node3D.new()
+			model.add_child(replacement)
+			model.set_meta("player_pine_v2", true)
+			pine_pilot = true
+			holder.set_meta("player_pine_v2", true)
 	var pivot := Node3D.new()
 	pivot.name = "Pivot"
 	holder.add_child(pivot)
@@ -351,6 +365,9 @@ static func build_node(id: String, model: Node3D, at: Vector3, yaw: float) -> No
 	model.rotation.y = yaw
 	model.set_meta("seasonal_pick", absi(id.hash()))
 	pivot.add_child(model)
+	if pine_pilot:
+		pivot.position = Vector3.UP * PINE_CUT_Y
+		model.position = Vector3.DOWN * PINE_CUT_Y
 	var remains: Node3D
 	if is_hand_class(cls):
 		remains = Node3D.new()
@@ -363,10 +380,14 @@ static func build_node(id: String, model: Node3D, at: Vector3, yaw: float) -> No
 		if body != null:
 			body.rotation.y = yaw
 			holder.add_child(body)
-		remains = _build_remains(cls)
+		if pine_pilot:
+			remains = Node3D.new()
+			remains.add_child((load(PLAYER_PINE_ROOT + "windbent_pine_stump.glb") as PackedScene).instantiate())
+		else:
+			remains = _build_remains(cls)
 	remains.name = "Remains"
 	remains.rotation.y = yaw
-	remains.visible = false
+	remains.visible = pine_pilot
 	holder.add_child(remains)
 	return holder
 
@@ -608,11 +629,12 @@ static func sync_visual(node: Node3D, state, animate: bool = false, away: Vector
 	var felled := left <= 0
 	var visual := pivot.get_node_or_null("Visual") as Node3D
 	_stop_tween(node)
-	pivot.position = Vector3.ZERO
+	var pivot_home := Vector3.UP * PINE_CUT_Y if node.has_meta("player_pine_v2") else Vector3.ZERO
+	pivot.position = pivot_home
 	pivot.scale = Vector3.ONE
 	pivot.basis = Basis.IDENTITY
 	if visual != null:
-		visual.position = Vector3.ZERO
+		visual.position = -pivot_home
 	var live := node.is_inside_tree()
 	if is_hand_class(cls):
 		node.set_meta("wear_scale", 1.0)
@@ -640,7 +662,7 @@ static func sync_visual(node: Node3D, state, animate: bool = false, away: Vector
 	if not felled:
 		_set_felled(visual, cls, false)
 		pivot.visible = true
-		remains.visible = false
+		remains.visible = node.has_meta("player_pine_v2")
 		if animate and live:
 			_shake(node, pivot, visual, cls, away)
 		elif regrow and live:
@@ -720,6 +742,7 @@ static func _topple(node: Node3D, pivot: Node3D, visual: Node3D, away: Vector3) 
 		fall = Vector3.FORWARD
 	var axis := Vector3.UP.cross(fall.normalized()).normalized()
 	pivot.visible = true
+	var pivot_home := Vector3.UP * PINE_CUT_Y if node.has_meta("player_pine_v2") else Vector3.ZERO
 	var tilt := func(angle: float) -> void:
 		if is_instance_valid(pivot):
 			pivot.basis = Basis(axis, deg_to_rad(angle))
@@ -727,7 +750,7 @@ static func _topple(node: Node3D, pivot: Node3D, visual: Node3D, away: Vector3) 
 		if is_instance_valid(pivot):
 			pivot.visible = false
 			pivot.basis = Basis.IDENTITY
-			pivot.position = Vector3.ZERO
+			pivot.position = pivot_home
 		if is_instance_valid(visual):
 			_set_felled(visual, "TREE", true)
 	var topple := node.create_tween()
@@ -735,7 +758,7 @@ static func _topple(node: Node3D, pivot: Node3D, visual: Node3D, away: Vector3) 
 	topple.tween_method(tilt, FALL_DEGREES, FALL_DEGREES - 5.0, 0.12).set_ease(Tween.EASE_OUT)
 	topple.tween_method(tilt, FALL_DEGREES - 5.0, FALL_DEGREES, 0.14).set_ease(Tween.EASE_IN)
 	topple.tween_interval(LIE_SECONDS)
-	topple.tween_property(pivot, "position", Vector3.DOWN * 0.7, SINK_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	topple.tween_property(pivot, "position", pivot_home + Vector3.DOWN * 0.7, SINK_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	topple.tween_callback(settle)
 	node.set_meta("visual_tween", topple)
 

@@ -285,7 +285,7 @@ static func block_stamina_cost(defender: Node, weapon: Dictionary, heavy: bool) 
 	return cost * float(shield_def(defender).get("block_cost_mult", 1.0))
 
 
-static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float, weapon: Dictionary = {}, heavy: bool = false) -> Dictionary:
+static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float, weapon: Dictionary = {}, heavy: bool = false, shield_contact: bool = false) -> Dictionary:
 	var skill: float = NpcMeleeSwing.rank_skill(int(defender.melee_rank))
 	var dmg_type: int = int(weapon.get("damage_type", -1))
 	var is_heavy_blow: bool = heavy or dmg_type == GameData.DamageType.BLUNT
@@ -298,7 +298,8 @@ static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float,
 		defender._attack_cd = minf(float(defender._attack_cd), lerpf(0.20, 0.04, skill))
 		if is_instance_valid(attacker) and attacker.has_method("_interrupt_attack_for_stagger"):
 			apply_stun(attacker, lerpf(0.55, 0.85, skill), true)
-		_play_sfx("guard_block", defender.global_position, 0.05, 0.0)
+		var cue := preload("res://scripts/entities/impact_audio.gd").shield(3, "guard_block") if shield_contact else "guard_block"
+		_play_sfx(cue, defender.global_position, 0.05, 0.0)
 		_popup(defender, "PARRY!", Color(0.96, 0.88, 0.50), 1.1)
 		return {"damage": 0.0, "outcome": "parry"}
 

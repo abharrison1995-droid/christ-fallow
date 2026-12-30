@@ -69,7 +69,14 @@ static func swap_resource(node: Node3D, season: int, kind: String = "") -> void:
 	if prior != null:
 		node.remove_child(prior)
 		prior.queue_free()
-	var layer: Node3D = model(id) if not id.is_empty() else null
+	var layer: Node3D = null
+	if not id.is_empty():
+		if kind == "TREE" and node.has_meta("player_pine_v2"):
+			var path := "res://assets/models/environment/player_pine_v2/seasonal/" + id + ".glb"
+			if ResourceLoader.exists(path, "PackedScene"):
+				layer = (load(path) as PackedScene).instantiate() as Node3D
+		else:
+			layer = model(id)
 	if layer != null:
 		layer.name = "SeasonVisual"
 		layer.set_meta("id", id)

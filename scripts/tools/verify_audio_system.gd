@@ -541,18 +541,20 @@ func _verify_promoted_action_audio() -> void:
 			elif filename.ends_with(".wav"):
 				check(take is AudioStreamWAV and files.has(filename), "Shipped cue remains: " + filename)
 	check(found.size() == 72, "All 72 approved action takes load")
-	var fist_takes := {}
-	for fcue: String in ["fist_impact_light", "fist_impact_medium", "fist_impact_heavy"]:
-		var fstream := _sound._get_sfx_stream(fcue) as AudioStreamRandomizer
-		check(fstream != null and fstream.streams_count == 4
-			and fstream.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS,
-			"%s loads 4 non-repeating OGG fist impact takes" % fcue)
-		if fstream != null:
-			for i in fstream.streams_count:
-				var ftake := fstream.get_stream(i) as AudioStreamOggVorbis
-				if ftake != null and not ftake.loop and ftake.get_length() > 0.0:
-					fist_takes[ftake.resource_path] = true
-	check(fist_takes.size() == 12, "All 12 approved unarmed fist impact OGGs load uniquely")
+	var impact_takes := {}
+	for bank: String in ["fist", "club", "stone_club", "spear", "cleaver", "arrow", "shield"]:
+		for weight: String in ["light", "medium", "heavy"]:
+			var fcue := bank + "_impact_" + weight
+			var fstream := _sound._get_sfx_stream(fcue) as AudioStreamRandomizer
+			check(fstream != null and fstream.streams_count == 4
+				and fstream.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS,
+				"%s loads 4 non-repeating OGG impact takes" % fcue)
+			if fstream != null:
+				for i in fstream.streams_count:
+					var ftake := fstream.get_stream(i) as AudioStreamOggVorbis
+					if ftake != null and not ftake.loop and ftake.get_length() > 0.0:
+						impact_takes[ftake.resource_path] = true
+	check(impact_takes.size() == 84, "All 84 approved impact OGGs load uniquely")
 	for collision: String in ["voice_booga_d_v3", "voice_uga_b_v2", "voice_uga_d_v2"]:
 		check(found.has("r1_minimax_" + collision + ".ogg") and found.has("r1_opencode_" + collision + ".ogg"),
 			"Both agent takes survive the duplicate source name " + collision)
@@ -964,6 +966,22 @@ func _verify_soundtrack_routing_and_fists() -> void:
 			and _sound.get_cue_play_count("club_smash") == 0
 			and hit_ms < 15.0,
 			"Unarmed %s contact plays %s once without melee_hit/club_smash duplicate (%.2f ms)" % [expected_cue, expected_cue, hit_ms])
+	var weapons := {"CRUDE_CLUB": "club", "WOODEN_CLUB": "club", "STONE_CLUB": "stone_club",
+		"WAR_CLUB": "stone_club", "STONE_SPEAR": "spear", "FLINT_CLEAVER": "cleaver", "HUNTING_BOW": "arrow"}
+	for id: String in weapons:
+		for sample: Array in bands:
+			OS.delay_msec(80)
+			_sound.reset_telemetry()
+			dummy.hp = dummy.max_hp
+			var weapon: Dictionary = GameData.WEAPON_DEFS[id].duplicate()
+			weapon["strength_band"] = int(sample[0])
+			var expected := str(sample[1]).replace("fist", weapons[id])
+			if id == "HUNTING_BOW":
+				dummy.take_damage(float(sample[3]), leader, 0, weapon)
+			else:
+				UnitCombatAI.apply_melee_damage(leader, dummy, float(sample[3]), 0, weapon, bool(sample[2]), 0.0)
+			check(_sound.get_cue_play_count(expected) == 1 and _sound.get_cue_play_count("melee_hit") == 0
+				and _sound.get_cue_play_count("club_smash") == 0, "%s plays only %s" % [id, expected])
 	# Verify no fist impact plays on a dodged/missed strike.
 	OS.delay_msec(80)
 	_sound.reset_telemetry()
@@ -1326,6 +1344,7 @@ func _verify_combat_cues() -> void:
 	var defender := _combat_warrior(3, center + Vector3(3.6, 0.0, 0.88), GameData.WarriorClass.SPEARMAN)
 	var ranged_target := _combat_warrior(3, center + Vector3(-3.9, 0.0, -4.8), GameData.WarriorClass.SPEARMAN)
 	brute.equip_loadout("WAR_CLUB", "NONE")
+	defender.equip_loadout("UNARMED", "NONE")
 	Harness.steady_reaction_target(defender, 3000.0)
 	var target_hp: float = defender.max_hp
 	var camera := Camera3D.new()
@@ -1354,7 +1373,8 @@ func _verify_combat_cues() -> void:
 		check(_cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT) == 1 and defender.hp < target_hp,
 			"A landed Club Brute hit marks the target at %s zoom" % view)
 		check(_sound.get_cue_play_count("bow_release") == 1 and _sound.get_cue_play_count("javelin_throw") == 1
-			and _sound.get_cue_play_count("club_smash") == 1, "All three positional cues play at %s zoom" % view)
+			and _sound.get_cue_play_count("stone_club_impact_heavy") == 1
+			and _sound.get_cue_play_count("club_smash") == 0, "All three positional cues play at %s zoom" % view)
 		await RenderingServer.frame_post_draw
 		if not output_dir.is_empty():
 			var png := output_dir.path_join("combat-%s.png" % view)

@@ -3780,11 +3780,17 @@ func _ranged_guard(observer: Camera3D) -> void:
 	await _clip_begin("k1i-shield")
 	var hp: float = target.hp
 	var shield: Node3D = target._projectile_shield()
+	var sound := root.get_node("SoundManager")
 	for kind in ["ARROW", "JAVELIN"]:
+		if "--shield-audio" in OS.get_cmdline_user_args():
+			sound.reset_telemetry()
 		var mesh := shield.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 		var center := mesh.to_global(mesh.get_aabb().get_center())
 		_shot_scene.spawn(leader, 0, center + Vector3.BACK * 2, center, 12.0, 30.0, kind)
 		await _steps(18)
+		if "--shield-audio" in OS.get_cmdline_user_args():
+			var expected := "shield_impact_light" if kind == "ARROW" else "shield_impact_medium"
+			_check(sound.get_cue_play_count(expected) == 1 and sound.get_cue_play_count("melee_hit") == 0, "Single shield cue " + expected)
 		var stuck: Variant = target._embedded_projectiles
 		_check(target.hp == hp and stuck != null and not stuck._visuals.is_empty() and stuck._visuals.back().get_parent() == shield, kind + " sticks to raised shield for zero damage")
 	_check(target._physical_body.shield_blocks == 2, "Two physical shield impulses")

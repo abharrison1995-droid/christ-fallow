@@ -1,0 +1,410 @@
+{
+  "res://assets/models/gear/combat/wooden_club.glb": {
+    "id": "WOODEN_CLUB",
+    "path": "res://assets/models/gear/review29/wooden_club.glb",
+    "sha256": "15ce236133d8a25d66107c00c99b06d38d6f3d8dedf2b999ea6bb78309684f83",
+    "triangles": 2036
+  },
+  "res://assets/models/gear/wood_shield.glb": {
+    "id": "WOOD_SHIELD",
+    "path": "res://assets/models/gear/review29/wood_shield.glb",
+    "sha256": "bde5a7105bca0b0c5e10a053c5b0045282b263f0f12ca4f339ebf80d55570015",
+    "triangles": 2238
+  },
+  "res://assets/models/gear/spearman/hide_buckler.glb": {
+    "id": "HIDE_BUCKLER",
+    "path": "res://assets/models/gear/review29/hide_buckler.glb",
+    "sha256": "93eaea3df0eec9d7128aebf6a7d9c7eaeed68cf44c3de0cdf4fd0832a89d4dfa",
+    "triangles": 2196
+  },
+  "res://assets/models/gear/combat/war_club.glb": {
+    "id": "WAR_CLUB",
+    "path": "res://assets/models/gear/review29/war_club.glb",
+    "sha256": "86de9ae7270e09f4121e74221d90a360411b99a8fcf7c70a72aad5f4a1e9089f",
+    "triangles": 2440
+  },
+  "res://assets/models/gear/combat/crude_club.glb": {
+    "id": "CRUDE_CLUB",
+    "path": "res://assets/models/gear/review29/crude_club.glb",
+    "sha256": "2a95873544cfc4c6e2734d1a74b9f4b66d0eb7677db865c4633c07a210846809",
+    "triangles": 1204
+  },
+  "res://assets/models/gear/combat/stone_club.glb": {
+    "id": "STONE_CLUB",
+    "path": "res://assets/models/gear/review29/stone_club.glb",
+    "sha256": "d57c36abc3ed321d85e9027461dbe817a44d615669537fcb40b83a69fe1f7c48",
+    "triangles": 2224
+  },
+  "res://assets/models/gear/combat/barbed_bone_club.glb": {
+    "id": "BARBED_BONE_CLUB",
+    "path": "res://assets/models/gear/review29/barbed_bone_club.glb",
+    "sha256": "7f483e337e02d04876a54582ffb97a4582f8f0c70e1c5f189cdccaa048092016",
+    "triangles": 2408
+  },
+  "res://assets/models/gear/bone_shield.glb": {
+    "id": "BONE_SHIELD",
+    "path": "res://assets/models/gear/review29/bone_shield.glb",
+    "sha256": "8471b0b1b7a37022607a928ecfcd9a5186699b0d972387b533092cebd3d640ba",
+    "triangles": 2300
+  },
+  "res://assets/models/gear/combat/gloom_club.glb": {
+    "id": "GLOOM_CLUB",
+    "path": "res://assets/models/gear/review29/gloom_club.glb",
+    "sha256": "ec1578f3b483014007dd648cf1e74597bb5c5a553c31648ce7c0cb969e5c1488",
+    "triangles": 1924
+  },
+  "res://assets/models/gear/caveman/bone_club.glb": {
+    "id": "CAVEMAN_BONE_CLUB",
+    "path": "res://assets/models/gear/review29/bone_club.glb",
+    "sha256": "1a0f593077b58b9cd9ba321aca898f14602451f302d364b767f3f4feaa6ad648",
+    "triangles": 2124
+  },
+  "res://assets/models/gear/brute/flint_maul.glb": {
+    "id": "BRUTE_FLINT_MAUL",
+    "path": "res://assets/models/gear/review29/flint_maul.glb",
+    "sha256": "68fe5e56526bad0fe407ee2182c4f32e9f8e2aaee406743225419a5c537091a7",
+    "triangles": 2248
+  },
+  "res://assets/models/gear/flintmask_scout/hooked_club.glb": {
+    "id": "FLINTMASK_HOOKED_CLUB",
+    "path": "res://assets/models/gear/review29/hooked_club.glb",
+    "sha256": "4343c7c9478ec9b11d1189cba906741dafe67ef8c4bba7e290cefc8582fe25cb",
+    "triangles": 1524
+  },
+  "res://assets/models/gear/combat/stone_spear.glb": {
+    "id": "STONE_SPEAR",
+    "path": "res://assets/models/gear/review30/stone_spear.glb",
+    "sha256": "8c52ca57a4c2f4b3f7d035a9a1b39095285347849c55f11c1b8a4d5efe028649",
+    "triangles": 2116
+  },
+  "res://assets/models/gear/combat/great_spear.glb": {
+    "id": "GREAT_SPEAR",
+    "path": "res://assets/models/gear/review30/great_spear.glb",
+    "sha256": "ad401689bc97dd813499d5f17d03fa6fe0c3eae72878e3cd25340922af1eaeb5",
+    "triangles": 2396
+  },
+  "res://assets/models/gear/combat/crude_spear.glb": {
+    "id": "CRUDE_SPEAR",
+    "path": "res://assets/models/gear/review30/crude_spear.glb",
+    "sha256": "5864110a1ffac1dc6db38d7d85e4901c5651e3649c7f4f22fcfb0cf85901499e",
+    "triangles": 1422
+  },
+  "res://assets/models/gear/combat/animal_tooth_spear.glb": {
+    "id": "ANIMAL_TOOTH_SPEAR",
+    "path": "res://assets/models/gear/review30/animal_tooth_spear.glb",
+    "sha256": "f659b7cc2ed0b8e7e4ce97f6d4ae0dd8e0af58b205dee63c559587a5e9c8de0f",
+    "triangles": 2016
+  },
+  "res://assets/models/gear/combat/dino_tooth_spear.glb": {
+    "id": "DINO_TOOTH_SPEAR",
+    "path": "res://assets/models/gear/review30/dino_tooth_spear.glb",
+    "sha256": "9ec400d529c156bc3fc1e0586334d385819ae78c7d701d56f7839f7be790eef3",
+    "triangles": 2328
+  },
+  "res://assets/models/gear/spearman/spear.glb": {
+    "id": "KIT_SPEARMAN_SPEAR",
+    "path": "res://assets/models/gear/review30/kit_spearman_spear.glb",
+    "sha256": "3caf1dd723054d3d4ea7348c8008fd16cf8280bee1590fba468e617341b52973",
+    "triangles": 1980
+  },
+  "res://assets/models/gear/leader/great_spear.glb": {
+    "id": "KIT_LEADER_GREAT_SPEAR",
+    "path": "res://assets/models/gear/review30/kit_leader_great_spear.glb",
+    "sha256": "d3125119a645d7b9f010a0dabb8a6bae06d34c30c242f69cc62e5fcaea63078f",
+    "triangles": 2348
+  },
+  "res://assets/models/gear/trainee/sparring_spear.glb": {
+    "id": "TRAINEE_SPARRING_SPEAR",
+    "path": "res://assets/models/gear/review30/trainee_sparring_spear.glb",
+    "sha256": "c6dfdb2d03c085326496d07143e44d9cc9814ef0c7fb863d64cdaa5f2a67ebcb",
+    "triangles": 1696
+  },
+  "res://assets/models/gear/combat/crude_cleaver.glb": {
+    "id": "CRUDE_CLEAVER",
+    "path": "res://assets/models/gear/review30/crude_cleaver.glb",
+    "sha256": "6b666b69c8fbf546fb3db5faf059a966e17bdd9d1e33c0577c8aa494c0f692da",
+    "triangles": 1452
+  },
+  "res://assets/models/gear/combat/flint_cleaver.glb": {
+    "id": "FLINT_CLEAVER",
+    "path": "res://assets/models/gear/review30/flint_cleaver.glb",
+    "sha256": "a3fc938fcd895c1d9c46ea6d7b4b457bb01d6636775156a3ee6ef93e15868c86",
+    "triangles": 1740
+  },
+  "res://assets/models/gear/combat/crafted_flint_cleaver.glb": {
+    "id": "CRAFTED_FLINT_CLEAVER",
+    "path": "res://assets/models/gear/review30/crafted_flint_cleaver.glb",
+    "sha256": "033d536cb05348f474abab8154d049491c3d84dbea5b856decb1c7ea81d6681f",
+    "triangles": 1932
+  },
+  "res://assets/models/gear/combat/bone_cleaver.glb": {
+    "id": "BONE_CLEAVER",
+    "path": "res://assets/models/gear/review30/bone_cleaver.glb",
+    "sha256": "f7d40920b81005ce10e63099b31880f9c67ae094a7bcf2508e7f9728ccc2d5fa",
+    "triangles": 1844
+  },
+  "res://assets/models/gear/combat/obsidian_cleaver.glb": {
+    "id": "OBSIDIAN_CLEAVER",
+    "path": "res://assets/models/gear/review30/obsidian_cleaver.glb",
+    "sha256": "4431cffe98cab893dc2fa40d3c7ff88eec3a6ca4d7b5e08e75c8c6087307bb57",
+    "triangles": 2020
+  },
+  "res://assets/models/gear/combat/flint_dirk.glb": {
+    "id": "FLINT_DIRK",
+    "path": "res://assets/models/gear/review30/flint_dirk.glb",
+    "sha256": "a9a10c8cb670e347cee806ca95b36453579ea90508b63edafc5b121985cd1b61",
+    "triangles": 1380
+  },
+  "res://assets/models/gear/combat/crude_knife.glb": {
+    "id": "CRUDE_KNIFE",
+    "path": "res://assets/models/gear/review30/crude_knife.glb",
+    "sha256": "0b5854d35fccf5d7fcec8bace3449afb8f7e6bdf6005fe614b7580bf89436c1f",
+    "triangles": 1260
+  },
+  "res://assets/models/gear/combat/crafted_flint_knife.glb": {
+    "id": "CRAFTED_FLINT_KNIFE",
+    "path": "res://assets/models/gear/review30/crafted_flint_knife.glb",
+    "sha256": "3ceb2e758c407eddc842f6b51e3c35fa5c78bd640873ded53c4306f509059756",
+    "triangles": 1700
+  },
+  "res://assets/models/gear/combat/bone_knife.glb": {
+    "id": "BONE_KNIFE",
+    "path": "res://assets/models/gear/review30/bone_knife.glb",
+    "sha256": "79e8e786fae6d847aef3f2a8ea6e0457cffa7a8132cc3270172fb0e5a41ac16f",
+    "triangles": 1786
+  },
+  "res://assets/models/gear/combat/obsidian_knife.glb": {
+    "id": "OBSIDIAN_KNIFE",
+    "path": "res://assets/models/gear/review30/obsidian_knife.glb",
+    "sha256": "63a4f43bf8a7fe0aad836bb6ee2409f1298816349dfb1c394e100412b03bb14d",
+    "triangles": 2016
+  },
+  "res://assets/models/gear/combat/deep_shiv.glb": {
+    "id": "DEEP_SHIV",
+    "path": "res://assets/models/gear/review30/deep_shiv.glb",
+    "sha256": "d64908f1717f53924a7057ca51ec01ef8da83899aaf2fc38d33a1bd662305983",
+    "triangles": 1562
+  },
+  "res://assets/models/gear/knife_raider/dirk.glb": {
+    "id": "KIT_KNIFE_RAIDER_DIRK",
+    "path": "res://assets/models/gear/review30/kit_knife_raider_dirk.glb",
+    "sha256": "f7e0ad3e69267ea48a92fc9a4813be8806867613e98e5267969f56261a2faf4b",
+    "triangles": 1922
+  },
+  "res://assets/models/gear/combat/crude_javelin.glb": {
+    "id": "CRUDE_JAVELIN",
+    "path": "res://assets/models/gear/review30/crude_javelin.glb",
+    "sha256": "62be7f891e9833a324cf583f807a133a2134205753da8286399133687de0d41e",
+    "triangles": 1644
+  },
+  "res://assets/models/gear/combat/flint_javelin.glb": {
+    "id": "FLINT_JAVELIN",
+    "path": "res://assets/models/gear/review30/flint_javelin.glb",
+    "sha256": "606c3137802ed0fd448fc5427cb9d01065d57088af213bf27b330c2a7d388164",
+    "triangles": 1892
+  },
+  "res://assets/models/gear/combat/barbed_javelin.glb": {
+    "id": "BARBED_JAVELIN",
+    "path": "res://assets/models/gear/review30/barbed_javelin.glb",
+    "sha256": "6ba4fd31951d3fead356bb85bfb8e81ca07fa70fea92e87b0256a694356fe382",
+    "triangles": 2204
+  },
+  "res://assets/models/gear/combat/animal_tooth_javelin.glb": {
+    "id": "ANIMAL_TOOTH_JAVELIN",
+    "path": "res://assets/models/gear/review30/animal_tooth_javelin.glb",
+    "sha256": "4894c5cb125d72090bd6ee74308fc1aee74e30bb74365b1e4fbbab3a8a0a64c7",
+    "triangles": 2400
+  },
+  "res://assets/models/gear/combat/dino_tooth_javelin.glb": {
+    "id": "DINO_TOOTH_JAVELIN",
+    "path": "res://assets/models/gear/review30/dino_tooth_javelin.glb",
+    "sha256": "63bd474b8931764f8f9fbe3647926eda510f1a61f93938c2e7f7787930f7bec7",
+    "triangles": 2340
+  },
+  "res://assets/models/gear/archer/bow_draw.glb": {
+    "id": "HUNTING_BOW_DRAW",
+    "path": "res://assets/models/gear/review30/hunting_bow_draw.glb",
+    "sha256": "7810d68e3e185aa2da44b00500cc45d9231333d2afc4f958ac2e0460adce9ba6",
+    "triangles": 1918
+  },
+  "res://assets/models/gear/archer/bow.glb": {
+    "id": "HUNTING_BOW_KIT",
+    "path": "res://assets/models/gear/review30/hunting_bow_kit.glb",
+    "sha256": "9c54fe1a854899d44b47483a9c75dc4c8e2652ab7c51cc5b756d862078cf6ce3",
+    "triangles": 2220
+  },
+  "res://assets/models/gear/archer/arrow.glb": {
+    "id": "ARCHER_ARROW",
+    "path": "res://assets/models/gear/review30/archer_arrow.glb",
+    "sha256": "773d43d83f8671476798f3afd072292b39e0848b5d11b551a219cf0c04c738df",
+    "triangles": 1328
+  },
+  "res://assets/models/gear/slinger/sling_rawhide.glb": {
+    "id": "RAWHIDE_SLING",
+    "path": "res://assets/models/gear/review30/rawhide_sling.glb",
+    "sha256": "67d9af0729e84f2e0d6ad3adea747acca1f62e8c0a9bf0123aeeffa0cd46a18b",
+    "triangles": 1666
+  },
+  "res://assets/models/gear/slinger/sling_fiber.glb": {
+    "id": "LEAF_SLING",
+    "path": "res://assets/models/gear/review30/leaf_sling.glb",
+    "sha256": "2d488e26ac2db736202c4d5f89f07ed707813c5faffccfdd4495eab3459d09be",
+    "triangles": 1850
+  },
+  "res://assets/models/gear/slinger/sling_bone.glb": {
+    "id": "REINFORCED_SLING",
+    "path": "res://assets/models/gear/review30/reinforced_sling.glb",
+    "sha256": "1fe1f782be285214d0b07744850d18bed67a3b3d0b744b4545cdb1aaf87954ce",
+    "triangles": 2286
+  },
+  "res://assets/models/gear/slinger/sling_stone.glb": {
+    "id": "SLING_STONE",
+    "path": "res://assets/models/gear/review30/sling_stone.glb",
+    "sha256": "fbc80425e3410b7ce19a732535a4f231aadb8de79a7bbeb7fb891d954bb84a5c",
+    "triangles": 432
+  },
+  "res://assets/models/gear/shaman/spirit_staff.glb": {
+    "id": "SHAMAN_SPIRIT_STAFF",
+    "path": "res://assets/models/gear/review30/shaman_spirit_staff.glb",
+    "sha256": "d1142ba74f5d06545e9e32e750007ba10cc3fc2d82ed6dc28e7887f1f004226f",
+    "triangles": 1920
+  },
+  "res://assets/models/gear/shaman/shaman_staff.glb": {
+    "id": "CONSECRATED_SHAMAN_STAFF",
+    "path": "res://assets/models/gear/review30/consecrated_shaman_staff.glb",
+    "sha256": "aca9cd4fab5fee44494a79bb1083738aa60650aaa75dd6f96697a2fe88735023",
+    "triangles": 2194
+  },
+  "res://assets/models/gear/curated/elder_staff.glb": {
+    "id": "ELDER_STAFF",
+    "path": "res://assets/models/gear/review30/elder_staff.glb",
+    "sha256": "8ec5a846e08d1312338114ff4dc4268b5c13c109ad9efeac04958ff915770761",
+    "triangles": 1428
+  },
+  "res://assets/models/cave/cave_entry_and_light/torch_bone_handle.glb": {
+    "id": "CAVE_TORCH_BONE",
+    "path": "res://assets/models/gear/review30/cave_torch_bone.glb",
+    "sha256": "94edd144859daf80bc68071a55b92f195cba32b8b6e83b762a69ef0635321ff9",
+    "triangles": 1836
+  },
+  "res://assets/models/gear/lumberjack/axe.glb": {
+    "id": "LUMBERJACK_AXE",
+    "path": "res://assets/models/gear/review30/lumberjack_axe.glb",
+    "sha256": "9fc6df1f9d1d4d1105b1d645811a2d5ca0e1c3489d8de3faf09a2febf0874766",
+    "triangles": 1808
+  },
+  "res://assets/models/gear/stoneknapper/pick.glb": {
+    "id": "STONEKNAPPER_PICK",
+    "path": "res://assets/models/gear/review30/stoneknapper_pick.glb",
+    "sha256": "90d74baef183f2f490c28e48badea3507c6c610c79ec0f066601a7b9a6370b8d",
+    "triangles": 1600
+  },
+  "res://assets/models/gear/builder_crafter/mallet.glb": {
+    "id": "BUILDER_MALLET",
+    "path": "res://assets/models/gear/review30/builder_mallet.glb",
+    "sha256": "cc3ea4fc8f0fc118ac4248f278ea23701f02cbfa0b0b3611f367132b8a41bfac",
+    "triangles": 1782
+  },
+  "res://assets/models/gear/forager/flint_sickle.glb": {
+    "id": "FORAGER_FLINT_SICKLE",
+    "path": "res://assets/models/gear/review30/forager_flint_sickle.glb",
+    "sha256": "795910090e5d75155cd180146f289855f6546ae54c473482a339dbdf64d216d5",
+    "triangles": 996
+  },
+  "res://assets/models/gear/builder_crafter/adze.glb": {
+    "id": "BUILDER_ADZE",
+    "path": "res://assets/models/gear/review30/builder_adze.glb",
+    "sha256": "c21c1adbadf6e033e8ccfde5e17ef17b3b8db2c7765ea16ef6a9714181899b8e",
+    "triangles": 1094
+  },
+  "res://assets/models/gear/shaman/ritual_charm.glb": {
+    "id": "SHAMAN_RITUAL_CHARM",
+    "path": "res://assets/models/gear/review30/shaman_ritual_charm.glb",
+    "sha256": "e1deab68ac366a55245f4ea31d93b676c839406e81399f07cd0ebd4e101be4f9",
+    "triangles": 1334
+  },
+  "res://assets/models/gear/javelineer/barbed_javelin.glb": {
+    "id": "KIT_JAVELINEER_JAVELIN",
+    "path": "res://assets/models/gear/review30/kit_javelineer_javelin.glb",
+    "sha256": "61412c8ac8bb154a75c0acf09387ce7e0a797cd135185439195a4f6364086550",
+    "triangles": 1372
+  },
+  "res://assets/models/gear/archer/quiver.glb": {
+    "id": "ARCHER_QUIVER",
+    "path": "res://assets/models/gear/review30/archer_quiver.glb",
+    "sha256": "485c000eabe1adedc24a4ad7972a61bb28d615c307ec2d0df21f5212cfb1ff8c",
+    "triangles": 1120
+  },
+  "res://assets/models/gear/javelineer/javelin_bundle.glb": {
+    "id": "JAVELIN_BUNDLE",
+    "path": "res://assets/models/gear/review30/javelin_bundle.glb",
+    "sha256": "69c935fd58eb06b0572f8e90b290c0fa9c48e93ef0a8161fb80f952eaa26c66c",
+    "triangles": 1386
+  },
+  "res://assets/models/gear/slinger/sling_pouch.glb": {
+    "id": "SLING_POUCH",
+    "path": "res://assets/models/gear/review30/sling_pouch.glb",
+    "sha256": "13ff1571ac961c630495f2fd379f55160a0aa6c7a39418554db749cf4a2d666f",
+    "triangles": 872
+  },
+  "res://assets/models/gear/seasonal/axe_worn.glb": {
+    "id": "AXE_WORN",
+    "path": "res://assets/models/gear/review30/axe_worn.glb",
+    "sha256": "bde13c2d7ec052edbd8e229a052852c73bf4fe11318e9fc673df0f64cd695368",
+    "triangles": 1048
+  },
+  "res://assets/models/gear/seasonal/axe_repaired.glb": {
+    "id": "AXE_REPAIRED",
+    "path": "res://assets/models/gear/review30/axe_repaired.glb",
+    "sha256": "a64bb30b156b7e134a16eb95841cc5f7f4bd2206a8c3f3657a54620735183163",
+    "triangles": 1638
+  },
+  "res://assets/models/gear/seasonal/pick_worn.glb": {
+    "id": "PICK_WORN",
+    "path": "res://assets/models/gear/review30/pick_worn.glb",
+    "sha256": "72c7db21e2a2799193bcd93e451f3828fc9443d161fece1b9f2ebcb7df7ce40b",
+    "triangles": 1144
+  },
+  "res://assets/models/gear/seasonal/pick_repaired.glb": {
+    "id": "PICK_REPAIRED",
+    "path": "res://assets/models/gear/review30/pick_repaired.glb",
+    "sha256": "2270f68676d1c24d33d1f4c092583b229f2041293764d142e4bc14eb70981686",
+    "triangles": 1864
+  },
+  "res://assets/models/gear/seasonal/sickle_worn.glb": {
+    "id": "SICKLE_WORN",
+    "path": "res://assets/models/gear/review30/sickle_worn.glb",
+    "sha256": "ec4ad27640be71d2fb59bbe60927331fc0a5816a6a9bbec706fc4ad5f7254129",
+    "triangles": 788
+  },
+  "res://assets/models/gear/seasonal/sickle_repaired.glb": {
+    "id": "SICKLE_REPAIRED",
+    "path": "res://assets/models/gear/review30/sickle_repaired.glb",
+    "sha256": "6550be4e4c2601502d3cfc09d1ed349a656cd1d2c429a26924ce681694663a89",
+    "triangles": 1432
+  },
+  "res://assets/models/gear/seasonal/flint_sickle_t2.glb": {
+    "id": "FLINT_SICKLE_T2",
+    "path": "res://assets/models/gear/review30/flint_sickle_t2.glb",
+    "sha256": "0c6f65d553a6768df151db9bfc882fa63b17a700960af8bd9969dec8395c83e1",
+    "triangles": 1418
+  },
+  "res://assets/models/gear/seasonal/sparring_spear_t2.glb": {
+    "id": "SPARRING_SPEAR_T2",
+    "path": "res://assets/models/gear/review30/sparring_spear_t2.glb",
+    "sha256": "65c6e0289a93c84f4624c22bb092c58703b65924f1c86d6c1ace150345fb288b",
+    "triangles": 1560
+  },
+  "res://assets/models/gear/seasonal/sparring_spear_t3.glb": {
+    "id": "SPARRING_SPEAR_T3",
+    "path": "res://assets/models/gear/review30/sparring_spear_t3.glb",
+    "sha256": "b11a8d359ff3a32e394d3c49ecd5eae31acf0727531b76d987f9a0e64dac7f22",
+    "triangles": 2072
+  },
+  "res://assets/models/gear/seasonal/spirit_staff_t2.glb": {
+    "id": "SPIRIT_STAFF_T2",
+    "path": "res://assets/models/gear/review30/spirit_staff_t2.glb",
+    "sha256": "f15fc8b510ae44befbd52b3cd9527bcb6e46c29e3f5415581a41fca3fe8f89e9",
+    "triangles": 2396
+  }
+}

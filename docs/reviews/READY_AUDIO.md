@@ -1,0 +1,7 @@
+# Approved regional and contact audio, 29 December
+
+The 63 files total 3,445,993 bytes. Source folders live under ~/christ-fallow-audio/takes. The three stereo 48 kHz ACE-Step 1.5 renders (MIT model) use the existing regional music transition logic. HOME uses opening_region_ambient_v1, SHORE uses shore_galeolee_ambient_v1 and CANYON uses only canyon_wadis_ambient_v2/canyon_wadis_music_stem_v2. No combined mix or extra bed. Keep the existing weather, region beds, LOWLAND and UPLAND pools. Title remains title_02.ogg at SHA-256 5d403fbd7899601a5d287aff55fd85b9fd00f2e17ff1ddb99ecfe9e987901862.
+
+For club, stone_club, spear, cleaver and arrow, each <family>_impacts_v1/manifest.json supplies the 12 original mono 48 kHz samples (Stable Audio 3 small-sfx, Stability AI Community License). Each runtime <family>_impact_<weight>_<nn>.ogg is the unmodified <weight>_<nn>.ogg checked against ogg_sha256. No reels. See impact_audio.gd for the weapon list. Shield blocks and parries retain their own cues. Explicit strength takes precedence over damage thresholds. Damage, impulses, poses, input and hit detection are unchanged.
+
+Check from repository root with `sha256sum -c docs/reviews/ready_audio.sha256`. Run verify_audio_system.gd, then --combat-cues and --voices in separate isolated cases. Check title return, music handoff, variation and exactly one impact on contact. Scripted contact checks do not establish listening quality.

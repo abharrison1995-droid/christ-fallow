@@ -6,6 +6,7 @@ const RIDER_CHEST_RADIUS := 0.4
 const RIDER_HEAD_RADIUS := 0.22
 const PROJECTILE_WEAPONS := {"ARROW": "HUNTING_BOW", "JAVELIN": "BARBED_JAVELIN", "SLING_STONE": "RAWHIDE_SLING"}
 const GroundImpacts = preload("res://scripts/entities/ground_impacts.gd")
+const ImpactAudio = preload("res://scripts/entities/impact_audio.gd")
 const Geometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Armour = preload("res://scripts/entities/physical_armour.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
@@ -251,7 +252,10 @@ func _physics_process(delta: float) -> void:
 				unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
 			if is_instance_valid(unit_hit._physical_body):
 				unit_hit._physical_body.apply_shield_block_impulse(direction, mass_kg * velocity.length())
-			_play_impact_sfx()
+			if surface.has("shield") and "--shield-audio" in OS.get_cmdline_user_args():
+				_play_impact_sfx(ImpactAudio.shield(1 if proj_type == "ARROW" else 2))
+			else:
+				_play_impact_sfx()
 			_finish()
 			return
 		if surface.has("part_index"):
@@ -365,9 +369,15 @@ func _mount_contact(rider: Node3D, surface: Dictionary, from: Vector3, to: Vecto
 
 func _strike_animal(animal: Node3D, contact: Dictionary, attacker: Node) -> void:
 	global_position = contact["point"]
-	_play_impact_sfx()
+	if proj_type != "ARROW":
+		_play_impact_sfx()
 	var previous_hp: float = animal.hp
 	animal.take_damage(damage, attacker, faction_id, _weapon, contact["zone"], contact)
+	if proj_type == "ARROW" and animal.hp < previous_hp:
+		var sm: Node = GameState.get_node_or_null("/root/SoundManager")
+		if sm != null:
+			var cue := ImpactAudio.cue("arrow", _weapon, false, previous_hp - animal.hp, animal.max_hp)
+			sm.play_sfx_3d(cue, global_position, 0.05, 0.0)
 	if recovery == null and proj_type != "PEBBLE" and animal.hp < previous_hp and not animal.is_dead:
 		animal.embed_projectile(contact, proj_type, tier, global_basis)
 	_award_training(attacker, animal, previous_hp)
@@ -382,8 +392,8 @@ func _award_training(attacker: Node, target: Node3D, previous_hp: float, downed:
 		attacker.award_combat_training()
 
 
-func _play_impact_sfx() -> void:
+func _play_impact_sfx(override_cue: String = "") -> void:
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
 	if sm != null:
 		var cue := "sling_impact" if proj_type in ["SLING_STONE", "PEBBLE"] else "melee_hit"
-		sm.play_sfx_3d(cue, global_position, 0.08, -1.0)
+		sm.play_sfx_3d(cue if override_cue.is_empty() else override_cue, global_position, 0.08, -1.0)

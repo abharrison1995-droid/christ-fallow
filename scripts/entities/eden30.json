@@ -1,0 +1,210 @@
+{
+  "apex_crowned_stag": {
+    "group": "eden2",
+    "original": "res://assets/models/wildlife/apex_crowned_stag.glb",
+    "scene": "res://assets/models/wildlife/review30/apex_crowned_stag.scn",
+    "source_glb": "2f31e94d01378ddf790f430415042d4830a2a5a6cb043f300d5cec71a4ced5ad",
+    "triangles": 2960,
+    "clips": [
+      "AntlerCharge",
+      "Attack",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 21,
+    "sha256": "8ac39c990c5e433eec43ed99efba8104954f934aeb18c009fa6aff5bd5d35ec0"
+  },
+  "hollow_jaw_cave_lion": {
+    "group": "eden2",
+    "original": "res://assets/models/cave/wildlife/hollow_jaw_cave_lion.glb",
+    "scene": "res://assets/models/wildlife/review30/hollow_jaw_cave_lion.scn",
+    "source_glb": "f7582e27150c64eaece164c5dbc92e18a0437e65cea1acb18bd08fa5b0ba75b1",
+    "triangles": 2586,
+    "clips": [
+      "Death",
+      "GroundedRun",
+      "GroundedWalk",
+      "Hit",
+      "Idle",
+      "Pounce"
+    ],
+    "bones": 19,
+    "sha256": "ca2f87b4b9c88f771e9ce67b2c2db8bcd79c11ca4517d9fc57588d432958767f"
+  },
+  "hollow_jaw_cave_hyena": {
+    "group": "eden2",
+    "original": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb",
+    "scene": "res://assets/models/wildlife/review30/hollow_jaw_cave_hyena.scn",
+    "source_glb": "cf57d92bb6f180b038363582800c7234af5db53ac65b8c31259694ab9811e879",
+    "triangles": 2696,
+    "clips": [
+      "Death",
+      "GroundedRun",
+      "GroundedWalk",
+      "Hit",
+      "Idle",
+      "Snap"
+    ],
+    "bones": 19,
+    "sha256": "57672a55e308b8fbb79ed3ed6380bd38f8c013f874059120c1ef75ad2d580951"
+  },
+  "sabertooth": {
+    "group": "eden2",
+    "original": "res://assets/models/wildlife/sabertooth.glb",
+    "scene": "res://assets/models/wildlife/review30/sabertooth.scn",
+    "source_glb": "23ece138580c8001c889e502519681913152b13e9331679cc6f376f7bcca71ab",
+    "triangles": 2632,
+    "clips": [
+      "Bite",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Pounce",
+      "Run-loop",
+      "Sniff",
+      "Stalk-loop",
+      "Threat",
+      "Walk-loop"
+    ],
+    "bones": 22,
+    "sha256": "9e1551d74a6a98b66d4204f8a38a553dc212de9d01190ac20ac1dc4aa3098926"
+  },
+  "reedjaw": {
+    "group": "eden3",
+    "original": "res://assets/models/wildlife/reedjaw.glb",
+    "scene": "res://assets/models/wildlife/review30/reedjaw.scn",
+    "source_glb": "f97f57d9fb3824e4bba02498d0cabb0bf4043715a0f7e9974c359663b76cc051",
+    "triangles": 3060,
+    "clips": [
+      "Bite",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 22,
+    "sha256": "714cbef230a1fda71641d4d1fbc8d7c625c15ce999949e5dac27356ba7d537a8"
+  },
+  "cave_bear": {
+    "group": "eden3",
+    "original": "res://assets/models/wildlife/cave_bear.glb",
+    "scene": "res://assets/models/wildlife/review30/cave_bear.scn",
+    "source_glb": "469f08c11560a09e8529a7b6b7dd6568123d109bbf97bdf2a90afa0a7f3b31af",
+    "triangles": 2654,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Maul",
+      "Rear",
+      "Run-loop",
+      "Sniff",
+      "Swipe",
+      "Threat",
+      "Walk-loop"
+    ],
+    "bones": 22,
+    "sha256": "f24b198f9338a54f94ead9dccdffd982631edf0d61a306caf0c593ef87f49d3f"
+  },
+  "elk_wapiti": {
+    "group": "eden3",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/elk_wapiti.glb",
+    "scene": "res://assets/models/wildlife/review30/elk_wapiti.scn",
+    "source_glb": "55cfd7d2e6322d3d4549cec5a4ffd1082bd00fae25ab52526db15290fdde562e",
+    "triangles": 2680,
+    "clips": [
+      "Charge",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 20,
+    "sha256": "ea363b234aae69b0786375f3545affb0d3fccf41375056516d95bf9da2d8c225"
+  },
+  "western_horse": {
+    "group": "eden3",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/western_horse.glb",
+    "scene": "res://assets/models/wildlife/review30/western_horse.scn",
+    "source_glb": "05ce42011e6e9108f04ae01088a1cbc5f4c234a03d740085b9c8d4952ec16e4f",
+    "triangles": 2400,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 21,
+    "sha256": "3e41bba3f820e4f9a067dcb6421dc41bb86abf376ef4182b96ee47c7f3759af2"
+  },
+  "stockoceros": {
+    "group": "eden4",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/stockoceros.glb",
+    "scene": "res://assets/models/wildlife/review30/stockoceros.scn",
+    "source_glb": "a1557f6a5f5e7b7b563ba04cfd950d7292a647e1f7844407eb2ef83f69d1d1a3",
+    "triangles": 4490,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 20,
+    "sha256": "d6403132e4ff137874469b043e77bd9ae47cc2ac1fb5f3d373a64fd3fd9a7f2c"
+  },
+  "dryosaurus": {
+    "group": "eden4",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/dryosaurus.glb",
+    "scene": "res://assets/models/wildlife/review30/dryosaurus.scn",
+    "source_glb": "5056c23322d9873bec141e9fb71ddfe17d78539cc694eebbbb69e9769dad9029",
+    "triangles": 3864,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 16,
+    "sha256": "c3038a26a58a4572352f6d79a9066e1e5ebb3748070b113ea4457dbd0ef54d7f"
+  },
+  "hypsilophodon": {
+    "group": "eden4",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/hypsilophodon.glb",
+    "scene": "res://assets/models/wildlife/review30/hypsilophodon.scn",
+    "source_glb": "f546ba24a5888e369d8034697d5478e7cc57a6bf3281033902f24e5551768546",
+    "triangles": 3998,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 16,
+    "sha256": "041c2c8b7205287b6c7f113570f06af523e486f95bd769cd1d7a14b2d4c6e36d"
+  },
+  "orodromeus": {
+    "group": "eden4",
+    "original": "res://assets/models/wildlife/regional/awakening_valley/orodromeus.glb",
+    "scene": "res://assets/models/wildlife/review30/orodromeus.scn",
+    "source_glb": "14c1994e4917f308257835a0d9e8f8c8f504824d51dd82b7256353e4a3e7f7ac",
+    "triangles": 3862,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 16,
+    "sha256": "78830973fab70d417344eea7df3f0cdfe60bcd773cbee0ffa13b79ee5f740369"
+  }
+}

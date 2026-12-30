@@ -25,6 +25,7 @@ const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
+const ImpactAudio = preload("res://scripts/entities/impact_audio.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
@@ -968,9 +969,9 @@ static func advance_melee(u: Node3D, delta: float) -> void:
 			if bkind == "SHIELD":
 				var btarget: Variant = contact.get("target")
 				if btarget != null and is_instance_valid(btarget) and btarget is Node3D and btarget.get("_npc_parry_ready") == true:
-					TacticalCombat.resolve_guard_hit(btarget as Node3D, u, swing.damage, swing.weapon, swing.heavy)
+					TacticalCombat.resolve_guard_hit(btarget as Node3D, u, swing.damage, swing.weapon, swing.heavy, true)
 				else:
-					_play_sfx_3d("shield_block", contact.get("point", u.global_position), 0.08, -1.2)
+					_play_sfx_3d(ImpactAudio.shield(int(swing.weapon.get("strength_band", 3 if swing.heavy else 2))), contact.get("point", u.global_position), 0.08, -1.2)
 			elif bkind == "PARRY":
 				_play_sfx_3d("guard_block", contact.get("point", u.global_position), 0.08, -1.2)
 			elif bkind == "WALL":
@@ -1059,21 +1060,6 @@ static func is_unarmed_weapon(weapon: Dictionary, attacker: Node) -> bool:
 	return false
 
 
-static func fist_impact_cue(weapon: Dictionary, heavy: bool, mitigated: float, max_hp: float) -> String:
-	if weapon.has("strength_band"):
-		var band := int(weapon["strength_band"])
-		if band >= WeaponGeometry.StrengthBand.HEAVY:
-			return "fist_impact_heavy"
-		if band == WeaponGeometry.StrengthBand.BRISK:
-			return "fist_impact_medium"
-		return "fist_impact_light"
-	if heavy or mitigated >= maxf(max_hp * 0.16, 1.0):
-		return "fist_impact_heavy"
-	if mitigated >= maxf(max_hp * 0.08, 1.0):
-		return "fist_impact_medium"
-	return "fist_impact_light"
-
-
 static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float, contact: Dictionary = {}) -> void:
 	if target.has_method("is_dodge_evading") and target.is_dodge_evading():
 		return
@@ -1109,12 +1095,13 @@ static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, fa
 		if not target.has_meta("shrine_opponent") and is_instance_valid(attacker) and attacker.has_method("award_combat_training"):
 			attacker.award_combat_training()
 		var unarmed_hit := is_unarmed_weapon(weapon, attacker)
-		if unarmed_hit and not target.has_method("get_equipped_weapon_id"):
+		var bank := ImpactAudio.family(weapon, unarmed_hit) if unarmed_hit or not target is StaticBody3D else ""
+		if not bank.is_empty() and not target.has_method("get_equipped_weapon_id"):
 			var dealt := maxf(previous_hp - float(target.hp), damage)
 			var target_max := float(target.get("max_hp")) if "max_hp" in target else previous_hp
-			_play_sfx_3d(fist_impact_cue(weapon, heavy, dealt, maxf(target_max, 1.0)), hit_point, 0.05, volume_db)
+			_play_sfx_3d(ImpactAudio.cue(bank, weapon, heavy, dealt, maxf(target_max, 1.0)), hit_point, 0.05, volume_db)
 		if heavy:
-			CombatVFX.spawn_heavy_impact(hit_point, volume_db, not unarmed_hit)
+			CombatVFX.spawn_heavy_impact(hit_point, volume_db, bank.is_empty())
 
 
 ## A saddle strike gains the mount's speed along the swing, or towards the target when it has no swept facing.

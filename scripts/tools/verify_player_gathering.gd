@@ -141,6 +141,11 @@ func _check_layer() -> void:
 				and _flat(node.global_position, camp) > 200.0 and _state.world_node.roadside_gathering_clear(node.global_position, 2.5):
 			route_nodes += 1
 	_check(route_nodes == 19, "Nineteen player nodes stand at eight resource sites along the four roads from camp")
+	if "--pine-pilot" in OS.get_cmdline_user_args():
+		var pine := _node("pn:0")
+		_check(pine.has_meta("player_pine_v2") and not _node("pn:7").has_meta("player_pine_v2")
+			and is_equal_approx((pine.get_node("Pivot") as Node3D).position.y, 0.45)
+			and (pine.get_node("Remains") as Node3D).visible, "Only the selected player pine pivots above a rooted base")
 	_check(ids.size() == 30 and _node("pn:0").get_meta("node_type") == "PLAYER_TREE"
 		and _node("pn:1").get_meta("node_type") == "PLAYER_STONE" and _node("pn:2").get_meta("node_type") == "LOOSE_STICKS"
 		and _node("pn:4").get_meta("node_type") == "LOOSE_STONES" and _node("pn:6").get_meta("node_type") == "FLINT_NODULE",
@@ -453,7 +458,7 @@ func _check_season_persistence() -> void:
 	_state.world_node.sync_player_node("pn:0", false, Vector3.ZERO, true)
 	PlayerGathering.sync_season(tree, _state.get_season_index())
 	var layer := visual.get_node_or_null("SeasonVisual") as Node3D
-	_check((tree.get_node("Pivot") as Node3D).visible and not (tree.get_node("Remains") as Node3D).visible
+	_check((tree.get_node("Pivot") as Node3D).visible and (tree.get_node("Remains") as Node3D).visible == tree.has_meta("player_pine_v2")
 		and visual.get_meta(Seasonal.FELLED_META, true) == false and (layer == null or layer.visible)
 		and (visual.get_node("WorkedMark") as Node3D).visible and PlayerGathering.blocks_movement(tree)
 		and not (visual.get_node("ChopNotch") as Node3D).visible, "A regrown tree wears its season's art, its blaze and its body again")
@@ -570,7 +575,7 @@ func _check_respawn() -> void:
 	_state.day_count += 1
 	_state.world_node._refresh_player_nodes(2.0)
 	_check(not _state.player_resource_nodes.has("pn:0") and (_node("pn:0").get_node("Pivot") as Node3D).visible
-		and not (_node("pn:0").get_node("Remains") as Node3D).visible and PlayerGathering.blocks_movement(_node("pn:0")),
+		and (_node("pn:0").get_node("Remains") as Node3D).visible == _node("pn:0").has_meta("player_pine_v2") and PlayerGathering.blocks_movement(_node("pn:0")),
 		"Once 36 game hours pass the tree stands full and solid again")
 	# Flint takes 72 hours.
 	_state.player_resource_nodes["pn:6"] = {"hits_left": 0, "respawn_at_hour": PlayerGathering.absolute_hour(_state) + 72.0}

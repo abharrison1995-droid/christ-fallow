@@ -9,6 +9,9 @@ var frame_index := 0
 
 
 func _run() -> void:
+	if not check(preload("res://scripts/tools/gallery_fixture.gd").select(), "Select arena fitting"):
+		quit(1)
+		return
 	prefs = root.get_node("Preferences")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out-dir="):
@@ -96,6 +99,58 @@ func _ready_to_fight() -> void:
 	check(not host.gates_locked and not _state.player_controller.is_spectating_arena, "Forfeit and release gates")
 
 
+func _gallery() -> void:
+	await frames(3)
+	var pc: Node = _state.player_controller
+	if not check(pc.gallery != null, "Master exhibition hands over to the gallery after the intro"):
+		return
+	var origin: Vector3 = pc.gallery.home.origin
+	var approach: Vector3 = pc.gallery.approach.global_position
+	var seat: Vector3 = pc.gallery.seat.global_position
+	var space := host.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(approach + Vector3.UP * 0.25, approach - Vector3.UP * 0.55, 1)
+	var hit := space.intersect_ray(ray)
+	check(hit.get("collider") == host.ring_body and hit.position.distance_to(approach) < 0.02, "Gallery landing supports the Chieftain")
+	check(leader.global_position.distance_to(approach) < 0.02, "Rotated landing reached")
+	key_press(KEY_E)
+	await frames(5)
+	check(pc.gallery.seated and pc.gallery.hip_position().distance_to(pc.gallery.hip_target()) < 0.02, "Interact sits at throne")
+	check(leader._skinned_trial.last_living_pose == "RELAX_SIT", "Chieftain sitting pose")
+	check(-pc.camera.global_basis.z.dot((host.global_position + Vector3.UP * 1.32 - pc.camera.global_position).normalized()) > 0.99, "Throne overlooks the ring")
+	await capture("throne")
+	var side := Camera3D.new()
+	root.add_child(side)
+	side.global_position = seat + host.global_basis * Vector3(-2.1, 0.7, 1.8)
+	side.look_at(seat + Vector3.UP * 0.25)
+	side.make_current()
+	await capture("seated-profile")
+	pc.camera.make_current()
+	side.free()
+	var path := "user://gallery.json"
+	if check(_state.save_game(path), "Save during exhibition"):
+		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for u in raw.units:
+			if int(u.get("unit_id", -1)) == leader.unit_id:
+				var point: Array = u.pos
+				check(Vector3(point[0], point[1], point[2]).distance_to(origin) < 0.05, "Save uses pre-gallery position")
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_X
+	pad.pressed = true
+	root.push_input(pad, true)
+	pad = pad.duplicate()
+	pad.pressed = false
+	root.push_input(pad, true)
+	await frames(2)
+	check(not pc.gallery.seated and leader.global_position.distance_to(approach) < 0.02, "Stand on landing")
+	key_press(KEY_E)
+	await frames(2)
+	key_press(KEY_ESCAPE)
+	await frames(2)
+	check(pc.gallery == null and not leader.has_meta("gallery_spectator") and leader.global_position.distance_to(origin) < 1.0, "Esc returns to the Master")
+	pc.set_arena_spectate(true, host.global_position)
+	await frames(3)
+
+
 func _exercise() -> void:
 	var fc: Node = _state.faction_controllers[0]
 	leader = _state.get_faction_leader(0)
@@ -123,6 +178,8 @@ func _exercise() -> void:
 	while _state.arena_intro != null:
 		await process_frame
 	check(_state.player_controller.is_spectating_arena, "Normal finish hands control to spectate")
+	if "--gallery-1" in OS.get_cmdline_user_args() or "--gallery-2" in OS.get_cmdline_user_args():
+		await _gallery()
 	var rival: Node = _state.arena_bout.opponent_nodes[0]
 	var lead := _find_unit_by_id(_state.arena_bout.combatant_ids[0])
 	rival.take_damage(99999.0, lead, 0)

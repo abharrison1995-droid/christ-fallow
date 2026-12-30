@@ -4,6 +4,9 @@ var trial: Script
 
 
 func run() -> void:
+	if not check(preload("res://scripts/tools/gallery_fixture.gd").select(), "Select arena fitting"):
+		quit(1)
+		return
 	var scratch := OS.get_environment("CHRIST_FALLOW_QA_APPDATA").replace("\\", "/").rstrip("/")
 	if scratch.is_empty() or not OS.get_user_data_dir().replace("\\", "/").begins_with(scratch + "/"):
 		push_error("FAIL Sandbox verifier needs isolated application data")

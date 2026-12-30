@@ -1,0 +1,135 @@
+{
+  "BAPHOMET": [
+    {
+      "scene": "res://assets/models/demons/baphomet/GoatIdol.glb",
+      "joints": 18,
+      "clips": [
+        "Idle_Breathe",
+        "Roar"
+      ],
+      "sha256": "35a9650d0b63fbefee80890b7a7866f17c820c8dc73283a915d834592774d2b8"
+    },
+    {
+      "scene": "res://assets/models/demons/baphomet/GoatAscendant.glb",
+      "joints": 34,
+      "clips": [
+        "Idle_Breathe",
+        "Flight_Flap",
+        "Ascendant_Roar"
+      ],
+      "sha256": "d61173bffed957e46e1f20ac8c73c93bf4c1ec3e90f6ac0c01bcbaa0b5c70776"
+    }
+  ],
+  "BEELZEBUB": [
+    {
+      "scene": "res://assets/models/demons/beelzebub/Fly_Priest.glb",
+      "joints": 23,
+      "clips": [
+        "Idle_Breathe",
+        "Mandible_Threat"
+      ],
+      "sha256": "3b86ceede8c16afdb87f868ed651ff89d8a6156a842edd0b24b1e48c4f66c41d"
+    },
+    {
+      "scene": "res://assets/models/demons/beelzebub/Plague_Lord.glb",
+      "joints": 35,
+      "clips": [
+        "Idle_Twitch",
+        "Mandible_Threat",
+        "Wing_Buzz"
+      ],
+      "sha256": "b8c89088957118f4ca0ef71c834a359e3d15e9a85a4d81083203eaca52321be6"
+    }
+  ],
+  "LAND_LEVIATHAN": [
+    {
+      "scene": "res://assets/models/demons/land_leviathan/Serpent_King.glb",
+      "joints": 24,
+      "clips": [
+        "Idle_Breathe",
+        "Jaw_Threat",
+        "Tail_Sweep"
+      ],
+      "sha256": "743aacd620aede3def56016fc846a516a9620b4f11553ca4daa4fb24d2d36648"
+    },
+    {
+      "scene": "res://assets/models/demons/land_leviathan/Earth_Wyrm.glb",
+      "joints": 27,
+      "clips": [
+        "Idle_Breathe",
+        "Jaw_Threat",
+        "Tail_Sweep",
+        "Ground_Crawl"
+      ],
+      "sha256": "5e25ce241e31f7d0ba438e5538aa6208c9608a67bab6e9b94be571a1ec6cfc79"
+    }
+  ],
+  "LEGION": [
+    {
+      "scene": "res://assets/models/demons/legion/Mask_Bearer.glb",
+      "joints": 21,
+      "clips": [
+        "Idle_Twitch",
+        "Many_Whispers",
+        "Possessed_Threat"
+      ],
+      "sha256": "61bc2708b8385d6f71fddb2613a754e0a0d32eb70de3d634da8fb25a3a5fa83e"
+    },
+    {
+      "scene": "res://assets/models/demons/legion/Choir_of_Hands.glb",
+      "joints": 37,
+      "clips": [
+        "Idle_Stagger",
+        "Chorus_Threat",
+        "Six_Arm_Wave"
+      ],
+      "sha256": "a00873309001cec926b47d289462054d2b650b0bca8333cd089e3f13c70afaee"
+    }
+  ],
+  "PAZUZU": [
+    {
+      "scene": "res://assets/models/demons/pazuzu/Wind_Herald.glb",
+      "joints": 26,
+      "clips": [
+        "Idle_Breathe",
+        "Wind_Roar",
+        "Stinger_Threat"
+      ],
+      "sha256": "11448dfceb145a3b00f42341f10f90b85350d1b72efbf97a34b53a6a78988446"
+    },
+    {
+      "scene": "res://assets/models/demons/pazuzu/Storm_Incarnate.glb",
+      "joints": 38,
+      "clips": [
+        "Idle_Breathe",
+        "Four_Wing_Flight",
+        "Storm_Roar",
+        "Stinger_Strike"
+      ],
+      "sha256": "f07734591dfe20c37c4ad8cca192d430f97c73a2125ffe8908acb6e8e8da03db"
+    }
+  ],
+  "AMMIT": [
+    {
+      "scene": "res://assets/models/demons/ammit/Heart_Judge.glb",
+      "joints": 23,
+      "clips": [
+        "Idle_Breathe",
+        "Jaw_Threat",
+        "Claw_Rake"
+      ],
+      "sha256": "c2512885d12987357046bd7118b94204e2c97158634d918556b563b649ac9816"
+    },
+    {
+      "scene": "res://assets/models/demons/ammit/Heart_Devourer.glb",
+      "joints": 25,
+      "clips": [
+        "Idle_Breathe",
+        "Devour_Bite",
+        "Tail_Sweep",
+        "Forepaw_Stomp"
+      ],
+      "sha256": "6e2654ef16224cc6cac6a5f735ddea106b6a0e3a2978d3f197cec69ad2176e75"
+    }
+  ]
+}
