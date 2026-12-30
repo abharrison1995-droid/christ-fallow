@@ -1,0 +1,16 @@
+{
+  "tribal_tunic_man": {
+    "scene": "res://assets/models/final_four/uniform/tribal_tunic_man.glb",
+    "sha256": "caaee65cf432ebe82ab4af30cabb4882a0bc797b99256477419f4a378bed72ca",
+    "triangles": 1080,
+    "original": "res://assets/models/characters/uniform/tribal_tunic_man.glb",
+    "original_sha256": "81c8342144eb54179ccdee12b31dfa4eddd078b8e68633062ac34cee73bb4d6a"
+  },
+  "tribal_tunic_woman": {
+    "scene": "res://assets/models/final_four/uniform/tribal_tunic_woman.glb",
+    "sha256": "33d282445ef02b56bbcf3c378df0b9cfa61beb76b2f9d0eb55b5528d5e12d07d",
+    "triangles": 1080,
+    "original": "res://assets/models/characters/uniform/tribal_tunic_woman.glb",
+    "original_sha256": "72af174a3ea3e3a0255e78df1945764b9b673d985cc7450315ee943c35a1751a"
+  }
+}
