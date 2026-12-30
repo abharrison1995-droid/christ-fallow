@@ -54,8 +54,9 @@ func _run() -> void:
 func _check_rig(label: String, row: Dictionary, old: Node3D, model: Node3D) -> void:
 	var a := old.find_child("Skeleton3D", true, false) as Skeleton3D
 	var b := model.find_child("Skeleton3D", true, false) as Skeleton3D
-	if not _check(a != null and b != null and a.get_bone_count() == b.get_bone_count() and b.get_bone_count() == int(row.joints), label + " skeleton"):
+	if not _check(a != null and b != null and a.get_bone_count() == b.get_bone_count() and b.get_bone_count() == int(row.get("joints", a.get_bone_count())), label + " skeleton"):
 		return
+	_check(_rig_offset(a, old).is_equal_approx(_rig_offset(b, model)), label + " rig offset")
 	for i in a.get_bone_count():
 		var j := b.find_bone(a.get_bone_name(i))
 		if not _check(j >= 0, label + " missing bone"):
@@ -72,8 +73,16 @@ func _check_rig(label: String, row: Dictionary, old: Node3D, model: Node3D) -> v
 		max_axis_error = maxf(error, max_axis_error)
 		max_origin_error = maxf(max_origin_error, x.origin.distance_to(y.origin))
 		_check(x.origin.distance_to(y.origin) < 0.0001 and error < 0.0001, label + " rest " + a.get_bone_name(i))
-	var old_mesh := old.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var new_mesh := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	for pattern in ["Seat", "HitZone_*"]:
+		var markers := old.find_children(pattern, "Node3D", true, false)
+		_check(markers.size() == model.find_children(pattern, "Node3D", true, false).size(), label + " marker count")
+		for marker: Node3D in markers:
+			var other := b.get_node_or_null(a.get_path_to(marker)) as Node3D if a.is_ancestor_of(marker) else model.get_node_or_null(old.get_path_to(marker)) as Node3D
+			_check(other != null and other.transform.is_equal_approx(marker.transform) and other.get_class() == marker.get_class() and other.get("bone_name") == marker.get("bone_name"), label + " marker " + marker.name)
+	var old_mesh := _skinned(old)
+	var new_mesh := _skinned(model)
+	if not _check(old_mesh != null and new_mesh != null, label + " skin"):
+		return
 	var original := old_mesh.skin
 	var skin := new_mesh.skin
 	if _check(original != null and skin != null and original.get_bind_count() == skin.get_bind_count(), label + " bind count"):
@@ -93,9 +102,27 @@ func _check_rig(label: String, row: Dictionary, old: Node3D, model: Node3D) -> v
 		return
 	for clip in prior.get_animation_list():
 		_check(player.has_animation(clip) and absf(player.get_animation(clip).length - prior.get_animation(clip).length) < 0.05, label + " timing " + clip)
-	for clip: String in row.clips:
+	for authored: String in row.clips:
+		var clip := authored.trim_suffix("-loop")
+		if authored != clip:
+			_check(player.has_animation(clip) and player.get_animation(clip).loop_mode != Animation.LOOP_NONE, label + " loop " + clip)
 		if _check(player.has_animation(clip), label + " clip " + clip):
 			player.play(clip)
 			player.advance(player.current_animation_length * 0.5)
 			clips += 1
 	root.remove_child(model)
+
+
+func _skinned(model: Node3D) -> MeshInstance3D:
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if mesh.skin != null:
+			return mesh
+	return null
+
+
+func _rig_offset(node: Node3D, model: Node3D) -> Transform3D:
+	var result := node.transform
+	while node != model:
+		node = node.get_parent() as Node3D
+		result = node.transform * result
+	return result

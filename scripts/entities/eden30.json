@@ -1,0 +1,75 @@
+{
+  "apex_crowned_stag": {
+    "group": "eden2",
+    "original": "res://assets/models/wildlife/apex_crowned_stag.glb",
+    "scene": "res://assets/models/wildlife/review30/apex_crowned_stag.scn",
+    "source_glb": "2f31e94d01378ddf790f430415042d4830a2a5a6cb043f300d5cec71a4ced5ad",
+    "triangles": 2960,
+    "clips": [
+      "AntlerCharge",
+      "Attack",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ],
+    "bones": 21,
+    "sha256": "8ac39c990c5e433eec43ed99efba8104954f934aeb18c009fa6aff5bd5d35ec0"
+  },
+  "hollow_jaw_cave_lion": {
+    "group": "eden2",
+    "original": "res://assets/models/cave/wildlife/hollow_jaw_cave_lion.glb",
+    "scene": "res://assets/models/wildlife/review30/hollow_jaw_cave_lion.scn",
+    "source_glb": "f7582e27150c64eaece164c5dbc92e18a0437e65cea1acb18bd08fa5b0ba75b1",
+    "triangles": 2586,
+    "clips": [
+      "Death",
+      "GroundedRun",
+      "GroundedWalk",
+      "Hit",
+      "Idle",
+      "Pounce"
+    ],
+    "bones": 19,
+    "sha256": "ca2f87b4b9c88f771e9ce67b2c2db8bcd79c11ca4517d9fc57588d432958767f"
+  },
+  "hollow_jaw_cave_hyena": {
+    "group": "eden2",
+    "original": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb",
+    "scene": "res://assets/models/wildlife/review30/hollow_jaw_cave_hyena.scn",
+    "source_glb": "cf57d92bb6f180b038363582800c7234af5db53ac65b8c31259694ab9811e879",
+    "triangles": 2696,
+    "clips": [
+      "Death",
+      "GroundedRun",
+      "GroundedWalk",
+      "Hit",
+      "Idle",
+      "Snap"
+    ],
+    "bones": 19,
+    "sha256": "57672a55e308b8fbb79ed3ed6380bd38f8c013f874059120c1ef75ad2d580951"
+  },
+  "sabertooth": {
+    "group": "eden2",
+    "original": "res://assets/models/wildlife/sabertooth.glb",
+    "scene": "res://assets/models/wildlife/review30/sabertooth.scn",
+    "source_glb": "23ece138580c8001c889e502519681913152b13e9331679cc6f376f7bcca71ab",
+    "triangles": 2632,
+    "clips": [
+      "Bite",
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Pounce",
+      "Run-loop",
+      "Sniff",
+      "Stalk-loop",
+      "Threat",
+      "Walk-loop"
+    ],
+    "bones": 22,
+    "sha256": "9e1551d74a6a98b66d4204f8a38a553dc212de9d01190ac20ac1dc4aa3098926"
+  }
+}
