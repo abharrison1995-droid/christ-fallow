@@ -1,0 +1,130 @@
+{
+  "cave_light_ember_pit": {
+    "original": "res://assets/models/cave/cave_entry_and_light/cave_light_ember_pit.glb",
+    "scene": "res://assets/models/review_or8/props/cave_light_ember_pit.glb",
+    "sha256": "a9ddab1ca16605793cc6d8942440bde0975f77647de1299e74b57e0cffd2d369",
+    "triangles": 1552,
+    "master_sha256": "43ff830a08839c0499a48fe8e49e1e15dee144a50d4196601d6cb230c5df31ca",
+    "original_sha256": "923b96a0bf619ce132d88b0272e37332a31b287dfe57a49c3263173d2a474aef"
+  },
+  "tipped_pot": {
+    "original": "res://assets/models/cave/cave_sound_and_lore/tipped_pot.glb",
+    "scene": "res://assets/models/review_or8/props/tipped_pot.glb",
+    "sha256": "94cf6e9d7d8cec74dca909f5d2ebea177592ee59fff27e1f39d86ef24d5f4f41",
+    "triangles": 1025,
+    "master_sha256": "ca2bf18f6104cd7c2a1f729ec1d862e6c51968e12b6e3e1043e5ee5283e064e0",
+    "original_sha256": "3be689e4e6fc6038eb43133379adf5d272c09dd0c1c54a7fee05a2f8ce2af8ff"
+  },
+  "hollow_sleeping_pelt": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_sleeping_pelt.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_sleeping_pelt.glb",
+    "sha256": "3ae29e9736165fcbb9d93ae0bed8e6b63710f4aaa1ee45cd3aa23903a6e1fd08",
+    "triangles": 1152,
+    "master_sha256": "3ac56e6acf17bfec2dde2cb2ec49091b6f772efe080822610e63bdfca0f40820",
+    "original_sha256": "7bcdae62bf250e074fd81b53c0ef2c4c8510f4dfe15eac53eb55c8b5b56a4e6e"
+  },
+  "hollow_skull_totem": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_skull_totem.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_skull_totem.glb",
+    "sha256": "daac72f426016df36536e9fb4d425c83e814a272e4c98797b13bc1e8b79bea7c",
+    "triangles": 1470,
+    "master_sha256": "78c1024bf97edf5ac4360ab68faf43ba35a4b1c7d043f5dad3078da300c2fc8e",
+    "original_sha256": "9523c5da4e1ef13b10ef0813cae614f2730d61c4dd120d346f5f313d64e64cad"
+  },
+  "hollow_flint_nodule": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_flint_nodule.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_flint_nodule.glb",
+    "sha256": "4929b5230a8ed50e41b52dfc6ec920e031e45c520b5ecc52ef5ae0faa8b15231",
+    "triangles": 255,
+    "master_sha256": "1e6cb141d4cddba5059fb1916983c3167afab285a2ceb8c4037419386cc3908e",
+    "original_sha256": "c5eb14f02e7ebb2a3ce925d33e972ea3a862d6fe0bb51f2d3e924946c2ecb981"
+  },
+  "hollow_deadwood": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_deadwood.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_deadwood.glb",
+    "sha256": "18bed7b7d113add120bd8f2682ad1b9450a3cc57d4468783bd8c35d620571d9e",
+    "triangles": 720,
+    "master_sha256": "c5e6e60b1c3cb1cebcaac06b6446df7211ef1b22a8bbda99155ad69011ed43e5",
+    "original_sha256": "9159ce9fadd4b71501721281c0a1ec09a180b0c16e9c4bdad0c2985b25943575"
+  },
+  "shroom_inkcap": {
+    "original": "res://assets/models/cave/cave_sound_and_lore/shroom_inkcap.glb",
+    "scene": "res://assets/models/review_or8/props/shroom_inkcap.glb",
+    "sha256": "75cc642ab2240be0cd315bf0c569f68a5828f1c7f6a63f3fb0acf6bdac564bac",
+    "triangles": 1149,
+    "master_sha256": "93e78fda157b300743c25d22803bba9085d92fe63e8497fed20baf8a8a420953",
+    "original_sha256": "2749d402fd80520b95bc015f74adb655d10d5d91d2efd65647d55e6e3a1345b4"
+  },
+  "hollow_loot_bundle": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_loot_bundle.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_loot_bundle.glb",
+    "sha256": "70aebfc5561b5ed501ea9a73ecd7477cb322b798ccac33ec6a976196a2a3a60f",
+    "triangles": 1264,
+    "master_sha256": "529ec24c60dd6b46654a7c920a0fc9428768f46fe3bba3df4862ce79410b9a5b",
+    "original_sha256": "d5bffb80dbafe281da3969167d95005e650ba246b113802d042a9891a8098f02"
+  },
+  "hollow_hunter_remains": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_hunter_remains.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_hunter_remains.glb",
+    "sha256": "e4fcccd3fb4e1f1847335e97c9dd69955547d8b45f76cd2fb1856d0ad09bacbe",
+    "triangles": 1745,
+    "master_sha256": "fb37adb319bf37e05fff30f5735a4bcef534ef6fff53061595a2a5007034162c",
+    "original_sha256": "01658a48e0d159c30172e03cffeb753d5b085699eac7798eefe19b43d9199bf8"
+  },
+  "hollow_hide_target": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_hide_target.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_hide_target.glb",
+    "sha256": "3de0bf7d73ce02922441db54876e796577e82491cbb7f18e3854cbe4601a6a89",
+    "triangles": 1216,
+    "master_sha256": "313a0a4f8f218c6be084987f47b262ab51ba461f0fc80edfab5dd2eff66797b2",
+    "original_sha256": "7b0cbd63b89cd1c2c692eab776fd7d38481d4bc27b69b155d7eb895520c7153e"
+  },
+  "hollow_captive_stake": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_captive_stake.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_captive_stake.glb",
+    "sha256": "3cde4a13d8365a80ae806b635294c07e6256f6085e7e2495631b7b15c5f2c5d8",
+    "triangles": 805,
+    "master_sha256": "2115ca489d052c3b9980f83c544b37fb95c3db7bb23942955038e443df0cd8f8",
+    "original_sha256": "5e51ee4e3a1ca37dfd0d02ea10535a7ca09f8ba7dcf1201c0a8af5964173c7b2"
+  },
+  "hollow_captive_bindings": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_captive_bindings.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_captive_bindings.glb",
+    "sha256": "4a48688ad21f24e1aa80ee1dbf355644af86356b9731ecbdbceb83520863659b",
+    "triangles": 792,
+    "master_sha256": "d40c34633ed44a8239e2f15ed429388333b8650eb005b66ab3efbcd8b26db521",
+    "original_sha256": "da3818bd4abdfaa24bc71b8d2b077c56502bfdbaf9c9ae946d8068902c4aa651"
+  },
+  "hollow_gate_tusks": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_gate_tusks.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_gate_tusks.glb",
+    "sha256": "c66b8506a1d7c6c7e144edddf6aadd72c2413d281547d155037315bdae87946b",
+    "triangles": 1924,
+    "master_sha256": "1810dfa716d7bc05900d7268ee424e65927206472c172be1e86c9b55499aa542",
+    "original_sha256": "372916b359c32ed2eb273b29cdc4a295de83a09b1cab5db763c5673a5dc27ac7"
+  },
+  "hollow_bone_fence": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_bone_fence.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_bone_fence.glb",
+    "sha256": "0030850bd7e3a350cf7bd802aaac639bd56246c5c5c0fb3c0848ea7ae377f349",
+    "triangles": 1019,
+    "master_sha256": "c36473c5d96f0a494c3e8c2fe1e59a9a477a7a5fc4368ac00084ff16dc025eca",
+    "original_sha256": "5d26dad5997c70e142f8016a114a54b698472347bb6fa86024cf51fa9ad9e49b"
+  },
+  "hollow_bone_pile": {
+    "original": "res://assets/models/cave/waking_hollow/hollow_bone_pile.glb",
+    "scene": "res://assets/models/review_or8/props/hollow_bone_pile.glb",
+    "sha256": "51f40988c6e35b02f4967ce0166679ee7fce897f756fdba0b9af3eb8215ae3c5",
+    "triangles": 1059,
+    "master_sha256": "224b0c0f2807225a908eaf7ef0cf2af7300eea224a65fd67a3d90731683bb27e",
+    "original_sha256": "c16d3b233e53acc1fb366e5158bcfb1d03625b70fc93962a9f3a63751c7e69df"
+  },
+  "rockfall_scatter": {
+    "original": "res://assets/models/cave/traversal/rockfall_scatter.glb",
+    "scene": "res://assets/models/review_or8/props/rockfall_scatter.glb",
+    "sha256": "328332b4e9b04edc2543691be4b0739382d10e3918351b58beee559e6ac43ee1",
+    "triangles": 668,
+    "master_sha256": "335b1f51ebf38b9b5d585ebf9d0835abb2a22d2f34d9ddbf48142cce10a30529",
+    "original_sha256": "00cb96648e99bb8449c3d2048690629fee6e75d20c16d5ac07c27f811a8725a2"
+  }
+}
