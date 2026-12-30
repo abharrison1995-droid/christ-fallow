@@ -98,7 +98,8 @@ func _verify_campaign() -> void:
 	if not _check(weirs.size() == 1, "Settlement → River Fish Weir → LMB places the east-bank blueprint"):
 		return
 	var first: Node = weirs[0]
-	_check(is_equal_approx(first.rotation.y, PI * 0.25) and first._visual_root.scene_file_path == MODEL and not first.is_constructed,
+	var expected_model := MODEL if "--legacy-settlement-art" in OS.get_cmdline_user_args() else MODEL.replace("/buildings/", "/buildings/approved/")
+	_check(is_equal_approx(first.rotation.y, PI * 0.25) and first._visual_root.scene_file_path == expected_model and not first.is_constructed,
 		"The 45-degree blueprint uses the imported intact stage")
 	_check(_game.factions[0]["resources"]["wood"] == timber - 16.0, "Placement spends the displayed Wood cost once")
 
@@ -108,6 +109,11 @@ func _verify_campaign() -> void:
 			break
 		await physics_frame
 	builder.set_physics_process(false)
+	var visible_triangles := 0
+	for m: MeshInstance3D in first.find_children("*","MeshInstance3D",true,false):
+		if m.is_visible_in_tree() and m.mesh != null:
+			visible_triangles += m.mesh.get_faces().size()/3
+	print("VISIBLE RIVER_FISH_WEIR stage=0 triangles=",visible_triangles)
 	if not _check(first.is_constructed and first._obstacle_registered and first._col_shape.shape.size == Layout.FISH_WEIR_COLLIDER,
 		"A Builder completes the weir from the dry bank and registers its collider and navigation"):
 		print("Builder at %s work spot %s progress %s" % [builder.global_position, work_point, first.build_progress])
@@ -139,13 +145,22 @@ func _verify_campaign() -> void:
 		print("Forager at %s work spot %s reservation %s" % [fisher.global_position, work_point, first.get_fishing_worker()])
 		return
 	var rig: Node = fisher._skinned_trial
-	_check(rig != null and rig._animation.current_animation == &"Work", "The default skinned Forager plays its Work clip")
+	# Fishing uses the actual dedicated shared fishing clip when available,
+	# with the historical generic Work clip as the shipped fallback.
+	var expected: StringName = &"ga/Work_Fish" if rig != null and rig._animation.has_animation(&"ga/Work_Fish") else &"Work"
+	for frame in range(8):
+		if rig != null and rig._animation.current_animation == expected:
+			break
+		await physics_frame
+	_check(rig != null and rig._animation.current_animation == expected, "The skinned Forager plays its resolved fishing Work clip")
 	var other := _spawn_worker(work_point + across * 5.0 + Vector3(0, 0, -3.0), GameData.Role.FORAGER)
 	_check(not first.try_reserve_fishing(other), "A second Forager leaves the occupied work slot alone")
 	other.set_physics_process(false)
-	_key(KEY_C)
+	_key(root.get_node("Preferences").get_keybind("command_drawer"))
 	await process_frame
-	var colony: Control = _hud._drawer_views["COLONY"]
+	var colony: Control = _hud._drawer_views.get("COLONY")
+	if not _check(is_instance_valid(colony), "Current Tribe Menu binding opens Colony"):
+		return
 	for button in colony.find_children("*", "Button", true, false):
 		if button.text == "Workforce":
 			button.pressed.emit()
@@ -272,6 +287,12 @@ func _select_weir() -> bool:
 func _aim_blueprint(point: Vector3) -> void:
 	_player._blueprint_ghost.global_position = point
 	_player._blueprint_ghost.rotation.y = _player.blueprint_rot_y
+	# The build controller now re-rays the actual click's screen position.
+	# Put each authored site in the camera's view instead of clicking a
+	# constant screen fraction that targets a different piece of terrain.
+	_player.camera_pivot.global_position = point + Vector3.UP
+	_player.camera.global_position = point + Vector3(8, 7, 9)
+	_player.camera.look_at(point)
 
 
 func _key(code: Key) -> void:
@@ -283,7 +304,7 @@ func _key(code: Key) -> void:
 
 
 func _click_world() -> void:
-	var point := root.get_visible_rect().size * Vector2(0.55, 0.53)
+	var point: Vector2 = _player.camera.unproject_position(_player._blueprint_ghost.global_position)
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point

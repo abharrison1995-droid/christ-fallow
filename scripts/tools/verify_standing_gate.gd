@@ -39,6 +39,8 @@ func _run() -> void:
 		var gate: Node = gates.front()
 		_check(not gate.is_constructed, "Gate begins as a blueprint")
 		gate.advance_construction(gate.build_time + 0.01)
+		if "--legacy-settlement-art" not in OS.get_cmdline_user_args():
+			_check(gate._visual_root.scene_file_path == "res://assets/models/buildings/approved/building_standing_stone_gate_tier1_o9_stages.glb", "Exact approved Gate scene")
 		await _check_rotations(gate)
 		await _walk_unit_through_gate(gate)
 		await _check_damage_and_restore(gate)

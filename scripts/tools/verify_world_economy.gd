@@ -210,6 +210,8 @@ func _verify_outposts() -> void:
 	# 3. Construction and Stock_Empty -> Stock_Half -> Stock_Full visibility
 	outpost.advance_construction(outpost.build_time + 0.1)
 	_check(outpost.is_constructed, "Outpost completes construction")
+	if "--legacy-settlement-art" not in OS.get_cmdline_user_args():
+		_check(outpost._visual_root.scene_file_path == "res://assets/models/buildings/approved/outpost_tier1_stages.glb", "Exact approved Outpost scene")
 	var s_empty := outpost._visual_root.get_node_or_null("Stock_Empty") as Node3D
 	var s_half := outpost._visual_root.get_node_or_null("Stock_Half") as Node3D
 	var s_full := outpost._visual_root.get_node_or_null("Stock_Full") as Node3D
@@ -221,6 +223,11 @@ func _verify_outposts() -> void:
 	OutpostRules.add_to_storage(outpost, "heartwood", 6.0)
 	_check(not s_empty.visible and not s_half.visible and s_full.visible,
 		"Well-stocked Outpost shows Stock_Full")
+	var visible_triangles := 0
+	for m: MeshInstance3D in outpost.find_children("*","MeshInstance3D",true,false):
+		if m.is_visible_in_tree() and m.mesh != null:
+			visible_triangles += m.mesh.get_faces().size()/3
+	print("VISIBLE OUTPOST stage=0 full_stock triangles=",visible_triangles)
 	OutpostRules.take_porter_batch(outpost, 10.0)
 	_check(s_empty.visible and OutpostRules.total_stored(outpost.outpost_storage) <= 0.01,
 		"Emptying Outpost returns visual to Stock_Empty")

@@ -90,6 +90,24 @@ func _place(kind: String, point: Vector3) -> Node:
 		model_file = model_file.replace("/buildings/", "/buildings/approved/")
 		if kind == "BARRACKS":
 			model_file = model_file.replace("barracks_o9", "barracks_tier1_o9")
+	var owner_approved: String = {
+		"ANIMAL_PEN": "building_animal_pen_o9_stages.glb",
+		"CAMPFIRE": "building_campfire_o9_stages.glb",
+		"CRAFTING_PIT": "building_crafting_pit_o9_stages.glb",
+		"CROP_FIELD": "building_crop_field_o9_stages.glb",
+		"FORAGER_LODGE": "building_forager_lodge_o9_stages.glb",
+		"OUTPOST": "outpost_tier1_stages.glb",
+		"PALISADE_WALL": "building_palisade_wall_tier1_o9_stages.glb",
+		"RIVER_FISH_WEIR": "building_river_fish_weir_o9_stages.glb",
+		"SKY_ROOST": "building_sky_roost_o9_stages.glb",
+		"SLEEPING_HUT": "building_sleeping_hut_o9_stages.glb",
+		"STANDING_STONE_GATE": "building_standing_stone_gate_tier1_o9_stages.glb",
+		"STORAGE_PIT": "building_storage_pit_o9_stages.glb",
+		"WATCHTOWER": "building_watchtower_tier1_o9_stages.glb",
+		"WEAPON_RACK": "building_weapon_rack_o9_stages.glb",
+	}.get(kind, "")
+	if not owner_approved.is_empty() and "--legacy-settlement-art" not in OS.get_cmdline_user_args():
+		model_file = "res://assets/models/buildings/approved/" + owner_approved
 	var packed := load(model_file) as PackedScene
 	if not _check(packed != null, "%s has a production GLB" % kind):
 		return null
@@ -124,7 +142,7 @@ func _place(kind: String, point: Vector3) -> Node:
 	if kind == "WEAPON_BENCH":
 		_check(building._visual_root.scene_file_path == model_file, "Weapon Bench mounts the selected GLB")
 		_check(not building._col_shape.disabled and building._col_shape.shape.size.is_equal_approx(Vector3(2.2, 0.9, 1.3)), "Bench keeps original collision")
-	if kind in ["SACRED_TOTEM", "SHAMAN_SHACK", "BARRACKS"]:
+	if kind in ["SACRED_TOTEM", "SHAMAN_SHACK", "BARRACKS"] or not owner_approved.is_empty():
 		_check(building._visual_root.scene_file_path == model_file, kind + " mounts exact chosen model")
 	_report_visible(building)
 	return building
@@ -161,6 +179,8 @@ func _report_visible(building: Node) -> void:
 		_check(total > 0 and total <= 2000, "Assembled " + building.building_type + " within 2000 triangles")
 		_check(building._visual_root.scene_file_path.contains("/buildings/approved/"), "Approved warband model persists through stage and restore")
 	print("VISIBLE ", building.building_type, " stage=", building.damage_stage, " triangles=", total)
+	if total > 2000:
+		print("OVER_BUDGET ", building.building_type, " stage=", building.damage_stage, " triangles=", total, " over=", total-2000)
 
 
 ## R3 (Job 17): dressing keeps out of the ring where workers stop to drop off, craft and sit at the hearth.

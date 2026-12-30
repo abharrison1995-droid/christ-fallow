@@ -86,6 +86,30 @@ static func building_scene_path(building_type: String) -> String:
 			if ResourceLoader.exists(alternate, "PackedScene"):
 				_building_paths[building_type] = alternate
 				return alternate
+	# Owner approved these higher assembled-triangle buildings on 30 Dec.
+	# Exact reviewed source only; retain rollback and original game rules.
+	if "--legacy-settlement-art" not in OS.get_cmdline_user_args():
+		var reviewed: String = {
+			"ANIMAL_PEN": "building_animal_pen_o9_stages.glb",
+			"CAMPFIRE": "building_campfire_o9_stages.glb",
+			"CRAFTING_PIT": "building_crafting_pit_o9_stages.glb",
+			"CROP_FIELD": "building_crop_field_o9_stages.glb",
+			"FORAGER_LODGE": "building_forager_lodge_o9_stages.glb",
+			"OUTPOST": "outpost_tier1_stages.glb",
+			"PALISADE_WALL": "building_palisade_wall_tier1_o9_stages.glb",
+			"RIVER_FISH_WEIR": "building_river_fish_weir_o9_stages.glb",
+			"SKY_ROOST": "building_sky_roost_o9_stages.glb",
+			"SLEEPING_HUT": "building_sleeping_hut_o9_stages.glb",
+			"STANDING_STONE_GATE": "building_standing_stone_gate_tier1_o9_stages.glb",
+			"STORAGE_PIT": "building_storage_pit_o9_stages.glb",
+			"WATCHTOWER": "building_watchtower_tier1_o9_stages.glb",
+			"WEAPON_RACK": "building_weapon_rack_o9_stages.glb",
+		}.get(building_type, "")
+		if not reviewed.is_empty():
+			var alternate := "res://assets/models/buildings/approved/" + reviewed
+			if ResourceLoader.exists(alternate, "PackedScene"):
+				_building_paths[building_type] = alternate
+				return alternate
 	var slug := building_type.to_lower()
 	var found := ""
 	for file: String in ["building_%s_o9_stages.glb" % slug, "%s_stages.glb" % slug]:
