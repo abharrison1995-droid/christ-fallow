@@ -3,7 +3,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/pronghorn.glb",
     "original_sha256": "fea0fc67b779eb0f1132e74ab948f161c7e233c7a51dc758d8503bdd9b7e60a0",
     "scene": "res://assets/models/geometry62/embercrest_badlands/pronghorn.glb",
-    "sha256": "c63ceabbf2c1fae62458edbf97c47ea90aa27b7632a5c69e760b7212f097a042",
+    "sha256": "b9478d98e35cf481d389f93b37d31334ac5762a79d4ad882927f05815efab06d",
     "triangles": 5090,
     "clips": [
       "Idle-loop",
@@ -11,7 +11,11 @@
       "Run-loop",
       "HeadButt",
       "Hit",
-      "Death"
+      "Death",
+      "BS_PrairieAlert-loop",
+      "BS_ElasticGallop-loop",
+      "BS_GroundWalk_Pronghorn-loop",
+      "BS_LowObstacleBound"
     ],
     "master_sha256": "40cb218c47ea91cd22515a6820e8e7c2f71e1498effcf5c2924f3892b2efb169"
   },
@@ -19,7 +23,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/camelops.glb",
     "original_sha256": "fc098658e6156db88abc2e0ccddcff012ad2aab23c5278c8ba7e0ea5b2891ae2",
     "scene": "res://assets/models/geometry62/embercrest_badlands/camelops.glb",
-    "sha256": "ba7bafe50bd5fee4337d0ea7ea6fe3dbca1bdbecee6551604bee9060d5c1a177",
+    "sha256": "8739842306d6d17e8abd78911b81a31b029318efcfbb2f7095d826cca124993a",
     "triangles": 5472,
     "clips": [
       "Idle-loop",
@@ -27,7 +31,10 @@
       "Run-loop",
       "Attack",
       "Hit",
-      "Death"
+      "Death",
+      "BS_DryWindRest-loop",
+      "BS_PacingTrot-loop",
+      "BS_GroundWalk_Camelops-loop"
     ],
     "master_sha256": "4dd10a395b82a4893af8d556da132a652e41d7984c7adcd2980e24e21ba869b3"
   },
@@ -35,7 +42,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/collared_peccary.glb",
     "original_sha256": "cdae36c7b03a77b75099e25e910c9197a049f568da229c35ac786922312d9a6a",
     "scene": "res://assets/models/geometry62/embercrest_badlands/collared_peccary.glb",
-    "sha256": "1e8f504ab378d13787972fd1ea3e929d1ef8577c86a3a2b508646a1c5dc5073b",
+    "sha256": "348a3adb8b8f303540634e4b0fec8c0e6b54ef488769f524b7fd2335923944d8",
     "triangles": 4986,
     "clips": [
       "Idle-loop",
@@ -43,7 +50,11 @@
       "Run-loop",
       "FrontRam",
       "Hit",
-      "Death"
+      "Death",
+      "BS_GroundSnuffle-loop",
+      "BS_TuskChargeSprint-loop",
+      "BS_GroundWalk_Collaredpeccary-loop",
+      "BS_TuskShove"
     ],
     "master_sha256": "c56cde69d3fb17747d8c880ecffc0d3a51ab6ee990302bff1a7570b68bedcde7"
   },
@@ -51,7 +62,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/doedicurus.glb",
     "original_sha256": "479821bd8471d0ad6c5a37a2f877a8e301ac720454039126a99fe5c1f7ae6bc2",
     "scene": "res://assets/models/geometry62/embercrest_badlands/doedicurus.glb",
-    "sha256": "5c7c6efe0f65bbf0b7cf589ae0c3bcc9db8eaa32557b951dce60bc479d8f010c",
+    "sha256": "359eb42a84c8fa80c8d7fde63dc771ba56ad9c74180a3664cc4d1c3cd872daa9",
     "triangles": 7968,
     "clips": [
       "Idle-loop",
@@ -60,7 +71,11 @@
       "FrontRam",
       "TailSweep",
       "Hit",
-      "Death"
+      "Death",
+      "BS_ArmorRest-loop",
+      "BS_ArmoredScuttle-loop",
+      "BS_EscapeScuttle_Doedicurus-loop",
+      "BS_MaceTailSweep"
     ],
     "master_sha256": "7d69dc66b4f102d57af5f123507811d70f99fd7b6883b89876cbc0874e1dba12"
   },
@@ -68,7 +83,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/uintatherium.glb",
     "original_sha256": "1409e51cc5e9bafabede34f8886498284825e7f7d9a5d84db3fdf3247739d327",
     "scene": "res://assets/models/geometry62/embercrest_badlands/uintatherium.glb",
-    "sha256": "0faf5ed3f34e38a6ef853fff3b1ef32c4c050aec2f0c6573f1fcbc7bfe0d4613",
+    "sha256": "e91031f9926178a315e2cf0413965631328f3bcaf5def9d99a092f62809d4e2c",
     "triangles": 6152,
     "clips": [
       "Idle-loop",
@@ -76,7 +91,11 @@
       "Run-loop",
       "HornCharge",
       "Hit",
-      "Death"
+      "Death",
+      "BS_HeavySkullWatch-loop",
+      "BS_WeightyTrot-loop",
+      "BS_GroundWalk_Uintatherium-loop",
+      "BS_SkullHornShove"
     ],
     "master_sha256": "0b8faff836504bdb6fdf5feda42e252056bbb1546f025ebd674121bdb7b743e3"
   },
@@ -84,7 +103,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/protoceratops.glb",
     "original_sha256": "dd3f07a7581ee1a7eb44ab7bdae210ae55bdc29420d26fd4cfac33e8299aacde",
     "scene": "res://assets/models/geometry62/embercrest_badlands/protoceratops.glb",
-    "sha256": "3886210812f243fe28e636452121cf7b05aed59c319114d13c5b51ecacaa525b",
+    "sha256": "848fa00d02cbe7718bcb990e05b243ffefec8d75d8a4de95c5064ae3f8c7565e",
     "triangles": 5626,
     "clips": [
       "Idle-loop",
@@ -92,7 +111,11 @@
       "Run-loop",
       "FrontRam",
       "Hit",
-      "Death"
+      "Death",
+      "BS_FrillSurvey-loop",
+      "BS_FrillGuardRun-loop",
+      "BS_GroundWalk_Protoceratops-loop",
+      "BS_DefensiveFrillRam"
     ],
     "master_sha256": "07a9e0c7e48ff70ffbf099209d662e8cf7411aad0cd853ec98aea2571316fd60"
   },
@@ -100,7 +123,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/oviraptor.glb",
     "original_sha256": "9ab024f045b7db2032e50cdcb7c104b427b0341c52a91edef269bf6f6e8b1e14",
     "scene": "res://assets/models/geometry62/embercrest_badlands/oviraptor.glb",
-    "sha256": "c7d580507575b4704a475e560bfd7caa38cdc3f24ff7d92fa488fe8ffe3e33c3",
+    "sha256": "bf7659c526b10be9ae6230545293d9a3606af4c06ec1befc0c2def7ef88dd8c7",
     "triangles": 5508,
     "clips": [
       "Idle-loop",
@@ -108,7 +131,11 @@
       "Run-loop",
       "BeakStrike",
       "Hit",
-      "Death"
+      "Death",
+      "BS_FeatherCrestAlert-loop",
+      "BS_FeatheredDash-loop",
+      "BS_GroundWalk_Oviraptor-loop",
+      "BS_QuickObstacleHop"
     ],
     "master_sha256": "8301e256f5f931613c44720df0a413c06f53746b8c99c644e31f799e15c1835c"
   },
@@ -116,7 +143,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/utahraptor.glb",
     "original_sha256": "d75716989ee9846f7701f58bf69213b17b192e4012df552219b9265e8d0221be",
     "scene": "res://assets/models/geometry62/embercrest_badlands/utahraptor.glb",
-    "sha256": "b859b146c31f999d15a991c6e81de1eea69a0be456cc2e6ea539794ad8c79b3c",
+    "sha256": "deb1e8d4f96a940e545d0a392b63a654ff73735538a0fda1aa42c65d54be275e",
     "triangles": 5872,
     "clips": [
       "Idle-loop",
@@ -124,7 +151,13 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_RaptorReady-loop",
+      "BS_RaptorLongSprint-loop",
+      "BS_GroundWalk_Utahraptor-loop",
+      "BS_LowRaptorLeap",
+      "BS_SickleClawStrike",
+      "BS_RaptorPounce"
     ],
     "master_sha256": "86862f068b9aae9d084b8c20adf346808e7988364af602cc02ed3e4fd1bac3df"
   },
@@ -132,7 +165,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/ceratosaurus.glb",
     "original_sha256": "c7c87e9a74fab81798b4d08c12e74feaf4ecc0afdca85924949785b12de247a8",
     "scene": "res://assets/models/geometry62/embercrest_badlands/ceratosaurus.glb",
-    "sha256": "b2763c10417f533bb46f3b6d659aa23d79db61d427a45f574a3ec9d3469d775d",
+    "sha256": "df6a914cc2ed1c7e7d007d4b21509538a239fa2457a465f1162dbc2daefc5249",
     "triangles": 5844,
     "clips": [
       "Idle-loop",
@@ -140,7 +173,11 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_NasalHornWatch-loop",
+      "BS_NasalHornSprint-loop",
+      "BS_GroundWalk_Ceratosaurus-loop",
+      "BS_LateralBite"
     ],
     "master_sha256": "57de04d4f3a55b99be15574c301ed43daafd2c0904e85e6593b567638822357d"
   },
@@ -148,7 +185,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/carnotaurus.glb",
     "original_sha256": "a6c98b7031a69e3b6854dc414824494725357aa501041690c7351d0f33c51b77",
     "scene": "res://assets/models/geometry62/embercrest_badlands/carnotaurus.glb",
-    "sha256": "6e82b395363d0c336ccbfc69dd89aee5136aa04fdf0ca56bb6da7105389658ec",
+    "sha256": "938f39d262c5719ada55925b08197713c2b5260a604b4b846e3d792c8ced6777",
     "triangles": 8088,
     "clips": [
       "Idle-loop",
@@ -156,7 +193,11 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_HeavyRun-loop",
+      "BS_BiteLunge",
+      "BS_BullHornBreath-loop",
+      "BS_Walk_Carnotaurus-loop"
     ],
     "master_sha256": "a791d9a232cbf22d1f2c16585ae63c88f0501a465564e9825aa1816a1e3a42ae"
   },
@@ -164,7 +205,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/coyote.glb",
     "original_sha256": "19e15f03d280b141e96ea377f0065ea3d86957c90508366bca5a76f214040a90",
     "scene": "res://assets/models/geometry62/embercrest_badlands/coyote.glb",
-    "sha256": "b8db14bb56effcdd6692b9af6f873f06ca477881127e579908af716c5d830d1f",
+    "sha256": "7853d0fd74a72d692ca0d30397686076ca7516eb48b944ac8722ecb7338a0357",
     "triangles": 5394,
     "clips": [
       "Idle-loop",
@@ -172,7 +213,12 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_DesertListen-loop",
+      "BS_CanidGallop-loop",
+      "BS_GroundWalk_Coyote-loop",
+      "BS_CanidLeap",
+      "BS_SnapLunge"
     ],
     "master_sha256": "c75be9144f7c34bc265109b40e1c2b2a9ece75e03a8c822d539f2ab78b6d7fb4"
   },
@@ -180,7 +226,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/hyaenodon.glb",
     "original_sha256": "3f55ff80e167392a34cf2c1e80144c9584e0d4cfbce8d4366d790d7fff3a2ed1",
     "scene": "res://assets/models/geometry62/embercrest_badlands/hyaenodon.glb",
-    "sha256": "03bd5535d8fb9c3666e28041e7ba7074a1e49fb9e66f15178208057cd072be9f",
+    "sha256": "ea1dc380dc9baeb09d4d4d9622cfed576ad8da167a110458582e833591d263eb",
     "triangles": 5618,
     "clips": [
       "Idle-loop",
@@ -189,7 +235,11 @@
       "Bite",
       "Snarl",
       "Hit",
-      "Death"
+      "Death",
+      "BS_ScentingWatch-loop",
+      "BS_HeavyShoulderedLope-loop",
+      "BS_GroundWalk_Hyaenodon-loop",
+      "BS_WideJawSnarlBite"
     ],
     "master_sha256": "ea9eff035e4f600b9172ee736d354d10f88c1aedfc8d637d4d1d4e35a9f7a687"
   },
@@ -197,7 +247,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/inostrancevia.glb",
     "original_sha256": "2b05e10e90e0c0e846706ab2570105fd342cd24f749fdadbc1d6fdf3bace84b5",
     "scene": "res://assets/models/geometry62/embercrest_badlands/inostrancevia.glb",
-    "sha256": "55953fe91d9b5214b16b5ed141f1a3af0f0858fcf1a9d479b0a64e3b4b1a9702",
+    "sha256": "59ba0bf010b653d2c6742906a00ffda694eebf3a1a453566efea2fb6f3f0b66f",
     "triangles": 5718,
     "clips": [
       "Idle-loop",
@@ -206,7 +256,11 @@
       "Bite",
       "Snarl",
       "Hit",
-      "Death"
+      "Death",
+      "BS_SynapsidBreath-loop",
+      "BS_SynapsidPowerLope-loop",
+      "BS_GroundWalk_Inostrancevia-loop",
+      "BS_SaberSnap"
     ],
     "master_sha256": "09dabb8ad36896680765bcd74fb1cdc237d8314c7cfc7251d8d1391f0c738f5d"
   },
@@ -214,7 +268,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/fasolasuchus.glb",
     "original_sha256": "1abd72c92809fffe1a231f404fa49056e07e55b7424591ba93d94b4de28d88ac",
     "scene": "res://assets/models/geometry62/embercrest_badlands/fasolasuchus.glb",
-    "sha256": "672b39189fb053c5a74e078f898ad28f16f1a16994b68f5327fef0dec29b5af6",
+    "sha256": "c0e2e978ba8fb4581fba81ba7b0922543bb6fc3c074a75ec31501c1e23dda31c",
     "triangles": 7832,
     "clips": [
       "Idle-loop",
@@ -222,7 +276,11 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_TriassicWatch-loop",
+      "BS_RauisuchianBurst-loop",
+      "BS_SteadyCrawl_Fasolasuchus-loop",
+      "BS_DeepJawSnap"
     ],
     "master_sha256": "f2d79b08f9ab27fb33866f502d921d80d86627309a7f04ec5fdf66a6c44877b9"
   },
@@ -230,7 +288,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/blackcrown.glb",
     "original_sha256": "219b0ef45d2b13fbdaef038c59361c6f60b15846c7d7adc8001c8868adadd523",
     "scene": "res://assets/models/geometry62/embercrest_badlands/blackcrown.glb",
-    "sha256": "33506282f9d5f74cdd4f96ee6dd01e5436206ca3168ee774b4e9dda212046b0f",
+    "sha256": "616dca50d50612361677a2d5e785a875f66237a2136fadc22dcb41b388e8b82d",
     "triangles": 2218,
     "clips": [
       "Idle-loop",
@@ -238,7 +296,10 @@
       "Takeoff",
       "Glide",
       "Hit",
-      "Death"
+      "Death",
+      "BS_CrownLookout-loop",
+      "BS_GroundStep-loop",
+      "BS_ShortGroundRun_Blackcrown-loop"
     ],
     "master_sha256": "08564a558b98f7328c8e3d027d1c14a2ef68170bdfb9688aa414d8f6ff49295d"
   },
@@ -246,7 +307,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/greater_roadrunner.glb",
     "original_sha256": "0d749aa344bc53711375d8ed616ff4f85c924387e6f31f403708878151ab302f",
     "scene": "res://assets/models/geometry62/embercrest_badlands/greater_roadrunner.glb",
-    "sha256": "859f0615f5c73908182a5b8b7f409de0cf5aa048fc4aceb139fbd18863a1f817",
+    "sha256": "2b199133cac51e68ba56434aaf7eafce3a51b908f892c0be9173062f34732e04",
     "triangles": 2242,
     "clips": [
       "Idle-loop",
@@ -254,7 +315,10 @@
       "Takeoff",
       "Dash",
       "Hit",
-      "Death"
+      "Death",
+      "BS_GroundBirdAlert-loop",
+      "BS_RoadrunnerSprint-loop",
+      "BS_GroundWalk_Greaterroadrunner-loop"
     ],
     "master_sha256": "b85ae67fa068d94174f3a3fd2a972e46e3e2e2a8d73a231e6430ca1d8173d727"
   },
@@ -262,14 +326,17 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/mojave_desert_tortoise.glb",
     "original_sha256": "60d11e2a610ac72b12937bfd474fe9295961b9aeff3fb1d54634c154487e9ca5",
     "scene": "res://assets/models/geometry62/embercrest_badlands/mojave_desert_tortoise.glb",
-    "sha256": "bb72ab36a783d5c33caff4f0705961e2cc1f3699fcc0ba312398f8ea6bc38363",
+    "sha256": "78b26609efd1d91a43c36c5e46f5e01dbc110c89b8fb10ad7cfa7269768bdaa2",
     "triangles": 5200,
     "clips": [
       "Idle-loop",
       "Walk-loop",
       "Run-loop",
       "Hit",
-      "Death"
+      "Death",
+      "BS_DesertRest-loop",
+      "BS_DesertCrawl-loop",
+      "BS_EscapeScuttle_Mojavedeserttortoise-loop"
     ],
     "master_sha256": "646408ae8c59a27c5a090ad40cd75fd25ac52c02fc02c5ac7c9700a1eb73df7f"
   },
@@ -277,7 +344,7 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/gila_monster.glb",
     "original_sha256": "400fb576546848e225be80f038f30211eb7f3d0a6a90146cc078b25afc2963e2",
     "scene": "res://assets/models/geometry62/embercrest_badlands/gila_monster.glb",
-    "sha256": "79b43241bb93934ca72f4865fd89a8706edd3113ed8169aff8717f1dc8022eeb",
+    "sha256": "1664a0afe862525d7d7e12d88c7ca418720046c29cdbbe2fa556d67d61a10fe4",
     "triangles": 5872,
     "clips": [
       "Idle-loop",
@@ -285,7 +352,10 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_BaskAndSniff-loop",
+      "BS_LizardShuffle-loop",
+      "BS_EscapeScuttle_Gilamonster-loop"
     ],
     "master_sha256": "d40f6e58798ce3b57d7d5902642256d079f2d855bf5f96ff294c0257442a91d0"
   },
@@ -293,14 +363,17 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/sidewinder.glb",
     "original_sha256": "9e15996a05819a1fd37f18bec63180d677ba5834933db5d36a6cf30f67a3f8ed",
     "scene": "res://assets/models/geometry62/embercrest_badlands/sidewinder.glb",
-    "sha256": "df627e198ebde57aa6c7448b16e6d46c7c41f5ad5d90711128f0692eae107cfc",
+    "sha256": "1ad7ff0ade04b98ce2a1bed47f2baff2860bec6adb5722a694b35793c0fa33f8",
     "triangles": 3424,
     "clips": [
       "Idle-loop",
       "Slither-loop",
       "Strike",
       "Hit",
-      "Death"
+      "Death",
+      "BS_CoilAndWatch-loop",
+      "BS_SidewindingRetreat-loop",
+      "BS_SlowSlither_Sidewinder-loop"
     ],
     "master_sha256": "299e60a8a5980ef6fb195c1b926f13223703f1fcff082450d0887ea2534f868c"
   },
@@ -308,14 +381,17 @@
     "original": "res://assets/models/wildlife/regional/embercrest_badlands/texas_horned_lizard.glb",
     "original_sha256": "a4b6771ba6d9cef28ec157dedde39301fb988185fc35f3a9d24fb1246d211681",
     "scene": "res://assets/models/geometry62/embercrest_badlands/texas_horned_lizard.glb",
-    "sha256": "8dba5fdd04fd3e59e88a85e183cd5c827142e042f3c48be7e0bd7f7742ad2105",
+    "sha256": "e8965cd1d06a5644a85e62af65d25cba0a1120ba5edafc018b822dc298829342",
     "triangles": 5434,
     "clips": [
       "Idle-loop",
       "Walk-loop",
       "Run-loop",
       "Hit",
-      "Death"
+      "Death",
+      "BS_FrillBask-loop",
+      "BS_LowEscapeScamper-loop",
+      "BS_SteadyCrawl_Texashornedlizard-loop"
     ],
     "master_sha256": "c02f77d877a2cf7d0deb7787d5fa1867ba95e248b2558e3d9e81b727bdd7ca50"
   }

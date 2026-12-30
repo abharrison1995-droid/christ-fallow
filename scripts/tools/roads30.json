@@ -1,0 +1,374 @@
+{
+  "road_dirt_straight": {
+    "scene": "res://assets/models/road_review/road_dirt_straight.glb",
+    "sha256": "5a9c71c41e7b99a1dfaf3b16576846678953401cced357469133bca37dc477fa",
+    "triangles": 40,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "S": [
+        0,
+        0,
+        2
+      ]
+    },
+    "form": "straight",
+    "surface": "dirt"
+  },
+  "road_dirt_corner": {
+    "scene": "res://assets/models/road_review/road_dirt_corner.glb",
+    "sha256": "ec640ef31591e35b5595c85a7346abbad7f49a98e772b6698f25a82aad6bbc67",
+    "triangles": 40,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "E": [
+        2,
+        0,
+        0
+      ]
+    },
+    "form": "corner",
+    "surface": "dirt"
+  },
+  "road_dirt_tee": {
+    "scene": "res://assets/models/road_review/road_dirt_tee.glb",
+    "sha256": "0c130f314aaf4f2256ddaee58cae0c8ef2cd9a5339fd207d0daca7bcbfcd55a2",
+    "triangles": 45,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "E": [
+        2,
+        0,
+        0
+      ],
+      "W": [
+        -2,
+        0,
+        0
+      ]
+    },
+    "form": "tee",
+    "surface": "dirt"
+  },
+  "road_dirt_cross": {
+    "scene": "res://assets/models/road_review/road_dirt_cross.glb",
+    "sha256": "60771e626e4dd8400ab1b5a1c184a983c96945a0720816b430dff62da7532516",
+    "triangles": 50,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "E": [
+        2,
+        0,
+        0
+      ],
+      "S": [
+        0,
+        0,
+        2
+      ],
+      "W": [
+        -2,
+        0,
+        0
+      ]
+    },
+    "form": "cross",
+    "surface": "dirt"
+  },
+  "road_dirt_end": {
+    "scene": "res://assets/models/road_review/road_dirt_end.glb",
+    "sha256": "6ea26a9711998ca89f4ef0ebfefd970ce5c92de11919bce869edfe1ff9ba7f5d",
+    "triangles": 35,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ]
+    },
+    "form": "end",
+    "surface": "dirt"
+  },
+  "road_dirt_ramp": {
+    "scene": "res://assets/models/road_review/road_dirt_ramp.glb",
+    "sha256": "03162233310f3e163d86e4ba206d626aacef64fe18a65c6b14c5ed6bd43f50b4",
+    "triangles": 40,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "S": [
+        0,
+        0.4,
+        2
+      ]
+    },
+    "form": "ramp",
+    "surface": "dirt"
+  },
+  "road_flint_straight": {
+    "scene": "res://assets/models/road_review/road_flint_straight.glb",
+    "sha256": "30d2c717f2d1e016e112dded7f7354b770ac8ba7f7d10669557ae27d9068f102",
+    "triangles": 80,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "S": [
+        0,
+        0,
+        2
+      ]
+    },
+    "form": "straight",
+    "surface": "flint"
+  },
+  "road_flint_corner": {
+    "scene": "res://assets/models/road_review/road_flint_corner.glb",
+    "sha256": "5a9769d05310190176fc689533e4eb2f493458c186976db8c15303d1b7e1c4d8",
+    "triangles": 80,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "E": [
+        2,
+        0,
+        0
+      ]
+    },
+    "form": "corner",
+    "surface": "flint"
+  },
+  "road_flint_tee": {
+    "scene": "res://assets/models/road_review/road_flint_tee.glb",
+    "sha256": "9b8921360b0b8b4b3560a6d16765224bd96c6339e5bc0cebf62438dd7ff36e62",
+    "triangles": 91,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "E": [
+        2,
+        0,
+        0
+      ],
+      "W": [
+        -2,
+        0,
+        0
+      ]
+    },
+    "form": "tee",
+    "surface": "flint"
+  },
+  "road_flint_cross": {
+    "scene": "res://assets/models/road_review/road_flint_cross.glb",
+    "sha256": "801ce0ca9d7a9e2eb775e46f0edb924442c6397929da2e28e9aeedc15303383b",
+    "triangles": 100,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "E": [
+        2,
+        0,
+        0
+      ],
+      "S": [
+        0,
+        0,
+        2
+      ],
+      "W": [
+        -2,
+        0,
+        0
+      ]
+    },
+    "form": "cross",
+    "surface": "flint"
+  },
+  "road_flint_end": {
+    "scene": "res://assets/models/road_review/road_flint_end.glb",
+    "sha256": "adb1c54c32272b31960579ae687fa5d6112d3e212560a915271827980d9c26a8",
+    "triangles": 71,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ]
+    },
+    "form": "end",
+    "surface": "flint"
+  },
+  "road_flint_ramp": {
+    "scene": "res://assets/models/road_review/road_flint_ramp.glb",
+    "sha256": "c8f3f5d513f899c3113e32b32297819d623cbb03782f928f8ad4facfa345320b",
+    "triangles": 80,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "S": [
+        0,
+        0.4,
+        2
+      ]
+    },
+    "form": "ramp",
+    "surface": "flint"
+  },
+  "road_stone_straight": {
+    "scene": "res://assets/models/road_review/road_stone_straight.glb",
+    "sha256": "bb8ad5892a0da2e58f8b62dff62880e46814e7c280e298e3522dedb60bbdcf23",
+    "triangles": 120,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "S": [
+        0,
+        0,
+        2
+      ]
+    },
+    "form": "straight",
+    "surface": "stone"
+  },
+  "road_stone_corner": {
+    "scene": "res://assets/models/road_review/road_stone_corner.glb",
+    "sha256": "b08f805069f1aebefb9b6ebf0af4f38f10e5a53212c310e2ea9a86fbef97ff61",
+    "triangles": 120,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "E": [
+        2,
+        0,
+        0
+      ]
+    },
+    "form": "corner",
+    "surface": "stone"
+  },
+  "road_stone_tee": {
+    "scene": "res://assets/models/road_review/road_stone_tee.glb",
+    "sha256": "edda4bf6832afb6d99e44976286ce330bddb35b21482a8c072f6349977e105f8",
+    "triangles": 135,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "E": [
+        2,
+        0,
+        0
+      ],
+      "W": [
+        -2,
+        0,
+        0
+      ]
+    },
+    "form": "tee",
+    "surface": "stone"
+  },
+  "road_stone_cross": {
+    "scene": "res://assets/models/road_review/road_stone_cross.glb",
+    "sha256": "972dce0a7162a3f69b659f1e8166c00f21540e081a40d731a601eb97448cb6f3",
+    "triangles": 150,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "E": [
+        2,
+        0,
+        0
+      ],
+      "S": [
+        0,
+        0,
+        2
+      ],
+      "W": [
+        -2,
+        0,
+        0
+      ]
+    },
+    "form": "cross",
+    "surface": "stone"
+  },
+  "road_stone_end": {
+    "scene": "res://assets/models/road_review/road_stone_end.glb",
+    "sha256": "6af641cf509025a25dd93b75b7ca228038dc86fca367e55d47f176764128991c",
+    "triangles": 105,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ]
+    },
+    "form": "end",
+    "surface": "stone"
+  },
+  "road_stone_ramp": {
+    "scene": "res://assets/models/road_review/road_stone_ramp.glb",
+    "sha256": "1e755546fa8449a5f42db83a4705f3c881d391875f355618cccbef8c4c33529d",
+    "triangles": 120,
+    "sockets": {
+      "N": [
+        0,
+        0,
+        -2
+      ],
+      "S": [
+        0,
+        0.4,
+        2
+      ]
+    },
+    "form": "ramp",
+    "surface": "stone"
+  }
+}

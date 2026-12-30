@@ -3,7 +3,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/himalayan_tahr.glb",
     "original_sha256": "3f8b718419f86dbc6688f4a3c637c168c1f2fade64ca1e7cb24b2ba5f1630636",
     "scene": "res://assets/models/geometry62/crown_peaks/himalayan_tahr.glb",
-    "sha256": "28bdfcf8d2fc9e7457572ecfe57fc05af0a0ed2613912acf645f0557f945a328",
+    "sha256": "e776c9ce49642d3f5fb506455b614242a54d96efebb8714983ab31c1e1fb1230",
     "triangles": 5344,
     "clips": [
       "Idle-loop",
@@ -11,7 +11,11 @@
       "Run-loop",
       "HeadButt",
       "Hit",
-      "Death"
+      "Death",
+      "BS_MountainListen-loop",
+      "BS_RockTrot-loop",
+      "BS_GroundWalk_Himalayantahr-loop",
+      "BS_RockHop"
     ],
     "master_sha256": "034d1e5ec8d3f12f8f4f1370fcce168c21feb1e2b4ecfa7bbf3226f6bdd3db96"
   },
@@ -19,7 +23,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/leaellynasaura.glb",
     "original_sha256": "a768bcbd4db0adb83fb4eb41cb9a597be52af95bb91d729f4fbd2bcbc33d5350",
     "scene": "res://assets/models/geometry62/crown_peaks/leaellynasaura.glb",
-    "sha256": "c5f6117c7d57e9b8cdd130da06a8f6498a63688d68d1f791dfe6fc8754dd3036",
+    "sha256": "8ffad5b95f5b001e89cc125a23f13fc3529317b96364873d6c252894605a6e06",
     "triangles": 5384,
     "clips": [
       "Idle-loop",
@@ -27,7 +31,11 @@
       "Run-loop",
       "Attack",
       "Hit",
-      "Death"
+      "Death",
+      "BS_PolarAlert-loop",
+      "BS_PolarEscapeRun-loop",
+      "BS_GroundWalk_Leaellynasaura-loop",
+      "BS_EscapeHop"
     ],
     "master_sha256": "9b8a22c7b3f58d3917850b417b1a986b0e7456ceda5c6f880b5183cac9b75805"
   },
@@ -35,7 +43,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/nanuqsaurus.glb",
     "original_sha256": "e8c93ea16bc2c0bb28c1ca47033149b25f92e965c1c1912cae8363c788a804d0",
     "scene": "res://assets/models/geometry62/crown_peaks/nanuqsaurus.glb",
-    "sha256": "40da644cd75a10d060cc055a5716ec3b5f7192844e5783dcaa064cf6466c6d27",
+    "sha256": "6256824483d3c47cc748ad984774ec6a7551fbb348b870b041a2c4530d155728",
     "triangles": 7476,
     "clips": [
       "Idle-loop",
@@ -43,7 +51,11 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_FrostBreath-loop",
+      "BS_PolarHeavyTrot-loop",
+      "BS_GroundWalk_Nanuqsaurus-loop",
+      "BS_PolarBiteLunge"
     ],
     "master_sha256": "82046218b4d5dbbd197af20f182436e2e2d60f6de4f82b1be39066694de30dd3"
   },
@@ -51,7 +63,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/pachyrhinosaurus.glb",
     "original_sha256": "45846d22d11394494d303394bd51533dd057b0eccfc181e8fc7c980fcb65731e",
     "scene": "res://assets/models/geometry62/crown_peaks/pachyrhinosaurus.glb",
-    "sha256": "88f226ac6e289bd52b2cbfd9cb016738990bdd4a55c2d86667d7fe759760c998",
+    "sha256": "1b5696c0cd2a59a5d815f49a9e5cfb575c15fd2c1680dcfc2dc45a960a401055",
     "triangles": 7992,
     "clips": [
       "Idle-loop",
@@ -59,7 +71,11 @@
       "Run-loop",
       "HornCharge",
       "Hit",
-      "Death"
+      "Death",
+      "BS_FrillGuardRest-loop",
+      "BS_FrillChargeTrot-loop",
+      "BS_GroundWalk_Pachyrhinosaurus-loop",
+      "BS_FrillDefensiveShove"
     ],
     "master_sha256": "27ea6f9329d58b7f551a625da6dd76c87a6bf45435e70a6ae689632f8b93665e"
   },
@@ -67,7 +83,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/rock_ptarmigan.glb",
     "original_sha256": "f26e078f35bdefc65d34aea4e3066a7c44444593f50ca45abf483ee6367baafb",
     "scene": "res://assets/models/geometry62/crown_peaks/rock_ptarmigan.glb",
-    "sha256": "d5d5ec760b8fcbbedc2dd3a98bf52efe9a012a4ede86e269fa10aaecf31f5ac5",
+    "sha256": "265ce87c5a86ed307464a747f60f91f3352a067b4fb5956a5fe5c7e641c8cad7",
     "triangles": 2298,
     "clips": [
       "Idle-loop",
@@ -75,7 +91,10 @@
       "Takeoff",
       "Forage",
       "Hit",
-      "Death"
+      "Death",
+      "BS_Scurry-loop",
+      "BS_WinterGroundRest-loop",
+      "BS_Walk_Rockptarmigan-loop"
     ],
     "master_sha256": "12d96ee9ed609cb8f2250601940ff65236735e80d9df1c6c830590ffff8ed7e2"
   },
@@ -83,7 +102,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/scolosaurus.glb",
     "original_sha256": "eb12aee3875c1cfbeca74477f97cb01af144cddb4eec7c6a4b8a2661dece698c",
     "scene": "res://assets/models/geometry62/crown_peaks/scolosaurus.glb",
-    "sha256": "ab3947624523a44ad8d227c38465ab2fb860589ae0cc4109adea9e2ebd078045",
+    "sha256": "18d68e31178ec9af8066a1adabfbd9886ad49e3b3cc809d6f2ccca3961f40956",
     "triangles": 5912,
     "clips": [
       "Idle-loop",
@@ -92,7 +111,11 @@
       "FrontRam",
       "TailSweep",
       "Hit",
-      "Death"
+      "Death",
+      "BS_ArmoredRest-loop",
+      "BS_ArmorScuttle-loop",
+      "BS_EscapeScuttle_Scolosaurus-loop",
+      "BS_LateralClubSweep"
     ],
     "master_sha256": "c2d9b39d9eb6ec8470be09f0af57d4f57c71c5eff8053ae456035b07db3ebe56"
   },
@@ -100,7 +123,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/siberian_ibex.glb",
     "original_sha256": "2254d6781568677742ce2b7cafc66132bfe7b7d2804e1595862b1f2b9b735f70",
     "scene": "res://assets/models/geometry62/crown_peaks/siberian_ibex.glb",
-    "sha256": "372e6016f7db7a1a0240a50de1ca8578d445726edc31a5cee3fb2ed39f55ea9d",
+    "sha256": "f32fbb3e56f2aa682b06761b6499421c9dde01a114a1a539e1739c9023a632bb",
     "triangles": 5872,
     "clips": [
       "Idle-loop",
@@ -108,7 +131,11 @@
       "Run-loop",
       "HeadButt",
       "Hit",
-      "Death"
+      "Death",
+      "BS_CliffSurvey-loop",
+      "BS_AlpineGallop-loop",
+      "BS_GroundWalk_Siberianibex-loop",
+      "BS_AlpineLeap"
     ],
     "master_sha256": "d3fdac0fce5d57f6a300629f6e335996b34333b1c3315a664b64a0108fc5c4dd"
   },
@@ -116,7 +143,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/snow_leopard.glb",
     "original_sha256": "29b5f0a7830efd33c325e6bdeaa86c982dd4b95fb68f3ef6612cee7f496f5016",
     "scene": "res://assets/models/geometry62/crown_peaks/snow_leopard.glb",
-    "sha256": "c9cde54986a70b695cb49b873322b2f5d8dfde67ae677fd5574e7092d978d59a",
+    "sha256": "f94112b171b7d396b494729df1842cc2fb793600478895128d9a2eca66b55da2",
     "triangles": 5354,
     "clips": [
       "Idle-loop",
@@ -125,7 +152,13 @@
       "Bite",
       "Snarl",
       "Hit",
-      "Death"
+      "Death",
+      "BS_Gallop-loop",
+      "BS_StandingLeap",
+      "BS_PounceBite",
+      "BS_ClawSwipe",
+      "BS_FelineWatch-loop",
+      "BS_Walk_Snowleopard-loop"
     ],
     "master_sha256": "aa361a170e8489fbe4ff8de7e5e945ad119a8c75962bc86668e1516c441b4149"
   },
@@ -133,7 +166,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/wolverine.glb",
     "original_sha256": "ab2c22d57c780aa7d2738c06a8db52a7e7623adbda3c8dfcea3ef236751f4e63",
     "scene": "res://assets/models/geometry62/crown_peaks/wolverine.glb",
-    "sha256": "c628ec69e5879da2f5db772d96333f6e0526074f2807a8d8feac0ca5dee9afac",
+    "sha256": "220de17776accdbe9b6aa0e026d82772fc0a6a9265f7c535ed3c3be516f4e8d7",
     "triangles": 4962,
     "clips": [
       "Idle-loop",
@@ -141,7 +174,12 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_MustelidAlert-loop",
+      "BS_MustelidLope-loop",
+      "BS_GroundWalk_Wolverine-loop",
+      "BS_BracedClawSwipe",
+      "BS_ShortJawSnap"
     ],
     "master_sha256": "5f953e0ed5da58ab6b9352dfaff66deb4db97e000c27767da4f94e1dc8f959d6"
   },
@@ -149,7 +187,7 @@
     "original": "res://assets/models/wildlife/regional/crown_peaks/woolly_rhinoceros.glb",
     "original_sha256": "090739529b8b0d8e0eaaeadf9f718e16b22c32f3c9559de99bdc369d7b1da8ab",
     "scene": "res://assets/models/geometry62/crown_peaks/woolly_rhinoceros.glb",
-    "sha256": "55b8741bef184ca3e03071a50050b3ad3d3a1f8335435258ede3b991b7014d5e",
+    "sha256": "36434abb0dc4ebf06a69c3be6536f93eb4a9b9d377ef9d5813e2f2e23cf228cc",
     "triangles": 7080,
     "clips": [
       "Idle-loop",
@@ -157,7 +195,11 @@
       "Run-loop",
       "HornCharge",
       "Hit",
-      "Death"
+      "Death",
+      "BS_WoollyBreath-loop",
+      "BS_HeavyChargeTrot-loop",
+      "BS_GroundWalk_Woollyrhinoceros-loop",
+      "BS_HornShoveCharge"
     ],
     "master_sha256": "c520811d303aca6b5415604566576adf642f1b5669626b14020f4b9ae42c847a"
   }

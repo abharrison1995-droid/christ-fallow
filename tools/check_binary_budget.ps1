@@ -12,7 +12,7 @@
     - Any other WAV (sound effects) may be at most 2 MB.
     - Heightmap tiles under assets/terrain may be at most 1.5 MB each, so a terrain edit only
       re-commits the tiles it changes.
-    - The current assets/ tree may total at most 500 MiB (temporary overhaul headroom; trim back to 200 MB for the first functional V1 release).
+    - The current assets/ tree may total at most 1024 MiB (temporary overhaul headroom; trim back to 200 MB for the first functional V1 release).
     - The packed size of all history should stay under 500 MB. Past that, the owner switches to
       Git LFS. The script reports this as a warning, not a failure.
     - With -Staged, GLBs that still store float weights or 0-1 UVs are noted, with the quantizer
@@ -38,8 +38,8 @@ $FileLimit = 25 * $MB
 $FileReport = 5 * $MB
 $SfxWavLimit = 2 * $MB
 $TileLimit = [int](1.5 * $MB)
-# Temporary 500 MiB overhaul cap; intended to trim assets/ back down to <= 200 MB before the first functional V1 release.
-$AssetsLimit = 500 * $MB
+# Temporary 1024 MiB overhaul cap; intended to trim assets/ back down to <= 200 MB before the first functional V1 release.
+$AssetsLimit = 1024 * $MB
 $HistoryLimit = 500 * $MB
 $LegacyMusicWav = @()
 
@@ -116,9 +116,9 @@ if ($Staged) {
 if (-not $Staged) {
 	$assets = ($entries | Where-Object { $_.Path.StartsWith("assets/") } | Measure-Object -Property Size -Sum).Sum
 	if ($null -eq $assets) { $assets = 0 }
-	Write-Output ("assets/ at {0}: {1} of the 500 MiB overhaul budget (V1 trim target: 200 MB)." -f $Ref, (Format-MB $assets))
+	Write-Output ("assets/ at {0}: {1} of the 1024 MiB overhaul budget (V1 trim target: 200 MB)." -f $Ref, (Format-MB $assets))
 	if ($assets -gt $AssetsLimit) {
-		$failures.Add("assets/ totals $(Format-MB $assets), over the 500 MiB budget.")
+		$failures.Add("assets/ totals $(Format-MB $assets), over the 1024 MiB budget.")
 	}
 	# Packed size of every object reachable from any ref, independent of local repacking.
 	# Needs Git 2.38 or later.

@@ -1,0 +1,948 @@
+{
+  "earthroot_highlands/albertosaurus": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/albertosaurus.glb",
+    "original_sha256": "3ecf564ab299520ccb708b4601424247f3f8cd896063b3fdee78eb1ca142e2b0",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/albertosaurus.glb",
+    "triangles": 5454,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "sha256": "335f0a15bd979964816312ab5657ecdcefbff828a6249d1ff00ba447ef594551"
+  },
+  "earthroot_highlands/ankylosaurus": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/ankylosaurus.glb",
+    "original_sha256": "ddc2dc719cdb35f61ca4fe4a44fee2478b2ecc3879fa1696de0de4d023efa4db",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/ankylosaurus.glb",
+    "triangles": 4916,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "FrontRam",
+      "TailSweep",
+      "Hit",
+      "Death",
+      "TailSweep_Grounded",
+      "Brace"
+    ],
+    "sha256": "850fe2c6e6daf0f33f05875ce801e243b087bc213c3228511222273e71be9f25"
+  },
+  "earthroot_highlands/common_kestrel": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/common_kestrel.glb",
+    "original_sha256": "1e9606edaeeca372673b7f9501dfe917073fc5d823af3b4ae88eedb5a83b3573",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/common_kestrel.glb",
+    "triangles": 2600,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Hover",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "TalonStrike",
+      "FlightLoop-loop",
+      "Land",
+      "ForagePeck"
+    ],
+    "sha256": "7f91c564f9a7a94fa86b0a33eceab92076f15d86201262f1b670ae1fa4800a77"
+  },
+  "earthroot_highlands/corsac_fox": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/corsac_fox.glb",
+    "original_sha256": "603dce81408b8e06cc5ef8ddc80b9071ee7919063386c453c4fe0c0b29a2435c",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/corsac_fox.glb",
+    "triangles": 4302,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Sniff"
+    ],
+    "sha256": "df3a137f8497a553ff7e7caa6b876d503fdc290581db16fcc1d48f5b2d316beb"
+  },
+  "earthroot_highlands/diplodocus": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/diplodocus.glb",
+    "original_sha256": "de4819b767ca2870a8d73dda51efd890188cc5dac54d23aadf014175b69b6379",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/diplodocus.glb",
+    "triangles": 4726,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Browse",
+      "Hit",
+      "Death",
+      "TailDefence"
+    ],
+    "sha256": "c551b0951a5f8ae062f81d26903a4508bcf257b230100826826132309ef9242a"
+  },
+  "earthroot_highlands/european_ground_squirrel": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/european_ground_squirrel.glb",
+    "original_sha256": "700595ae7a0e5cd7d952b4286ffec188a8ea8a17a2251cf4421aba376317123e",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/european_ground_squirrel.glb",
+    "triangles": 3196,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Forage"
+    ],
+    "sha256": "eb5d7c9cf54f58aac82c033787e8a1d817b9dca1a7db37cd356c1f7d8910a123"
+  },
+  "earthroot_highlands/european_mouflon": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/european_mouflon.glb",
+    "original_sha256": "f4a4b08850c6941cc89d2c01b59a77393c5f58910fa69a3ff49b8a326c070ed0",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/european_mouflon.glb",
+    "triangles": 5972,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HeadButt_Grounded",
+      "Browse"
+    ],
+    "sha256": "ea4d9cdf756ed0072f7d45f840670ee22ad2ab23cd96471b216d66b03dcd435a"
+  },
+  "earthroot_highlands/great_bustard": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/great_bustard.glb",
+    "original_sha256": "039d4b6bdc9ee4bffcf91d085be008ff4e29d64a216bb08b16afe1abfb46aea0",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/great_bustard.glb",
+    "triangles": 2914,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Display",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Run-loop",
+      "Hop",
+      "FlightLoop-loop",
+      "Land",
+      "ForagePeck"
+    ],
+    "sha256": "7d2021fca45c74b34bf06cfce70ae9ed7685ccd7326a2335d5af7ad8ec4cb16a"
+  },
+  "earthroot_highlands/homotherium": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/homotherium.glb",
+    "original_sha256": "d00bd3c00bf0f5ce0f55dca60bd9b8c1ffee9222bf7a7ee6cba0ecb4cf6c48cd",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/homotherium.glb",
+    "triangles": 4878,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Snarl",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Stalk-loop"
+    ],
+    "sha256": "394498c39f7a232e6c6d4aed492b4070470bf260bf951d4f73c8711b0272a166"
+  },
+  "earthroot_highlands/iguanodon": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/iguanodon.glb",
+    "original_sha256": "d065015cd5121d888041e135ccef99df599e255db3aadf2cc57016dd0e89b25c",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/iguanodon.glb",
+    "triangles": 4408,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "ForelimbDefence",
+      "Browse"
+    ],
+    "sha256": "ec91bb163186ef092e6f555f1b51f6e2e1ce71fdad80aa28564e72fe1cf1cd4f"
+  },
+  "earthroot_highlands/irish_elk": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/irish_elk.glb",
+    "original_sha256": "8f4e271b7d09d1f35b6d69dc3a0d7910087a6435b354df009b8e2dbb1b631f97",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/irish_elk.glb",
+    "triangles": 4746,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "AntlerGore",
+      "HeadDisplay",
+      "Hit",
+      "Death",
+      "Jump",
+      "AntlerGore_Grounded",
+      "Browse"
+    ],
+    "sha256": "12d137cff7cab8f6c361c6319effa8e1a89f49529474d90fe573f288e7fee79e"
+  },
+  "earthroot_highlands/pachycephalosaurus": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/pachycephalosaurus.glb",
+    "original_sha256": "dc94dff039d161c383b09a80f0e0b7f186b45829b1d4260bd9bba53049e7f874",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/pachycephalosaurus.glb",
+    "triangles": 4640,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "HeadDisplay",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HeadButt_Grounded",
+      "Threat"
+    ],
+    "sha256": "3bb0aa37f3327ffeebdb2849913d5e228227d31f506e7103af9f15543f339ba3"
+  },
+  "earthroot_highlands/paraceratherium": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/paraceratherium.glb",
+    "original_sha256": "ce3cb01f6aa2b521e64d011a5f18d3cc247e4b1a52b2b787e80a8bb5df7221f2",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/paraceratherium.glb",
+    "triangles": 4474,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "Stomp",
+      "Browse"
+    ],
+    "sha256": "40b910128c2241eab32275e6af109e16b066b47b6dd34fe8fbd29ced593be655"
+  },
+  "earthroot_highlands/plains_zebra": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/plains_zebra.glb",
+    "original_sha256": "c447dede658f89af622c5a4e28520cc18552bd7d559fd4deb43a82930421b1d4",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/plains_zebra.glb",
+    "triangles": 4596,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Jump",
+      "HindKick",
+      "Graze"
+    ],
+    "sha256": "e4b535b9c9cd51c3bead8912f863b166fe5ca9f858987a2eaaf9c563e6b7f664"
+  },
+  "earthroot_highlands/saiga": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/saiga.glb",
+    "original_sha256": "6b5021c1e35d60888864dfd1fd993628544e50d28318051fdfc6443f39fb15d7",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/saiga.glb",
+    "triangles": 5846,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HornDefence",
+      "Graze"
+    ],
+    "sha256": "5e1fda9b46ddf109d15f32f9fe71acfbff1fdf1442dae1315865d3a013932611"
+  },
+  "earthroot_highlands/steppe_bison": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/steppe_bison.glb",
+    "original_sha256": "2b5f2899b3dd2a65c89d116724485de8df76c3cc29c4883de9aa71130e5eee6e",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/steppe_bison.glb",
+    "triangles": 5236,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Stampede",
+      "Hit",
+      "Death",
+      "HornCharge_Grounded",
+      "Graze"
+    ],
+    "sha256": "07550f1fb6dd3ede9d71cbd5383eaf823cc3c596c217cfc84bbc59efd05b21e7"
+  },
+  "earthroot_highlands/styracosaurus": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/styracosaurus.glb",
+    "original_sha256": "20b55468f7d8e619525d008a2a898a4a55dabe4c42489a77272f8e27cdb573bb",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/styracosaurus.glb",
+    "triangles": 5696,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HornCharge",
+      "Hit",
+      "Death",
+      "HornCharge_Grounded",
+      "Brace"
+    ],
+    "sha256": "dab41fb3e1986773dee3a011e68cdffcdbd12931ba5838211e7b706c19811a21"
+  },
+  "earthroot_highlands/titanohyrax": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/titanohyrax.glb",
+    "original_sha256": "3255801fa46f2f78f9d9aa4affc2e130634f69aaf1e625a06a6d25fdea3d0e3c",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/titanohyrax.glb",
+    "triangles": 4438,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Forage"
+    ],
+    "sha256": "e39dd632a0780a8a20e14d305e90a5ba62e0b5983ede7cdcfbcde681a79401ea"
+  },
+  "earthroot_highlands/toxodon": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/toxodon.glb",
+    "original_sha256": "3dcf30c5b553ace2d58058203b4d7049198537b5642494019efd9acc0f9ed73b",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/toxodon.glb",
+    "triangles": 4552,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "HeadDefence",
+      "Graze"
+    ],
+    "sha256": "68c8dbb68cf287f31a06fe13b6fa7045b4e7d0e6d36143aa007da9d8b7673432"
+  },
+  "earthroot_highlands/wild_yak": {
+    "original": "res://assets/models/wildlife/regional/earthroot_highlands/wild_yak.glb",
+    "original_sha256": "f5e8510fa1400aac5dd8836cb6a5807917697f89ee1ad96f7413450cc90bfce5",
+    "scene": "res://assets/models/regional_review/earthroot_highlands/wild_yak.glb",
+    "triangles": 4974,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "HornCharge_Grounded",
+      "Graze"
+    ],
+    "sha256": "467b07c8b5c582100483f998bfb2d7aa8e8c0e0fa7f4a51d644947e323fa9158"
+  },
+  "splitstone_canyon/acrocanthosaurus": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/acrocanthosaurus.glb",
+    "original_sha256": "ee44e9a419caaf423c56a4e70034bbe51a00fca3031a6401fb178df953dc1363",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb",
+    "triangles": 4732,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "sha256": "23f4159acda7a550c2dbc9bde62d142eae33df79b03cdf76ac3c913ca648ced8"
+  },
+  "splitstone_canyon/amargasaurus": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/amargasaurus.glb",
+    "original_sha256": "dbe6c9d64f674cd95a55928b539b506885ad7fceb720a462358e0a9720e027e4",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/amargasaurus.glb",
+    "triangles": 4865,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Browse",
+      "Hit",
+      "Death",
+      "TailDefence"
+    ],
+    "sha256": "23f88e887842666dcc040fcf6b063669ec81071510196b6727a7782735212233"
+  },
+  "splitstone_canyon/arctodus": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/arctodus.glb",
+    "original_sha256": "60e63f14f1b20c790253023307b910beed0d58a479a1cc2fd04cfc5d918cec77",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/arctodus.glb",
+    "triangles": 4706,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "ClawSwipe",
+      "Hit",
+      "Death",
+      "ClawSwipe_Grounded",
+      "Threat"
+    ],
+    "sha256": "efca76858ff116e7aa588cb3055cfddf8b4bc807e4322a5742e5c736a3f854a9"
+  },
+  "splitstone_canyon/bearded_vulture": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/bearded_vulture.glb",
+    "original_sha256": "8f708ddcf295afdb9d1fbfe418058dd10f056586bb06204296415e4c4d2cb1cd",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb",
+    "triangles": 2982,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Soar",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "FlightLoop-loop",
+      "Land",
+      "ScavengePeck"
+    ],
+    "sha256": "a4f5890789602d4107360ddf57044e46cc4f367759a9a4c3e21199aa81367060"
+  },
+  "splitstone_canyon/canyon_wren": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/canyon_wren.glb",
+    "original_sha256": "117b2fa6491d079a7b948e2947180d8e4d1cb70d5e41e85cbed14fdbfb7c6bd7",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb",
+    "triangles": 2452,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Sing",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Hop",
+      "FlightLoop-loop",
+      "Land",
+      "ForagePeck"
+    ],
+    "sha256": "97591d93893753b565879bb5ea80bc25efadfe931bfe9fba97cd7fb93277b9e1"
+  },
+  "splitstone_canyon/cave_hyena": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/cave_hyena.glb",
+    "original_sha256": "48f1be805cb3dc47827be00ae1136792b04d7e23600f30972eed3a60795643b3",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb",
+    "triangles": 4538,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Bite",
+      "Snap",
+      "Laugh",
+      "Snarl",
+      "Circle-loop",
+      "Scavenge",
+      "Hit",
+      "Death",
+      "Jump",
+      "Bite_Grounded"
+    ],
+    "sha256": "2be0112ee5c74fba42ff1907f1c1cfd40dc238270bb0245d46a172b2bd38ba6d"
+  },
+  "splitstone_canyon/chuckwalla": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/chuckwalla.glb",
+    "original_sha256": "464e6a98cae50a7b7874f5b39bab02687e819ca13ffb3b1599a7217da92ed6ed",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb",
+    "triangles": 4778,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Bask-loop"
+    ],
+    "sha256": "fdfb62450ea698fd36edca465b718a8f2ff30c085655c137558299f06e819a8a"
+  },
+  "splitstone_canyon/coelophysis": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/coelophysis.glb",
+    "original_sha256": "c737c4077204379112cc10614d3aaf30bc3c95569aacdb63a4afc40b9b696947",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/coelophysis.glb",
+    "triangles": 4756,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "sha256": "d99e36f51f437723fb5b0a765579fd6c1c50d5ced035d7744f7aafafa991eaf0"
+  },
+  "splitstone_canyon/cougar": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/cougar.glb",
+    "original_sha256": "bb1ee2c2acf323599846c67e05367faf6c464f1ee153c3195c3ba5cf56ff1f23",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/cougar.glb",
+    "triangles": 4346,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Snarl",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Stalk-loop"
+    ],
+    "sha256": "924b069cc4cddaf0886efdf862211758e600a6f81f0f204ca595af11b3bab4f6"
+  },
+  "splitstone_canyon/daeodon": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/daeodon.glb",
+    "original_sha256": "84bd5c1759eff9ed24a6149b34979b48ae26ef6e27aa69173aff7b5320603dcf",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/daeodon.glb",
+    "triangles": 5042,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "sha256": "0cbdbbd1d7289579438abd8eed41dd328404c3a325a671c42462ef05b5e63c62"
+  },
+  "splitstone_canyon/desert_bighorn_sheep": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/desert_bighorn_sheep.glb",
+    "original_sha256": "5b4151c5d07cfb8428eeeffedb57c2b1ebd5cf073dc7c04a0cdb7b38556d0062",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb",
+    "triangles": 5972,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HeadButt_Grounded",
+      "Browse"
+    ],
+    "sha256": "ec620ef574cfc0e0a4dcdc3ce87089096bdfda1e221accc23e68582d34032a6e"
+  },
+  "splitstone_canyon/dilophosaurus": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/dilophosaurus.glb",
+    "original_sha256": "7995d75d9f2681bf9bf97b991b1038688cd556fa1e14948a7afdf8001e560830",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb",
+    "triangles": 5322,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "sha256": "2475ad52daf4cbd9d705fd47aeedfa835c5249d2fe7bc14e4ba17449979cdb06"
+  },
+  "splitstone_canyon/golden_jackal": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/golden_jackal.glb",
+    "original_sha256": "061d8e5e0fec2aebac928d6bccbf850ec6c975ef72f5e6574d0f073eee9983f7",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb",
+    "triangles": 4274,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Sniff"
+    ],
+    "sha256": "0ddc703939aa1529614654eb887bac156e432248c5707c372984360a5a76980b"
+  },
+  "splitstone_canyon/kentrosaurus": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/kentrosaurus.glb",
+    "original_sha256": "c23ac1c6d716f3ffa554377e49f8afd979c48b51721815f76867d3eac5ebb4e3",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/kentrosaurus.glb",
+    "triangles": 4494,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "FrontRam",
+      "TailSweep",
+      "Hit",
+      "Death",
+      "TailSweep_Grounded",
+      "Brace"
+    ],
+    "sha256": "da1345465221a033e77b48c2d5630588837aba157ea9c788ced4803076295b52"
+  },
+  "splitstone_canyon/leptictidium": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/leptictidium.glb",
+    "original_sha256": "02aab3b8dd53a66135b62789616da7620cc700f385fdf6f2b347140aadd95b5d",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/leptictidium.glb",
+    "triangles": 4338,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Forage"
+    ],
+    "sha256": "7c93ec7ac7e0f1bbcda12dfe506b370f84e9cf612fd2dc10b56f54efaa9c5b7e"
+  },
+  "splitstone_canyon/macrauchenia": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/macrauchenia.glb",
+    "original_sha256": "066043929ff3a97a31f8dbda9bf9cd1b6e219aaff61cc42dfd64d8f999d867b9",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb",
+    "triangles": 4472,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HindKick",
+      "Browse"
+    ],
+    "sha256": "105ce004d85bad9c0bd715ef1eab8376bb3d38816657f4c590472ba2e0b3b176"
+  },
+  "splitstone_canyon/megalania": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/megalania.glb",
+    "original_sha256": "b45ad6d38de2a9c5ee44eec607c07014fc7002913c5a42c6159bb052018efa10",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/megalania.glb",
+    "triangles": 5244,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "sha256": "065b9aa6f37300e472ccca22005b9d2ec952efa978191167eccb6c2fd49f440c"
+  },
+  "splitstone_canyon/ringtail": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/ringtail.glb",
+    "original_sha256": "00674aa76a49a68ddcb7d9180566b36319ceb36754f8b7aa4cd6b912353553a2",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/ringtail.glb",
+    "triangles": 4226,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "DefensiveBite",
+      "Forage"
+    ],
+    "sha256": "f5fae080bdcc9f907133a9ad2f8bc619bd1931244be6aa538d1442a21a543847"
+  },
+  "splitstone_canyon/rock_hyrax": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/rock_hyrax.glb",
+    "original_sha256": "731375d18c3109fcb7abc12f3844368a346a2f95aa483551a7e8ad0b71284e27",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/rock_hyrax.glb",
+    "triangles": 4362,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Forage"
+    ],
+    "sha256": "d71fd12fc21319ab3de30a485f15fbf1b094758f8ec6c57fcc39a7569a7e0a67"
+  },
+  "splitstone_canyon/therizinosaurus": {
+    "original": "res://assets/models/wildlife/regional/splitstone_canyon/therizinosaurus.glb",
+    "original_sha256": "783c3d77548040ffbed090c77a0fd62362c966779f050b6d0a6cc6e825e9e1a9",
+    "scene": "res://assets/models/regional_review/splitstone_canyon/therizinosaurus.glb",
+    "triangles": 5972,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "ClawSwipe",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "ClawSwipe_Grounded",
+      "Threat"
+    ],
+    "sha256": "a864b3c0bd5882605c598a168a2f5b3fc515697bfee7ea8be9395140de11acd1"
+  },
+  "crown_peaks/alpine_chough": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/alpine_chough.glb",
+    "original_sha256": "2e8111371be94faad84c446ec674a4dd63b3b249045a25f77c9139a6e9e62463",
+    "scene": "res://assets/models/regional_review/crown_peaks/alpine_chough.glb",
+    "triangles": 2102,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Glide",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Hop",
+      "FlightLoop-loop",
+      "Land",
+      "ForagePeck"
+    ],
+    "sha256": "67acc108229a65201ba208e58f8df1a349689ea3ef5a1254281178c278aeedbe"
+  },
+  "crown_peaks/bootherium": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/bootherium.glb",
+    "original_sha256": "ae41d9e9c420bee1e4521e56d6a974d5a1c4bf6d3c8e76778973d492916c4c1a",
+    "scene": "res://assets/models/regional_review/crown_peaks/bootherium.glb",
+    "triangles": 5464,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HornCharge",
+      "Hit",
+      "Death",
+      "HornCharge_Grounded",
+      "Graze"
+    ],
+    "sha256": "5d6555d6e570b3dd3317e9ab24145a28c2a8576b00595fc06951ec83b4a6cf0a"
+  },
+  "crown_peaks/broad_fronted_moose": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/broad_fronted_moose.glb",
+    "original_sha256": "1b67de5ae59306f384b3d43808b2561575c2d541ea8626339f21c9b59e5cbf31",
+    "scene": "res://assets/models/regional_review/crown_peaks/broad_fronted_moose.glb",
+    "triangles": 5005,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "AntlerGore",
+      "Hit",
+      "Death",
+      "Jump",
+      "AntlerGore_Grounded",
+      "Browse"
+    ],
+    "sha256": "e48b5cbd4027c98d390ed37ad810c680db2abc803757e862fb4e7d7f3505d93d"
+  },
+  "crown_peaks/cave_lion": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/cave_lion.glb",
+    "original_sha256": "34c4927d20b848d3654050b885c05d66dbe27a4b2aa11bfb6ef9e1f098b928ce",
+    "scene": "res://assets/models/regional_review/crown_peaks/cave_lion.glb",
+    "triangles": 4414,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Snarl",
+      "Hit",
+      "Death",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Stalk-loop"
+    ],
+    "sha256": "61d83f86dc8925d28c49cde951dc5bf614faea741471d7bd87eb8383c4948a61"
+  },
+  "crown_peaks/cryolophosaurus": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/cryolophosaurus.glb",
+    "original_sha256": "1ee62ad50b55b0f2c5c0d0ce52df9ae48bb89012ab5bfde6165d8bdc6ea5a2a8",
+    "scene": "res://assets/models/regional_review/crown_peaks/cryolophosaurus.glb",
+    "triangles": 5088,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "sha256": "8dcb633d60d32dccd7f913f04bc6980754de4601f67deed067af86fa20761c96"
+  },
+  "crown_peaks/edmontosaurus": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/edmontosaurus.glb",
+    "original_sha256": "7e038b636b2ec397b16e114b827c2499ca5f722a4387dc2b9d3d28b833978548",
+    "scene": "res://assets/models/regional_review/crown_peaks/edmontosaurus.glb",
+    "triangles": 4580,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "ForelimbDefence",
+      "Browse"
+    ],
+    "sha256": "e17ec2923d79f35b628069848bf9e0cc576165a8f90444bf2c1443d7c7cdb532"
+  },
+  "crown_peaks/giant_pika": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/giant_pika.glb",
+    "original_sha256": "a2a233da9765beabff82de2920f4a7459b9cf9f8cfcbac0ca1165bda13440c6d",
+    "scene": "res://assets/models/regional_review/crown_peaks/giant_pika.glb",
+    "triangles": 4346,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Forage"
+    ],
+    "sha256": "6e881027651046d868ffb4e5a9bf0b013a83bbfea962e54c8edf81363e09c030"
+  },
+  "crown_peaks/golden_eagle": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/golden_eagle.glb",
+    "original_sha256": "cbd363cb02d340dad28d6f7facc669ee8decadf2d9add316c17f6fd0cf62cc4a",
+    "scene": "res://assets/models/regional_review/crown_peaks/golden_eagle.glb",
+    "triangles": 2438,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Soar",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "TalonStrike",
+      "FlightLoop-loop",
+      "Land",
+      "ForagePeck"
+    ],
+    "sha256": "4be76cf24bc9520c37459b49044e68fc6c7e5e7b79f434f7b483cd32675e1753"
+  },
+  "crown_peaks/harrington_goat": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/harrington_goat.glb",
+    "original_sha256": "450a570ec0e7aef35b68aed7b756da662d3e369fb9c0b7c40f86c1ded44e1dd1",
+    "scene": "res://assets/models/regional_review/crown_peaks/harrington_goat.glb",
+    "triangles": 4788,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HeadButt_Grounded",
+      "Browse"
+    ],
+    "sha256": "a42a4c72f90d6dbbb63cbe10694b3e16e12da3f44bb35ed551000f628bf96a40"
+  },
+  "crown_peaks/himalayan_marmot": {
+    "original": "res://assets/models/wildlife/regional/crown_peaks/himalayan_marmot.glb",
+    "original_sha256": "712afca79ba415fd9e482d492c5f7918717f2bef937b2358cdbc94116966a0cd",
+    "scene": "res://assets/models/regional_review/crown_peaks/himalayan_marmot.glb",
+    "triangles": 4320,
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Forage"
+    ],
+    "sha256": "055c2a7c05ababd36b13d203e7e3dab054e7264dabcfc01613f80bde7e02718e"
+  }
+}

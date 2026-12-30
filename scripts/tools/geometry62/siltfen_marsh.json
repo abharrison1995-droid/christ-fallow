@@ -3,14 +3,18 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/capybara.glb",
     "original_sha256": "70fe1fa4687ef3d55d7d814b219ae8ebdbac734e717659d524402b2ff4cbb97a",
     "scene": "res://assets/models/geometry62/siltfen_marsh/capybara.glb",
-    "sha256": "999d53170ac1d0773b610d52e095e5014bc555473b437f20dd0d35e8cca11faa",
+    "sha256": "1925edc91ade62074f7a11e48d2f25287ba567b8ff71d807f79546301d07791b",
     "triangles": 4698,
     "clips": [
       "Idle-loop",
       "Walk-loop",
       "Run-loop",
       "Hit",
-      "Death"
+      "Death",
+      "BS_NoseSniff-loop",
+      "BS_MarshTrot-loop",
+      "BS_GroundWalk_Capybara-loop",
+      "BS_BankHop"
     ],
     "master_sha256": "fa99f9ba01ff2bc82effd3741c6d5fa60caa291afccf4a411173c382e58ef6b9"
   },
@@ -18,7 +22,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/moeritherium.glb",
     "original_sha256": "6f138923774c9538cca3f7d2fd72eedb6e3441b2c74ee854f3da9220272a4b8a",
     "scene": "res://assets/models/geometry62/siltfen_marsh/moeritherium.glb",
-    "sha256": "612e8d1c93118e95b9790ec5dd7e40dc5344762e3fabac7a1f7f1844f921c682",
+    "sha256": "cc21b55776783372213ec12745ac4e4795f2553a0700d948ac0d2dabac23d4e8",
     "triangles": 4894,
     "clips": [
       "Idle-loop",
@@ -26,7 +30,11 @@
       "Run-loop",
       "FrontRam",
       "Hit",
-      "Death"
+      "Death",
+      "BS_MarshBreathe-loop",
+      "BS_WadingTrot-loop",
+      "BS_GroundWalk_Moeritherium-loop",
+      "BS_ShoulderShove"
     ],
     "master_sha256": "bfbe4dacd97d718732ff0d143c1bc3f6bbbc8cbafb095c178e7c5bf8068fb82f"
   },
@@ -34,7 +42,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/diprotodon.glb",
     "original_sha256": "8b812f338f57a5d5d4d869e0fad27e25b686cdb93564020ee1eaad7aad36bfb9",
     "scene": "res://assets/models/geometry62/siltfen_marsh/diprotodon.glb",
-    "sha256": "f4b811a9362342817833480e8a7336ff3400fc850880747a07df7dd85bc86146",
+    "sha256": "9b2fc75d4c3f87d49498083ef138880f0c611c09a6162d6d654b85bab949f58d",
     "triangles": 5976,
     "clips": [
       "Idle-loop",
@@ -42,7 +50,11 @@
       "Run-loop",
       "FrontRam",
       "Hit",
-      "Death"
+      "Death",
+      "BS_HeavyBreathing-loop",
+      "BS_HeavyBound-loop",
+      "BS_GroundWalk_Diprotodon-loop",
+      "BS_ForebodyRam"
     ],
     "master_sha256": "86f8aafdcaadd4d66edd072f60eb2b8e518cad0254d4c168b11285dc9a6fbf50"
   },
@@ -50,7 +62,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/fishing_cat.glb",
     "original_sha256": "b4a6ab9a9c22e4b3e3bd136ec4640d7e3761bd34b5dffdaaeffe6e167f405046",
     "scene": "res://assets/models/geometry62/siltfen_marsh/fishing_cat.glb",
-    "sha256": "fcfebaeccff4f0c8d76974ec65582ee5720782a354e64d787082970db8bddaa0",
+    "sha256": "a30547ee20371360c72daf4ff8df0cc791b1f4305b4e15af89f367e0869df5e7",
     "triangles": 4674,
     "clips": [
       "Idle-loop",
@@ -59,7 +71,13 @@
       "Bite",
       "Snarl",
       "Hit",
-      "Death"
+      "Death",
+      "BS_ReedAlert-loop",
+      "BS_ReedSprint-loop",
+      "BS_GroundWalk_Fishingcat-loop",
+      "BS_BankLeap",
+      "BS_ReedPounce",
+      "BS_ForeclawRake"
     ],
     "master_sha256": "14f810b0a3aecf4858b8da15debb987cc62e3579715d9199c5de2c767b092647"
   },
@@ -67,7 +85,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/corythosaurus.glb",
     "original_sha256": "ed04fb10cad5c044b5186727e5975f6bb4cf892d642bb3c66bfe5132579d74c5",
     "scene": "res://assets/models/geometry62/siltfen_marsh/corythosaurus.glb",
-    "sha256": "0b08c3ac4100fef60559e7fd903abc344c3ea0e91d8fa84f8e43f4db4ebe3c07",
+    "sha256": "3cbd8e75010fbf6bc72506d1e8d2f8e7bdacdefb0faff867e900e1772fc0b184",
     "triangles": 4800,
     "clips": [
       "Idle-loop",
@@ -75,7 +93,10 @@
       "Run-loop",
       "Attack",
       "Hit",
-      "Death"
+      "Death",
+      "BS_CrestSurvey-loop",
+      "BS_MarshEscapeTrot-loop",
+      "BS_GroundWalk_Corythosaurus-loop"
     ],
     "master_sha256": "0e97c1360ea506b41bd0135b4763bfea9fd6b64d6367160d6a93902e0794120b"
   },
@@ -83,7 +104,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/ouranosaurus.glb",
     "original_sha256": "b29781e78cdd71d0c9f2c5dba4297b8d0a1625414a0d29001a42c85d342afb51",
     "scene": "res://assets/models/geometry62/siltfen_marsh/ouranosaurus.glb",
-    "sha256": "acdd5656a8747b0a97f22247185827ca4e51b2ee8a08a2023755da607314da58",
+    "sha256": "e0d3fff66df439cc6b3e9114464d5282d057f1d37f58f50c06cb2923c2d69dac",
     "triangles": 4426,
     "clips": [
       "Idle-loop",
@@ -91,7 +112,11 @@
       "Run-loop",
       "Attack",
       "Hit",
-      "Death"
+      "Death",
+      "BS_SailbackListen-loop",
+      "BS_SailbackTrot-loop",
+      "BS_GroundWalk_Ouranosaurus-loop",
+      "BS_DefensiveTailPush"
     ],
     "master_sha256": "df797ee66df0624c8167ad73071dbfaa0f9caac7916fd9a0dfbdb91f08e5956f"
   },
@@ -99,7 +124,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/nigersaurus.glb",
     "original_sha256": "02c1661e71b488473ab78c76bf479f36338b1b613184de31ad0543d554ef23c5",
     "scene": "res://assets/models/geometry62/siltfen_marsh/nigersaurus.glb",
-    "sha256": "e26a92c454579e8228ffc257835d7dbc363ebb9d40ea3c496c4f6ce1acd0832b",
+    "sha256": "92f15be14fb3ebc1b30d92de1b760171f183b9275386788839a9528ba66aa966",
     "triangles": 5462,
     "clips": [
       "Idle-loop",
@@ -108,7 +133,11 @@
       "Attack",
       "Browse",
       "Hit",
-      "Death"
+      "Death",
+      "BS_LongNeckBrowsePause-loop",
+      "BS_GrazingBriskWalk-loop",
+      "BS_BriskTrot_Nigersaurus-loop",
+      "BS_DefensiveBodyShove"
     ],
     "master_sha256": "31ef8f15259f8eb2349e5c8e99101eb799d087490e2260b2cd9c000dc8cbd5b3"
   },
@@ -116,7 +145,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/austroraptor.glb",
     "original_sha256": "c7370d3ffda145d29932e510a2351e3f00be143a030e140fb51db659e7373e39",
     "scene": "res://assets/models/geometry62/siltfen_marsh/austroraptor.glb",
-    "sha256": "11c69b617cc946722afee77892acfc1892ac4ee8ae33bda4855415cdbdebae39",
+    "sha256": "84856cfe5e9f76ff1af93a284179cc24c759fd63cffbd478542040ea2cd2986e",
     "triangles": 5058,
     "clips": [
       "Idle-loop",
@@ -124,7 +153,12 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_RaptorScan-loop",
+      "BS_MarshRaptorSprint-loop",
+      "BS_GroundWalk_Austroraptor-loop",
+      "BS_ShortPounce",
+      "BS_RakeAndSnap"
     ],
     "master_sha256": "f61655801b77ba4cefa8f91c24237379b65e838ab66da0a86e23d4282c91767d"
   },
@@ -132,7 +166,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/suchomimus.glb",
     "original_sha256": "05966df0845ff656006971aecd0834b87fb5e0db226351bb130f72ee44381645",
     "scene": "res://assets/models/geometry62/siltfen_marsh/suchomimus.glb",
-    "sha256": "3ad4c0da79b597892020ffe1121371a32113db2847cb8fc6e11c6ad5df699353",
+    "sha256": "0f6f7538156f4407ffaa60e667c2848eb9eb5210f96cebac60f6129a0af229ee",
     "triangles": 6192,
     "clips": [
       "Idle-loop",
@@ -140,7 +174,11 @@
       "Run-loop",
       "FishStrike",
       "Hit",
-      "Death"
+      "Death",
+      "BS_WaterlineWatch-loop",
+      "BS_LongStrideTrot-loop",
+      "BS_GroundWalk_Suchomimus-loop",
+      "BS_LowFishStrike"
     ],
     "master_sha256": "5fd8c20ac6bbe0288c0617d16fc92380354b1bb2451abd2d0c3dab94b72a8820"
   },
@@ -148,7 +186,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/spinosaurus.glb",
     "original_sha256": "810310c8f2648450cb4637c777644d432b06b5216dc77ba0ec4c70d0968acc00",
     "scene": "res://assets/models/geometry62/siltfen_marsh/spinosaurus.glb",
-    "sha256": "346f924a9b66dfaa55913a0e74aa77d35f30daad884986227e9628603ad8a3eb",
+    "sha256": "e3909b13bdc0f10b632ff95234ee89bbc68e5ed2addceeccc7bc2ede6c55e4ab",
     "triangles": 8357,
     "clips": [
       "Idle-loop",
@@ -160,7 +198,11 @@
       "Wade-loop",
       "Swim-loop",
       "Hit",
-      "Death"
+      "Death",
+      "BS_SailbackBreath-loop",
+      "BS_SailbackRun-loop",
+      "BS_GroundWalk_Spinosaurus-loop",
+      "BS_SweepingJawRake"
     ],
     "master_sha256": "76ef779b500be2a889f405fab71c33e4bcf2a54b72a166a36c2bcc01336e9ac1"
   },
@@ -168,7 +210,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/deinosuchus.glb",
     "original_sha256": "e2d93e79ee011ce12ef95a96a464ce7e1dfc19bcbf7e955068a3d8540039440f",
     "scene": "res://assets/models/geometry62/siltfen_marsh/deinosuchus.glb",
-    "sha256": "b4a14b9dc639c800f01b0adb6123cb90b630279ca83dc9c1b12b0a03c90c1acc",
+    "sha256": "74d828c3878f802ddc4781cecdbcba0363a70a05b18bd9f4dc0325103dbd1ac5",
     "triangles": 7256,
     "clips": [
       "Idle-loop",
@@ -176,7 +218,11 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_MarshBask-loop",
+      "BS_LowMarshBurst-loop",
+      "BS_SteadyCrawl_Deinosuchus-loop",
+      "BS_AmbushClamp"
     ],
     "master_sha256": "f039855487e83abe25be9ad1ceb61c542070a05fd4d3b1b09df4a6de940e0dc2"
   },
@@ -184,7 +230,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/koolasuchus.glb",
     "original_sha256": "30461222e8137024a21197ba6d67009d06063abfd7751742fa6275629909297b",
     "scene": "res://assets/models/geometry62/siltfen_marsh/koolasuchus.glb",
-    "sha256": "069cd1cdc12b37ac27e8c4fbf2b5999b44ab22459ecaef4a627a18add3c8e5f0",
+    "sha256": "33f427a7fdbc9fe076c2cd9a65cbd2ed5c1e81da0954f91c5b47f912d492ab98",
     "triangles": 5074,
     "clips": [
       "Idle-loop",
@@ -192,7 +238,11 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_StillWaterWatch-loop",
+      "BS_LowBankCrawl-loop",
+      "BS_EscapeScuttle_Koolasuchus-loop",
+      "BS_WideWaterBite"
     ],
     "master_sha256": "587684f991f176ec0f68320f3e4c18e791c818068f1656563cda3509bcc65a10"
   },
@@ -200,7 +250,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/beelzebufo.glb",
     "original_sha256": "51be8aae73157ae5e619c1ebd0076288edea9fc0225eb9d06b9bf04aa9e2298d",
     "scene": "res://assets/models/geometry62/siltfen_marsh/beelzebufo.glb",
-    "sha256": "401152adc97786bd513aabde2ec1a86bd727fe20567a5f5dc3393e964cdf6869",
+    "sha256": "abca105862a0342029c2a5131447a0fdd91456344ea542e48397e1df665f7336",
     "triangles": 5870,
     "clips": [
       "Idle-loop",
@@ -208,7 +258,11 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_Hop",
+      "BS_AmphibianBreath-loop",
+      "BS_ShortCrawl-loop",
+      "BS_HopEscape-loop"
     ],
     "master_sha256": "b0cb35daad7d60e4137727e24c960b5b494d8bcf3c2c92c2c456f8122408fc66"
   },
@@ -216,7 +270,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/alligator_snapping_turtle.glb",
     "original_sha256": "294bc9d590ce79a0409948f5f03e4e93799bdecf130467fe7cdc21cfed83160c",
     "scene": "res://assets/models/geometry62/siltfen_marsh/alligator_snapping_turtle.glb",
-    "sha256": "e16f668569ad06f7e1d280e3eee8aeb97b807672b16c4f0472f6aff1cb7579f0",
+    "sha256": "cec4ac64546086dd41c4d1cfd61bb11e5ed3b447c7e6f2374c8a0386f66559b1",
     "triangles": 5794,
     "clips": [
       "Idle-loop",
@@ -224,7 +278,10 @@
       "Run-loop",
       "Bite",
       "Hit",
-      "Death"
+      "Death",
+      "BS_ShellRest-loop",
+      "BS_ShellCrawl-loop",
+      "BS_EscapeScuttle_Alligatorsnappingturtle-loop"
     ],
     "master_sha256": "515a2cd7499be82e2a9c1517a4ba934c70537c639a14b98912b0aa46182b284f"
   },
@@ -232,14 +289,18 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/titanoboa.glb",
     "original_sha256": "669ac85abd85a9ee510cbbb24549f67aa020c341aedfd004a5d5f8a32a3afc0e",
     "scene": "res://assets/models/geometry62/siltfen_marsh/titanoboa.glb",
-    "sha256": "bb8d6ac0894d443faa7ef7f8323c8b668fae935a1dc250d419ee1672fab27cb6",
+    "sha256": "20523a5d93b3e568cb0d067a7999a6b4e11895ae9a9e12d43bae1ad00dd4a891",
     "triangles": 2976,
     "clips": [
       "Idle-loop",
       "Slither-loop",
       "Strike",
       "Hit",
-      "Death"
+      "Death",
+      "BS_HeavyCoilBreath-loop",
+      "BS_MuscularSlither-loop",
+      "BS_SlowSlither_Titanoboa-loop",
+      "BS_CoiledStrike"
     ],
     "master_sha256": "225524ecfd42bfedbfd678c404c7db60b489794e58f750b063121d6e4fe9bdf8"
   },
@@ -247,14 +308,17 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/cottonmouth.glb",
     "original_sha256": "dedc4bb2010204accf544931deeac36a59f61af305e0e3b9383857856c92bf54",
     "scene": "res://assets/models/geometry62/siltfen_marsh/cottonmouth.glb",
-    "sha256": "eaffa92ec4ee04373582b8e913fedee3c556eef768eb59c80a70042f81ca313a",
+    "sha256": "64235c1490a3c638cbf78b7a04dd5c1acf9d31a54f8491d98f2be52796be86de",
     "triangles": 2976,
     "clips": [
       "Idle-loop",
       "Slither-loop",
       "Strike",
       "Hit",
-      "Death"
+      "Death",
+      "BS_TongueWatch-loop",
+      "BS_RetreatSlither-loop",
+      "BS_SlowSlither_Cottonmouth-loop"
     ],
     "master_sha256": "8352c7aaa19c511ca06ee7c38908d6ff8c2d9fb6b1361b05115154f6fb6912ba"
   },
@@ -262,13 +326,16 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/alligator_gar.glb",
     "original_sha256": "2ebbfe8bc577491e3b61deea8134cb87b7d00cb84b8df58e527e573eb1a8af65",
     "scene": "res://assets/models/geometry62/siltfen_marsh/alligator_gar.glb",
-    "sha256": "b6d7fba35a02eb8c12e205af7130f4f8ffc3086c0f76172218417578df7f2927",
+    "sha256": "1388300748c1f39623e7238c55414e4792b2f5d9b669884edc6a9fd97a2e199e",
     "triangles": 1060,
     "clips": [
       "Idle-loop",
       "Swim-loop",
       "Hit",
-      "Death"
+      "Death",
+      "BS_SuspendedHover-loop",
+      "BS_FinDrivenBurst-loop",
+      "BS_SteadySwim_Alligatorgar-loop"
     ],
     "master_sha256": "4a29e05ea85bb83d59cbd421a1258119c17deefdd28e318d10542036b98211cb"
   },
@@ -276,7 +343,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/great_blue_heron.glb",
     "original_sha256": "36b42b707cfa251e98f38428c1a1dc908ead7f7b94ecda58fed387fc99238250",
     "scene": "res://assets/models/geometry62/siltfen_marsh/great_blue_heron.glb",
-    "sha256": "08489cbee18c049a3d971a09c7e9661ec6b23862a2a6530d4088c5e2c3f7323f",
+    "sha256": "92d4f26da4f03633e35caa0f216c05b60006ce89cf12ab147825a71dc2b6c30f",
     "triangles": 2538,
     "clips": [
       "Idle-loop",
@@ -284,7 +351,10 @@
       "Takeoff",
       "FishStab",
       "Hit",
-      "Death"
+      "Death",
+      "BS_StillWaterStare-loop",
+      "BS_PatientStalkStep-loop",
+      "BS_ShortGroundRun_Greatblueheron-loop"
     ],
     "master_sha256": "5f0f97929d0b077c6284a52b06bf4b95e47ebefdbc16f79b417f19c9fdfaec15"
   },
@@ -292,7 +362,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/roseate_spoonbill.glb",
     "original_sha256": "7bb77d10d7295aba4af5e6ee8a7018f2bb1ded8e61e8533b18bffb8937bf7765",
     "scene": "res://assets/models/geometry62/siltfen_marsh/roseate_spoonbill.glb",
-    "sha256": "6b287117e2c39e8eefa86fd3151964dd5647faa2ba69d6e7c5453339a75be2f0",
+    "sha256": "c8d46201308962c6d52cd147511979d3746b14a213f0fe22505fdae7afcb9277",
     "triangles": 2794,
     "clips": [
       "Idle-loop",
@@ -300,7 +370,10 @@
       "Takeoff",
       "BillSweep",
       "Hit",
-      "Death"
+      "Death",
+      "BS_BillSurvey-loop",
+      "BS_ShallowWadingStep-loop",
+      "BS_ShortGroundRun_Roseatespoonbill-loop"
     ],
     "master_sha256": "6a86d0ea6dfc0a60287a73d2d19b9b27826783a73b1dccc993c7f2f93a8dda87"
   },
@@ -308,7 +381,7 @@
     "original": "res://assets/models/wildlife/regional/siltfen_marsh/shoebill.glb",
     "original_sha256": "7dcee457f3c188c8d75c21b9bb861764f45ab71b2fae0b448666cd2af0bc4f68",
     "scene": "res://assets/models/geometry62/siltfen_marsh/shoebill.glb",
-    "sha256": "faf5ee26a249ec21ec8adcab4ecb309021392dab34ba59118f0f5c947fe00181",
+    "sha256": "ba9cc2afdb2cdbcf2fd811e750e2d28e631a80f923dd253629a15341ac3bf6af",
     "triangles": 2730,
     "clips": [
       "Idle-loop",
@@ -316,7 +389,10 @@
       "Takeoff",
       "BillClatter",
       "Hit",
-      "Death"
+      "Death",
+      "BS_StoicWatch-loop",
+      "BS_HeavyMeasuredStep-loop",
+      "BS_ShortGroundRun_Shoebill-loop"
     ],
     "master_sha256": "ededcaa22259ec8a83f9a26f63bae2eb17f86e289ef7345187181ef88fc8dcea"
   }

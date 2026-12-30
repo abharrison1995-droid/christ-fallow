@@ -3,12 +3,17 @@
     "original": "res://assets/models/wildlife/tyrannosaurus_sandjaw.glb",
     "original_sha256": "64b452c8166da8ea98b802940f9914f264a8eaa9022ebdc5cfa27ce22e1eb346",
     "scene": "res://assets/models/geometry62/core/tyrannosaurus_sandjaw.glb",
-    "sha256": "09fffcba6ce7d4f04d2089b1ec5f3b81433a8c82ad0e2634ee99dedbe0f936db",
+    "sha256": "535414756482681577d16c4baad65fcb184009a7ca044479db06aeb83d35aaef",
     "triangles": 7476,
     "clips": [
       "Bite",
       "Walk-loop",
-      "Idle-loop"
+      "Idle-loop",
+      "BS_SandjawBreath-loop",
+      "BS_SandjawHeavySprint-loop",
+      "BS_GroundWalk_Tyrannosaurussandjaw-loop",
+      "BS_SandjawExecutionBite",
+      "BS_SandjawLateralTail"
     ],
     "master_sha256": "f96b4d06a3425593830e20176e434b79c177750c12d7a9c34f57f9f8da264b1d"
   },
@@ -16,12 +21,18 @@
     "original": "res://assets/models/wildlife/velociraptor_embercrest.glb",
     "original_sha256": "ebf014e1c3faeb97c15b77cd21d96d58cd7f1c428e27874640f6928fb9313e36",
     "scene": "res://assets/models/geometry62/core/velociraptor_embercrest.glb",
-    "sha256": "a65ae84d6159178e0bc6f550c1e28f9a4218e3f777fde6a663c691d38ef87282",
+    "sha256": "69a6e7872621764209ca834e548f73d8fc5041b46b920acd21ad54c1e5fbe54b",
     "triangles": 5800,
     "clips": [
       "Pounce",
       "Walk-loop",
-      "Idle-loop"
+      "Idle-loop",
+      "BS_EmberRaptorScan-loop",
+      "BS_EmberRaptorDash-loop",
+      "BS_GroundWalk_Velociraptorembercrest-loop",
+      "BS_EmberObstacleLeap",
+      "BS_EmberSickleKick",
+      "BS_EmberAmbushPounce"
     ],
     "master_sha256": "118a1c34c77765c1a45028a6b6552021fd10a1547de312a208f53e79ac1057df"
   },
@@ -29,7 +40,7 @@
     "original": "res://assets/models/wildlife/winter/mammoth_alpha.glb",
     "original_sha256": "8c6018101da3af0dd42e71fe275d53c76688673c64a9068d0d7f8a138d99b1c3",
     "scene": "res://assets/models/geometry62/core/mammoth_alpha.glb",
-    "sha256": "85c19ecb498320d1f061f45719d8a5ef8b4a4b7c7117eb0c3c188bb05b895a0c",
+    "sha256": "be32fd1aa6f9ee558657b5a8ca0edd099c2dea2035f324d824e8f0e7e30ec5f1",
     "triangles": 7340,
     "clips": [
       "Idle-loop",
@@ -37,7 +48,12 @@
       "Run-loop",
       "Stomp",
       "Hit",
-      "Death"
+      "Death",
+      "BS_MammothTrunkBreath-loop",
+      "BS_MammothPowerTrot-loop",
+      "BS_GroundWalk_Mammothalpha-loop",
+      "BS_MammothForefootStomp",
+      "BS_MammothTuskSweep"
     ],
     "master_sha256": "886103d32c719528d2e09afac759e48498faeaef7e481cd588b06e1e859dd09c"
   },
@@ -45,13 +61,17 @@
     "original": "res://assets/models/wildlife/winter/woolly_rhinoceros_winter.glb",
     "original_sha256": "10685eaa333eb223861474d31da7898178790b7d2be88a22ddb411f36569fd40",
     "scene": "res://assets/models/geometry62/core/woolly_rhinoceros_winter.glb",
-    "sha256": "dc61c7b3e4e2ac3f5b5cae817e21e7f45d2a25fa237f6346abc7a60a7b698df4",
+    "sha256": "b0c30033b6c717a05fa964af7e21de228afc6575824683637df1d17d81ed0b17",
     "triangles": 5742,
     "clips": [
       "Idle",
       "Walk",
       "Run",
-      "Charge"
+      "Charge",
+      "BS_WinterRhinoSnort-loop",
+      "BS_WinterRhinoCharge-loop",
+      "BS_GroundWalk_Woollyrhinoceroswinter-loop",
+      "BS_WinterHornDrive"
     ],
     "master_sha256": "5dcf4bd9c708197319aa6b8aeefb0d049a6917fbb5a6899c84e7374f5ed7aad4"
   }

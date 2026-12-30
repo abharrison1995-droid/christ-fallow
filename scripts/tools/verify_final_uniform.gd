@@ -36,7 +36,7 @@ func _report_triangles(unit: Node, approach: String) -> void:
 	for child in rig._skeleton.get_children():
 		if child is BoneAttachment3D:
 			gear += _triangles(child, true)
-	_check(overlay == 1080 and gear > 0, "Approved Batch 08 overlay and equipped role")
+	_check(overlay == 820 and gear > 0, "Approved Batch 08 overlay and equipped role")
 	print("BATCH08 ", unit._get_class_key(), " overlay=", overlay, " equipment=", gear,
 		" combined=", overlay + gear, " legacy_budget_excess=", maxi(0, overlay + gear - 1300))
 	# Art approval does not waive the original combined equipment gate.
