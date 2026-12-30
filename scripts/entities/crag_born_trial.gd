@@ -4,6 +4,7 @@ const ChiefFit = preload("res://scripts/entities/normal_chief_fit.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
+const ShieldArt = preload("res://scripts/entities/shield_art.gd")
 const PILOT_FLAG := "--crag-born-trial"
 const BODIES := "res://assets/models/characters/lineages"
 const REGIONAL_BODIES := "res://assets/models/characters/regional"
@@ -1363,8 +1364,9 @@ func _sync_gear_piece(mesh_factory: Node, slot: String, bone: String, item_id: S
 	if not path.is_empty() and _mount_glb(_skeleton, bone, slot, path, offset, basis):
 		if slot == "Offhand" and GameData.OFFHAND_DEFS.get(item_id, {}).get("kind") == "SHIELD":
 			var shield := _skeleton.get_node(slot).get_child(0) as Node3D
-			var handle := WeaponGeometry.fit_shield_handle(shield, mesh_factory)
-			shield.position -= shield.basis * handle
+			if not shield.has_meta("shield_grip_anchored"):
+				var handle := WeaponGeometry.fit_shield_handle(shield, mesh_factory)
+				shield.position -= shield.basis * handle
 			shield.set_meta("shield_face", shield.basis.z * (-1.0 if item_id == "HIDE_BUCKLER" else 1.0))
 		var materials := merge_and_apply_materials(mesh_factory, _skeleton.get_node(slot), _faction_color, held, false)
 		if tint != Color.WHITE:
@@ -1431,6 +1433,13 @@ func _mount_glb(skeleton: Skeleton3D, bone_name: String, slot_name: String, glb_
 	if item == null:
 		return false
 	if _mount_item(skeleton, bone_name, slot_name, item, offset, orientation):
+		# The static role kits and dynamic loadout both need the authored
+		# grip anchor. Mark the fit so sync cannot subtract it a second time.
+		if slot_name == "Offhand" and ShieldArt.is_refit(item.scene_file_path):
+			var handle := WeaponGeometry.fit_shield_handle(item, null)
+			item.position -= item.basis * handle
+			item.set_meta("shield_grip_anchored", true)
+			item.set_meta("shield_face", item.basis.z * (-1.0 if glb_path.ends_with("hide_buckler.glb") else 1.0))
 		return true
 	item.free()
 	return false
@@ -1455,6 +1464,10 @@ func _mount_item(skeleton: Skeleton3D, bone_name: String, slot_name: String, ite
 
 
 static func _instantiate_model(path: String) -> Node3D:
+	if ShieldArt.is_source(path):
+		var selected := ShieldArt.resolve(path)
+		var shield := _instantiate_original(selected)
+		return shield if shield != null else _instantiate_original(path)
 	if _review_pending:
 		_review_pending = false
 		for group in ["weapons30", "wearables30"]:

@@ -577,7 +577,22 @@ static func evaluate_impact(weapon_id: String, head_speed: float, two_handed: bo
 ## The buckler has a baked horizontal bar. The board models export a
 ## separate Grip too close to the board for closed fingers to fit behind.
 static func fit_shield_handle(item: Node3D, mesh_factory) -> Vector3:
-	var bar := item.find_child("Grip", true, false) as MeshInstance3D
+	# Refitted approved shields carry a real anchor at the centre of the
+	# existing, widened rear bar. Unlike old Grip meshes this is an empty
+	# node: do not move the bar or manufacture a second handle.
+	var anchor := item.find_child("Grip", true, false) as Node3D
+	if anchor != null and not anchor is MeshInstance3D:
+		# Role kits may be assembled before they enter the scene tree.
+		# Compose only the local chain, not global transforms.
+		var relative := Transform3D.IDENTITY
+		var cursor := anchor
+		while cursor != item:
+			relative = cursor.transform * relative
+			cursor = cursor.get_parent() as Node3D
+			if cursor == null:
+				return Vector3.ZERO
+		return relative.origin
+	var bar := anchor as MeshInstance3D
 	if bar == null:
 		return Vector3(0, 0, -0.025)
 	bar.position = Vector3(0, 0, -0.115)
