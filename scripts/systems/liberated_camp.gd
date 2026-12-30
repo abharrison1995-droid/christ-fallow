@@ -108,6 +108,7 @@ func tick(camp, state, delta: float) -> void:
 		return
 	while buildings.size() < completed:
 		_build(camp, buildings.size(), true)
+		camp.dress_home(state.valley_nav, buildings.size() - 1)
 	var builders := count(camp.living)
 	if completed < PLAN.size():
 		var need := _needs()
@@ -131,6 +132,7 @@ func tick(camp, state, delta: float) -> void:
 				progress = bp.build_progress
 			if bp.is_constructed:
 				xp += float(Progression.FIRST_BUILDING_XP.get(PLAN[completed], 18.0))
+				camp.dress_home(state.valley_nav, completed)
 				completed += 1
 				progress = 0.0
 		else:

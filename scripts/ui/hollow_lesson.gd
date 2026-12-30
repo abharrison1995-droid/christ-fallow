@@ -64,7 +64,7 @@ func open(spec: Dictionary) -> void:
 	var title := "A place of your own" if outside else "Your first steps"
 	if not lesson.is_empty():
 		title = lesson[0]
-	setup(title, Vector2(670, 452) if outside else Vector2(1050, 530), Color(0.03, 0.02, 0.01, 0.51))
+	setup(title, Vector2(670, 452) if outside else Vector2(1140, 562), Color(0.03, 0.02, 0.01, 0.51))
 	var rows := [
 		["build_drawer", "Build", "Choose a Campfire and place it on clear ground."],
 		["command_drawer", "Tribe", "Manage people, supplies and work."],
@@ -83,6 +83,8 @@ func open(spec: Dictionary) -> void:
 		rows = lesson[2]
 		intro.text = lesson[1]
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_theme_font_size_override("font_size", 21)
+	intro.add_theme_color_override("font_color", Color("f4e4c8"))
 	content.add_child(intro)
 	content.add_child(HSeparator.new())
 	var body := HBoxContainer.new()
@@ -101,12 +103,15 @@ func open(spec: Dictionary) -> void:
 		list.add_child(line)
 		var key := _binding(row[0])
 		var cap := Look.label(key, &"SectionTitle", 17)
-		cap.custom_minimum_size.x = 104
+		cap.custom_minimum_size.x = 125
+		cap.add_theme_stylebox_override("normal", IronTheme.slice_style("panel_subcard_9slice", [8,5,8,5]))
+		cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cap.add_theme_color_override("font_color", IronTheme.GOLD_HOVER)
+		cap.add_theme_color_override("font_color", Color("f3cc84"))
 		line.add_child(cap)
 		var action := Look.label(row[1], &"SectionTitle", 17)
-		action.custom_minimum_size.x = 94
+		action.custom_minimum_size.x = 103
+		action.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		line.add_child(action)
 		var description: String = row[2]
 		if id == "founding" and row[0] == "build_drawer":
@@ -114,6 +119,8 @@ func open(spec: Dictionary) -> void:
 			var rate := GameState.building_cost_multiplier(0)
 			description = description % [ceili(costs.wood * rate), ceili(costs.stone * rate)]
 		var detail := Look.label(description, &"QuietLabel", 17)
+		detail.add_theme_color_override("font_color", Color("e7d9bd"))
+		detail.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.add_child(detail)
@@ -127,8 +134,11 @@ func _demo(parent: HBoxContainer, id: String) -> void:
 	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	parent.add_child(column)
 	var viewport := Control.new()
-	viewport.custom_minimum_size = Vector2(384, 216)
-	column.add_child(viewport)
+	viewport.custom_minimum_size = Vector2(432, 243)
+	var border := PanelContainer.new()
+	border.add_theme_stylebox_override("panel", IronTheme.slice_style("frame_portrait_brass_9slice", [6,6,6,6]))
+	column.add_child(border)
+	border.add_child(viewport)
 	still = TextureRect.new()
 	still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	viewport.add_child(still)

@@ -78,6 +78,16 @@ void fragment() {
 		zone = mix(zone, vec3(1.12, 0.98, 0.82), pen);
 		zone = mix(zone, vec3(1.08, 1.06, 1.0), exit_slope);
 		strata *= zone;
+		// Dry plates and damp fissures follow the local stone, never the camera.
+		float fault = abs(fract((p.x + p.z * 0.43) * 0.39 + drift * 0.23 + chips * 0.045) - 0.5);
+		float fissure = 1.0 - smoothstep(0.002, 0.021 + fwidth(fault), fault);
+		float fine = fract(slant * 3.7 + chips * 0.18);
+		if (floor_surface) {
+			strata *= mix(0.74, 1.26, smoothstep(0.28, 0.71, chips)) * (1.0 - fissure * smoothstep(0.32, 0.75, broad) * 0.57);
+			strata += vec3(0.105, 0.083, 0.057) * smoothstep(0.76, 0.87, grit);
+		} else {
+			strata *= (1.0 - 0.45 * seam - 0.25 * fissure) * mix(0.77, 1.1, smoothstep(0.0, 0.29, fine));
+		}
 		damp = smoothstep(0.42, 0.72, broad * 0.8 + chips * 0.2) * (1.0 - smoothstep(0.8, 3.6, p.y))
 			* max(crawl, 0.55 * (1.0 - smoothstep(-41.0, -38.0, p.z)) * smoothstep(-37.0, -33.0, p.z) * gallery);
 		// Soot climbs the rock above the ember pit and Bone-Tooth's two fires.

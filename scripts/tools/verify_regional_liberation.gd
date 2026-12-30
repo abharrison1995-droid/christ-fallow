@@ -7,17 +7,34 @@ func _cold_continue(where: String) -> bool:
 		return await super._cold_continue(where)
 	var room: Node = state.opening_cavern()
 	var lessons: Array = room.story.lessons.duplicate()
+	if where == "after liberation":
+		_check(get_nodes_in_group("combat_popups").all(func(popup): return not popup.visible), "Last-hit labels hidden during survivor speech")
+	var site: Vector3 = state.shrines.camp.point
+	_check_road(room, site, "before " + where)
 	var ids := ["kou_ugh", "barrius_of_ugh"]
 	if not _check([room.story.companion.get_meta("party_id", ""), room.follower_unit().get_meta("party_id", "")] == ids, "Both story IDs before Continue " + where):
 		return false
 	if not await super._cold_continue(where):
 		return false
 	room = state.opening_cavern()
+	_check_road(room, site, "restored " + where)
 	if not _check(is_instance_valid(room.story.companion) and is_instance_valid(room.follower_unit()), "Both followers present " + where):
 		return false
 	_check([room.story.companion.get_meta("party_id", ""), room.follower_unit().get_meta("party_id", "")] == ids, "Both story IDs restored " + where)
 	_check(not state.can_assign_player_role(room.story.companion) and not state.can_assign_player_role(room.follower_unit()), "Neither follower reassignable " + where)
 	return _check(room.story.lessons == lessons and state.hud_controller.dialogue() == null, "No lesson replay " + where)
+
+
+func _check_road(room: Node, site: Vector3, where: String) -> void:
+	var path: PackedVector3Array = state.shrines.camp.road
+	if not _check(path.size() > 8 and path[0].distance_to(room._emerge_position()) < 1.0 and path[-1].distance_to(site) < 0.2, "Trail joins exit to saved camp " + where):
+		return
+	var skin: Node = room._exterior.get_node_or_null("Footpath")
+	_check(skin is MeshInstance3D and skin.find_children("*", "CollisionObject3D", true, false).is_empty(), "Trail is visible and nonblocking " + where)
+	var length := 0.0
+	for i in range(1, path.size()):
+		length += ((path[i] - path[i-1]) * Vector3(1,0,1)).length()
+	print("Trail ", where, " metres ", length, " from ", path[0], " to ", path[-1])
 
 
 func _verify_founding(button: bool) -> void:

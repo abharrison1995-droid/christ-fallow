@@ -32,7 +32,8 @@ var old_mouse: Input.MouseMode
 var old_pause := false
 var old_tree_pause := false
 var layer: CanvasLayer
-var caption: Label
+const Caption = preload("res://scripts/ui/story_caption.gd")
+var caption: Caption
 var fade: ColorRect
 var stage: Node3D
 var tainted: Node3D
@@ -70,6 +71,11 @@ func _lock_camera() -> bool:
 	if original == null or not GameState.set_manual_pause(true):
 		return false
 	hidden.clear()
+	# A paused tween would otherwise pin the last hit over the survivor's face.
+	for popup in get_tree().get_nodes_in_group("combat_popups"):
+		if popup is Label3D and popup.visible:
+			hidden.append(popup)
+			popup.hide()
 	filming = true
 	process_mode = PROCESS_MODE_ALWAYS
 	old_tree_pause = get_tree().paused
@@ -119,6 +125,7 @@ func _survivor_shot(delta: float) -> void:
 	camera.global_position = focus + Vector3(0.55, 0.46, 2.5 if calm else 2.6 - 0.04 * elapsed)
 	camera.look_at(focus)
 	if elapsed < 5.5:
+		caption.speaker = "Survivor"
 		caption.text = "FUARK... shady horned man offers you dinolager you say no.. thank you kind sir."
 	else:
 		caption.text = "We'll rebuild this place in your name, you need any help at all, give me a UGH, ok?"
@@ -153,6 +160,7 @@ func _contact_shot(delta: float) -> void:
 	var distance := 2.1 if calm or elapsed < 3.05 else lerpf(2.1, 1.65, (elapsed - 3.05) / 2.35)
 	camera.global_position = focus + toward * (-distance if reply else distance) + toward.cross(Vector3.UP) * 0.65
 	camera.look_at(focus)
+	caption.speaker = chief.unit_name if reply else "Possessed chieftain"
 	caption.text = "UGH!" if elapsed < 1.45 else ("..." if reply else "WE CAN SMELL OUR OWN")
 
 
@@ -177,7 +185,7 @@ func play_camp_warning(camp) -> bool:
 	companion.global_position = spot
 	companion.rotation.y = atan2(spot.x - chief.global_position.x, spot.z - chief.global_position.z)
 	var focus := spot + Vector3.UP * 1.4
-	camera.global_position = focus - toward * 2.1 + side * 0.45 + Vector3.UP * 0.25
+	camera.global_position = focus - toward * 1.8 + side * 1.15 + Vector3.UP * 0.18
 	camera.look_at(focus)
 	caption.text = "Kou-ugh warns you about a nearby Tainted Camp."
 	if not is_instance_valid(camp.life.group):
@@ -191,12 +199,14 @@ func play_camp_warning(camp) -> bool:
 
 func _camp_warning(delta: float) -> void:
 	elapsed += delta
+	if not calm:
+		fade.color = Color(0.045,0.026,0.012,0.74*(1.0-smoothstep(0.0,0.28,absf(elapsed-2.8))))
 	if elapsed < 2.8:
 		companion.update_action("RELAX_GESTURE", 0.0, delta, false)
 	elif elapsed < 6.5:
 		var focus: Vector3 = warning_camp.point + Vector3.UP * 0.9
 		var sweep := 0.0 if calm else 0.18 * (elapsed - 2.8)
-		camera.global_position = focus + Vector3(-4.0, 8.5, 11.5).rotated(Vector3.UP, sweep)
+		camera.global_position = focus + Vector3(-4.0, 5.9, 10.2).rotated(Vector3.UP, sweep)
 		camera.look_at(focus)
 		caption.text = "Six workers. One possessed chieftain."
 		warning_camp.life.preview(warning_camp, GameState.valley_nav, delta)
@@ -209,6 +219,7 @@ func play_den_scene(rising: bool) -> bool:
 		return false
 	if not is_instance_valid(companion):
 		_spawn_guide()
+	caption.speaker = "Ash Horn"
 	den_scene = DenScene.new()
 	den_scene.begin(self, rising)
 	return true
@@ -222,19 +233,8 @@ func _overlay() -> void:
 	layer.add_child(fade)
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption = Label.new()
+	caption = Caption.new()
 	layer.add_child(caption)
-	caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	caption.offset_top = -180
-	caption.offset_bottom = -32
-	caption.offset_left = 80
-	caption.offset_right = -80
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caption.add_theme_font_size_override("font_size", 34)
-	caption.add_theme_constant_override("outline_size", 10)
-	caption.add_theme_color_override("font_outline_color", Color.BLACK)
 	var skip := Button.new()
 	skip.text = "Skip scene"
 	layer.add_child(skip)
@@ -407,13 +407,14 @@ func _wake(delta: float) -> void:
 	if calm:
 		toward = roundf(toward)
 	var focus := companion.global_position.lerp(chief.global_position, toward)
-	camera.global_position = chief.global_position + Vector3(-1.85, 1.57, lerpf(0.12, -1.65, toward))
-	camera.look_at(focus + Vector3.UP * 1.32)
+	camera.global_position = chief.global_position + Vector3(-1.72, 1.51, lerpf(-0.08, -1.56, toward))
+	camera.look_at(focus + Vector3.UP * 1.25)
 	companion.update_action("ELDER_IDLE", 0.0, delta, false)
 	chief._skinned_trial.update_action("IDLE", 0.0, delta, false)
 	fade.color = Color(0, 0, 0, 1.0 - smoothstep(0, 0.65, t))
 	var player := str(chief.unit_name) + "\n"
 	if t < 4.25:
+		caption.speaker = "Kou-ugh"
 		caption.text = "He tells us he followed a weird groan into here in the hopes of finding an injured buck."
 	elif t < 6.5:
 		caption.text = player + "well that’s just my buck."
