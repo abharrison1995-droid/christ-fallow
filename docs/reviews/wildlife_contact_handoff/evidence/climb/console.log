@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.312 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Ti
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=1649 ms
+PASS The title mounts a playable campaign
+SEED 595168218 center (110.0, 140.5673, -45.0) pilot true
+LANE (-10.0, 129.5003, -85.0) grade 0.31128268771701
+SLOPE earthroot_highlands/corsac_fox from (-10.0, 129.5003, -85.0) to (-10.00285, 132.0075, -92.80568)
+SLOPE earthroot_highlands/steppe_bison from (-10.0, 129.5003, -85.0) to (-10.00432, 131.8366, -92.18832)
+PASS Unloaded earthroot_highlands/corsac_fox
+PASS Remounted earthroot_highlands/corsac_fox
+COMBAT earthroot_highlands/corsac_fox attack=Bite shot=9.0 leader loss=19.9 run=61
+PASS Projectile reaction earthroot_highlands/corsac_fox
+PASS Attack contact earthroot_highlands/corsac_fox
+PASS Unloaded earthroot_highlands/steppe_bison
+PASS Remounted earthroot_highlands/steppe_bison
+COMBAT earthroot_highlands/steppe_bison attack=Attack shot=9.0 leader loss=13.9 run=76
+PASS Projectile reaction earthroot_highlands/steppe_bison
+PASS Attack contact earthroot_highlands/steppe_bison
+PASS Real campaign save
+PASS Real campaign load
+RESTORE ["earthroot_highlands/corsac_fox", "earthroot_highlands/steppe_bison"] -> ["earthroot_highlands/corsac_fox", "earthroot_highlands/steppe_bison"]
+PASS Stable species
+CONTACT checks=14 failures=0

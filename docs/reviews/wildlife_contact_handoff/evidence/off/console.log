@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.312 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Ti
+PASS Copy disposable QA save
+PASS Continue
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=1580 ms
+PASS The title mounts a playable campaign
+PASS Both animals in QA save
+SEEN { "earthroot_highlands/corsac_fox": "res://assets/models/wildlife/regional/earthroot_highlands/corsac_fox.glb", "earthroot_highlands/steppe_bison": "res://assets/models/wildlife/regional/earthroot_highlands/steppe_bison.glb" } distance 0.0
+PASS earthroot_highlands/corsac_fox correct asset
+PASS earthroot_highlands/steppe_bison correct asset
+CONTINUE checks=7 failures=1

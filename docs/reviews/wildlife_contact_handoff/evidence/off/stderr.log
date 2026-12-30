@@ -1,0 +1,5 @@
+ERROR: FAIL Live player approach
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] _run (/mnt/616343e7-ef3d-4c86-afc1-b7e3e82b4369/cf-contact-30/continue.gd:48)

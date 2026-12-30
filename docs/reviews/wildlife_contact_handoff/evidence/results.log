@@ -1,0 +1,33 @@
+START test at 18:31:12
+EXIT test 0 (23.5 s)
+START test2 at 18:31:37
+EXIT test2 0 (37.4 s)
+START bench0 at 18:32:15
+START before at 18:32:53
+EXIT before 0 (36.3 s)
+START v2 at 18:33:31
+EXIT v2 0 (29.5 s)
+START bench1 at 18:34:02
+EXIT bench1 0 (30.8 s)
+START benchBase at 18:34:34
+EXIT benchBase 0 (29 s)
+START terrain at 18:35:04
+EXIT terrain 0 (30.7 s)
+START checkPose at 18:35:36
+EXIT checkPose 0 (26.1 s)
+START terrainBase at 18:36:04
+EXIT terrainBase 0 (29.5 s)
+START grade at 18:36:35
+EXIT grade 0 (33.6 s)
+START oldperf at 18:37:09
+EXIT oldperf 0 (29.4 s)
+START contact at 18:38:00
+EXIT contact 0 (37.7 s)
+START off at 18:38:39
+EXIT off 1 (26.5 s)
+START climb at 18:39:07
+EXIT climb 0 (30.9 s)
+START newperf at 18:39:39
+EXIT newperf 0 (30 s)
+START on at 18:40:11
+EXIT on 1 (26.1 s)
