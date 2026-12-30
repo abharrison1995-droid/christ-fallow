@@ -1,0 +1,702 @@
+{
+  "baseline": "00523c156bde232e680bf77183fc5a41e8b3348e",
+  "instruction_tip": "87750a9050c62b0bae98b0b907102fdedc26e02c",
+  "status": "PENDING OWNER REVIEW",
+  "region": "earthroot_highlands",
+  "batch": "05",
+  "count": 4,
+  "renderer": "Godot 4.8 Forward+ Windows",
+  "limitations": "Not live integration; pose equality is rig/animation playback evidence, not full dynamic contact/terrain test. Review all visuals before promotion.",
+  "records": [
+    {
+      "id": "earthroot_highlands/styracosaurus",
+      "path": "assets/models/wildlife/regional/earthroot_highlands/styracosaurus.glb",
+      "original_sha256": "20b55468f7d8e619525d008a2a898a4a55dabe4c42489a77272f8e27cdb573bb",
+      "cap": 6000,
+      "joints": 21,
+      "joint_names": [
+        "Body",
+        "Chest",
+        "Neck",
+        "Head",
+        "Jaw",
+        "Ear.L",
+        "Ear.R",
+        "Fore.L",
+        "LowerFore.L",
+        "FootFore.L",
+        "Fore.R",
+        "LowerFore.R",
+        "FootFore.R",
+        "Tail",
+        "Tail2",
+        "Hind.L",
+        "LowerHind.L",
+        "FootHind.L",
+        "Hind.R",
+        "LowerHind.R",
+        "FootHind.R"
+      ],
+      "markers": [
+        "HitZone_Head",
+        "HitZone_Legs_FL",
+        "HitZone_Legs_FR",
+        "HitZone_Legs_HL",
+        "HitZone_Legs_HR",
+        "HitZone_Body"
+      ],
+      "clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "HornCharge",
+          "duration": 0.9666666388511658,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_triangles": 1406,
+      "original_bounds": [
+        [
+          -0.9045817255973816,
+          0.0,
+          -1.9284573793411255
+        ],
+        [
+          0.9054479002952576,
+          2.49049973487854,
+          2.0586531162261963
+        ]
+      ],
+      "versions": {
+        "new": {
+          "triangles_including_markers": 5696,
+          "file_size": 1085016,
+          "sha256": "f3cf5230108712366baaf0aec0bb73d5130ba8f799aa5c26dac2e681484fb13a",
+          "bounds": [
+            [
+              -0.9051382541656494,
+              0.0,
+              -1.9684603214263916
+            ],
+            [
+              0.9053276181221008,
+              2.490478038787842,
+              2.045156955718994
+            ]
+          ],
+          "weighted_vertices": 6196,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Death 1.16666662693024 0 tracks 22",
+            "CLIP Hit 0.63333332538605 0 tracks 22",
+            "CLIP HornCharge 0.96666663885117 0 tracks 22",
+            "CLIP Idle 2.03333330154419 1 tracks 22",
+            "CLIP Run 0.69999998807907 1 tracks 22",
+            "CLIP Walk 1.10000002384186 1 tracks 22"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        },
+        "lod1": {
+          "triangles_including_markers": 3219,
+          "file_size": 916740,
+          "sha256": "3c2d6dbbb22252a4d8498fa8e8c13e3348c368578e4827ffc9f0b3f94c6aeea0",
+          "bounds": [
+            [
+              -0.9050265550613403,
+              -1.7039546662545035e-07,
+              -1.9681392908096313
+            ],
+            [
+              0.9053444266319275,
+              2.4906513690948486,
+              2.045177698135376
+            ]
+          ],
+          "weighted_vertices": 3457,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Death 1.16666662693024 0 tracks 22",
+            "CLIP Hit 0.63333332538605 0 tracks 22",
+            "CLIP HornCharge 0.96666663885117 0 tracks 22",
+            "CLIP Idle 2.03333330154419 1 tracks 22",
+            "CLIP Run 0.69999998807907 1 tracks 22",
+            "CLIP Walk 1.10000002384186 1 tracks 22"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        },
+        "lod2": {
+          "triangles_including_markers": 1472,
+          "file_size": 813524,
+          "sha256": "55942790d2b41eb389a27b2e3d62ee9158c0f0fa4d2294799679c278789329f9",
+          "bounds": [
+            [
+              -0.9054301977157593,
+              -1.7039546662545035e-07,
+              -1.9620007276535034
+            ],
+            [
+              0.9057950973510742,
+              2.4907307624816895,
+              2.045177698135376
+            ]
+          ],
+          "weighted_vertices": 1802,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Death 1.16666662693024 0 tracks 22",
+            "CLIP Hit 0.63333332538605 0 tracks 22",
+            "CLIP HornCharge 0.96666663885117 0 tracks 22",
+            "CLIP Idle 2.03333330154419 1 tracks 22",
+            "CLIP Run 0.69999998807907 1 tracks 22",
+            "CLIP Walk 1.10000002384186 1 tracks 22"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        }
+      },
+      "visual_review": "Refined ceramic-like bright frill to flatter deep ochre scaled frill, darkened horn/hoof tones, removed extra isolated rim spike study, connected legs and body and shaped beak. Original large radial horn positions retained; some joins stylised. LOD2 preserves frill outline.\n",
+      "source_sha256": "404cb21ddfa05eeb0b6ce1d2320fa963c3297dd48bba431b4069f9bf2dc84bd7",
+      "master_sha256": "2711e8ba05745632c73fde8699197c95be8b476fc00aac504a5cb4ebd9b890b0",
+      "pose_report": "POSE_REPORT species=1 clip_instances=24 bone_pose_samples=4536 failures=0"
+    },
+    {
+      "id": "earthroot_highlands/titanohyrax",
+      "path": "assets/models/wildlife/regional/earthroot_highlands/titanohyrax.glb",
+      "original_sha256": "3255801fa46f2f78f9d9aa4affc2e130634f69aaf1e625a06a6d25fdea3d0e3c",
+      "cap": 6000,
+      "joints": 20,
+      "joint_names": [
+        "Body",
+        "Chest",
+        "Neck",
+        "Head",
+        "Jaw",
+        "Ear.L",
+        "Ear.R",
+        "Fore.L",
+        "LowerFore.L",
+        "FootFore.L",
+        "Fore.R",
+        "LowerFore.R",
+        "FootFore.R",
+        "Tail",
+        "Hind.L",
+        "LowerHind.L",
+        "FootHind.L",
+        "Hind.R",
+        "LowerHind.R",
+        "FootHind.R"
+      ],
+      "markers": [
+        "HitZone_Head",
+        "HitZone_Legs_FL",
+        "HitZone_Legs_FR",
+        "HitZone_Legs_HL",
+        "HitZone_Legs_HR",
+        "HitZone_Body"
+      ],
+      "clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Bite",
+          "duration": 0.699999988079071,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5666666626930237,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_triangles": 1084,
+      "original_bounds": [
+        [
+          -0.34166452288627625,
+          0.0,
+          -0.9931625127792358
+        ],
+        [
+          0.335355281829834,
+          0.9086586833000183,
+          0.7835033535957336
+        ]
+      ],
+      "versions": {
+        "new": {
+          "triangles_including_markers": 4438,
+          "file_size": 850516,
+          "sha256": "2b6a80540b0609d7163ae456b01be1ca21657ff3fbcc5a4ca65a032a1798990a",
+          "bounds": [
+            [
+              -0.3617823123931885,
+              0.000664801336824894,
+              -0.994632363319397
+            ],
+            [
+              0.3573257327079773,
+              0.8843429088592529,
+              0.7835033535957336
+            ]
+          ],
+          "weighted_vertices": 4096,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Bite 0.69999998807907 0 tracks 21",
+            "CLIP Death 1.16666662693024 0 tracks 21",
+            "CLIP Hit 0.56666666269302 0 tracks 21",
+            "CLIP Idle 2.03333330154419 1 tracks 21",
+            "CLIP Run 0.69999998807907 1 tracks 21",
+            "CLIP Walk 1.10000002384186 1 tracks 21"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        },
+        "lod1": {
+          "triangles_including_markers": 2516,
+          "file_size": 750892,
+          "sha256": "f67a6485e743c2cd6ec85ea0240af45bc647aa2b693da8260eb398bdc90b038a",
+          "bounds": [
+            [
+              -0.36144980788230896,
+              0.0006648117559961975,
+              -0.9946321845054626
+            ],
+            [
+              0.35773101449012756,
+              0.8843428492546082,
+              0.7835034132003784
+            ]
+          ],
+          "weighted_vertices": 2523,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Bite 0.69999998807907 0 tracks 21",
+            "CLIP Death 1.16666662693024 0 tracks 21",
+            "CLIP Hit 0.56666666269302 0 tracks 21",
+            "CLIP Idle 2.03333330154419 1 tracks 21",
+            "CLIP Run 0.69999998807907 1 tracks 21",
+            "CLIP Walk 1.10000002384186 1 tracks 21"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        },
+        "lod2": {
+          "triangles_including_markers": 1148,
+          "file_size": 669720,
+          "sha256": "c16c3af390107e81d1d5344776478c720c691346b65fbbd08dec37742e9a30c4",
+          "bounds": [
+            [
+              -0.36215734481811523,
+              0.0012445923639461398,
+              -0.9946251511573792
+            ],
+            [
+              0.35612431168556213,
+              0.8837229609489441,
+              0.7835034132003784
+            ]
+          ],
+          "weighted_vertices": 1220,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Bite 0.69999998807907 0 tracks 21",
+            "CLIP Death 1.16666662693024 0 tracks 21",
+            "CLIP Hit 0.56666666269302 0 tracks 21",
+            "CLIP Idle 2.03333330154419 1 tracks 21",
+            "CLIP Run 0.69999998807907 1 tracks 21",
+            "CLIP Walk 1.10000002384186 1 tracks 21"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        }
+      },
+      "visual_review": "Two passes: small neck break, muted rough olive-brown fur and paw tones, smaller curved tusks and visible ear cups. Original short-legged stocky body and bite clip retained; LOD2 simplifies ear shape. No live gameplay claim.\n",
+      "source_sha256": "404cb21ddfa05eeb0b6ce1d2320fa963c3297dd48bba431b4069f9bf2dc84bd7",
+      "master_sha256": "992151685e188b7c1e2798ed4dbd4b821b67cc2a7309d71b7837801742e14b0b",
+      "pose_report": "POSE_REPORT species=1 clip_instances=24 bone_pose_samples=4320 failures=0"
+    },
+    {
+      "id": "earthroot_highlands/toxodon",
+      "path": "assets/models/wildlife/regional/earthroot_highlands/toxodon.glb",
+      "original_sha256": "3dcf30c5b553ace2d58058203b4d7049198537b5642494019efd9acc0f9ed73b",
+      "cap": 6000,
+      "joints": 20,
+      "joint_names": [
+        "Body",
+        "Chest",
+        "Neck",
+        "Head",
+        "Jaw",
+        "Ear.L",
+        "Ear.R",
+        "Fore.L",
+        "LowerFore.L",
+        "FootFore.L",
+        "Fore.R",
+        "LowerFore.R",
+        "FootFore.R",
+        "Tail",
+        "Hind.L",
+        "LowerHind.L",
+        "FootHind.L",
+        "Hind.R",
+        "LowerHind.R",
+        "FootHind.R"
+      ],
+      "markers": [
+        "HitZone_Head",
+        "HitZone_Legs_FL",
+        "HitZone_Legs_FR",
+        "HitZone_Legs_HL",
+        "HitZone_Legs_HR",
+        "HitZone_Body"
+      ],
+      "clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Attack",
+          "duration": 0.8999999761581421,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_triangles": 1100,
+      "original_bounds": [
+        [
+          -0.6372394561767578,
+          0.0,
+          -1.6685070991516113
+        ],
+        [
+          0.6238523721694946,
+          1.6599137783050537,
+          1.3106186389923096
+        ]
+      ],
+      "versions": {
+        "new": {
+          "triangles_including_markers": 4552,
+          "file_size": 852144,
+          "sha256": "c760d05d7aca2f671ed394d02bf5d234f4a6143d790247f873439c11c0a28b2c",
+          "bounds": [
+            [
+              -0.6528691649436951,
+              0.0,
+              -1.7126328945159912
+            ],
+            [
+              0.6574422717094421,
+              1.6628270149230957,
+              1.3106186389923096
+            ]
+          ],
+          "weighted_vertices": 4046,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Attack 0.89999997615814 0 tracks 21",
+            "CLIP Death 1.16666662693024 0 tracks 21",
+            "CLIP Hit 0.63333332538605 0 tracks 21",
+            "CLIP Idle 2.03333330154419 1 tracks 21",
+            "CLIP Run 0.69999998807907 1 tracks 21",
+            "CLIP Walk 1.10000002384186 1 tracks 21"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        },
+        "lod1": {
+          "triangles_including_markers": 2580,
+          "file_size": 756568,
+          "sha256": "f0a7c94e1ef965900f632a59869d3230a9459b722610c00a8051a31b235f37bb",
+          "bounds": [
+            [
+              -0.6547581553459167,
+              -1.838401146869728e-07,
+              -1.712632656097412
+            ],
+            [
+              0.6574422717094421,
+              1.6628268957138062,
+              1.3106186389923096
+            ]
+          ],
+          "weighted_vertices": 2544,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Attack 0.89999997615814 0 tracks 21",
+            "CLIP Death 1.16666662693024 0 tracks 21",
+            "CLIP Hit 0.63333332538605 0 tracks 21",
+            "CLIP Idle 2.03333330154419 1 tracks 21",
+            "CLIP Run 0.69999998807907 1 tracks 21",
+            "CLIP Walk 1.10000002384186 1 tracks 21"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        },
+        "lod2": {
+          "triangles_including_markers": 1188,
+          "file_size": 679028,
+          "sha256": "749a7bae6f7ae29630fea1d6df6282d8403c3975ea8ba03cc3607b089c5ae2b3",
+          "bounds": [
+            [
+              -0.6557345986366272,
+              -1.838401146869728e-07,
+              -1.7126580476760864
+            ],
+            [
+              0.6598489880561829,
+              1.6612976789474487,
+              1.3024241924285889
+            ]
+          ],
+          "weighted_vertices": 1300,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Attack 0.89999997615814 0 tracks 21",
+            "CLIP Death 1.16666662693024 0 tracks 21",
+            "CLIP Hit 0.63333332538605 0 tracks 21",
+            "CLIP Idle 2.03333330154419 1 tracks 21",
+            "CLIP Run 0.69999998807907 1 tracks 21",
+            "CLIP Walk 1.10000002384186 1 tracks 21"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        }
+      },
+      "visual_review": "Two passes: connected squat, high-backed body, subdued grey-brown hide and broad muzzle rather than black rounded nose; ear cups, muted toenails and visible lip contour. Baseline short-legged posture retained, LOD2 small facial/paw details simplified.\n",
+      "source_sha256": "404cb21ddfa05eeb0b6ce1d2320fa963c3297dd48bba431b4069f9bf2dc84bd7",
+      "master_sha256": "cb3bfcaa323bfcc614182c0bed03aba88cd6f32948ee0402e0eb4d587c9a8160",
+      "pose_report": "POSE_REPORT species=1 clip_instances=24 bone_pose_samples=4320 failures=0"
+    },
+    {
+      "id": "earthroot_highlands/wild_yak",
+      "path": "assets/models/wildlife/regional/earthroot_highlands/wild_yak.glb",
+      "original_sha256": "f5e8510fa1400aac5dd8836cb6a5807917697f89ee1ad96f7413450cc90bfce5",
+      "cap": 6000,
+      "joints": 21,
+      "joint_names": [
+        "Body",
+        "Chest",
+        "Neck",
+        "Head",
+        "Jaw",
+        "Ear.L",
+        "Ear.R",
+        "Fore.L",
+        "LowerFore.L",
+        "FootFore.L",
+        "Fore.R",
+        "LowerFore.R",
+        "FootFore.R",
+        "Tail",
+        "Tail2",
+        "Hind.L",
+        "LowerHind.L",
+        "FootHind.L",
+        "Hind.R",
+        "LowerHind.R",
+        "FootHind.R"
+      ],
+      "markers": [
+        "HitZone_Head",
+        "HitZone_Legs_FL",
+        "HitZone_Legs_FR",
+        "HitZone_Legs_HL",
+        "HitZone_Legs_HR",
+        "HitZone_Body"
+      ],
+      "clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.100000023841858,
+          "loop": true
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.699999988079071,
+          "loop": true
+        },
+        {
+          "name": "Attack",
+          "duration": 0.9666666388511658,
+          "loop": false
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false
+        }
+      ],
+      "original_triangles": 1288,
+      "original_bounds": [
+        [
+          -0.6544470191001892,
+          -0.06674686819314957,
+          -1.633795976638794
+        ],
+        [
+          0.6536368131637573,
+          2.0437915325164795,
+          1.4058160781860352
+        ]
+      ],
+      "versions": {
+        "new": {
+          "triangles_including_markers": 4974,
+          "file_size": 910768,
+          "sha256": "e67496758eab12c73f738ffd0bd5db8379d2c881d0263bf8c7989f7b844b71d6",
+          "bounds": [
+            [
+              -0.6542590260505676,
+              -0.0708572119474411,
+              -1.6289026737213135
+            ],
+            [
+              0.6554859280586243,
+              2.0449771881103516,
+              1.3949320316314697
+            ]
+          ],
+          "weighted_vertices": 4793,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Attack 0.96666663885117 0 tracks 22",
+            "CLIP Death 1.16666662693024 0 tracks 22",
+            "CLIP Hit 0.63333332538605 0 tracks 22",
+            "CLIP Idle 2.03333330154419 1 tracks 22",
+            "CLIP Run 0.69999998807907 1 tracks 22",
+            "CLIP Walk 1.10000002384186 1 tracks 22"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        },
+        "lod1": {
+          "triangles_including_markers": 2816,
+          "file_size": 797092,
+          "sha256": "5d3a8d961dd7abe36df925dd8d079cb62078a3ce6a5863ecb1684e9d50248a35",
+          "bounds": [
+            [
+              -0.6503875851631165,
+              -0.07085693627595901,
+              -1.6299171447753906
+            ],
+            [
+              0.6558179259300232,
+              2.0450451374053955,
+              1.4013724327087402
+            ]
+          ],
+          "weighted_vertices": 2994,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Attack 0.96666663885117 0 tracks 22",
+            "CLIP Death 1.16666662693024 0 tracks 22",
+            "CLIP Hit 0.63333332538605 0 tracks 22",
+            "CLIP Idle 2.03333330154419 1 tracks 22",
+            "CLIP Run 0.69999998807907 1 tracks 22",
+            "CLIP Walk 1.10000002384186 1 tracks 22"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        },
+        "lod2": {
+          "triangles_including_markers": 1292,
+          "file_size": 701628,
+          "sha256": "2a0ef0d94b2205d6c75fd3c1ab42126b1daa287be3a2462eefa9522c7bac68c6",
+          "bounds": [
+            [
+              -0.6545101404190063,
+              -0.07893969118595123,
+              -1.6299406290054321
+            ],
+            [
+              0.6545062065124512,
+              2.0472068786621094,
+              1.4037100076675415
+            ]
+          ],
+          "weighted_vertices": 1453,
+          "weight_sum_error": 0,
+          "godot_clips": [
+            "CLIP Attack 0.96666663885117 0 tracks 22",
+            "CLIP Death 1.16666662693024 0 tracks 22",
+            "CLIP Hit 0.63333332538605 0 tracks 22",
+            "CLIP Idle 2.03333330154419 1 tracks 22",
+            "CLIP Run 0.69999998807907 1 tracks 22",
+            "CLIP Walk 1.10000002384186 1 tracks 22"
+          ],
+          "contract": "nodes, hierarchy, skin, inverse bind and all animation buffers byte-identical; marker geometry unchanged"
+        }
+      },
+      "visual_review": "Three passes: removed original rectangular shag skirt and triangular beard, added tapered irregular locks and then fused them to the body with transferred weights. More matte charcoal coat, muted horn and hoof colors; no disconnected skirt. LOD2 keeps distinctive long coat silhouette. Original rig and attacks unchanged.\n",
+      "source_sha256": "404cb21ddfa05eeb0b6ce1d2320fa963c3297dd48bba431b4069f9bf2dc84bd7",
+      "master_sha256": "3b8d727a1b1a76596c6db32a61c217d5ee163924623aa12786034a75a8af43c0",
+      "pose_report": "POSE_REPORT species=1 clip_instances=24 bone_pose_samples=4536 failures=0"
+    }
+  ]
+}

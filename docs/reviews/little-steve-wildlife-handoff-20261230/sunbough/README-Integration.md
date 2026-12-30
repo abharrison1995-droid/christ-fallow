@@ -1,0 +1,34 @@
+# Christ Fallow — Sunbough Forest regional wildlife art handoff
+
+**Review candidate only.** All 20 forest species are staged outside the live game repo. The original published `overhaul` checkpoint is `00523c156bde232e680bf77183fc5a41e8b3348e`; genuine `overhaul-o0` ancestry passed (tag `150bd4769884f0f4893150f9d305d8e1b0a690e2`). The isolated source clone remained clean; no repo commits, merges, pushes, runtime edits, saddles, shared/core assets, cave-specific wildlife or Eden changes.
+
+## Contents
+- `preview/new/`: 20 highest-detail GLBs, named to match the existing filesystem paths exactly.
+- `preview/lod1/` and `preview/lod2/`: 20 each, with identical skins, marker nodes and named clips. Separate files, not automatically selected in gameplay. The integration agent owns runtime LOD selection and distance tuning.
+- `preview/original/`: the original 20 baseline GLBs, separate and unmodified.
+- `masters/`: 20 editable Blender masters from the final primary GLBs, including embedded textures and imported original actions/rig. Opening and editing a master is not a guarantee its re-export keeps exact contract; the graft step preserves the published container.
+- `sources/`: model source scripts and species-specific anatomy, pigment, texture, continuous surface, LOD, original-container geometry graft and validation logic. `baseline/tools/assets/` contains the five original source dependency scripts from the exact checkpoint, not a runnable game checkout. `baseline/scripts/core/regional_wildlife_catalog.gd` provides the exact IDs/catalog mapping.
+- `preview/project.godot`, `review.gd`, `validate_poses.gd`: standalone Godot 4.8 project. The original and alternate GLBs live separately. This is not integrated into the game.
+- `captures/`: actual standalone Godot rendered files, original/new matching views and animated poses. `validation/`: test logs and per-species machine-readable contract, weight, cap and bounds records. `Sunbough-Manifest.json` is the authoritative mapping/triangle/clip table. One consolidated 21-page PDF review accompanies the pack.
+
+## Tests and exact limits
+- All 60 new exports under 6,000 triangles including hidden marker meshes; no special mount or boss exceptions needed. Counts are mesh primitive triangles, including all marker geometry. Each LOD has strictly fewer triangles than LOD0, and LOD2 fewer than LOD1.
+- Published original nodes, transforms, hierarchy, skin/joint indices, inverse bind matrices, marker mesh data and animation accessors/buffers are preserved exactly. New geometry uses normalized top-four skin weights quantized to normalized 16-bit values summing to 65,535. Original buffer data is retained intentionally for an auditable exact contract even where superseded original mesh accessors become unreferenced; exports are a candidate for later binary optimization if needed. No extra skeleton joints or attachments. The 117 raw named animation clips/durations and Godot loop flags are preserved; Godot imports `-loop` suffix as the base clip name and loop flags.
+- Godot 4.8 stable headless imported all 80 original/new/LOD GLBs. 468 clip instances sampled at 9 times each: 80,064 local bone poses, zero mismatches or nonfinite/static clip failures compared with original. The separately captured original/new images were actually rendered using Godot Compatibility renderer. Renders are still pose evidence, not full continuous live movement or physics validation. Some original animation quirks, thin feather edges, material projection seams and stylized anatomical features remain. Real in-game contact, terrain, collision, saddle/mount fit, default/import options, Forward+ and Godot 4.3 performance require integration testing. The largest visible surface-bound change is documented in the manifest; original node scaling, orientation and original attachments unchanged.
+- LOD0 size approximately 16.75 MiB total. Quantized skin weights verified, UVs use normalized 16-bit when in range. The geometry/textures cost more than originals; the integration agent must run the repository binary budget check on the latest actual game branch. Do not install all LOD files into production paths until LOD management is approved.
+
+## Reproduce and inspect
+Use Blender 4.5.16 LTS plus Godot 4.8. In the unpacked root, the PowerShell `sources/step.ps1` expects the local portable Godot/Blender executables at the locations near the start; adjust these to your actual installed paths if needed. `python` must have NumPy and Pillow; optional PDF recreation additionally uses reportlab and PyMuPDF. The provided current `sources/textures/` are the authored embedded texture source files (not external downloads). The procedural texture scripts reproduce them when needed; run `surface_textures.py`, `spot_textures.py`, `sivatherium_pattern.py`, `tail_texture.py`, `owl_pattern.py` in that order. Model regeneration uses the original dependencies and `sources/refine_species.py`; Mossplate Stegosaurus uses `sources/refine_stego.py` because the published rig differs from the old source builder.
+
+```powershell
+# Run each in the isolated package root; no game checkout changes.
+.\sources\step.ps1 allosaurus original
+.\sources\step.ps1 allosaurus build
+.\sources\step.ps1 allosaurus finish
+# Repeat for any slug in the manifest, including stegosaurus_mossplate.
+```
+
+`build` creates a raw staging file, grafts new geometry onto the original exact GLB contract, imports and captures the new model. `finish` makes the editable master and decimated LODs, grafts them onto the original GLB contract, verifies clip import and triangle/weight/contract counts. Temporary `sources/raw/` is created as needed; not included here. For the all-species pose test, run Godot with `--headless --path preview --script res://validate_poses.gd`; capture output and require `POSE_REPORT species=20 ... failures=0`. `preview/review.gd` supports `--slug=... --variant=original|new|lod1|lod2 --out=...` after `--`. No active game dependency. PDF recreation: install reportlab and PyMuPDF in your Python or local `pdf_deps/`, then run `python sources/make_review.py` from the package root.
+
+## Recommended integration order
+Use an isolated branch from the actual latest overhaul HEAD and verify ancestry; keep existing paths/species IDs/import sidecars. First compare ordinary ground wildlife such as roe deer and brown bear using matching camera/terrain. Then test small creatures and bird flight/display behavior. Lastly fit large bodies and Stegosaurus attack pose/contact proxies and mount attachments. Check feet, collision bounds and marker overlap in actual terrain, actual clip selection names and LOD switching; confirm current asset budget/renderer, and run gameplay regression tests. Do not adopt or push anything until Alex approves the visual pack and integration separately.
