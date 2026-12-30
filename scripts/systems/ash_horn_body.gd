@@ -34,12 +34,27 @@ func mount(unit, ascended: bool) -> void:
 	_set_form(ascended)
 
 
+## Share the same approved visual in the prologue and the den. Only the
+## two forms with a live actor are eligible. Preserve the original rig.
+static func form_scene(ascended: bool) -> PackedScene:
+	var fallback := BEAST if ascended else MASK
+	if "--legacy-ash-art" in OS.get_cmdline_user_args():
+		return fallback
+	var form := "AshHorn_Ascendant" if ascended else "AshHorn_Tribal_Demon"
+	var path := "res://assets/models/demons/review30/" + form + ".scn"
+	if ResourceLoader.exists(path, "PackedScene"):
+		var scene := load(path) as PackedScene
+		if scene != null:
+			return scene
+	return fallback
+
+
 func _set_form(ascended: bool) -> void:
 	if is_instance_valid(model):
 		remove_child(model)
 		model.queue_free()
 	beast = ascended
-	model = (BEAST if beast else MASK).instantiate()
+	model = form_scene(beast).instantiate()
 	add_child(model)
 	model.rotation.y = PI
 	rig = model.find_children("*", "Skeleton3D", true, false)[0]

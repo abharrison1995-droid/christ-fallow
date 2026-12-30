@@ -273,7 +273,7 @@ func _exterior() -> void:
 	tainted = _actor(Color("73241d"), "ochre_mask", "possessed_chief")
 	tainted.global_transform = stage.global_transform.rotated_local(Vector3.UP, PI)
 	# Temporary anonymous stand-in. No boss instance, encounter state, music or rewards.
-	demon = load("res://assets/models/cave/ash_horn/AshHorn_Ascendant.glb").instantiate()
+	demon = preload("res://scripts/systems/ash_horn_body.gd").form_scene(true).instantiate()
 	stage.add_child(demon)
 	glow = OmniLight3D.new()
 	glow.light_color = Color(1, 0.19, 0.035)

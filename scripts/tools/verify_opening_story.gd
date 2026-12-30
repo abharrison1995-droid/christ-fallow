@@ -59,6 +59,8 @@ func _story() -> void:
 		_check(not state.world_node._terrain._visible.is_empty(), "Cold prologue has rendered terrain")
 	await _shot(film, 2.2, "tainted")
 	await _shot(film, 3.6, "change")
+	var expected_demon := "res://assets/models/cave/ash_horn/AshHorn_Ascendant.glb" if "--legacy-ash-art" in OS.get_cmdline_user_args() else "res://assets/models/demons/review30/AshHorn_Ascendant.scn"
+	_check(is_instance_valid(film.demon) and film.demon.scene_file_path == expected_demon, "Prologue selects exact approved demon route")
 	await _shot(film, 4.4, "fall")
 	film.elapsed = 5.39
 	await _steps(3)

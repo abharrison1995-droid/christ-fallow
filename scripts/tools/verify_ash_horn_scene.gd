@@ -1,5 +1,18 @@
 extends "res://scripts/tools/verify_opening_story.gd"
 
+func _check_form(actor: Node, ascended: bool) -> void:
+	var name := "AshHorn_Ascendant" if ascended else "AshHorn_Tribal_Demon"
+	var path := "res://assets/models/demons/review30/" + name + ".scn"
+	if "--legacy-ash-art" in OS.get_cmdline_user_args():
+		path = "res://assets/models/cave/ash_horn/" + name + ".glb"
+	var body: Node = actor.get_node("AshHornBody")
+	_check(body.model.scene_file_path == path and body.skin.is_visible_in_tree(), "Live form " + path)
+	_check(body.rig.get_bone_count() == (34 if ascended else 17), "Live form retains gameplay rig")
+	for clip in (["Idle_Breathe","Ascendant_Roar","Flight_Flap"] if ascended else ["Idle_Breathe","Roar"]):
+		_check(body.player.has_animation(clip), "Live form retains " + clip)
+	print("ASH_FORM ",body.model.scene_file_path," ",FileAccess.get_sha256(path))
+
+
 func _story() -> void:
 	var invalid := CampaignSave._unpack_opening_cavern({"state": "pending", "active": true,
 		"shrine_awake": true, "story_beat": "joined", "den_intro": "yes", "vow_at": [1, 2, INF]})
@@ -44,6 +57,7 @@ func _story() -> void:
 	await _steps(6)
 	var boss: CharacterBody3D = room._boss
 	if is_instance_valid(boss):
+		_check_form(boss, false)
 		_check(not boss._skinned_trial.normal_pilot, "Ash Horn keeps the original hidden contact rig")
 	if not _check(is_instance_valid(boss) and boss.hp == 180 and room._gate.visible,"Masked 180 and closed gate"):
 		return
@@ -120,10 +134,12 @@ func _story() -> void:
 	if alternate:
 		_press(KEY_ESCAPE)
 	await _steps(155)
+	_check_form(boss, true)
 	_check(room.ascended and not paused and chief.visible and room.story.companion.visible and boss.hp == 210 and _boss_nodes() == 1 and room._gate.visible, "Ascendant 210, gate closed")
 	Boss.BossMechanics.apply_hit(boss, chief, 500.0, Boss.BossMechanics.IMPACT_WEAPON, Vector3.LEFT)
 	boss = room._boss
 	_check(room.ascended and boss.hp == 210 and _boss_nodes() == 1, "Ascendant retry keeps form")
+	_check_form(boss, true)
 	boss.take_damage(500.0,chief,0)
 	_check(room.boss_defeated and not room._gate.visible and room._loot.visible and PerkSystem.get_level(state.factions[0]) == 2,"One final gate and level")
 	var xp: float = PerkSystem.get_xp(state.factions[0])
