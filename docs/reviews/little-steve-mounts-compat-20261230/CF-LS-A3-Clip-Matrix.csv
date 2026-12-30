@@ -1,0 +1,707 @@
+﻿region,slug,species,ecology,source,raw_name,godot_name,seconds,loop,category,recommended_idle,recommended_walk,recommended_run,recommended_ground_attack,visual_contact_proposal_s,contact_is_not_damage,root_horizontal_added,imported_on_all_3_lods
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,original,Idle-loop,Idle,1.7666666507720947,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,original,Walk-loop,Walk,0.8999999761581421,True,locomotion,False,False,False,False,,True,not changed (original),True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,original,Takeoff,Takeoff,0.8999999761581421,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,original,Glide,Glide,0.8999999761581421,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,original,Death,Death,0.9666666388511658,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,added,Hop,Hop,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,added,FlightLoop-loop,FlightLoop,0.82,True,flight; preview only,False,False,False,False,,True,False,True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,added,Land,Land,0.95,False,flight; preview only,False,False,False,False,,True,False,True
+crown_peaks,alpine_chough,Alpine Chough,AMBIENT_FAUNA,added,ForagePeck,ForagePeck,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+crown_peaks,bootherium,Helmeted Muskox,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,bootherium,Helmeted Muskox,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+crown_peaks,bootherium,Helmeted Muskox,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+crown_peaks,bootherium,Helmeted Muskox,PASSIVE_GRAZER,original,HornCharge,HornCharge,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+crown_peaks,bootherium,Helmeted Muskox,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,bootherium,Helmeted Muskox,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,bootherium,Helmeted Muskox,PASSIVE_GRAZER,added,HornCharge_Grounded,HornCharge_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+crown_peaks,bootherium,Helmeted Muskox,PASSIVE_GRAZER,added,Graze,Graze,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+crown_peaks,broad_fronted_moose,Broad-Fronted Moose,SKITTISH_PREY,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,broad_fronted_moose,Broad-Fronted Moose,SKITTISH_PREY,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+crown_peaks,broad_fronted_moose,Broad-Fronted Moose,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+crown_peaks,broad_fronted_moose,Broad-Fronted Moose,SKITTISH_PREY,original,AntlerGore,AntlerGore,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+crown_peaks,broad_fronted_moose,Broad-Fronted Moose,SKITTISH_PREY,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,broad_fronted_moose,Broad-Fronted Moose,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,broad_fronted_moose,Broad-Fronted Moose,SKITTISH_PREY,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+crown_peaks,broad_fronted_moose,Broad-Fronted Moose,SKITTISH_PREY,added,AntlerGore_Grounded,AntlerGore_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+crown_peaks,broad_fronted_moose,Broad-Fronted Moose,SKITTISH_PREY,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,original,Bite,Bite,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,original,Snarl,Snarl,0.8999999761581421,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,added,Pounce,Pounce,1.26,False,special contact; preview only,False,False,False,False,0.63,True,False,True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,added,JumpAttack,JumpAttack,1.34,False,special contact; preview only,False,False,False,False,0.67,True,False,True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+crown_peaks,cave_lion,Cave Lion,TERRITORIAL_PREDATOR,added,Stalk-loop,Stalk,1.84,True,ecology / display; preview only,False,False,False,False,,True,False,True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,1.8333333730697632,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,0.9666666388511658,True,locomotion,False,False,False,False,,True,not changed (original),True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.6333333253860474,True,locomotion,False,False,False,False,,True,not changed (original),True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,original,Bite,Bite,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.3,True,locomotion,False,True,False,False,,True,False,True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+crown_peaks,cryolophosaurus,Cryolophosaurus,TERRITORIAL_PREDATOR,added,Threat,Threat,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+crown_peaks,edmontosaurus,Edmontosaurus,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,edmontosaurus,Edmontosaurus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+crown_peaks,edmontosaurus,Edmontosaurus,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+crown_peaks,edmontosaurus,Edmontosaurus,PASSIVE_GRAZER,original,Attack,Attack,0.9666666388511658,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+crown_peaks,edmontosaurus,Edmontosaurus,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,edmontosaurus,Edmontosaurus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,edmontosaurus,Edmontosaurus,PASSIVE_GRAZER,added,ForelimbDefence,ForelimbDefence,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+crown_peaks,edmontosaurus,Edmontosaurus,PASSIVE_GRAZER,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+crown_peaks,giant_pika,Giant Pika,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,giant_pika,Giant Pika,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+crown_peaks,giant_pika,Giant Pika,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+crown_peaks,giant_pika,Giant Pika,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,giant_pika,Giant Pika,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,giant_pika,Giant Pika,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+crown_peaks,giant_pika,Giant Pika,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+crown_peaks,giant_pika,Giant Pika,AMBIENT_FAUNA,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+crown_peaks,giant_pika,Giant Pika,AMBIENT_FAUNA,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,original,Idle-loop,Idle,1.7666666507720947,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,original,Walk-loop,Walk,0.8999999761581421,True,locomotion,False,False,False,False,,True,not changed (original),True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,original,Takeoff,Takeoff,0.8999999761581421,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,original,Soar,Soar,1.0333333015441895,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,original,Death,Death,0.9666666388511658,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,added,TalonStrike,TalonStrike,1.12,False,special contact; preview only,False,False,False,False,0.56,True,False,True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,added,FlightLoop-loop,FlightLoop,1.28,True,flight; preview only,False,False,False,False,,True,False,True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,added,Land,Land,1.33,False,flight; preview only,False,False,False,False,,True,False,True
+crown_peaks,golden_eagle,Golden Eagle,AMBIENT_FAUNA,added,ForagePeck,ForagePeck,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,original,HeadButt,HeadButt,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,added,HeadButt_Grounded,HeadButt_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+crown_peaks,harrington_goat,Mountain Goat,SKITTISH_PREY,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+crown_peaks,himalayan_marmot,Alpine Marmot,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+crown_peaks,himalayan_marmot,Alpine Marmot,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+crown_peaks,himalayan_marmot,Alpine Marmot,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+crown_peaks,himalayan_marmot,Alpine Marmot,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,himalayan_marmot,Alpine Marmot,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+crown_peaks,himalayan_marmot,Alpine Marmot,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+crown_peaks,himalayan_marmot,Alpine Marmot,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+crown_peaks,himalayan_marmot,Alpine Marmot,AMBIENT_FAUNA,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+crown_peaks,himalayan_marmot,Alpine Marmot,AMBIENT_FAUNA,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,1.899999976158142,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.0333333015441895,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,original,Bite,Bite,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.3,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,albertosaurus,Albertosaurus,TERRITORIAL_PREDATOR,added,Threat,Threat,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,ankylosaurus,Ankylosaurus,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,ankylosaurus,Ankylosaurus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+earthroot_highlands,ankylosaurus,Ankylosaurus,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,ankylosaurus,Ankylosaurus,PASSIVE_GRAZER,original,FrontRam,FrontRam,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,ankylosaurus,Ankylosaurus,PASSIVE_GRAZER,original,TailSweep,TailSweep,0.9666666388511658,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,ankylosaurus,Ankylosaurus,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,ankylosaurus,Ankylosaurus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,ankylosaurus,Ankylosaurus,PASSIVE_GRAZER,added,TailSweep_Grounded,TailSweep_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,ankylosaurus,Ankylosaurus,PASSIVE_GRAZER,added,Brace,Brace,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,original,Idle-loop,Idle,1.7666666507720947,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,original,Walk-loop,Walk,0.8999999761581421,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,original,Takeoff,Takeoff,0.8999999761581421,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,original,Hover,Hover,0.8333333134651184,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,original,Death,Death,0.9666666388511658,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,added,TalonStrike,TalonStrike,1.12,False,special contact; preview only,False,False,False,False,0.56,True,False,True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,added,FlightLoop-loop,FlightLoop,1.28,True,flight; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,added,Land,Land,1.33,False,flight; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,common_kestrel,Highland Kestrel,AMBIENT_FAUNA,added,ForagePeck,ForagePeck,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,original,Bite,Bite,0.699999988079071,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,added,Pounce,Pounce,0.96,False,special contact; preview only,False,False,False,False,0.48,True,False,True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,added,JumpAttack,JumpAttack,1.12,False,special contact; preview only,False,False,False,False,0.56,True,False,True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+earthroot_highlands,corsac_fox,Corsac Fox,TERRITORIAL_PREDATOR,added,Sniff,Sniff,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,diplodocus,Highland Diplodocus,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,diplodocus,Highland Diplodocus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+earthroot_highlands,diplodocus,Highland Diplodocus,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,diplodocus,Highland Diplodocus,PASSIVE_GRAZER,original,Attack,Attack,1.100000023841858,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,diplodocus,Highland Diplodocus,PASSIVE_GRAZER,original,Browse,Browse,1.2333333492279053,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,diplodocus,Highland Diplodocus,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,diplodocus,Highland Diplodocus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,diplodocus,Highland Diplodocus,PASSIVE_GRAZER,added,TailDefence,TailDefence,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,european_ground_squirrel,Ground Squirrel,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_ground_squirrel,Ground Squirrel,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_ground_squirrel,Ground Squirrel,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_ground_squirrel,Ground Squirrel,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_ground_squirrel,Ground Squirrel,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_ground_squirrel,Ground Squirrel,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+earthroot_highlands,european_ground_squirrel,Ground Squirrel,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,european_ground_squirrel,Ground Squirrel,AMBIENT_FAUNA,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,european_ground_squirrel,Ground Squirrel,AMBIENT_FAUNA,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,original,HeadButt,HeadButt,0.7666666507720947,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,added,HeadButt_Grounded,HeadButt_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+earthroot_highlands,european_mouflon,Highland Mouflon,SKITTISH_PREY,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,original,Idle-loop,Idle,1.7666666507720947,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,original,Walk-loop,Walk,0.8999999761581421,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,original,Takeoff,Takeoff,0.8999999761581421,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,original,Display,Display,1.0333333015441895,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,original,Death,Death,0.9666666388511658,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,added,Run-loop,Run,0.54,True,locomotion,False,False,True,False,,True,False,True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,added,Hop,Hop,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,added,FlightLoop-loop,FlightLoop,1.28,True,flight; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,added,Land,Land,1.33,False,flight; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,great_bustard,Great Bustard,AMBIENT_FAUNA,added,ForagePeck,ForagePeck,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,original,Bite,Bite,0.7666666507720947,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,original,Snarl,Snarl,0.8333333134651184,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,added,Pounce,Pounce,1.26,False,special contact; preview only,False,False,False,False,0.63,True,False,True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,added,JumpAttack,JumpAttack,1.34,False,special contact; preview only,False,False,False,False,0.67,True,False,True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+earthroot_highlands,homotherium,Scimitar Cat,TERRITORIAL_PREDATOR,added,Stalk-loop,Stalk,1.84,True,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,iguanodon,Iguanodon,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,iguanodon,Iguanodon,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+earthroot_highlands,iguanodon,Iguanodon,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,iguanodon,Iguanodon,PASSIVE_GRAZER,original,Attack,Attack,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,iguanodon,Iguanodon,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,iguanodon,Iguanodon,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,iguanodon,Iguanodon,PASSIVE_GRAZER,added,ForelimbDefence,ForelimbDefence,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,iguanodon,Iguanodon,PASSIVE_GRAZER,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,original,AntlerGore,AntlerGore,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,original,HeadDisplay,HeadDisplay,1.0333333015441895,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,added,AntlerGore_Grounded,AntlerGore_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+earthroot_highlands,irish_elk,Irish Elk,SKITTISH_PREY,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,original,Idle-loop,Idle,1.899999976158142,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,original,Walk-loop,Walk,0.9666666388511658,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,original,Run-loop,Run,0.6333333253860474,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,original,HeadButt,HeadButt,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,original,HeadDisplay,HeadDisplay,0.9666666388511658,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,added,HeadButt_Grounded,HeadButt_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+earthroot_highlands,pachycephalosaurus,Pachycephalosaurus,PASSIVE_GRAZER,added,Threat,Threat,1.7,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,paraceratherium,Paraceratherium,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,paraceratherium,Paraceratherium,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+earthroot_highlands,paraceratherium,Paraceratherium,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,paraceratherium,Paraceratherium,PASSIVE_GRAZER,original,Attack,Attack,1.100000023841858,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,paraceratherium,Paraceratherium,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,paraceratherium,Paraceratherium,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,paraceratherium,Paraceratherium,PASSIVE_GRAZER,added,Stomp,Stomp,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,paraceratherium,Paraceratherium,PASSIVE_GRAZER,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,plains_zebra,Highland Zebra,SKITTISH_PREY,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,plains_zebra,Highland Zebra,SKITTISH_PREY,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+earthroot_highlands,plains_zebra,Highland Zebra,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,plains_zebra,Highland Zebra,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,plains_zebra,Highland Zebra,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,plains_zebra,Highland Zebra,SKITTISH_PREY,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,plains_zebra,Highland Zebra,SKITTISH_PREY,added,HindKick,HindKick,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+earthroot_highlands,plains_zebra,Highland Zebra,SKITTISH_PREY,added,Graze,Graze,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,saiga,Steppe Saiga,SKITTISH_PREY,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,saiga,Steppe Saiga,SKITTISH_PREY,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,saiga,Steppe Saiga,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,saiga,Steppe Saiga,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,saiga,Steppe Saiga,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,saiga,Steppe Saiga,SKITTISH_PREY,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,saiga,Steppe Saiga,SKITTISH_PREY,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,saiga,Steppe Saiga,SKITTISH_PREY,added,HornDefence,HornDefence,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+earthroot_highlands,saiga,Steppe Saiga,SKITTISH_PREY,added,Graze,Graze,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,steppe_bison,Steppe Bison,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,steppe_bison,Steppe Bison,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+earthroot_highlands,steppe_bison,Steppe Bison,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,steppe_bison,Steppe Bison,PASSIVE_GRAZER,original,Attack,Attack,0.9666666388511658,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,steppe_bison,Steppe Bison,PASSIVE_GRAZER,original,Stampede,Stampede,0.7666666507720947,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,steppe_bison,Steppe Bison,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,steppe_bison,Steppe Bison,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,steppe_bison,Steppe Bison,PASSIVE_GRAZER,added,HornCharge_Grounded,HornCharge_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,steppe_bison,Steppe Bison,PASSIVE_GRAZER,added,Graze,Graze,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,styracosaurus,Styracosaurus,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,styracosaurus,Styracosaurus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+earthroot_highlands,styracosaurus,Styracosaurus,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,styracosaurus,Styracosaurus,PASSIVE_GRAZER,original,HornCharge,HornCharge,0.9666666388511658,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,styracosaurus,Styracosaurus,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,styracosaurus,Styracosaurus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,styracosaurus,Styracosaurus,PASSIVE_GRAZER,added,HornCharge_Grounded,HornCharge_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,styracosaurus,Styracosaurus,PASSIVE_GRAZER,added,Brace,Brace,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,original,Bite,Bite,0.699999988079071,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,added,Walk_Grounded-loop,Walk_Grounded,1.3,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,added,Bite_Grounded,Bite_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,titanohyrax,Titanohyrax,PASSIVE_GRAZER,added,Forage,Forage,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,toxodon,Toxodon,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,toxodon,Toxodon,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+earthroot_highlands,toxodon,Toxodon,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,toxodon,Toxodon,PASSIVE_GRAZER,original,Attack,Attack,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,toxodon,Toxodon,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,toxodon,Toxodon,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,toxodon,Toxodon,PASSIVE_GRAZER,added,HeadDefence,HeadDefence,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,toxodon,Toxodon,PASSIVE_GRAZER,added,Graze,Graze,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+earthroot_highlands,wild_yak,Wild Yak,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+earthroot_highlands,wild_yak,Wild Yak,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,wild_yak,Wild Yak,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+earthroot_highlands,wild_yak,Wild Yak,PASSIVE_GRAZER,original,Attack,Attack,0.9666666388511658,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,wild_yak,Wild Yak,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,wild_yak,Wild Yak,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+earthroot_highlands,wild_yak,Wild Yak,PASSIVE_GRAZER,added,Walk_Grounded-loop,Walk_Grounded,1.3,True,locomotion,False,True,False,False,,True,False,True
+earthroot_highlands,wild_yak,Wild Yak,PASSIVE_GRAZER,added,HornCharge_Grounded,HornCharge_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+earthroot_highlands,wild_yak,Wild Yak,PASSIVE_GRAZER,added,Graze,Graze,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,1.8333333730697632,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,0.9666666388511658,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.6333333253860474,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,original,Bite,Bite,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.3,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+splitstone_canyon,acrocanthosaurus,Acrocanthosaurus,TERRITORIAL_PREDATOR,added,Threat,Threat,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,amargasaurus,Amargasaurus,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,amargasaurus,Amargasaurus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+splitstone_canyon,amargasaurus,Amargasaurus,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,amargasaurus,Amargasaurus,PASSIVE_GRAZER,original,Attack,Attack,1.0333333015441895,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,amargasaurus,Amargasaurus,PASSIVE_GRAZER,original,Browse,Browse,1.2333333492279053,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,amargasaurus,Amargasaurus,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,amargasaurus,Amargasaurus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,amargasaurus,Amargasaurus,PASSIVE_GRAZER,added,TailDefence,TailDefence,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+splitstone_canyon,arctodus,Short-Faced Bear,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,arctodus,Short-Faced Bear,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+splitstone_canyon,arctodus,Short-Faced Bear,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,arctodus,Short-Faced Bear,TERRITORIAL_PREDATOR,original,ClawSwipe,ClawSwipe,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,arctodus,Short-Faced Bear,TERRITORIAL_PREDATOR,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,arctodus,Short-Faced Bear,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,arctodus,Short-Faced Bear,TERRITORIAL_PREDATOR,added,ClawSwipe_Grounded,ClawSwipe_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+splitstone_canyon,arctodus,Short-Faced Bear,TERRITORIAL_PREDATOR,added,Threat,Threat,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,original,Idle-loop,Idle,1.7666666507720947,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,original,Walk-loop,Walk,0.8999999761581421,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,original,Takeoff,Takeoff,0.8999999761581421,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,original,Soar,Soar,1.0333333015441895,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,original,Death,Death,0.9666666388511658,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,added,FlightLoop-loop,FlightLoop,1.28,True,flight; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,added,Land,Land,1.33,False,flight; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,bearded_vulture,Bearded Vulture,AMBIENT_FAUNA,added,ScavengePeck,ScavengePeck,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,original,Idle-loop,Idle,1.7666666507720947,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,original,Walk-loop,Walk,0.8999999761581421,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,original,Takeoff,Takeoff,0.8999999761581421,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,original,Sing,Sing,0.8333333134651184,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,original,Death,Death,0.9666666388511658,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,added,Hop,Hop,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,added,FlightLoop-loop,FlightLoop,0.82,True,flight; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,added,Land,Land,0.95,False,flight; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,canyon_wren,Canyon Wren,AMBIENT_FAUNA,added,ForagePeck,ForagePeck,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.299999952316284,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.0,True,locomotion,False,True,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.5699999928474426,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Threat,Threat,1.5299999713897705,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Bite,Bite,0.9300000071525574,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Snap,Snap,1.2899999618530273,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Laugh,Laugh,2.140000104904175,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Snarl,Snarl,2.009999990463257,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Circle-loop,Circle,1.6399999856948853,True,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Scavenge,Scavenge,2.2300000190734863,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Hit,Hit,0.6100000143051147,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,original,Death,Death,1.7899999618530273,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,cave_hyena,Cave Hyena,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+splitstone_canyon,chuckwalla,Chuckwalla,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,chuckwalla,Chuckwalla,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,chuckwalla,Chuckwalla,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,chuckwalla,Chuckwalla,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,chuckwalla,Chuckwalla,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,chuckwalla,Chuckwalla,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,chuckwalla,Chuckwalla,AMBIENT_FAUNA,added,Bask-loop,Bask,2.5,True,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,original,Idle-loop,Idle,1.8333333730697632,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,original,Walk-loop,Walk,0.9666666388511658,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,original,Run-loop,Run,0.6333333253860474,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,original,Bite,Bite,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,added,Pounce,Pounce,0.96,False,special contact; preview only,False,False,False,False,0.48,True,False,True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,added,JumpAttack,JumpAttack,1.12,False,special contact; preview only,False,False,False,False,0.56,True,False,True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+splitstone_canyon,coelophysis,Coelophysis,SKITTISH_PREY,added,Threat,Threat,1.7,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,original,Bite,Bite,0.7666666507720947,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,original,Snarl,Snarl,0.8999999761581421,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,added,Pounce,Pounce,1.26,False,special contact; preview only,False,False,False,False,0.63,True,False,True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,added,JumpAttack,JumpAttack,1.34,False,special contact; preview only,False,False,False,False,0.67,True,False,True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+splitstone_canyon,cougar,Canyon Cougar,TERRITORIAL_PREDATOR,added,Stalk-loop,Stalk,1.84,True,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,daeodon,Daeodon,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,daeodon,Daeodon,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,daeodon,Daeodon,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,daeodon,Daeodon,TERRITORIAL_PREDATOR,original,Bite,Bite,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,daeodon,Daeodon,TERRITORIAL_PREDATOR,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,daeodon,Daeodon,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,daeodon,Daeodon,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.3,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,daeodon,Daeodon,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+splitstone_canyon,daeodon,Daeodon,TERRITORIAL_PREDATOR,added,Threat,Threat,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,original,HeadButt,HeadButt,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,added,HeadButt_Grounded,HeadButt_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+splitstone_canyon,desert_bighorn_sheep,Canyon Bighorn,SKITTISH_PREY,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,1.8333333730697632,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,0.9666666388511658,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.6333333253860474,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,original,Bite,Bite,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,added,Run_Grounded-loop,Run_Grounded,0.64,True,locomotion,False,False,True,False,,True,False,True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+splitstone_canyon,dilophosaurus,Dilophosaurus,TERRITORIAL_PREDATOR,added,Threat,Threat,1.7,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,original,Bite,Bite,0.699999988079071,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,added,Pounce,Pounce,0.96,False,special contact; preview only,False,False,False,False,0.48,True,False,True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,added,JumpAttack,JumpAttack,1.12,False,special contact; preview only,False,False,False,False,0.56,True,False,True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+splitstone_canyon,golden_jackal,Canyon Jackal,TERRITORIAL_PREDATOR,added,Sniff,Sniff,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,kentrosaurus,Kentrosaurus,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,kentrosaurus,Kentrosaurus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+splitstone_canyon,kentrosaurus,Kentrosaurus,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,kentrosaurus,Kentrosaurus,PASSIVE_GRAZER,original,FrontRam,FrontRam,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,kentrosaurus,Kentrosaurus,PASSIVE_GRAZER,original,TailSweep,TailSweep,0.9666666388511658,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,kentrosaurus,Kentrosaurus,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,kentrosaurus,Kentrosaurus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,kentrosaurus,Kentrosaurus,PASSIVE_GRAZER,added,TailSweep_Grounded,TailSweep_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+splitstone_canyon,kentrosaurus,Kentrosaurus,PASSIVE_GRAZER,added,Brace,Brace,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,leptictidium,Leptictidium,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,leptictidium,Leptictidium,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,leptictidium,Leptictidium,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,leptictidium,Leptictidium,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,leptictidium,Leptictidium,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,leptictidium,Leptictidium,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+splitstone_canyon,leptictidium,Leptictidium,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,leptictidium,Leptictidium,AMBIENT_FAUNA,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,leptictidium,Leptictidium,AMBIENT_FAUNA,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,original,Attack,Attack,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,added,HindKick,HindKick,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+splitstone_canyon,macrauchenia,Macrauchenia,SKITTISH_PREY,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,original,Bite,Bite,0.7666666507720947,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,added,Run_Grounded-loop,Run_Grounded,0.64,True,locomotion,False,False,True,False,,True,False,True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+splitstone_canyon,megalania,Megalania,TERRITORIAL_PREDATOR,added,Threat,Threat,1.7,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,added,Pounce,Pounce,0.96,False,special contact; preview only,False,False,False,False,0.48,True,False,True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,added,JumpAttack,JumpAttack,1.12,False,special contact; preview only,False,False,False,False,0.56,True,False,True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,added,DefensiveBite,DefensiveBite,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+splitstone_canyon,ringtail,Ringtail,AMBIENT_FAUNA,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,rock_hyrax,Rock Hyrax,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,rock_hyrax,Rock Hyrax,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,rock_hyrax,Rock Hyrax,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,rock_hyrax,Rock Hyrax,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,rock_hyrax,Rock Hyrax,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,rock_hyrax,Rock Hyrax,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+splitstone_canyon,rock_hyrax,Rock Hyrax,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,rock_hyrax,Rock Hyrax,AMBIENT_FAUNA,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,rock_hyrax,Rock Hyrax,AMBIENT_FAUNA,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,original,Idle-loop,Idle,1.899999976158142,True,idle,True,False,False,False,,True,not changed (original),True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.0333333015441895,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,original,ClawSwipe,ClawSwipe,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,added,Walk_Grounded-loop,Walk_Grounded,1.3,True,locomotion,False,True,False,False,,True,False,True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,added,ClawSwipe_Grounded,ClawSwipe_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+splitstone_canyon,therizinosaurus,Therizinosaurus,PASSIVE_GRAZER,added,Threat,Threat,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,1.899999976158142,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.0333333015441895,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,original,Bite,Bite,0.8333333134651184,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.3,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+sunbough_forest,allosaurus,Forest Allosaurus,TERRITORIAL_PREDATOR,added,Threat,Threat,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,original,Idle-loop,Idle,2.299999952316284,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,original,Walk-loop,Walk,1.3666666746139526,True,locomotion,False,True,False,False,,True,not changed (original),True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,original,Run-loop,Run,0.8999999761581421,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,original,Attack,Attack,1.0333333015441895,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,original,Browse,Browse,1.2333333492279053,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,added,TuskSweep_Grounded,TuskSweep_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+sunbough_forest,american_mastodon,Forest Mastodon,PASSIVE_GRAZER,added,TrunkBrowse-loop,TrunkBrowse,3.3,True,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,original,Bite,Bite,0.7666666507720947,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,added,Pounce,Pounce,1.26,False,special contact; preview only,False,False,False,False,0.63,True,False,True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+sunbough_forest,amphicyon,Bear-Dog,TERRITORIAL_PREDATOR,added,Threat,Threat,1.7,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,brachiosaurus_fernback,Fernback Brachiosaurus,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,brachiosaurus_fernback,Fernback Brachiosaurus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+sunbough_forest,brachiosaurus_fernback,Fernback Brachiosaurus,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,brachiosaurus_fernback,Fernback Brachiosaurus,PASSIVE_GRAZER,original,Browse,Browse,1.2333333492279053,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,brachiosaurus_fernback,Fernback Brachiosaurus,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,brachiosaurus_fernback,Fernback Brachiosaurus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,brachiosaurus_fernback,Fernback Brachiosaurus,PASSIVE_GRAZER,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,brachiosaurus_fernback,Fernback Brachiosaurus,PASSIVE_GRAZER,added,TailDefence,TailDefence,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+sunbough_forest,brachiosaurus_fernback,Fernback Brachiosaurus,PASSIVE_GRAZER,added,Brace,Brace,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,original,ClawSwipe,ClawSwipe,0.8999999761581421,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,original,Rear,Rear,0.9666666388511658,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,added,ClawSwipe_Grounded,ClawSwipe_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+sunbough_forest,brown_bear,Brown Bear,TERRITORIAL_PREDATOR,added,Threat,Threat,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,chalicotherium,Chalicotherium,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,chalicotherium,Chalicotherium,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,chalicotherium,Chalicotherium,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,chalicotherium,Chalicotherium,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,chalicotherium,Chalicotherium,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,chalicotherium,Chalicotherium,PASSIVE_GRAZER,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,chalicotherium,Chalicotherium,PASSIVE_GRAZER,added,Walk_Grounded-loop,Walk_Grounded,1.3,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,chalicotherium,Chalicotherium,PASSIVE_GRAZER,added,ForelimbDefence,ForelimbDefence,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+sunbough_forest,chalicotherium,Chalicotherium,PASSIVE_GRAZER,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,original,Bite,Bite,0.699999988079071,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,added,Run_Grounded-loop,Run_Grounded,0.64,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,added,Pounce,Pounce,1.26,False,special contact; preview only,False,False,False,False,0.63,True,False,True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,added,JumpAttack,JumpAttack,1.34,False,special contact; preview only,False,False,False,False,0.67,True,False,True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,added,Bite_Grounded,Bite_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,True,0.499,True,False,True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,added,Stalk-loop,Stalk,1.84,True,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,eurasian_lynx,Forest Lynx,TERRITORIAL_PREDATOR,added,EvadeHop,EvadeHop,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,False,False,False,False,,True,not changed (original),True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,original,Bite,Bite,0.699999988079071,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,added,Idle_Grounded-loop,Idle_Grounded,2.4,True,idle,True,False,False,False,,True,False,True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,added,DefensiveBite,DefensiveBite,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+sunbough_forest,european_badger,Forest Badger,AMBIENT_FAUNA,added,Sniff,Sniff,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,gigantopithecus,Gigantopithecus,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,gigantopithecus,Gigantopithecus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+sunbough_forest,gigantopithecus,Gigantopithecus,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,gigantopithecus,Gigantopithecus,PASSIVE_GRAZER,original,GroundSlam,GroundSlam,0.9666666388511658,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,gigantopithecus,Gigantopithecus,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,gigantopithecus,Gigantopithecus,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,gigantopithecus,Gigantopithecus,PASSIVE_GRAZER,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,gigantopithecus,Gigantopithecus,PASSIVE_GRAZER,added,GroundSlam_Grounded,GroundSlam_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+sunbough_forest,gigantopithecus,Gigantopithecus,PASSIVE_GRAZER,added,Threat,Threat,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,original,Idle-loop,Idle,1.899999976158142,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,original,Walk-loop,Walk,1.0333333015441895,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,heterodontosaurus,Heterodontosaurus,SKITTISH_PREY,added,EvadeHop,EvadeHop,0.68,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,False,False,False,False,,True,not changed (original),True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,added,Idle_Grounded-loop,Idle_Grounded,2.4,True,idle,True,False,False,False,,True,False,True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,mesopithecus,Canopy Monkey,AMBIENT_FAUNA,added,EvadeHop,EvadeHop,0.68,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,original,Idle-loop,Idle,1.899999976158142,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,original,Walk-loop,Walk,1.0333333015441895,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,original,Glide,Glide,0.8333333134651184,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.64,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,added,GlideLoop-loop,GlideLoop,1.45,True,flight; preview only,False,False,False,False,,True,False,True
+sunbough_forest,microraptor,Microraptor,AMBIENT_FAUNA,added,GlideLand,GlideLand,1.18,False,flight; preview only,False,False,False,False,,True,False,True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,False,False,False,False,,True,not changed (original),True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,added,Idle_Grounded-loop,Idle_Grounded,2.4,True,idle,True,False,False,False,,True,False,True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,added,Pounce,Pounce,0.96,False,special contact; preview only,False,False,False,False,0.48,True,False,True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,added,JumpAttack,JumpAttack,1.12,False,special contact; preview only,False,False,False,False,0.56,True,False,True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,added,DefensiveBite,DefensiveBite,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,added,Sniff,Sniff,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,pine_marten,Pine Marten,AMBIENT_FAUNA,added,EvadeHop,EvadeHop,0.68,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,original,Idle-loop,Idle,2.0333333015441895,True,idle,False,False,False,False,,True,not changed (original),True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,added,Idle_Grounded-loop,Idle_Grounded,2.4,True,idle,True,False,False,False,,True,False,True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,red_squirrel,Red Squirrel,AMBIENT_FAUNA,added,EvadeHop,EvadeHop,0.68,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,True,False,,True,not changed (original),True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,added,Walk_Grounded-loop,Walk_Grounded,1.08,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,added,Jump,Jump,1.12,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,added,AntlerGore_Grounded,AntlerGore_Grounded,1.04,False,grounded or directed contact; visual only,False,False,False,False,0.499,True,False,True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,roe_deer,Roe Deer,SKITTISH_PREY,added,EvadeHop,EvadeHop,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,original,Idle-loop,Idle,1.899999976158142,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,original,Walk-loop,Walk,1.0333333015441895,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,added,Run_Grounded-loop,Run_Grounded,0.54,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,added,Jump,Jump,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,added,Forage,Forage,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,sinosauropteryx,Sinosauropteryx,SKITTISH_PREY,added,EvadeHop,EvadeHop,0.68,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,sivatherium,Sivatherium,PASSIVE_GRAZER,original,Idle-loop,Idle,2.0333333015441895,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,sivatherium,Sivatherium,PASSIVE_GRAZER,original,Walk-loop,Walk,1.100000023841858,True,locomotion,False,True,False,False,,True,not changed (original),True
+sunbough_forest,sivatherium,Sivatherium,PASSIVE_GRAZER,original,Run-loop,Run,0.699999988079071,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,sivatherium,Sivatherium,PASSIVE_GRAZER,original,Hit,Hit,0.6333333253860474,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,sivatherium,Sivatherium,PASSIVE_GRAZER,original,Death,Death,1.1666666269302368,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,sivatherium,Sivatherium,PASSIVE_GRAZER,added,Run_Grounded-loop,Run_Grounded,0.8,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,sivatherium,Sivatherium,PASSIVE_GRAZER,added,HeadButt_Grounded,HeadButt_Grounded,1.36,False,grounded or directed contact; visual only,False,False,False,True,0.653,True,False,True
+sunbough_forest,sivatherium,Sivatherium,PASSIVE_GRAZER,added,Browse,Browse,2.8,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,Idle-loop,Idle,2.4000000953674316,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,Walk-loop,Walk,1.2899999618530273,True,locomotion,False,True,False,False,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,Run-loop,Run,0.8399999737739563,True,locomotion,False,False,True,False,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,Threat,Threat,1.5800000429153442,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,FrontRam,FrontRam,1.2799999713897705,False,grounded or directed contact; visual only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,TailSweep,TailSweep,1.690000057220459,False,grounded or directed contact; visual only,False,False,False,True,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,Graze,Graze,2.380000114440918,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,Display,Display,2.0399999618530273,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,Hit,Hit,0.6100000143051147,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,original,Death,Death,1.7899999618530273,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,stegosaurus_mossplate,Mossplate Stegosaurus,PASSIVE_GRAZER,added,Brace,Brace,2.2,False,ecology / display; preview only,False,False,False,False,,True,False,True
+sunbough_forest,tawny_owl,Tawny Owl,AMBIENT_FAUNA,original,Idle-loop,Idle,1.7666666507720947,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,tawny_owl,Tawny Owl,AMBIENT_FAUNA,original,Walk-loop,Walk,0.8999999761581421,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,tawny_owl,Tawny Owl,AMBIENT_FAUNA,original,Takeoff,Takeoff,0.8999999761581421,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,tawny_owl,Tawny Owl,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,tawny_owl,Tawny Owl,AMBIENT_FAUNA,original,Death,Death,0.9666666388511658,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,tawny_owl,Tawny Owl,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,tawny_owl,Tawny Owl,AMBIENT_FAUNA,added,TalonStrike,TalonStrike,1.12,False,special contact; preview only,False,False,False,False,0.56,True,False,True
+sunbough_forest,tawny_owl,Tawny Owl,AMBIENT_FAUNA,added,FlightLoop-loop,FlightLoop,1.28,True,flight; preview only,False,False,False,False,,True,False,True
+sunbough_forest,tawny_owl,Tawny Owl,AMBIENT_FAUNA,added,Land,Land,1.33,False,flight; preview only,False,False,False,False,,True,False,True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,original,Idle-loop,Idle,1.7666666507720947,True,idle,True,False,False,False,,True,not changed (original),True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,original,Walk-loop,Walk,0.8999999761581421,True,locomotion,False,False,False,False,,True,not changed (original),True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,original,Takeoff,Takeoff,0.8999999761581421,False,flight; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,original,Display,Display,1.0333333015441895,False,ecology / display; preview only,False,False,False,False,,True,not changed (original),True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,original,Hit,Hit,0.5666666626930237,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,original,Death,Death,0.9666666388511658,False,reaction,False,False,False,False,,True,not changed (original),True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,added,Walk_Grounded-loop,Walk_Grounded,0.88,True,locomotion,False,True,False,False,,True,False,True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,added,Run-loop,Run,0.54,True,locomotion,False,False,True,False,,True,False,True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,added,Hop,Hop,0.82,False,evasion / traversal; preview only,False,False,False,False,,True,False,True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,added,FlightLoop-loop,FlightLoop,1.28,True,flight; preview only,False,False,False,False,,True,False,True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,added,Land,Land,1.33,False,flight; preview only,False,False,False,False,,True,False,True
+sunbough_forest,wild_turkey,Wild Turkey,AMBIENT_FAUNA,added,ForagePeck,ForagePeck,2.1,False,ecology / display; preview only,False,False,False,False,,True,False,True

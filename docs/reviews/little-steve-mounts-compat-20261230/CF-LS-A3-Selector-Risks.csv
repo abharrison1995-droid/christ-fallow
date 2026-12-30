@@ -1,0 +1,28 @@
+﻿slug,tier,old,old_exists,new,new_exists,classification
+alpine_chough,AMBIENT_FAUNA,Bite,False,FlightLoop,True,NEW NON-ATTACK SELECTED
+giant_pika,AMBIENT_FAUNA,Bite,False,Jump,True,NEW NON-ATTACK SELECTED
+golden_eagle,AMBIENT_FAUNA,Bite,False,FlightLoop,True,NEW NON-ATTACK SELECTED
+himalayan_marmot,AMBIENT_FAUNA,Bite,False,Jump,True,NEW NON-ATTACK SELECTED
+common_kestrel,AMBIENT_FAUNA,Bite,False,FlightLoop,True,NEW NON-ATTACK SELECTED
+european_ground_squirrel,AMBIENT_FAUNA,Bite,False,Jump,True,NEW NON-ATTACK SELECTED
+great_bustard,AMBIENT_FAUNA,Bite,False,FlightLoop,True,NEW NON-ATTACK SELECTED
+plains_zebra,SKITTISH_PREY,Bite,False,HindKick,True,NEW STRIKE OR SPECIAL SELECTED
+saiga,SKITTISH_PREY,Bite,False,HornDefence,True,NEW STRIKE OR SPECIAL SELECTED
+bearded_vulture,AMBIENT_FAUNA,Bite,False,FlightLoop,True,NEW NON-ATTACK SELECTED
+canyon_wren,AMBIENT_FAUNA,Bite,False,FlightLoop,True,NEW NON-ATTACK SELECTED
+chuckwalla,AMBIENT_FAUNA,Bite,False,Walk_Grounded,True,NEW NON-ATTACK SELECTED
+leptictidium,AMBIENT_FAUNA,Bite,False,Jump,True,NEW NON-ATTACK SELECTED
+ringtail,AMBIENT_FAUNA,Bite,False,DefensiveBite,True,NEW STRIKE OR SPECIAL SELECTED
+rock_hyrax,AMBIENT_FAUNA,Bite,False,Jump,True,NEW NON-ATTACK SELECTED
+brachiosaurus_fernback,PASSIVE_GRAZER,Stomp,False,Run_Grounded,True,NEW NON-ATTACK SELECTED
+chalicotherium,PASSIVE_GRAZER,Bite,False,ForelimbDefence,True,NEW STRIKE OR SPECIAL SELECTED
+heterodontosaurus,SKITTISH_PREY,Bite,False,EvadeHop,True,NEW NON-ATTACK SELECTED
+mesopithecus,AMBIENT_FAUNA,Bite,False,EvadeHop,True,NEW NON-ATTACK SELECTED
+microraptor,AMBIENT_FAUNA,Bite,False,GlideLand,True,NEW NON-ATTACK SELECTED
+pine_marten,AMBIENT_FAUNA,Bite,False,DefensiveBite,True,NEW STRIKE OR SPECIAL SELECTED
+red_squirrel,AMBIENT_FAUNA,Bite,False,EvadeHop,True,NEW NON-ATTACK SELECTED
+roe_deer,SKITTISH_PREY,Bite,False,AntlerGore_Grounded,True,NEW STRIKE OR SPECIAL SELECTED
+sinosauropteryx,SKITTISH_PREY,Bite,False,EvadeHop,True,NEW NON-ATTACK SELECTED
+sivatherium,PASSIVE_GRAZER,Bite,False,HeadButt_Grounded,True,NEW STRIKE OR SPECIAL SELECTED
+tawny_owl,AMBIENT_FAUNA,Bite,False,FlightLoop,True,NEW NON-ATTACK SELECTED
+wild_turkey,AMBIENT_FAUNA,Bite,False,FlightLoop,True,NEW NON-ATTACK SELECTED

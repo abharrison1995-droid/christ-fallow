@@ -1,0 +1,2021 @@
+{
+  "status": "Pending owner visual acceptance; no saddle refit or game integration",
+  "source_base": "00523c156bde232e680bf77183fc5a41e8b3348e",
+  "assignment": "ec6462440b87caa4e0df70c5578444f533c81610",
+  "source_scene_validation": {
+    "models": 3,
+    "clip_instances": 64,
+    "sampled_bones": 17056,
+    "failures": 0,
+    "loop_seams": 0
+  },
+  "reel": {
+    "shots": 32,
+    "fps": 18,
+    "frames": 986,
+    "seconds": 54.77777777777778
+  },
+  "records": [
+    {
+      "slug": "azhdarchid",
+      "path": "assets/models/wildlife/azhdarchid.glb",
+      "original_sha256": "3de1ab1bb996c30702b8f8b6ab4e9128ef9fb9e94d1c119dfec9bee38e2e2dd6",
+      "candidate_sha256": "3de1ab1bb996c30702b8f8b6ab4e9128ef9fb9e94d1c119dfec9bee38e2e2dd6",
+      "geometry_unchanged": true,
+      "original_clips": [
+        {
+          "name": "Idle-loop",
+          "duration": 2.4000000953674316,
+          "loop": true,
+          "channels": 22
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.149999976158142,
+          "loop": true,
+          "channels": 22
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.6800000071525574,
+          "loop": true,
+          "channels": 22
+        },
+        {
+          "name": "Threat",
+          "duration": 1.5800000429153442,
+          "loop": false,
+          "channels": 22
+        },
+        {
+          "name": "Dive",
+          "duration": 1.6699999570846558,
+          "loop": false,
+          "channels": 22
+        },
+        {
+          "name": "WingBeat",
+          "duration": 1.2899999618530273,
+          "loop": false,
+          "channels": 22
+        },
+        {
+          "name": "Bank-loop",
+          "duration": 2.180000066757202,
+          "loop": true,
+          "channels": 22
+        },
+        {
+          "name": "Probe",
+          "duration": 1.9299999475479126,
+          "loop": false,
+          "channels": 22
+        },
+        {
+          "name": "TakeOff",
+          "duration": 1.649999976158142,
+          "loop": false,
+          "channels": 22
+        },
+        {
+          "name": "Flap-loop",
+          "duration": 1.059999942779541,
+          "loop": true,
+          "channels": 22
+        },
+        {
+          "name": "Glide-loop",
+          "duration": 2.4000000953674316,
+          "loop": true,
+          "channels": 22
+        },
+        {
+          "name": "Land",
+          "duration": 1.649999976158142,
+          "loop": false,
+          "channels": 22
+        },
+        {
+          "name": "AirHit",
+          "duration": 0.6399999856948853,
+          "loop": false,
+          "channels": 22
+        },
+        {
+          "name": "AirDeath",
+          "duration": 1.8600000143051147,
+          "loop": false,
+          "channels": 22
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6100000143051147,
+          "loop": false,
+          "channels": 22
+        },
+        {
+          "name": "Death",
+          "duration": 1.7899999618530273,
+          "loop": false,
+          "channels": 22
+        }
+      ],
+      "new_clips": [],
+      "seat_candidate": {
+        "slug": "azhdarchid",
+        "published_actor_seat": [
+          0.0,
+          1.72,
+          0.15
+        ],
+        "proposed_rest_seat": [
+          0.0,
+          1.3117726898513056,
+          0.15
+        ],
+        "offset_delta_m": [
+          0.0,
+          -0.4082273101486944,
+          0.0
+        ],
+        "body_local_anchor": [
+          0.0,
+          0.3717726898513056,
+          0.15
+        ],
+        "rest_surface_y": 1.2317726898513055,
+        "method": "Body-local anchor from exact rest pose; transform by animated Body, saddle follows body basis 0.08m below anchor, neutral rider hips use anchor world position. No runtime changes or saddle geometry changes. Vertical triangle probe is not a collision test.",
+        "clips": [
+          {
+            "variant": "original",
+            "clip": "Idle-loop",
+            "seconds": 2.4000000953674316,
+            "samples": 48,
+            "floor_min": -4.5575331841796185e-09,
+            "floor_max": -4.5575331841796185e-09,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.48815810134687765,
+                "max": 0.4883303714669267,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07993079119818325,
+                "max": 0.0801030613182323,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07993078881399751,
+                "max": 0.08010305893404657,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 2.38418573772492e-09,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.3117726874671198,
+                0.15
+              ],
+              [
+                0.0,
+                1.3117726874671198,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Walk-loop",
+            "seconds": 1.149999976158142,
+            "samples": 48,
+            "floor_min": -8.268811805618138e-06,
+            "floor_max": 4.3417659930674075e-09,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.4882446022994267,
+                "max": 0.5126673030533575,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.08001729215073228,
+                "max": 0.1044399929046631,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07990260719377495,
+                "max": 0.08019144616194152,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.024439992904663033,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.2873326969466425,
+                0.15
+              ],
+              [
+                0.0,
+                1.311676306756518,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Run-loop",
+            "seconds": 0.6800000071525574,
+            "samples": 48,
+            "floor_min": -1.9199542473563256e-05,
+            "floor_max": -3.3869712043362415e-08,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.48832983694010856,
+                "max": 0.5342873382248663,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.08010252679141416,
+                "max": 0.1260600280761719,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07990260719331443,
+                "max": 0.08019144616175988,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.04606002807617182,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.2657126617751338,
+                0.15
+              ],
+              [
+                0.0,
+                1.3115910721144892,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Bank-loop",
+            "seconds": 2.180000066757202,
+            "samples": 48,
+            "floor_min": -0.11189965600789531,
+            "floor_max": 0.1970629084523621,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.48822719332359066,
+                "max": 0.5037018108115079,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07999988317489626,
+                "max": 0.09547450066281349,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.08000000000000007,
+                "max": 0.11081403994459649,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.1796726809001616,
+            "body_anchor_min_max": [
+              [
+                -0.17434813755010084,
+                1.26835611243366,
+                0.15
+              ],
+              [
+                0.0,
+                1.3117728066764094,
+                0.15000000000000002
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "TakeOff",
+            "seconds": 1.649999976158142,
+            "samples": 48,
+            "floor_min": -0.024867819489596904,
+            "floor_max": 0.1970629084523621,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.48822719332359066,
+                "max": 0.4882273125328802,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07999988317489626,
+                "max": 0.08000000238418581,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.08000000000000007,
+                "max": 0.08000000000000007,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 1.1682510381305633e-07,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.3117726874671198,
+                0.15
+              ],
+              [
+                0.0,
+                1.3117728066764094,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Flap-loop",
+            "seconds": 1.059999942779541,
+            "samples": 48,
+            "floor_min": -0.6411705267527579,
+            "floor_max": 0.31493886620893263,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.37045429450114375,
+                "max": 0.6060342369576894,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.037773015647550645,
+                "max": 0.19780692680899503,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07993078881477533,
+                "max": 0.08010305893412362,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.1178761379942197,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.1938965518570859,
+                0.15
+              ],
+              [
+                0.0,
+                1.4296487644329798,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Glide-loop",
+            "seconds": 2.4000000953674316,
+            "samples": 48,
+            "floor_min": 0.1970629084523621,
+            "floor_max": 0.1970629084523621,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.4881579821375881,
+                "max": 0.48833025225763715,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.0799306719888937,
+                "max": 0.08010294210894275,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07993078881399751,
+                "max": 0.08010305893404657,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 1.1682510381305633e-07,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.3117728066764094,
+                0.15
+              ],
+              [
+                0.0,
+                1.3117728066764094,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Land",
+            "seconds": 1.649999976158142,
+            "samples": 48,
+            "floor_min": -0.0248678194895966,
+            "floor_max": 0.243033769597344,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.44139171438990044,
+                "max": 0.4882273125328802,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.033164404241206036,
+                "max": 0.08000000238418581,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07999999999999985,
+                "max": 0.08000000000000007,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.04683559575879381,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.3117726874671198,
+                0.15
+              ],
+              [
+                0.0,
+                1.3586082856100994,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Idle-loop",
+            "seconds": 2.4000000953674316,
+            "samples": 48,
+            "floor_min": -4.5575331841796185e-09,
+            "floor_max": -4.5575331841796185e-09,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.48815810134687765,
+                "max": 0.4883303714669267,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07993079119818325,
+                "max": 0.0801030613182323,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07993078881399751,
+                "max": 0.08010305893404657,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 2.38418573772492e-09,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.3117726874671198,
+                0.15
+              ],
+              [
+                0.0,
+                1.3117726874671198,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Walk-loop",
+            "seconds": 1.149999976158142,
+            "samples": 48,
+            "floor_min": -8.268811805618138e-06,
+            "floor_max": 4.3417659930674075e-09,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.4882446022994267,
+                "max": 0.5126673030533575,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.08001729215073228,
+                "max": 0.1044399929046631,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07990260719377495,
+                "max": 0.08019144616194152,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.024439992904663033,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.2873326969466425,
+                0.15
+              ],
+              [
+                0.0,
+                1.311676306756518,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Run-loop",
+            "seconds": 0.6800000071525574,
+            "samples": 48,
+            "floor_min": -1.9199542473563256e-05,
+            "floor_max": -3.3869712043362415e-08,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.48832983694010856,
+                "max": 0.5342873382248663,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.08010252679141416,
+                "max": 0.1260600280761719,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07990260719331443,
+                "max": 0.08019144616175988,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.04606002807617182,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.2657126617751338,
+                0.15
+              ],
+              [
+                0.0,
+                1.3115910721144892,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Bank-loop",
+            "seconds": 2.180000066757202,
+            "samples": 48,
+            "floor_min": -0.11189965600789531,
+            "floor_max": 0.1970629084523621,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.48822719332359066,
+                "max": 0.5037018108115079,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07999988317489626,
+                "max": 0.09547450066281349,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.08000000000000007,
+                "max": 0.11081403994459649,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.1796726809001616,
+            "body_anchor_min_max": [
+              [
+                -0.17434813755010084,
+                1.26835611243366,
+                0.15
+              ],
+              [
+                0.0,
+                1.3117728066764094,
+                0.15000000000000002
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "TakeOff",
+            "seconds": 1.649999976158142,
+            "samples": 48,
+            "floor_min": -0.024867819489596904,
+            "floor_max": 0.1970629084523621,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.48822719332359066,
+                "max": 0.4882273125328802,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07999988317489626,
+                "max": 0.08000000238418581,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.08000000000000007,
+                "max": 0.08000000000000007,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 1.1682510381305633e-07,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.3117726874671198,
+                0.15
+              ],
+              [
+                0.0,
+                1.3117728066764094,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Flap-loop",
+            "seconds": 1.059999942779541,
+            "samples": 48,
+            "floor_min": -0.6411705267527579,
+            "floor_max": 0.31493886620893263,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.37045429450114375,
+                "max": 0.6060342369576894,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.037773015647550645,
+                "max": 0.19780692680899503,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07993078881477533,
+                "max": 0.08010305893412362,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.1178761379942197,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.1938965518570859,
+                0.15
+              ],
+              [
+                0.0,
+                1.4296487644329798,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Glide-loop",
+            "seconds": 2.4000000953674316,
+            "samples": 48,
+            "floor_min": 0.1970629084523621,
+            "floor_max": 0.1970629084523621,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.4881579821375881,
+                "max": 0.48833025225763715,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.0799306719888937,
+                "max": 0.08010294210894275,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07993078881399751,
+                "max": 0.08010305893404657,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 1.1682510381305633e-07,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.3117728066764094,
+                0.15
+              ],
+              [
+                0.0,
+                1.3117728066764094,
+                0.15
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Land",
+            "seconds": 1.649999976158142,
+            "samples": 48,
+            "floor_min": -0.0248678194895966,
+            "floor_max": 0.243033769597344,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": 0.44139171438990044,
+                "max": 0.4882273125328802,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.033164404241206036,
+                "max": 0.08000000238418581,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07999999999999985,
+                "max": 0.08000000000000007,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.04683559575879381,
+            "body_anchor_min_max": [
+              [
+                0.0,
+                1.3117726874671198,
+                0.15
+              ],
+              [
+                0.0,
+                1.3586082856100994,
+                0.15
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "triceratops_ironfrill",
+      "path": "assets/models/wildlife/triceratops_ironfrill.glb",
+      "original_sha256": "c8359c8852021a278b75e7550045435f469d998e7b023df7628584d0bcb86c60",
+      "candidate_sha256": "1823d3f5a0452efebcedba03091509607db58c053f8eedd18361ae8ce986b2e4",
+      "geometry_unchanged": true,
+      "original_clips": [
+        {
+          "name": "HeadCharge",
+          "duration": 1.2333333492279053,
+          "loop": false,
+          "channels": 60
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.8333333134651184,
+          "loop": true,
+          "channels": 60
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.3666666746139526,
+          "loop": true,
+          "channels": 60
+        },
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true,
+          "channels": 60
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false,
+          "channels": 60
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false,
+          "channels": 60
+        }
+      ],
+      "new_clips": [
+        {
+          "name": "Idle_Grounded-loop",
+          "seconds": 3.0,
+          "loop": true,
+          "tracks": 40,
+          "samples": 73,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0026862401962283473,
+            "max": 0.008058719781910478
+          },
+          "mesh_ground_delta": {
+            "min": -0.0026862401962282124,
+            "max": -0.002686240196227848
+          },
+          "ground_clearance_correction": {
+            "min": -0.0026862410030016304,
+            "max": -0.0026862401962283473
+          },
+          "stance_ankle_error": {
+            "min": 0.002686240196229095,
+            "max": 0.0026862429489505173
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.3,
+          "loop": true,
+          "tracks": 40,
+          "samples": 32,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.04969543379971201,
+            "max": -0.004751307884931499
+          },
+          "mesh_ground_delta": {
+            "min": -0.0026862401962281885,
+            "max": -0.0026862401962278364
+          },
+          "ground_clearance_correction": {
+            "min": -0.0026865199032658368,
+            "max": 0.02576872032859706
+          },
+          "stance_ankle_error": {
+            "min": 0.00038449776062431286,
+            "max": 0.025768726760742544
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true,
+          "tracks": 40,
+          "samples": 20,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.08998902542992936,
+            "max": -0.06864567201216401
+          },
+          "mesh_ground_delta": {
+            "min": -0.0026862401962281716,
+            "max": -0.0026862401962279197
+          },
+          "ground_clearance_correction": {
+            "min": -0.002686522567537952,
+            "max": 0.013795533004639234
+          },
+          "stance_ankle_error": {
+            "min": 0.002686229778452878,
+            "max": 0.013795532369956768
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "HeadCharge_Grounded",
+          "seconds": 1.36,
+          "loop": false,
+          "tracks": 40,
+          "samples": 34,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.060440404415130614,
+            "max": 0.016117441177368165
+          },
+          "mesh_ground_delta": {
+            "min": -9.178114777379702e-09,
+            "max": 6.559680535723488e-09
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 4.541070039158503e-15,
+            "max": 1.6208798022068714e-08
+          },
+          "contact_proposal": 0.653
+        }
+      ],
+      "seat_candidate": {
+        "slug": "triceratops_ironfrill",
+        "published_actor_seat": [
+          0.0,
+          1.82,
+          0.22
+        ],
+        "proposed_rest_seat": [
+          0.0,
+          2.1021362835208066,
+          0.22
+        ],
+        "offset_delta_m": [
+          0.0,
+          0.28213628352080655,
+          0.0
+        ],
+        "body_local_anchor": [
+          -4.5098743503472506e-08,
+          0.11655927008389577,
+          0.7551579794678516
+        ],
+        "rest_surface_y": 2.0221362835208065,
+        "method": "Body-local anchor from exact rest pose; transform by animated Body, saddle follows body basis 0.08m below anchor, neutral rider hips use anchor world position. No runtime changes or saddle geometry changes. Vertical triangle probe is not a collision test.",
+        "clips": [
+          {
+            "variant": "original",
+            "clip": "HeadCharge",
+            "seconds": 1.2333333492279053,
+            "samples": 48,
+            "floor_min": -0.17741618632330747,
+            "floor_max": -1.076938618823487e-07,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.30560711808881424,
+                "max": -0.07957201270473213,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.023470834568007692,
+                "max": 0.20256427081607442,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07981512491152332,
+                "max": 0.08467031063251551,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.33695439818444817,
+            "body_anchor_min_max": [
+              [
+                -7.433922883074888e-09,
+                1.9711731724346135,
+                -0.10543752046105484
+              ],
+              [
+                0.029292802738331274,
+                2.1844200512987673,
+                0.3446327817943151
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Run-loop",
+            "seconds": 0.8333333134651184,
+            "samples": 48,
+            "floor_min": 0.08748916229887649,
+            "floor_max": 0.3121492276491631,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.3377482978479007,
+                "max": -0.2151670857904311,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.05561201432709417,
+                "max": 0.06696919773037546,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0774097599030874,
+                "max": 0.08336688580138674,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.15102934344123659,
+            "body_anchor_min_max": [
+              [
+                -0.03406847607569177,
+                2.1068669820056733,
+                0.14546503318523338
+              ],
+              [
+                0.03398495416305572,
+                2.2364709194481938,
+                0.29642081373351065
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Walk-loop",
+            "seconds": 1.3666666746139526,
+            "samples": 48,
+            "floor_min": -0.021375988098093157,
+            "floor_max": 0.10975167965897985,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.2668774221106298,
+                "max": -0.20638183536129406,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.015258861410176738,
+                "max": 0.07575444815951249,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07701019159196854,
+                "max": 0.08436487306033236,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.08222983432123977,
+            "body_anchor_min_max": [
+              [
+                -0.05150590506731881,
+                2.1045632175530247,
+                0.19614851549331402
+              ],
+              [
+                0.05151841691556702,
+                2.1617093012279045,
+                0.24442567621617478
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Idle-loop",
+            "seconds": 2.0333333015441895,
+            "samples": 48,
+            "floor_min": -0.046403564822977375,
+            "floor_max": 0.008791952275806012,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.22039507646522627,
+                "max": -0.18267799057366507,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.06174120705558028,
+                "max": 0.09945829294714148,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0799999491983927,
+                "max": 0.08113841819636525,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.02265675997763382,
+            "body_anchor_min_max": [
+              [
+                -7.2505576488188185e-16,
+                2.0830854603087112,
+                0.2109481671717295
+              ],
+              [
+                0.01138223926680075,
+                2.1209930264605985,
+                0.22906437460430187
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "HeadCharge",
+            "seconds": 1.2333333492279053,
+            "samples": 48,
+            "floor_min": -0.17741618632330747,
+            "floor_max": -1.076938618823487e-07,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.30560711808881424,
+                "max": -0.07957201270473213,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.023470834568007692,
+                "max": 0.20256427081607442,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07981512491152332,
+                "max": 0.08467031063251551,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.33695439818444817,
+            "body_anchor_min_max": [
+              [
+                -7.433922883074888e-09,
+                1.9711731724346135,
+                -0.10543752046105484
+              ],
+              [
+                0.029292802738331274,
+                2.1844200512987673,
+                0.3446327817943151
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Run-loop",
+            "seconds": 0.8333333134651184,
+            "samples": 48,
+            "floor_min": 0.08748916229887649,
+            "floor_max": 0.3121492276491631,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.3377482978479007,
+                "max": -0.2151670857904311,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.05561201432709417,
+                "max": 0.06696919773037546,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0774097599030874,
+                "max": 0.08336688580138674,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.15102934344123659,
+            "body_anchor_min_max": [
+              [
+                -0.03406847607569177,
+                2.1068669820056733,
+                0.14546503318523338
+              ],
+              [
+                0.03398495416305572,
+                2.2364709194481938,
+                0.29642081373351065
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Walk-loop",
+            "seconds": 1.3666666746139526,
+            "samples": 48,
+            "floor_min": -0.021375988098093157,
+            "floor_max": 0.10975167965897985,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.2668774221106298,
+                "max": -0.20638183536129406,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.015258861410176738,
+                "max": 0.07575444815951249,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07701019159196854,
+                "max": 0.08436487306033236,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.08222983432123977,
+            "body_anchor_min_max": [
+              [
+                -0.05150590506731881,
+                2.1045632175530247,
+                0.19614851549331402
+              ],
+              [
+                0.05151841691556702,
+                2.1617093012279045,
+                0.24442567621617478
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Idle-loop",
+            "seconds": 2.0333333015441895,
+            "samples": 48,
+            "floor_min": -0.046403564822977375,
+            "floor_max": 0.008791952275806012,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.22039507646522627,
+                "max": -0.18267799057366507,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.06174120705558028,
+                "max": 0.09945829294714148,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0799999491983927,
+                "max": 0.08113841819636525,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.02265675997763382,
+            "body_anchor_min_max": [
+              [
+                -7.2505576488188185e-16,
+                2.0830854603087112,
+                0.2109481671717295
+              ],
+              [
+                0.01138223926680075,
+                2.1209930264605985,
+                0.22906437460430187
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Idle_Grounded-loop",
+            "seconds": 3.0,
+            "samples": 48,
+            "floor_min": -0.002686636905229195,
+            "floor_max": -0.0026865102649371608,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.21020934842777916,
+                "max": -0.1994418169043255,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07192693509302739,
+                "max": 0.08269446661648105,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0795984149745026,
+                "max": 0.08050434588152866,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.00804305328746846,
+            "body_anchor_min_max": [
+              [
+                7.142707835558019e-24,
+                2.0994500213900693,
+                0.22000000000000003
+              ],
+              [
+                7.142707835558019e-24,
+                2.110179336808275,
+                0.22000000000000003
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Walk_Grounded-loop",
+            "seconds": 1.2999999523162842,
+            "samples": 48,
+            "floor_min": -0.0032014489468292495,
+            "floor_max": 0.005322084822814266,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.19788899188877385,
+                "max": -0.15244079173003455,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.0842472916320327,
+                "max": 0.129695491790772,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07996186649178094,
+                "max": 0.08007909335735675,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.049695491790771484,
+            "body_anchor_min_max": [
+              [
+                -2.345122374324269e-15,
+                2.052440791730035,
+                0.20286918766411033
+              ],
+              [
+                2.245708512436839e-15,
+                2.0973905213712256,
+                0.23717572863656866
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Run_Grounded-loop",
+            "seconds": 0.800000011920929,
+            "samples": 48,
+            "floor_min": -0.0076216853038116195,
+            "floor_max": 0.004836855140837634,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.13457921383640992,
+                "max": -0.11214721739684341,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.14755706968439664,
+                "max": 0.16998906612396314,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07995806281290774,
+                "max": 0.08017126511566164,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.091247026801825,
+            "body_anchor_min_max": [
+              [
+                -2.0079695007225633e-15,
+                2.012147217396844,
+                0.18929634403213874
+              ],
+              [
+                1.2320759498419805e-15,
+                2.0339105177366026,
+                0.2508483606583525
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "HeadCharge_Grounded",
+            "seconds": 1.3600000143051147,
+            "samples": 48,
+            "floor_min": -0.000591878006783301,
+            "floor_max": -2.7135317507051823e-07,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.21123252078355592,
+                "max": -0.15393736073960507,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07090376273725063,
+                "max": 0.12819892278120149,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07995873862450464,
+                "max": 0.08053389407661782,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.08670932524599413,
+            "body_anchor_min_max": [
+              [
+                -9.499811301928906e-16,
+                2.0464772812070966,
+                0.15418225569736077
+              ],
+              [
+                1.9792269020295863e-15,
+                2.1076957478943985,
+                0.28648746157026916
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "triceratops_redshield",
+      "path": "assets/models/wildlife/triceratops_redshield.glb",
+      "original_sha256": "e5a41895db7aadb81ecf637b7549104ef1aca5abf795f33cb37d2213d47a88a1",
+      "candidate_sha256": "0291934868b9360eede4e1868ef1a51a11c826ae3618945a9180d5ca252100e6",
+      "geometry_unchanged": true,
+      "original_clips": [
+        {
+          "name": "HeadCharge",
+          "duration": 1.2333333492279053,
+          "loop": false,
+          "channels": 60
+        },
+        {
+          "name": "Run-loop",
+          "duration": 0.8333333134651184,
+          "loop": true,
+          "channels": 60
+        },
+        {
+          "name": "Walk-loop",
+          "duration": 1.3666666746139526,
+          "loop": true,
+          "channels": 60
+        },
+        {
+          "name": "Idle-loop",
+          "duration": 2.0333333015441895,
+          "loop": true,
+          "channels": 60
+        },
+        {
+          "name": "Hit",
+          "duration": 0.6333333253860474,
+          "loop": false,
+          "channels": 60
+        },
+        {
+          "name": "Death",
+          "duration": 1.1666666269302368,
+          "loop": false,
+          "channels": 60
+        }
+      ],
+      "new_clips": [
+        {
+          "name": "Idle_Grounded-loop",
+          "seconds": 3.0,
+          "loop": true,
+          "tracks": 40,
+          "samples": 73,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.0026862401962283473,
+            "max": 0.008058719781910478
+          },
+          "mesh_ground_delta": {
+            "min": -0.0026862401962282124,
+            "max": -0.002686240196227848
+          },
+          "ground_clearance_correction": {
+            "min": -0.0026862410030016304,
+            "max": -0.0026862401962283473
+          },
+          "stance_ankle_error": {
+            "min": 0.002686240196229095,
+            "max": 0.0026862429489505173
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Walk_Grounded-loop",
+          "seconds": 1.3,
+          "loop": true,
+          "tracks": 40,
+          "samples": 32,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.04969543379971201,
+            "max": -0.004751307884931499
+          },
+          "mesh_ground_delta": {
+            "min": -0.0026862401962281885,
+            "max": -0.0026862401962278364
+          },
+          "ground_clearance_correction": {
+            "min": -0.0026865199032658368,
+            "max": 0.02576872032859706
+          },
+          "stance_ankle_error": {
+            "min": 0.00038449776062431286,
+            "max": 0.025768726760742544
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "Run_Grounded-loop",
+          "seconds": 0.8,
+          "loop": true,
+          "tracks": 40,
+          "samples": 20,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.08998902542992936,
+            "max": -0.06864567201216401
+          },
+          "mesh_ground_delta": {
+            "min": -0.0026862401962281716,
+            "max": -0.0026862401962279197
+          },
+          "ground_clearance_correction": {
+            "min": -0.002686522567537952,
+            "max": 0.013795533004639234
+          },
+          "stance_ankle_error": {
+            "min": 0.002686229778452878,
+            "max": 0.013795532369956768
+          },
+          "contact_proposal": null
+        },
+        {
+          "name": "HeadCharge_Grounded",
+          "seconds": 1.36,
+          "loop": false,
+          "tracks": 40,
+          "samples": 34,
+          "root_horizontal_motion": false,
+          "root_visual_y_range": {
+            "min": -0.060440404415130614,
+            "max": 0.016117441177368165
+          },
+          "mesh_ground_delta": {
+            "min": -9.178114777379702e-09,
+            "max": 6.559680535723488e-09
+          },
+          "ground_clearance_correction": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "stance_ankle_error": {
+            "min": 4.541070039158503e-15,
+            "max": 1.6208798022068714e-08
+          },
+          "contact_proposal": 0.653
+        }
+      ],
+      "seat_candidate": {
+        "slug": "triceratops_redshield",
+        "published_actor_seat": [
+          0.0,
+          1.82,
+          0.22
+        ],
+        "proposed_rest_seat": [
+          0.0,
+          2.1021362835208066,
+          0.22
+        ],
+        "offset_delta_m": [
+          0.0,
+          0.28213628352080655,
+          0.0
+        ],
+        "body_local_anchor": [
+          -4.5098743503472506e-08,
+          0.11655927008389577,
+          0.7551579794678516
+        ],
+        "rest_surface_y": 2.0221362835208065,
+        "method": "Body-local anchor from exact rest pose; transform by animated Body, saddle follows body basis 0.08m below anchor, neutral rider hips use anchor world position. No runtime changes or saddle geometry changes. Vertical triangle probe is not a collision test.",
+        "clips": [
+          {
+            "variant": "original",
+            "clip": "HeadCharge",
+            "seconds": 1.2333333492279053,
+            "samples": 48,
+            "floor_min": -0.17741618632330747,
+            "floor_max": -1.076938618823487e-07,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.30560711808881424,
+                "max": -0.07957201270473213,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.023470834568007692,
+                "max": 0.20256427081607442,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07981512491152332,
+                "max": 0.08467031063251551,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.33695439818444817,
+            "body_anchor_min_max": [
+              [
+                -7.433922883074888e-09,
+                1.9711731724346135,
+                -0.10543752046105484
+              ],
+              [
+                0.029292802738331274,
+                2.1844200512987673,
+                0.3446327817943151
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Run-loop",
+            "seconds": 0.8333333134651184,
+            "samples": 48,
+            "floor_min": 0.08748916229887649,
+            "floor_max": 0.3121492276491631,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.3377482978479007,
+                "max": -0.2151670857904311,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.05561201432709417,
+                "max": 0.06696919773037546,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0774097599030874,
+                "max": 0.08336688580138674,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.15102934344123659,
+            "body_anchor_min_max": [
+              [
+                -0.03406847607569177,
+                2.1068669820056733,
+                0.14546503318523338
+              ],
+              [
+                0.03398495416305572,
+                2.2364709194481938,
+                0.29642081373351065
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Walk-loop",
+            "seconds": 1.3666666746139526,
+            "samples": 48,
+            "floor_min": -0.021375988098093157,
+            "floor_max": 0.10975167965897985,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.2668774221106298,
+                "max": -0.20638183536129406,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.015258861410176738,
+                "max": 0.07575444815951249,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07701019159196854,
+                "max": 0.08436487306033236,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.08222983432123977,
+            "body_anchor_min_max": [
+              [
+                -0.05150590506731881,
+                2.1045632175530247,
+                0.19614851549331402
+              ],
+              [
+                0.05151841691556702,
+                2.1617093012279045,
+                0.24442567621617478
+              ]
+            ]
+          },
+          {
+            "variant": "original",
+            "clip": "Idle-loop",
+            "seconds": 2.0333333015441895,
+            "samples": 48,
+            "floor_min": -0.046403564822977375,
+            "floor_max": 0.008791952275806012,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.22039507646522627,
+                "max": -0.18267799057366507,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.06174120705558028,
+                "max": 0.09945829294714148,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0799999491983927,
+                "max": 0.08113841819636525,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.02265675997763382,
+            "body_anchor_min_max": [
+              [
+                -7.2505576488188185e-16,
+                2.0830854603087112,
+                0.2109481671717295
+              ],
+              [
+                0.01138223926680075,
+                2.1209930264605985,
+                0.22906437460430187
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "HeadCharge",
+            "seconds": 1.2333333492279053,
+            "samples": 48,
+            "floor_min": -0.17741618632330747,
+            "floor_max": -1.076938618823487e-07,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.30560711808881424,
+                "max": -0.07957201270473213,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.023470834568007692,
+                "max": 0.20256427081607442,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07981512491152332,
+                "max": 0.08467031063251551,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.33695439818444817,
+            "body_anchor_min_max": [
+              [
+                -7.433922883074888e-09,
+                1.9711731724346135,
+                -0.10543752046105484
+              ],
+              [
+                0.029292802738331274,
+                2.1844200512987673,
+                0.3446327817943151
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Run-loop",
+            "seconds": 0.8333333134651184,
+            "samples": 48,
+            "floor_min": 0.08748916229887649,
+            "floor_max": 0.3121492276491631,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.3377482978479007,
+                "max": -0.2151670857904311,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": -0.05561201432709417,
+                "max": 0.06696919773037546,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0774097599030874,
+                "max": 0.08336688580138674,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.15102934344123659,
+            "body_anchor_min_max": [
+              [
+                -0.03406847607569177,
+                2.1068669820056733,
+                0.14546503318523338
+              ],
+              [
+                0.03398495416305572,
+                2.2364709194481938,
+                0.29642081373351065
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Walk-loop",
+            "seconds": 1.3666666746139526,
+            "samples": 48,
+            "floor_min": -0.021375988098093157,
+            "floor_max": 0.10975167965897985,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.2668774221106298,
+                "max": -0.20638183536129406,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.015258861410176738,
+                "max": 0.07575444815951249,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07701019159196854,
+                "max": 0.08436487306033236,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.08222983432123977,
+            "body_anchor_min_max": [
+              [
+                -0.05150590506731881,
+                2.1045632175530247,
+                0.19614851549331402
+              ],
+              [
+                0.05151841691556702,
+                2.1617093012279045,
+                0.24442567621617478
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Idle-loop",
+            "seconds": 2.0333333015441895,
+            "samples": 48,
+            "floor_min": -0.046403564822977375,
+            "floor_max": 0.008791952275806012,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.22039507646522627,
+                "max": -0.18267799057366507,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.06174120705558028,
+                "max": 0.09945829294714148,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0799999491983927,
+                "max": 0.08113841819636525,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.02265675997763382,
+            "body_anchor_min_max": [
+              [
+                -7.2505576488188185e-16,
+                2.0830854603087112,
+                0.2109481671717295
+              ],
+              [
+                0.01138223926680075,
+                2.1209930264605985,
+                0.22906437460430187
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Idle_Grounded-loop",
+            "seconds": 3.0,
+            "samples": 48,
+            "floor_min": -0.002686636905229195,
+            "floor_max": -0.0026865102649371608,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.21020934842777916,
+                "max": -0.1994418169043255,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07192693509302739,
+                "max": 0.08269446661648105,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.0795984149745026,
+                "max": 0.08050434588152866,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.00804305328746846,
+            "body_anchor_min_max": [
+              [
+                7.142707835558019e-24,
+                2.0994500213900693,
+                0.22000000000000003
+              ],
+              [
+                7.142707835558019e-24,
+                2.110179336808275,
+                0.22000000000000003
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Walk_Grounded-loop",
+            "seconds": 1.2999999523162842,
+            "samples": 48,
+            "floor_min": -0.0032014489468292495,
+            "floor_max": 0.005322084822814266,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.19788899188877385,
+                "max": -0.15244079173003455,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.0842472916320327,
+                "max": 0.129695491790772,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07996186649178094,
+                "max": 0.08007909335735675,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.049695491790771484,
+            "body_anchor_min_max": [
+              [
+                -2.345122374324269e-15,
+                2.052440791730035,
+                0.20286918766411033
+              ],
+              [
+                2.245708512436839e-15,
+                2.0973905213712256,
+                0.23717572863656866
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "Run_Grounded-loop",
+            "seconds": 0.800000011920929,
+            "samples": 48,
+            "floor_min": -0.0076216853038116195,
+            "floor_max": 0.004836855140837634,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.13457921383640992,
+                "max": -0.11214721739684341,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.14755706968439664,
+                "max": 0.16998906612396314,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07995806281290774,
+                "max": 0.08017126511566164,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.091247026801825,
+            "body_anchor_min_max": [
+              [
+                -2.0079695007225633e-15,
+                2.012147217396844,
+                0.18929634403213874
+              ],
+              [
+                1.2320759498419805e-15,
+                2.0339105177366026,
+                0.2508483606583525
+              ]
+            ]
+          },
+          {
+            "variant": "new",
+            "clip": "HeadCharge_Grounded",
+            "seconds": 1.3600000143051147,
+            "samples": 48,
+            "floor_min": -0.000591878006783301,
+            "floor_max": -2.7135317507051823e-07,
+            "seat_gaps": {
+              "published_fixed": {
+                "min": -0.21123252078355592,
+                "max": -0.15393736073960507,
+                "missing": 0
+              },
+              "probe_fixed": {
+                "min": 0.07090376273725063,
+                "max": 0.12819892278120149,
+                "missing": 0
+              },
+              "body_follow": {
+                "min": 0.07995873862450464,
+                "max": 0.08053389407661782,
+                "missing": 0
+              }
+            },
+            "body_anchor_max_displacement_m": 0.08670932524599413,
+            "body_anchor_min_max": [
+              [
+                -9.499811301928906e-16,
+                2.0464772812070966,
+                0.15418225569736077
+              ],
+              [
+                1.9792269020295863e-15,
+                2.1076957478943985,
+                0.28648746157026916
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

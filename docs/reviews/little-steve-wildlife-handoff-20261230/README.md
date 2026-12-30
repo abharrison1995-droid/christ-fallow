@@ -33,3 +33,8 @@ Read the visual consolidated PDF and manifests under `regional-visuals` (50 spec
 ## Integration review
 
 Review before promoting. Preserve current game baseline and confirm any candidate asset matches the intended filename and catalogue entry. Keep visual-only packs and motion-enhanced variants separate for A/B review; do not overwrite original versions or copy all LOD variants into production paths indiscriminately. The motion pack's source ZIP includes the standalone preview and reproducible authoring scripts. Follow the detailed `regional-motion/Christ-Fallow-Wildlife-Motion-Handoff.md`, manifest, coverage matrix and reel index. Confirm latest actual game branch and live import settings, contacts, terrain, controller speed, clip loop flags, target performance and binary budget before any integration. Coordinate any shared mount and saddle decisions independently; no new mount/saddle assets included.
+
+## Subsequent review-only handoffs (30 December)
+
+- [LS-A1 Sunbough motion (owner accepted)](../little-steve-sunbough-motion-20261230/README.md): verified 12-file release with 93 new and 117 original clips.
+- [LS-A2 mount and saddle fit review / LS-A3 compatibility](../little-steve-mounts-compat-20261230/README.md): verified 17-file release with body-fit candidates, tack audit/refits, review reels, and 70-species explicit clip/speed/selector compatibility matrix. Follow each isolated preview and integration gate; no automatic asset promotion.

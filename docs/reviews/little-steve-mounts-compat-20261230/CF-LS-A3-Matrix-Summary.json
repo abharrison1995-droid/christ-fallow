@@ -1,0 +1,205 @@
+{
+  "source_base": "00523c156bde232e680bf77183fc5a41e8b3348e",
+  "species": 70,
+  "original_clips": 424,
+  "added_clips": 282,
+  "clip_rows": 706,
+  "variants": 210,
+  "imported_name_sets_verified": 280,
+  "speed_seeds": 134,
+  "selector_changed": 27,
+  "new_non_attack_selected": 20,
+  "existing_non_attack_selected": 0,
+  "walk_rate_outside_legacy": 66,
+  "run_rate_outside_legacy": 50,
+  "walk_seeds": 70,
+  "run_seeds": 61,
+  "regions": {
+    "crown_peaks": 10,
+    "earthroot_highlands": 20,
+    "splitstone_canyon": 20,
+    "sunbough_forest": 20
+  },
+  "nonattack_cases": [
+    {
+      "slug": "alpine_chough",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "FlightLoop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "giant_pika",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "Jump",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "golden_eagle",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "FlightLoop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "himalayan_marmot",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "Jump",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "common_kestrel",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "FlightLoop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "european_ground_squirrel",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "Jump",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "great_bustard",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "FlightLoop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "bearded_vulture",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "FlightLoop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "canyon_wren",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "FlightLoop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "chuckwalla",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "Walk_Grounded",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "leptictidium",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "Jump",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "rock_hyrax",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "Jump",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "brachiosaurus_fernback",
+      "tier": "PASSIVE_GRAZER",
+      "old": "Stomp",
+      "old_exists": false,
+      "new": "Run_Grounded",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "heterodontosaurus",
+      "tier": "SKITTISH_PREY",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "EvadeHop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "mesopithecus",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "EvadeHop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "microraptor",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "GlideLand",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "red_squirrel",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "EvadeHop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "sinosauropteryx",
+      "tier": "SKITTISH_PREY",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "EvadeHop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "tawny_owl",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "FlightLoop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    },
+    {
+      "slug": "wild_turkey",
+      "tier": "AMBIENT_FAUNA",
+      "old": "Bite",
+      "old_exists": false,
+      "new": "FlightLoop",
+      "new_exists": true,
+      "classification": "NEW NON-ATTACK SELECTED"
+    }
+  ]
+}

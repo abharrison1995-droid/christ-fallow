@@ -1,0 +1,229 @@
+{
+  "base": "00523c156bde232e680bf77183fc5a41e8b3348e",
+  "approved_body_fit_base": "LS-A2 fit candidates accepted by Alex 2026-12-30 15:43 UK",
+  "scope": "isolated visual review only, no gameplay replacement, repository edit, push, mount eligibility or seat transform change",
+  "body_contracts": [
+    {
+      "slug": "deer",
+      "source_sha256": "f65bbc06d3811fbbd451d533f18460c890870cdad8fe12530ddcbc06920d999a",
+      "seat": [
+        0,
+        1.52,
+        0.12
+      ],
+      "spread": 18,
+      "saddle": "saddle_deer",
+      "follow": true,
+      "source": "Published pinned source; existing seat contract retained",
+      "verified": true
+    },
+    {
+      "slug": "tusked_boar",
+      "source_sha256": "43d1dea2fc61a100b9046050b81bd37f275682395c2be7bf15135db07d2c7263",
+      "seat": [
+        0,
+        1.49,
+        0.15
+      ],
+      "spread": 35,
+      "saddle": "saddle_boar",
+      "follow": true,
+      "source": "Published pinned source; existing seat contract retained",
+      "verified": true
+    },
+    {
+      "slug": "azhdarchid",
+      "source_sha256": "3de1ab1bb996c30702b8f8b6ab4e9128ef9fb9e94d1c119dfec9bee38e2e2dd6",
+      "seat": [
+        0.0,
+        1.3117726898513056,
+        0.15
+      ],
+      "spread": 38,
+      "saddle": "saddle_flyer",
+      "follow": true,
+      "source": "Owner accepted LS-A2 fit candidate",
+      "verified": true
+    },
+    {
+      "slug": "teratorn",
+      "source_sha256": "a1e4c5ec6abeb99a858fac428a09ba2040827e88739fca06c316ea0cbff030de",
+      "seat": [
+        0,
+        1.25,
+        0.1
+      ],
+      "spread": 28,
+      "saddle": "saddle_flyer",
+      "follow": false,
+      "source": "Published pinned source; existing seat contract retained",
+      "verified": true
+    },
+    {
+      "slug": "triceratops_ironfrill",
+      "source_sha256": "1823d3f5a0452efebcedba03091509607db58c053f8eedd18361ae8ce986b2e4",
+      "seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "spread": 50,
+      "saddle": "saddle_triceratops",
+      "follow": true,
+      "source": "Owner accepted LS-A2 fit candidate",
+      "verified": true
+    },
+    {
+      "slug": "triceratops_ochrefrill",
+      "source_sha256": "8b219efad6d87b5e0c39e49f7f6096dce1e2b41789c96fb278c7d4ac5d60af93",
+      "seat": [
+        0,
+        1.82,
+        0.22
+      ],
+      "spread": 50,
+      "saddle": "saddle_triceratops",
+      "follow": false,
+      "source": "Published pinned source; existing seat contract retained",
+      "verified": true
+    },
+    {
+      "slug": "triceratops_redshield",
+      "source_sha256": "0291934868b9360eede4e1868ef1a51a11c826ae3618945a9180d5ca252100e6",
+      "seat": [
+        0.0,
+        2.1021362835208066,
+        0.22
+      ],
+      "spread": 50,
+      "saddle": "saddle_triceratops",
+      "follow": true,
+      "source": "Owner accepted LS-A2 fit candidate",
+      "verified": true
+    }
+  ],
+  "published_saddles": [
+    {
+      "name": "saddle_boar.glb",
+      "triangles": 728,
+      "sha256": "b1fc7d9372067ce1648880c449d15d5ef2d5da2c505dad41bd9923000e2ab008",
+      "bytes": 36452
+    },
+    {
+      "name": "saddle_deer.glb",
+      "triangles": 472,
+      "sha256": "a37b0412a74194cb193b3b7630e2b640a473aeb0986d5e8f9178193affd25353",
+      "bytes": 24936
+    },
+    {
+      "name": "saddle_flyer.glb",
+      "triangles": 132,
+      "sha256": "bbb2463a739862f24100869be7c1e82d1d6561eaa8b6394a7e62e99ce7f82c30",
+      "bytes": 11184
+    },
+    {
+      "name": "saddle_triceratops.glb",
+      "triangles": 1088,
+      "sha256": "5078de5313d2e7622053ce9f4a268f96fc3b914661943f79a53c1c10adfad661",
+      "bytes": 52836
+    }
+  ],
+  "candidate_saddles": [
+    {
+      "name": "saddle_flyer_azhdarchid.glb",
+      "triangles": 1108,
+      "sha256": "dd93eaf0dfbfe1f618e65a07db1bb823d9cb5421950e93d8053b0c52d08b73b1",
+      "bytes": 57848,
+      "local_vertex_bounds": [
+        [
+          -0.2532348036766052,
+          -0.5748353600502014,
+          -0.126706063747406
+        ],
+        [
+          0.2532348036766052,
+          0.08949422836303711,
+          0.22210365533828735
+        ]
+      ],
+      "master_sha256": "2650a728ecf13117d282f3e7012f29bdfa9ca916108e2738076c9f35cbfed6ce",
+      "rig": "Rigid tack; attach using existing saddle root transform."
+    },
+    {
+      "name": "saddle_triceratops.glb",
+      "triangles": 1060,
+      "sha256": "fab26ead14bc38698127a53e9da0f73ba87972435f44d5fad0e035f87bac121f",
+      "bytes": 57404,
+      "local_vertex_bounds": [
+        [
+          -0.7337948083877563,
+          -1.3334656953811646,
+          -0.270626038312912
+        ],
+        [
+          0.7329186797142029,
+          0.08241006731987,
+          0.28162476420402527
+        ]
+      ],
+      "master_sha256": "aa6acb2a71d97affb27e055c45e1fb2ed26895c13e418e80888606eedefd8f4e",
+      "rig": "Rigid tack; attach using existing saddle root transform."
+    },
+    {
+      "name": "saddle_triceratops_ochrefrill.glb",
+      "triangles": 1060,
+      "sha256": "ec8552283bb255839b33d645d5b08f28398c53dbfbaed5155d5ed5d2d3556227",
+      "bytes": 58416,
+      "local_vertex_bounds": [
+        [
+          -0.6990908980369568,
+          -1.1848163604736328,
+          -0.2713523209095001
+        ],
+        [
+          0.6990908980369568,
+          0.122224360704422,
+          0.28135231137275696
+        ]
+      ],
+      "master_sha256": "b7b0e4821be2ffc3f22584a8083dee329270eded4da28db9ebd5409cbb29d8d1",
+      "rig": "Rigid tack; attach using existing saddle root transform."
+    }
+  ],
+  "mapping": {
+    "deer": "retain saddle_deer.glb (byte identical)",
+    "tusked_boar": "retain saddle_boar.glb (byte identical)",
+    "azhdarchid": "opt-in saddle_flyer_azhdarchid.glb; use already accepted Body-relative seat",
+    "teratorn": "retain saddle_flyer.glb provisionally; rejected shared probe; needs approved Body-follow seat review",
+    "triceratops_ironfrill": "candidate saddle_triceratops.glb",
+    "triceratops_redshield": "candidate saddle_triceratops.glb",
+    "triceratops_ochrefrill": "optional specific saddle_triceratops_ochrefrill.glb, published fixed seat retained"
+  },
+  "test_logs": {
+    "current": {
+      "shots": 26,
+      "frames": 787
+    },
+    "candidate-v2": {
+      "shots": 16,
+      "frames": 515
+    },
+    "close-v2": {
+      "shots": 22,
+      "frames": 22
+    },
+    "shared-probe": {
+      "shots": 10,
+      "frames": 114
+    }
+  },
+  "gear_views": 14,
+  "dynamic_roof_samples": 338,
+  "rider_sha256": "fae6bfe48840879dd9223cedd62b7bf3f65924f293373775253b1005cf99cdc9",
+  "limitations": [
+    "Original rider hips remain unchanged. Broad triceratops legs still enter body; boar hind of rider leg occluded by wide torso. No rider IK/animation change.",
+    "Azhdarchid fold/wing-root proximity persists; test wings and actual outfit/gear. Teratorn shared fit failed; do not apply the Azhdarchid saddle or switch seat without approval.",
+    "Ochrefrill fixed-seat pitch and armour/strap overlap; separate fitted candidate improves pad but needs controller/seat approval.",
+    "No full collision, runtime mounts, live terrain/turning, aim/weapon, camera, player control, performance/LOD qualification."
+  ]
+}
