@@ -265,7 +265,11 @@ func _verify_profession_gear() -> void:
 			worker._refresh_gear_visual()
 			var slot := worker._skinned_trial._skeleton.get_node_or_null(fixture[1]) as Node3D
 			var item := slot.get_child(0) if slot != null and slot.get_child_count() > 0 else null
-			check(item != null and item.scene_file_path.ends_with("/seasonal/" + id + ".glb"),
+			var original := "res://assets/models/gear/seasonal/" + id + ".glb"
+			var group := "wearables30" if id == "pelt_capelet_t2" else "weapons30"
+			var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://scripts/entities/" + group + ".json"))
+			var expected_path: String = original if ("--legacy-" + group) in OS.get_cmdline_user_args() else table[original].path
+			check(item != null and item.scene_file_path == expected_path and FileAccess.get_sha256(table[original].path) == table[original].sha256,
 				"Tier %d equips the live worker with %s" % [i + 1, id])
 		if fixture[0] == GameData.Role.TRAINEE:
 			check(worker._skinned_trial._skeleton.has_node("PracticeMask"), "A seeded trainee carries the approved practice mask")

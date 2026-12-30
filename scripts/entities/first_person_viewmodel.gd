@@ -4,7 +4,7 @@ extends Node3D
 const WeaponPose = preload("res://scripts/entities/first_person_weapon_pose.gd")
 const Arms = preload("res://scripts/entities/first_person_arms.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
-const ShieldArt = preload("res://scripts/entities/shield_art.gd")
+const EquipmentArt = preload("res://scripts/entities/equipment_art.gd")
 const Combat = preload("res://scripts/entities/chieftain_combat.gd")
 
 const _REST_RIGHT_POS := Vector3(0.315, -0.248, -0.46)
@@ -1076,7 +1076,7 @@ func forearm_twist_rad(right: bool = true) -> float:
 
 func _load_gear_or_fallback(glb_path: String, trim_col: Color, tier: int, is_spear_like: bool) -> Node3D:
 	var holder := Node3D.new()
-	var selected := ShieldArt.resolve(glb_path)
+	var selected := EquipmentArt.resolve(glb_path)
 	var packed := _get_cached_scene(selected)
 	if packed == null and selected != glb_path:
 		packed = _get_cached_scene(glb_path)

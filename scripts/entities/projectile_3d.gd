@@ -1,5 +1,7 @@
 extends Node3D
 
+const EquipmentArt = preload("res://scripts/entities/equipment_art.gd")
+
 const UNIT_HIT_RADIUS := 1.15
 const DOWNED_HIT_RADIUS := 0.65
 const RIDER_CHEST_RADIUS := 0.4
@@ -76,7 +78,7 @@ func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: 
 
 	var visual: Node3D
 	if proj_type == "JAVELIN" and _weapon.get("id", "") in GameData.SPEAR_DART.values():
-		var scene := load(GameData.javelin_model(_weapon.id)) as PackedScene
+		var scene := EquipmentArt.scene(GameData.javelin_model(_weapon.id))
 		visual = scene.instantiate() as Node3D
 		visual.rotation.x = -PI * 0.5
 		# The swept ray follows the leading tip, not the balance point.

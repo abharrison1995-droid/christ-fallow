@@ -1,4 +1,6 @@
 extends RefCounted
+
+const EquipmentArt = preload("res://scripts/entities/equipment_art.gd")
 ## Imported and procedural Stone Age buildings, wildlife, resources, and projectiles.
 
 const Dressing = preload("res://scripts/core/building_dressing.gd")
@@ -1748,7 +1750,7 @@ static func build_projectile_mesh(mf: Node, proj_type: String, tier: int) -> Nod
 		# Keep the imported scene alive between volleys. Each projectile owns its nodes.
 		const STONE := "res://assets/models/gear/slinger/sling_stone.glb"
 		if _sling_stone == null and ResourceLoader.exists(STONE, "PackedScene"):
-			_sling_stone = load(STONE) as PackedScene
+			_sling_stone = EquipmentArt.scene(STONE)
 		if _sling_stone != null:
 			var glb_stone := _sling_stone.instantiate() as Node3D
 			_apply_psx_glb_materials(glb_stone, true)

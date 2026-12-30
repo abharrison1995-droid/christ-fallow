@@ -1,4 +1,6 @@
 extends RefCounted
+
+const EquipmentArt = preload("res://scripts/entities/equipment_art.gd")
 ## Iron & Oxblood Option 5A Weapon Bench & Chieftain Armory view.
 ## Matches mockups/06_chieftain_armory.jpg & tokens.json:
 ## 3 columns (Equipped Gear 6 Slots | Unboxed 3D Showcase over brass ring | Craftable Weapons + Oxblood Craft).
@@ -452,7 +454,7 @@ static func _build_unboxed_preview(parent: Control, path: String) -> void:
 	image.add_child(view)
 	image.texture = view.get_texture()
 
-	var scene := load(path) as PackedScene
+	var scene := EquipmentArt.scene(path)
 	if scene == null:
 		return
 	var model := scene.instantiate() as Node3D

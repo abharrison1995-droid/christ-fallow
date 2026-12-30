@@ -1,5 +1,7 @@
 extends "res://scripts/entities/skinned_tribesman_trial.gd"
 
+const EquipmentArt = preload("res://scripts/entities/equipment_art.gd")
+
 const ChiefFit = preload("res://scripts/entities/normal_chief_fit.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Data = preload("res://scripts/core/game_data.gd")
@@ -1504,7 +1506,9 @@ static func _instantiate_model(path: String) -> Node3D:
 			var replacement := _instantiate_original(candidate)
 			if replacement != null:
 				return replacement
-	return _instantiate_original(path)
+	var chosen := EquipmentArt.resolve(path)
+	var model := _instantiate_original(chosen)
+	return model if model != null or chosen == path else _instantiate_original(path)
 
 
 static func _instantiate_original(path: String) -> Node3D:

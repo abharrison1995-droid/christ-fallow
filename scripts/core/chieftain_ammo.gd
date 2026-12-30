@@ -1,4 +1,6 @@
 extends RefCounted
+
+const EquipmentArt = preload("res://scripts/entities/equipment_art.gd")
 ## A bundle belongs to one session. Arena bouts borrow a fresh bundle.
 const Data = preload("res://scripts/core/game_data.gd")
 const CAPACITY := 4
@@ -115,7 +117,7 @@ func sync_rack(leader, first_person: bool) -> void:
 			return
 		rack = bundle.get_parent()
 		rack_id = id
-		var model := load(Data.javelin_model(id)) as PackedScene
+		var model := EquipmentArt.scene(Data.javelin_model(id))
 		for i in CAPACITY - 1:
 			var shaft := model.instantiate() as Node3D
 			shaft.position.x = (i - 1) * 0.06
@@ -172,7 +174,7 @@ func _place(state, pos: Vector3) -> void:
 	drop.name = "FallenSpear"
 	state.world_node.add_child(drop)
 	drop.global_position = pos
-	var model := load(Data.javelin_model("STONE_SPEAR")) as PackedScene
+	var model := EquipmentArt.scene(Data.javelin_model("STONE_SPEAR"))
 	var shaft := model.instantiate() as Node3D
 	drop.add_child(shaft)
 	shaft.rotation.z = 2.72
