@@ -25,6 +25,8 @@ var previous := Vector3.INF
 var active := false
 var invalid := false
 var queries := 0
+var recovering := false
+var hit_remaining := 0.0
 
 
 static func enabled(actor) -> bool:
@@ -64,11 +66,11 @@ func _bind(actor) -> bool:
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	# Never mutate an imported clip shared by another instance.
 	var loops := AnimationLibrary.new()
-	for clip in ["Idle", profile.walk_clip, profile.run_clip]:
+	for clip in ["Idle", profile.walk_clip, profile.run_clip, "Hit", actor._attack_clip]:
 		if not player.has_animation(clip):
 			return false
 		var anim := player.get_animation(clip)
-		if anim.loop_mode == Animation.LOOP_NONE:
+		if clip in ["Idle", profile.walk_clip, profile.run_clip] and anim.loop_mode == Animation.LOOP_NONE:
 			anim = anim.duplicate() as Animation
 			anim.loop_mode = Animation.LOOP_LINEAR
 		loops.add_animation(clip, anim)
@@ -156,6 +158,46 @@ func _transfer_arrows(to_pilot: bool) -> void:
 				child.reparent(pilot if to_pilot else legacy, false)
 
 
+# A hit does not invalidate the visible rig. Suspend foot anchors while the
+# existing actor owns knockback, recovery, attack clocks and all damage.
+func begin_hit() -> void:
+	if not active:
+		reset()
+		return
+	recovering = true
+	hit_remaining = player.get_animation("Hit").length
+	previous = Vector3.INF
+	floor_gap = INF
+	phase = 0.0
+	offset = 0.0
+
+
+func _reaction_pose(actor, dt: float) -> void:
+	hit_remaining = maxf(0.0, hit_remaining - dt)
+	var source: AnimationPlayer = actor._bite_player
+	var attacking: bool = source != null and source.current_animation == actor._attack_clip and source.is_playing()
+	var clip: StringName = &"Hit"
+	if attacking:
+		clip = actor._attack_clip
+	elif hit_remaining <= 0.0:
+		var speed: float = Vector2(actor.velocity.x, actor.velocity.z).length()
+		clip = &"Idle" if speed <= 0.3 else (profile.run_clip if speed >= profile.roam * profile.run_switch else profile.walk_clip)
+	if player.current_animation != clip or (clip == &"Hit" and hit_remaining >= player.get_animation("Hit").length - dt - 0.0001):
+		player.play(clip, 0.08)
+	player.speed_scale = 1.0
+	if attacking:
+		# The source clock is authoritative, including contact and recovery.
+		var source_length := source.current_animation_length
+		if source_length > 0.0:
+			player.seek(clampf(source.current_animation_position / source_length, 0.0, 1.0) * player.get_animation(clip).length, true)
+	else:
+		player.advance(dt)
+	# Preserve the root offset at first impact and ease to neutral while
+	# suspended; no root-motion writes to the physics actor.
+	model.position.y = move_toward(model.position.y, 0.0, dt * 1.8)
+	model.basis = model.basis.slerp(Basis.IDENTITY, minf(1.0, dt * 9.0))
+
+
 func reset() -> void:
 	if active:
 		_transfer_arrows(false)
@@ -168,6 +210,8 @@ func reset() -> void:
 	floor_gap = INF
 	phase = 0.0
 	offset = 0.0
+	recovering = false
+	hit_remaining = 0.0
 
 
 func _curve(speed: float, points: Array) -> float:
@@ -187,10 +231,17 @@ func update(actor, nav, dt: float) -> void:
 	if frame != tick:
 		frame = tick
 		used = 0
-	if invalid or used >= 12 or nav == null or dt <= 0.0 or dt > 0.05 or actor.is_dead or actor.rider_unit_id > 0 \
-			or actor._bite_remaining > 0 or actor._hit_flash_timer > 0 or actor._knockback_vel.length_squared() > 0.04 \
-			or actor._bite_player == null or actor._bite_player.current_animation not in [&"Walk", &"Run", &"Idle"] \
+	if invalid or nav == null or dt <= 0.0 or dt > 0.05 or actor.is_dead or actor.rider_unit_id > 0 \
+			or actor._bite_player == null \
 			or actor.is_rare_alpha or actor.regional_apex or actor.is_arena_opponent or actor.flight != null:
+		reset()
+		return
+	var busy_pose: bool = actor._bite_remaining > 0 or actor._hit_flash_timer > 0 or actor._knockback_vel.length_squared() > 0.04 \
+		or actor._bite_player.current_animation not in [&"Walk", &"Run", &"Idle"]
+	if recovering and (busy_pose or hit_remaining > 0.0 or used >= 12):
+		_reaction_pose(actor, dt)
+		return
+	if busy_pose or used >= 12:
 		reset()
 		return
 	used += 1
@@ -212,7 +263,10 @@ func update(actor, nav, dt: float) -> void:
 	if actor.is_on_floor():
 		floor_gap = gap
 	if absf(gap) > 0.09 or normal.y < 0.8 or (not actor.is_on_floor() and (absf(gap-floor_gap) > 0.003 or absf(normal.dot(actor.velocity)) > 0.25)):
-		reset()
+		if recovering:
+			_reaction_pose(actor, dt)
+		else:
+			reset()
 		return
 	if model == null and not _bind(actor):
 		if model != null:
@@ -226,7 +280,7 @@ func update(actor, nav, dt: float) -> void:
 	# A controller can reverse in one tick. Turn the skin around the root
 	# while each foot releases its existing anchor through the normal gait.
 	var heading: Vector3 = actor.global_basis.z
-	if active:
+	if active and not recovering:
 		var yaw := heading.signed_angle_to(facing, Vector3.UP)
 		var residual := move_toward(yaw, 0.0, dt * 14.0)
 		model.basis *= Basis(Vector3.UP, residual)
@@ -254,9 +308,14 @@ func update(actor, nav, dt: float) -> void:
 	for leg in legs:
 		if (leg.stance and absf(normal.dot(leg.target - surface)) > profile.body_height_ref * 0.085) \
 				or (nav.contact_flags(leg.target) & (Terrain.CLIFF | Terrain.DEEP_WATER | Terrain.LAVA | Terrain.OUTSIDE)) != 0:
-			reset()
+			if recovering:
+				previous = Vector3.INF
+				_reaction_pose(actor, dt)
+			else:
+				reset()
 			return
 	_pose(speed, dt)
+	recovering = false
 	if not active:
 		_transfer_arrows(true)
 		for skin in skins:

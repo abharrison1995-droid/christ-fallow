@@ -15,6 +15,7 @@ uniform sampler2D albedo_texture : source_color, filter_nearest;
 uniform vec4 base_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float roughness : hint_range(0.0, 1.0) = 0.92;
 uniform bool use_vertex_color = false;
+uniform bool vertex_color_surface_code = true;
 
 // Emission (for Ash-Walker ember tattoos / eyes and glowing weapon tips)
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
@@ -115,7 +116,7 @@ void fragment() {
 	if (use_vertex_color) {
 		col.rgb *= COLOR.rgb;
 	}
-	int surf = use_vertex_color ? int(round(COLOR.a * 4.0)) - 1 : wound_surface;
+	int surf = use_vertex_color && vertex_color_surface_code ? int(round(COLOR.a * 4.0)) - 1 : wound_surface;
 
 	ALBEDO = (wound_count > 0 && surf >= 0) ? wound_color(col.rgb, surf) : col.rgb;
 	ROUGHNESS = max(roughness, 0.86);

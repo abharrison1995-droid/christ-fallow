@@ -93,6 +93,7 @@ const REGIONAL_VISUAL_UNLOAD_DIST_SQ := 300.0 * 300.0
 var _visual_root: Node3D = null
 var _spawn_region_cached: String = ""
 var _wound_visuals: WoundVisuals
+var _contact_wound_visuals: WoundVisuals
 var _hit_zones := HitZones.new()
 var _embedded_projectiles: ProjectileImpact
 var _animal_pivot: Node3D = null
@@ -358,6 +359,7 @@ func _unmount_visual() -> void:
 	_animal_pivot = null
 	_bite_player = null
 	_wound_visuals = null
+	_contact_wound_visuals = null
 
 
 func _create_hp_bar(h_offset: float) -> void:
@@ -698,7 +700,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	hp -= applied
 	refresh_health_bar()
 	if _contact != null:
-		_contact.reset()
+		_contact.begin_hit()
 	_hit_flash_timer = 0.14
 	# Committed cave strikes keep their authored contact poses. A hit can still interrupt a windup.
 	if not cave_actor_id.is_empty() and _bite_player != null and _bite_player.has_animation(&"Hit") \
@@ -730,7 +732,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	CombatVFX.spawn_damage_popup(self, "-%d" % roundi(applied), Color(1.0, 0.88, 0.28),
 		1.25 if is_boss else 1.0, 2.9 if is_boss else 1.85, CombatMarks.hit(damage_type, mark_zone))
 	if damage_type >= 0:
-		if _contact != null:
+		if _contact != null and not _contact.active:
 			contact = _contact.reaction_hit(contact)
 		_paint_combat_hit(attacker, damage_type, zone, contact, applied)
 
@@ -762,17 +764,25 @@ func _paint_combat_hit(attacker: Node, damage_type: int, zone: HitZones.Zone, co
 		direction = (global_position - attacker.global_position).normalized()
 	var center := projectile_head_center() if zone == HitZones.Zone.HEAD else projectile_hit_center()
 	var point: Vector3 = contact.get("point", center - direction * minf(projectile_hit_radius * 0.55, 0.48))
-	if _wound_visuals == null:
+	var pilot_visible := _contact != null and _contact.active
+	var marks := _contact_wound_visuals if pilot_visible else _wound_visuals
+	var hit_zones := _visible_zones()
+	if marks == null:
 		var response := WoundVisuals.Surface.FUR
 		match animal_type:
 			"EMBERCREST_RAPTOR", "SANDJAW_TYRANNOSAURUS":
 				response = WoundVisuals.Surface.SCALE
 			"BOAR", "SLATEBACK_BOAR":
 				response = WoundVisuals.Surface.HIDE
-		_wound_visuals = WoundVisuals.new()
-		_wound_visuals.bind(_visual_root, _hit_zones._skeleton, response)
-	var bone := _hit_zones.hit_bone(contact.merged({"point": point, "zone": zone}, true))
-	_wound_visuals.add_hit(point, direction, bone, damage_type, applied / maxf(max_hp, 1.0), GameState.wound_visual_time)
+		marks = WoundVisuals.new()
+		if pilot_visible:
+			_contact_wound_visuals = marks
+			marks.bind(_contact.model, hit_zones._skeleton, response, true)
+		else:
+			_wound_visuals = marks
+			marks.bind(_visual_root, hit_zones._skeleton, response)
+	var bone := hit_zones.hit_bone(contact.merged({"point": point, "zone": zone}, true))
+	marks.add_hit(point, direction, bone, damage_type, applied / maxf(max_hp, 1.0), GameState.wound_visual_time)
 	if damage_type != GameData.DamageType.BLUNT:
 		CombatVFX.spawn_blood_spurt(self, point, direction)
 
@@ -980,6 +990,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if _wound_visuals != null and _wound_visuals.count > 0:
 		_wound_visuals.expire(GameState.wound_visual_time)
+	if _contact_wound_visuals != null and _contact_wound_visuals.count > 0:
+		_contact_wound_visuals.expire(GameState.wound_visual_time)
 	if has_meta("arena_finished"):
 		if is_dead or has_meta("arena_down"):
 			_death_timer = 5.0
@@ -1317,7 +1329,7 @@ func _perform_attack(target: Node) -> void:
 	if animal_type == Glassfin.TYPE and not is_raiding:
 		Glassfin.begin(self, target as Node3D)
 		return
-	if _contact != null:
+	if _contact != null and not _contact.recovering:
 		_contact.reset()
 	var has_attack_clip := _bite_player != null and _bite_player.has_animation(_attack_clip)
 	if has_attack_clip or _attack_facing_dot > -1.0:

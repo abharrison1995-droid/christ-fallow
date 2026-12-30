@@ -21,7 +21,7 @@ var _rendered_at := 0.0
 var count := 0
 
 
-func bind(visual: Node3D, skeleton: Skeleton3D, wildlife_surface: int = -1) -> void:
+func bind(visual: Node3D, skeleton: Skeleton3D, wildlife_surface: int = -1, preserve_vertex_color: bool = false) -> void:
 	_root = skeleton if skeleton != null else visual
 	_skeleton = skeleton
 	_points.resize(LIMIT)
@@ -49,7 +49,7 @@ func bind(visual: Node3D, skeleton: Skeleton3D, wildlife_surface: int = -1) -> v
 				continue
 			var material := previous as ShaderMaterial
 			if material == null and previous is StandardMaterial3D:
-				material = _wildlife_material(previous)
+				material = _wildlife_material(previous, preserve_vertex_color)
 			if material == null or material.shader != SHADER:
 				continue
 			overrides[i] = material
@@ -121,10 +121,15 @@ static func _surface_response(source: Material) -> int:
 	return -1
 
 
-static func _wildlife_material(source: StandardMaterial3D) -> ShaderMaterial:
+static func _wildlife_material(source: StandardMaterial3D, preserve_vertex_color: bool = false) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter("base_color", source.albedo_color)
+	# Imported wildlife colour is authored RGB; unlike merged humanoids its
+	# alpha does not encode the wound surface type.
+	if preserve_vertex_color and source.vertex_color_use_as_albedo:
+		material.set_shader_parameter("use_vertex_color", true)
+		material.set_shader_parameter("vertex_color_surface_code", false)
 	if source.albedo_texture != null:
 		material.set_shader_parameter("albedo_texture", source.albedo_texture)
 	material.set_shader_parameter("roughness", source.roughness)
