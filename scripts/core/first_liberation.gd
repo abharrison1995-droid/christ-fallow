@@ -1,5 +1,6 @@
 extends RefCounted
 ## One story encounter, separate from the region shrine IDs and their clear counters.
+const Road = preload("res://scripts/systems/hollow_footpath.gd")
 const Recovery = preload("res://scripts/systems/liberated_camp.gd")
 const Life = preload("res://scripts/systems/tainted_camp_life.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
@@ -26,6 +27,27 @@ var model: Node3D
 var marker: Label3D
 var _retry := 0.0
 var _attempt := 0
+var road := PackedVector3Array()
+
+
+func prepare_road(state, start: Vector3, leader: Node3D) -> void:
+	if not is_instance_valid(leader) or not start.is_finite():
+		return
+	var nav = state.valley_nav
+	var room = state.opening_cavern()
+	var reach: float = leader.move_speed * Road.SECONDS + CONTACT
+	var facing: Vector3 = room._facing()
+	# Inspect a fan from the actual exit first. Keep a shorter dry alternative on constrained seeds.
+	for i in 64:
+		var direction := facing.rotated(Vector3.UP, (1 if i%2 else -1) * ceilf(i*0.5) * 0.155 + _attempt * 0.53)
+		var candidate: Vector3 = nav.ground(start + direction * reach * (1.0 if i < 40 else 0.83))
+		if not suitable(state, candidate):
+			continue
+		var path := Road.trace(nav, start, candidate)
+		if not path.is_empty() and nav.can_traverse(path[-8], candidate):
+			road = path
+			Road.mount(room, nav, road)
+			return
 
 
 func begin(state, fire: Node3D) -> void:
@@ -81,6 +103,9 @@ func restore(state, data: Dictionary) -> void:
 	if not bounds.has_point(Vector2(point.x, point.z)):
 		stage = ""
 		return
+	var room = state.opening_cavern()
+	road = Road.trace(state.valley_nav, room._emerge_position(), point, true)
+	Road.mount(room, state.valley_nav, road)
 	_mount(state)
 
 
@@ -97,11 +122,10 @@ func suitable(state, at: Vector3) -> bool:
 	var layout = state.valley_layout
 	var flat := _xz(at)
 	var distance := flat.distance_to(_xz(origin))
-	if not at.is_finite() or distance < NEAR or distance > FAR or not layout.source.bounds().has_point(flat):
+	if not at.is_finite() or (stage != "" and distance < NEAR) or not layout.source.bounds().has_point(flat):
 		return false
-	# The fire is a solid footprint. Step out of it locally before checking a long leg.
-	var approach: Vector3 = nav.ground(origin.move_toward(at, 9.0))
-	if not Placement.is_dry(nav, at) or not nav.can_start_leg(origin, approach) or not nav.can_traverse(approach, at):
+	# The approach is validated from the exit, independently of where the player built.
+	if not Placement.is_dry(nav, at):
 		return false
 	for collection in [layout.source.landmarks, layout.source.shrine_candidates]:
 		for landmark in collection:
@@ -171,10 +195,28 @@ func tick(state, delta: float) -> void:
 			return
 		_retry = 2.0
 		_attempt += 1
+		var room = state.opening_cavern()
+		if not road.is_empty():
+			var checked := Road.trace(state.valley_nav, road[0], road[-1])
+			if checked != road:
+				road = checked
+				Road.mount(room, state.valley_nav, road)
+		if road.is_empty() or not suitable(state, road[-1]):
+			road.clear()
+			prepare_road(state, room._emerge_position(), state.get_faction_leader(0))
+		if not road.is_empty():
+			point = road[-1]
+			stage = "reported"
+			_mount(state)
+			return
+		# Preserve founding on terrain with no long clear corridor.
 		var rng := Placement.seeded_rng(state.campaign_seed, ID + str(_attempt))
 		for i in 32:
 			var candidate := Placement.dry_point(state.valley_nav, state.valley_layout, origin, NEAR, FAR, rng)
-			if suitable(state, candidate):
+			var approach: Vector3 = state.valley_nav.ground(origin.move_toward(candidate, 9.0))
+			if suitable(state, candidate) and state.valley_nav.can_start_leg(origin, approach) and state.valley_nav.can_traverse(approach, candidate):
+				road = Road.trace(state.valley_nav, room._emerge_position(), candidate)
+				Road.mount(room, state.valley_nav, road)
 				point = candidate
 				stage = "reported"
 				_mount(state)
@@ -241,6 +283,11 @@ func _mount(state) -> void:
 	for side in ([] if village != null else [-1, 1]):
 		var slot: Vector3 = state.valley_nav.ground(point + Vector3(2.5 * side, 0, -1.5)) - point
 		Props._instantiate_prop(model, "feast_bench" if safe else "practice_mask", slot, 1.0)
+	# Household clusters sit between the six work lanes. The same sites are
+	# reoccupied as survivors finish their fire, store and lodge.
+	if not safe:
+		for milestone in 3:
+			dress_home(state.valley_nav, milestone)
 	marker = Label3D.new()
 	model.add_child(marker)
 	marker.position = Vector3.UP * 3.3
@@ -251,6 +298,19 @@ func _mount(state) -> void:
 	marker.visibility_range_end = 42.0
 	marker.modulate = Color("9ee6b0") if safe else Color("ffb083")
 	marker.text = "Camp liberated" if safe else "Tainted camp"
+
+
+func dress_home(nav, milestone: int) -> void:
+	var homes := [
+		[["shelter_windbreak", -4.0, 7.3], ["water_sling", -2.2, 7.8]],
+		[["wattle_hurdle", 4.1, 7.5], ["seed_hampers", 2.5, 7.5]],
+		[["shelter_leanto", -4.0, -7.2], ["clothesline", -2.1, -8.4]],
+	]
+	for row in homes[milestone]:
+		var slot: Vector3 = nav.ground(point + Vector3(row[1],0,row[2])) - point
+		var item := Props._instantiate_prop(model, row[0], slot, 1.0)
+		if is_instance_valid(item):
+			item.rotation.y = atan2(-slot.x,-slot.z)
 
 
 func pressure(state) -> int:

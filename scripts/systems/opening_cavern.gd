@@ -825,6 +825,7 @@ func emerge(leader: Node3D, controller: Node) -> bool:
 	GameState.push_log("Daylight! A rockfall seals the Waking Hollow behind you. Found your own place: light a Campfire on clear ground.", "success")
 	founding_pending = is_instance_valid(story) and story.rescue.stage == "party"
 	if founding_pending:
+		GameState.shrines.camp.prepare_road(GameState, outside, leader)
 		# Gathering in the Hollow is optional. Do not fabricate harvests or award XP.
 		if not GameState.tutorial_skipped and GameState.tutorial_step == 1:
 			GameState.tutorial_step = 2
@@ -1091,6 +1092,8 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 			story.restore_party(saved)
 			story.rescue.restore(story, saved)
 			GameState.shrines.camp.restore(GameState, saved.get("first_camp", {}))
+			if left_cave and state == "pending" and not saved.has("first_camp") and story.rescue.stage == "party":
+				GameState.shrines.camp.prepare_road(GameState, _emerge_position(), leader)
 			_refresh_hud()
 			if is_instance_valid(_boss) and not boss_defeated:
 				if Boss.phase(_boss) == "RISING":
@@ -1795,6 +1798,7 @@ func _build_exterior() -> void:
 	var ground := _ground_sampler()
 	if sites is Node and (sites as Node).has_method("build_cave_mouth"):
 		sites.build_cave_mouth(_exterior, ground, "forest")
+		Layout.Strata.weather_mouth(_exterior, sites.cave_mouth_plan(ground))
 		var landmark: Node3D = sites.build_cave_landmark(ground, "forest")
 		landmark.name = "WakingHollowLandmark"
 		_exterior.add_child(landmark)
@@ -1941,6 +1945,7 @@ func _retire_interior() -> void:
 ## Job 14: the art pass's dressing, wall pieces, torches, room lights and daylight shafts.
 func _add_lights() -> void:
 	_flames = Dressing.build(_interior)
+	Layout.Strata.light_chambers(_interior)
 
 
 func _add_room_labels() -> void:

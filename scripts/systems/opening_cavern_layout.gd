@@ -3,6 +3,7 @@ extends RefCounted
 ## Local metres from ORIGIN. The route runs from the mouth tunnel (+Z) north through seven rooms to
 ## the Exit Slope. A shared edge between two sectors is an open portal.
 
+const Strata = preload("res://scripts/systems/hollow_strata.gd")
 const Shell = preload("res://scripts/systems/cave_shell.gd")
 
 ## Far from the valley and 400 m from Hollow Jaw's chamber, so the two interiors never overlap.
@@ -122,6 +123,7 @@ static func build(host: Node3D) -> void:
 		var ceiling: float = row[2]
 		Shell.add_sector(rock, ground, PackedVector2Array(row[3]), Color(row[1]), ceiling, edges,
 			0.58 if ceiling >= 9.0 else 0.27, floor_fn)
+	Strata.vault(host, SECTORS, edges, floor_fn)
 	Shell.add_shell(host, "HollowStone", rock, hollow_material(false), ROCK_LAYER)
 	Shell.add_shell(host, "HollowFloor", ground, hollow_material(true), ROCK_LAYER)
 
