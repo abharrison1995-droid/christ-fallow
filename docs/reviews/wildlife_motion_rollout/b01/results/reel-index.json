@@ -1,0 +1,126 @@
+{
+  "seconds": 46.266666666666666,
+  "frames": 1388,
+  "sections": [
+    {
+      "species": "earthroot_highlands/irish_elk",
+      "stage": "matched route",
+      "start_s": 0.0
+    },
+    {
+      "species": "earthroot_highlands/saiga",
+      "stage": "matched route",
+      "start_s": 6.0
+    },
+    {
+      "species": "splitstone_canyon/desert_bighorn_sheep",
+      "stage": "matched route",
+      "start_s": 12.0
+    },
+    {
+      "species": "crown_peaks/harrington_goat",
+      "stage": "matched route",
+      "start_s": 18.0
+    },
+    {
+      "species": "earthroot_highlands/irish_elk",
+      "stage": "actual arrow head contact",
+      "start_s": 24.0
+    },
+    {
+      "species": "earthroot_highlands/saiga",
+      "stage": "actual arrow head contact",
+      "start_s": 24.8
+    },
+    {
+      "species": "splitstone_canyon/desert_bighorn_sheep",
+      "stage": "actual arrow head contact",
+      "start_s": 25.6
+    },
+    {
+      "species": "crown_peaks/harrington_goat",
+      "stage": "actual arrow head contact",
+      "start_s": 26.4
+    },
+    {
+      "species": "earthroot_highlands/irish_elk",
+      "stage": "controlled chase and attack",
+      "start_s": 27.2
+    },
+    {
+      "species": "earthroot_highlands/saiga",
+      "stage": "controlled chase and attack",
+      "start_s": 30.366666666666667
+    },
+    {
+      "species": "splitstone_canyon/desert_bighorn_sheep",
+      "stage": "controlled chase and attack",
+      "start_s": 33.53333333333333
+    },
+    {
+      "species": "crown_peaks/harrington_goat",
+      "stage": "controlled chase and attack",
+      "start_s": 36.7
+    },
+    {
+      "species": "earthroot_highlands/irish_elk",
+      "stage": "Hit named asset clip",
+      "start_s": 39.86666666666667
+    },
+    {
+      "species": "earthroot_highlands/irish_elk",
+      "stage": "Death named asset clip",
+      "start_s": 40.4
+    },
+    {
+      "species": "earthroot_highlands/irish_elk",
+      "stage": "Jump named asset clip",
+      "start_s": 40.93333333333333
+    },
+    {
+      "species": "earthroot_highlands/saiga",
+      "stage": "Hit named asset clip",
+      "start_s": 41.46666666666667
+    },
+    {
+      "species": "earthroot_highlands/saiga",
+      "stage": "Death named asset clip",
+      "start_s": 42.0
+    },
+    {
+      "species": "earthroot_highlands/saiga",
+      "stage": "Jump named asset clip",
+      "start_s": 42.53333333333333
+    },
+    {
+      "species": "splitstone_canyon/desert_bighorn_sheep",
+      "stage": "Hit named asset clip",
+      "start_s": 43.06666666666667
+    },
+    {
+      "species": "splitstone_canyon/desert_bighorn_sheep",
+      "stage": "Death named asset clip",
+      "start_s": 43.6
+    },
+    {
+      "species": "splitstone_canyon/desert_bighorn_sheep",
+      "stage": "Jump named asset clip",
+      "start_s": 44.13333333333333
+    },
+    {
+      "species": "crown_peaks/harrington_goat",
+      "stage": "Hit named asset clip",
+      "start_s": 44.666666666666664
+    },
+    {
+      "species": "crown_peaks/harrington_goat",
+      "stage": "Death named asset clip",
+      "start_s": 45.2
+    },
+    {
+      "species": "crown_peaks/harrington_goat",
+      "stage": "Jump named asset clip",
+      "start_s": 45.733333333333334
+    }
+  ]
+}

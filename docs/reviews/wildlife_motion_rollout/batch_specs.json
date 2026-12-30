@@ -1,0 +1,15 @@
+{
+  "01": {
+    "species": [
+      "earthroot_highlands/irish_elk",
+      "earthroot_highlands/saiga",
+      "splitstone_canyon/desert_bighorn_sheep",
+      "crown_peaks/harrington_goat"
+    ],
+    "flag": "--wildlife-rollout-b01",
+    "family": "quad",
+    "held_species": {
+      "earthroot_highlands/saiga": "--wildlife-rollout-b01-hold-saiga"
+    }
+  }
+}

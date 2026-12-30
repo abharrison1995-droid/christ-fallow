@@ -5,6 +5,10 @@ const Builder = preload("res://scripts/core/world_mesh_builder.gd")
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
 const PILOT2_TYPES := {"earthroot_highlands/european_mouflon": "DEER", "earthroot_highlands/wild_yak": "BOAR"}
+const ROLLOUT_BATCHES := {
+	"--wildlife-rollout-b01-hold-saiga": {"earthroot_highlands/saiga": "DEER"},
+	"--wildlife-rollout-b01": {"earthroot_highlands/irish_elk": "DEER", "splitstone_canyon/desert_bighorn_sheep": "DEER", "crown_peaks/harrington_goat": "DEER"}
+}
 const RANGE_SQ := 32.0 * 32.0
 static var profiles: Dictionary
 static var frame := -1
@@ -30,8 +34,13 @@ var queries := 0
 
 static func enabled(actor) -> bool:
 	var args := OS.get_cmdline_user_args()
-	return (TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact" in args) \
-		or (PILOT2_TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact-pilot2" in args)
+	if (TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact" in args) \
+		or (PILOT2_TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact-pilot2" in args):
+		return true
+	for flag in ROLLOUT_BATCHES:
+		if flag in args and ROLLOUT_BATCHES[flag].get(actor.regional_species, "") == actor.animal_type:
+			return true
+	return false
 
 
 func _vector(a: Array) -> Vector3:
@@ -107,7 +116,7 @@ func _bind(actor) -> bool:
 				marker.position = Vector3(-0.0256, 0.0701, 0.0245)
 	# Pilot 2 uses measured bone-local centres on the approved imported rig.
 	# No edits to GLB marker geometry, semantic zones or the reaction rig.
-	if actor.regional_species in PILOT2_TYPES:
+	if actor.regional_species in PILOT2_TYPES or profile.has("marker_centres"):
 		var centres: Dictionary = profile.get("marker_centres", {})
 		for marker in zones._markers:
 			if centres.has(str(marker.name)):
