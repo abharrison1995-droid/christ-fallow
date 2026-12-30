@@ -10,6 +10,16 @@ const WildlifeEntity = preload("res://scripts/entities/wildlife_entity.gd")
 
 const LION := "res://assets/models/cave/wildlife/hollow_jaw_cave_lion.glb"
 const VISUAL := "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb"
+# The reviewed scenes retain the original 26-bone gameplay rigs, six
+# hit markers and original strike probe/clip timing. Keep an exact opt-out.
+const LION_APPROVED := "res://assets/models/wildlife/review30/hollow_jaw_cave_lion.scn"
+const HYENA_APPROVED := "res://assets/models/wildlife/review30/hollow_jaw_cave_hyena.scn"
+
+static func visual_path(lion: bool) -> String:
+	var legacy := LION if lion else VISUAL
+	var candidate := LION_APPROVED if lion else HYENA_APPROVED
+	return candidate if "--legacy-opening-art" not in OS.get_cmdline_user_args() and ResourceLoader.exists(candidate, "PackedScene") else legacy
+
 ## Planted ground travel of the hyena's Blender gaits at full scale, in metres per second of clip.
 const RUN_GAIT := 2.21
 const WALK_GAIT := 0.83
@@ -39,7 +49,7 @@ static func spawn(host: Node3D, foe_id: String, index: int) -> CharacterBody3D:
 	var actor := WildlifeEntity.new()
 	actor.cave_actor_id = foe_id
 	var lion := foe_id in WHELP
-	actor.cave_visual_path = LION if lion else VISUAL
+	actor.cave_visual_path = visual_path(lion)
 	actor.name = "WakingFoe_" + foe_id
 	host.add_child(actor)
 	var local: Vector3 = entry["at"]
