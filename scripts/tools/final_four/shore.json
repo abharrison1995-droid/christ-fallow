@@ -1,0 +1,123 @@
+{
+  "great_crested_grebe": {
+    "scene": "res://assets/models/final_four/shore/great_crested_grebe.glb",
+    "sha256": "280a9b820d3280bd271bdea2f78bae2ca9bfee737e002ae9ace759a2b01947f0",
+    "triangles": 5462,
+    "master": "058539afaaa548a6fd02a4e5f56c91f0dd93a2fb779910b5ebc739f50a8a1b17",
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/great_crested_grebe.glb",
+    "original_sha256": "741ea637a05cff25e9da60131f0dc42c5a933de5d41f361da07ef25d0e160e45",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Takeoff",
+      "Walk-loop"
+    ]
+  },
+  "osprey": {
+    "scene": "res://assets/models/final_four/shore/osprey.glb",
+    "sha256": "c339e25a29cc49b7fda06a565be42d6712c7bb53b4f64c25c961bd7391b27a11",
+    "triangles": 4902,
+    "master": "a234d42eaf7776fca6966d79469f9eed1409afea0652c8d124b07de33c22674b",
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/osprey.glb",
+    "original_sha256": "c4782b139488af05865c3aaf3d4164b346c5c174c912d23ae272f9e4004f0548",
+    "clips": [
+      "Death",
+      "Dive",
+      "Hit",
+      "Idle-loop",
+      "Takeoff",
+      "Walk-loop"
+    ]
+  },
+  "archaeopteryx": {
+    "scene": "res://assets/models/final_four/shore/archaeopteryx.glb",
+    "sha256": "e6dcb8654ae0f2470198ad57991ff3701a3f7b794bc7d73a2d256317b63bb3fd",
+    "triangles": 4870,
+    "master": "0e2690c93755feb7b57c664f96db67a5a4f907cc08955dc51b101bf6f81261a2",
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/archaeopteryx.glb",
+    "original_sha256": "6e5cc00cdfd619e7ef918a5d9305d892784314445bc6e96a92c45f39553a23a0",
+    "clips": [
+      "Death",
+      "Glide",
+      "Hit",
+      "Idle-loop",
+      "Run-loop",
+      "Walk-loop"
+    ]
+  },
+  "pterodaustro": {
+    "scene": "res://assets/models/final_four/shore/pterodaustro.glb",
+    "sha256": "31c3377cff411e736c94f6384f230a9387b0559328aaded59c0e57ca1694ce2c",
+    "triangles": 4206,
+    "master": "2d7ba9864587eacbdc9fc66d782926dee32b6096bda4ee4523aebbf9a63f811f",
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/pterodaustro.glb",
+    "original_sha256": "3f438997fba40b592d2038485c781d2c1b5c46d09e65e18f994d28158bef0fb1",
+    "clips": [
+      "Death",
+      "Filter",
+      "Hit",
+      "Idle-loop",
+      "Takeoff",
+      "Walk-loop"
+    ]
+  },
+  "rhamphorhynchus": {
+    "scene": "res://assets/models/final_four/shore/rhamphorhynchus.glb",
+    "sha256": "b71cfed4fcb188375b2fd712adebcff00bec02c5542c64ba010b481a1e99d182",
+    "triangles": 4446,
+    "master": "4f1962c2d9c47194e0ed289183849d5f3edc39f3fcd97dabafe1635c21148887",
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/rhamphorhynchus.glb",
+    "original_sha256": "7d73310ab51baa23932865fa533d137a6eb261e93ab6a92c10f576b5c4ed0e0b",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Skim",
+      "Takeoff",
+      "Walk-loop"
+    ]
+  },
+  "lake_sturgeon": {
+    "scene": "res://assets/models/final_four/shore/lake_sturgeon.glb",
+    "sha256": "aaba5461a882363ecded15526db7dcc50f33f1a89b75b9e1781620a5f79ddb8b",
+    "triangles": 4510,
+    "master": "82b1cc2fbec8bbbc466b75659fb601f621df6a6ad3fad9742fbdfe2b6aaf180d",
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/lake_sturgeon.glb",
+    "original_sha256": "6934b4ac1ad0dcd0cfbccbb723c67f33663022d3d66a8360fffa55fb89344687",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Swim-loop"
+    ]
+  },
+  "northern_pike": {
+    "scene": "res://assets/models/final_four/shore/northern_pike.glb",
+    "sha256": "2fb334defb921f7033d04c133d2c067e28bc2cc6de622696860cd5b05de59580",
+    "triangles": 3434,
+    "master": "06dbddaf67dd6fe51f929074830ef9e04131c2d6edd5375c0f670f507f6021cc",
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/northern_pike.glb",
+    "original_sha256": "98c2ee9aede3ce3310272c68245e7abd9d856ae13e2967a42a7385bb6636fa8b",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Swim-loop"
+    ]
+  },
+  "knightia": {
+    "scene": "res://assets/models/final_four/shore/knightia.glb",
+    "sha256": "014ea2dba9b6f14152daafa5fccebd265ac1a596feb37ba7ea60dcc17bef8e8e",
+    "triangles": 3358,
+    "master": "a96d5da3a14ab4bb4fbd8e7f654e5e003b8d02ccc500e9bb109c8ae604600fa8",
+    "original": "res://assets/models/wildlife/regional/reedwater_shore/knightia.glb",
+    "original_sha256": "498e7431c3f474bd9d95fc41f84123d86f2482d33c4b588d341a0996a347e4a1",
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle-loop",
+      "Swim-loop"
+    ]
+  }
+}
