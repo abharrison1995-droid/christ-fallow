@@ -1,0 +1,58 @@
+[
+  {
+    "slug": "corsac_fox",
+    "start_s": 2.0,
+    "end_s": 8.5,
+    "status": "PASS",
+    "source_frames": 130
+  },
+  {
+    "slug": "steppe_bison",
+    "start_s": 8.5,
+    "end_s": 15.0,
+    "status": "PASS",
+    "source_frames": 130
+  },
+  {
+    "slug": "cougar",
+    "start_s": 15.0,
+    "end_s": 21.5,
+    "status": "PASS",
+    "source_frames": 130
+  },
+  {
+    "slug": "plains_zebra",
+    "start_s": 21.5,
+    "end_s": 28.0,
+    "status": "PASS",
+    "source_frames": 130
+  },
+  {
+    "slug": "allosaurus",
+    "start_s": 28.0,
+    "end_s": 34.5,
+    "status": "PASS",
+    "source_frames": 130
+  },
+  {
+    "slug": "stegosaurus_mossplate",
+    "start_s": 34.5,
+    "end_s": 41.0,
+    "status": "PASS",
+    "source_frames": 130
+  },
+  {
+    "slug": "american_mastodon",
+    "start_s": 41.0,
+    "end_s": 47.5,
+    "status": "PASS",
+    "source_frames": 130
+  },
+  {
+    "slug": "chuckwalla",
+    "start_s": 47.5,
+    "end_s": 54.0,
+    "status": "HOLD",
+    "source_frames": 130
+  }
+]

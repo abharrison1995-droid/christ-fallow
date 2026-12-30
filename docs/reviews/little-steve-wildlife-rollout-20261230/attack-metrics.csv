@@ -1,0 +1,17 @@
+slug,status,issues,proxy_bone,visual_cue_only,source_windup_unchanged,old_clip,old_duration,old_first_cross,old_peak,old_max_travel,old_max_sole,old_max_clamp,new_clip,new_duration,new_first_cross,new_peak,new_max_travel,new_max_sole,new_max_clamp
+amphicyon,hold visual study,proxy plane not crossed,Jaw,0.499,0.0,Bite,0.766667,0.383333,0.5,0.145062,0.492221,0.0,Bite_Grounded,1.04,,0.983333,0,0.002331,0.002331
+bootherium,hold visual study,proxy plane not crossed,Head,0.653,0.0,HornCharge,0.9,,0.816667,0,0.624113,0.0,HornCharge_Grounded,1.36,,0.65,0,0.0,0.0
+cave_hyena,visual study passes proxy gate,,Head,0.499,0.0,Bite,0.93,0.433333,0.5,0.029249,0.0086,0.0,Bite_Grounded,1.04,0.483333,0.483333,0.002843,0.0,0.0
+cave_lion,visual study passes proxy gate,,Head,0.499,0.0,Bite,0.833333,0.683333,0.7,0.009394,0.520529,0.0,Bite_Grounded,1.04,0.433333,0.5,0.043018,0.00356,0.00356
+corsac_fox,visual study passes proxy gate,,Head,0.499,0.0,Bite,0.7,0.35,0.433333,0.095235,0.263526,0.0,Bite_Grounded,1.04,0.433333,0.483333,0.023451,0.003821,0.003821
+cougar,visual study passes proxy gate,,Head,0.499,0.0,Bite,0.766667,0.566667,0.633333,0.043377,0.417169,0.0,Bite_Grounded,1.04,0.416667,0.5,0.050523,0.002266,0.002266
+daeodon,hold visual study,proxy plane not crossed,Jaw,0.653,0.0,Bite,0.833333,,0.816667,0,0.557012,0.0,Bite_Grounded,1.36,,1.133333,0,0.000514,0.000514
+eurasian_lynx,hold visual study,proxy plane not crossed,Jaw,0.499,0.0,Bite,0.7,0.35,0.433333,0.125027,0.361027,0.0,Bite_Grounded,1.04,,0.483333,0,0.0,0.0
+golden_jackal,visual study passes proxy gate,,Head,0.499,0.0,Bite,0.7,0.5,0.566667,0.052526,0.265613,0.0,Bite_Grounded,1.04,0.4,0.5,0.053768,0.003155,0.003155
+homotherium,visual study passes proxy gate,,Head,0.499,0.0,Bite,0.766667,0.4,0.5,0.091516,0.507469,0.0,Bite_Grounded,1.04,0.416667,0.5,0.061828,7.7e-05,7.7e-05
+megalania,hold visual study,proxy plane not crossed,Jaw,0.499,0.16,Bite,0.766667,,0.7,0,0.563311,0.0,Bite_Grounded,1.04,,1.0,0,0.0,0.0
+steppe_bison,visual study passes proxy gate,,Head,0.653,0.0,Attack,0.966667,0.6,0.7,0.149976,1.022826,0.0,HornCharge_Grounded,1.36,0.65,0.65,0.002212,0.000208,0.0
+styracosaurus,hold visual study,proxy plane not crossed,Head,0.653,0.0,HornCharge,0.966667,0.616667,0.7,0.119197,1.0347,0.0,HornCharge_Grounded,1.36,,0.0,0,0.000194,0.0
+titanohyrax,visual study passes proxy gate,,Head,0.653,0.0,Bite,0.7,0.35,0.433333,0.110911,0.332994,0.0,Bite_Grounded,1.36,0.633333,0.65,0.001647,0.001704,0.001704
+toxodon,hold visual study,proxy plane not crossed,Head,0.653,0.0,Attack,0.9,0.566667,0.633333,0.104838,0.959229,0.0,HeadDefence,1.36,,0.0,0,0.000135,0.0
+wild_yak,hold visual study,proxy plane not crossed,Head,0.653,0.0,Attack,0.966667,0.583333,0.7,0.161186,1.01141,0.0,HornCharge_Grounded,1.36,,0.65,0,0.00026,0.0

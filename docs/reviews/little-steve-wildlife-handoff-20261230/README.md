@@ -40,3 +40,6 @@ Review before promoting. Preserve current game baseline and confirm any candidat
 - [LS-A2 mount and saddle fit review / LS-A3 compatibility](../little-steve-mounts-compat-20261230/README.md): verified 17-file release with body-fit candidates, tack audit/refits, review reels, and 70-species explicit clip/speed/selector compatibility matrix. Follow each isolated preview and integration gate; no automatic asset promotion.
 
 - [Mounted rider polish (owner accepted)](../little-steve-mounted-rider-20261230/README.md): eight models, dedicated Teratorn seat/tack, grounded rider profiles and refined airborne tuck, actual Godot proof and editable preview.
+
+## Later movement rollout
+- [Regional wildlife contact-aware movement rollout](../little-steve-wildlife-rollout-20261230/README.md) — causal standalone preview, 51 numerical candidates, 11 holds, eight deferred avian rigs; no game integration.

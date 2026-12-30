@@ -1,0 +1,12 @@
+slug,source_speed_mps,source_speed_status,speed_65_mps,speed_65_status,speed_45_mps,speed_45_status,note
+chuckwalla,7.5,HOLD,4.875,HOLD,3.375,HOLD,diagnostic only; no game speed change
+european_ground_squirrel,7.5,HOLD,4.875,PASS,3.375,PASS,diagnostic only; no game speed change
+giant_pika,7.5,HOLD,4.875,PASS,3.375,PASS,diagnostic only; no game speed change
+himalayan_marmot,7.5,HOLD,4.875,PASS,3.375,PASS,diagnostic only; no game speed change
+leptictidium,7.5,HOLD,4.875,HOLD,3.375,PASS,diagnostic only; no game speed change
+megalania,6.6,HOLD,4.29,HOLD,2.9699999999999998,HOLD,diagnostic only; no game speed change
+pine_marten,7.5,HOLD,4.875,PASS,3.375,PASS,diagnostic only; no game speed change
+red_squirrel,7.5,HOLD,4.875,PASS,3.375,PASS,diagnostic only; no game speed change
+ringtail,7.5,HOLD,4.875,PASS,3.375,PASS,diagnostic only; no game speed change
+rock_hyrax,7.5,HOLD,4.875,PASS,3.375,PASS,diagnostic only; no game speed change
+titanohyrax,5.8,HOLD,3.77,HOLD,2.61,PASS,diagnostic only; no game speed change
