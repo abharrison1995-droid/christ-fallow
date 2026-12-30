@@ -1,0 +1,47 @@
+{
+  "Models/player_pine_v2/seasonal/flora_windbent_pine_autumn.glb": {
+    "scene": "res://assets/models/environment/player_pine_v2/seasonal/flora_windbent_pine_autumn.glb",
+    "sha256": "22ed7bf32d754d58e54d7b18f23894a3ce69b7196d7f55ed3eedd87dbf07a169",
+    "triangles": 1524
+  },
+  "Models/player_pine_v2/seasonal/flora_windbent_pine_spring.glb": {
+    "scene": "res://assets/models/environment/player_pine_v2/seasonal/flora_windbent_pine_spring.glb",
+    "sha256": "ee8a94e0bad2862295ba567b7adfaa7fdeed00484b8665bb667dc7b90b202a2b",
+    "triangles": 1524
+  },
+  "Models/player_pine_v2/seasonal/flora_windbent_pine_winter.glb": {
+    "scene": "res://assets/models/environment/player_pine_v2/seasonal/flora_windbent_pine_winter.glb",
+    "sha256": "8f0f214402425ab7fac9f509833a6ea66390bca6f074c8d69a22bf9880d189c6",
+    "triangles": 1608
+  },
+  "Models/player_pine_v2/seasonal/pine_spring.glb": {
+    "scene": "res://assets/models/environment/player_pine_v2/seasonal/pine_spring.glb",
+    "sha256": "0ccec42403885797b4564019f895772f0671f9d4a320dc08593b53e5a5351f44",
+    "triangles": 1524
+  },
+  "Models/player_pine_v2/seasonal/windbent_pine_autumn.glb": {
+    "scene": "res://assets/models/environment/player_pine_v2/seasonal/windbent_pine_autumn.glb",
+    "sha256": "3a357b3beb80dde3304f29a090ff7f751b8345eb1c7ec694be55c8b4e4a783ad",
+    "triangles": 1524
+  },
+  "Models/player_pine_v2/seasonal/windbent_pine_spring.glb": {
+    "scene": "res://assets/models/environment/player_pine_v2/seasonal/windbent_pine_spring.glb",
+    "sha256": "18031c1314e5aacb36cd16c5a9396b0802d10cb18e1fab29e97fef85f700843f",
+    "triangles": 1524
+  },
+  "Models/player_pine_v2/seasonal/windbent_pine_winter.glb": {
+    "scene": "res://assets/models/environment/player_pine_v2/seasonal/windbent_pine_winter.glb",
+    "sha256": "235352ec6bed765040df3c73240e183264d910bf0d9638b0b08e2b986eab35e7",
+    "triangles": 1608
+  },
+  "Models/player_pine_v2/windbent_pine.glb": {
+    "scene": "res://assets/models/environment/player_pine_v2/windbent_pine.glb",
+    "sha256": "d91f57a7a2f8e9f86b6d85dea3fa139b567ca4599ee78693baba7d4a0b13c206",
+    "triangles": 1524
+  },
+  "Models/player_pine_v2/windbent_pine_stump.glb": {
+    "scene": "res://assets/models/environment/player_pine_v2/windbent_pine_stump.glb",
+    "sha256": "626448f26f20de54085ffb21ee3ba4910ddd26aca039c6b2208410c3cf8bedb8",
+    "triangles": 213
+  }
+}

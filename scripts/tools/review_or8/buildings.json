@@ -1,0 +1,376 @@
+{
+  "ANIMAL_PEN/building_animal_pen_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_animal_pen_o9_stages.glb",
+    "sha256": "b79cb3dfa8b454cbc7420c383536cfe3c1b9b3cb5709f9b415f8f18ddd0c9f05",
+    "triangles": 5568,
+    "states": {
+      "Stage_Intact": 1696,
+      "Stage_Damaged": 1542,
+      "Stage_Critical": 750,
+      "Stage_Rubble": 210
+    }
+  },
+  "BARRACKS/Tier_1/building_barracks_tier1_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_barracks_tier1_o9_stages.glb",
+    "sha256": "da6f09717c3c02defcd9ece5fd329e35a381ff20667c42b8ec38fca9076f63e4",
+    "triangles": 3870,
+    "states": {
+      "Stage_Intact": 1016,
+      "Stage_Damaged": 942,
+      "Stage_Critical": 476,
+      "Stage_Rubble": 296
+    }
+  },
+  "BARRACKS/Tier_2/building_barracks_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_barracks_o9_stages.glb",
+    "sha256": "74b4eb2818f0b4f6ea7b0430e2707ca7b13dcab008e2db78b3f951c957c7177a",
+    "triangles": 4872,
+    "states": {
+      "Stage_Intact": 1484,
+      "Stage_Damaged": 1380,
+      "Stage_Critical": 572,
+      "Stage_Rubble": 296
+    }
+  },
+  "BARRACKS/Tier_3/building_barracks_tier3_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_barracks_tier3_o9_stages.glb",
+    "sha256": "c08f4bff2a10e224539bddeace1a1fa9b0bd643871670a474d6e13f6b093963b",
+    "triangles": 5022,
+    "states": {
+      "Stage_Intact": 1486,
+      "Stage_Damaged": 1456,
+      "Stage_Critical": 644,
+      "Stage_Rubble": 296
+    }
+  },
+  "CAMPFIRE/building_campfire_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_campfire_o9_stages.glb",
+    "sha256": "ca5b1fe9bfa28c8d2d7cbf0468dcd2770eb28c25d38a139d552874dc844544eb",
+    "triangles": 6440,
+    "states": {
+      "Stage_Intact": 1703,
+      "Stage_Damaged": 1403,
+      "Stage_Critical": 971,
+      "Stage_Rubble": 440
+    }
+  },
+  "CRAFTING_PIT/building_crafting_pit_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_crafting_pit_o9_stages.glb",
+    "sha256": "7fe44051087aeb2694ee2ba690c593f3aaa2dd71fd8ae2c019025e6f8cab023e",
+    "triangles": 6038,
+    "states": {
+      "Stage_Intact": 1621,
+      "Stage_Damaged": 1406,
+      "Stage_Critical": 780,
+      "Stage_Rubble": 308
+    }
+  },
+  "CROP_FIELD/building_crop_field_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_crop_field_o9_stages.glb",
+    "sha256": "d33309bfe95c1a8cd88603d100da7293c79ca0c739cb9c9c190065917021ff0d",
+    "triangles": 3865,
+    "states": {
+      "Stage_Intact": 1153,
+      "Stage_Damaged": 944,
+      "Stage_Critical": 463,
+      "Stage_Rubble": 162
+    }
+  },
+  "FORAGER_LODGE/building_forager_lodge_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_forager_lodge_o9_stages.glb",
+    "sha256": "92a4d344ac36015ef708adcf391ae4b9d4966bbc21ee12a54a096108366a17af",
+    "triangles": 6176,
+    "states": {
+      "Stage_Intact": 1748,
+      "Stage_Damaged": 1671,
+      "Stage_Critical": 684,
+      "Stage_Rubble": 150
+    }
+  },
+  "GRAND_ARENA/Tier_1/grand_arena_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/grand_arena_stages.glb",
+    "sha256": "56b9df8277558b0c63e3c25da0af287f5a65e71a0fb1493c6840969bc36a0380",
+    "triangles": 5158,
+    "states": {
+      "Stage_Intact": 1698,
+      "Stage_Damaged": 1658,
+      "Stage_Critical": 1042,
+      "Stage_Rubble": 760
+    }
+  },
+  "GRAND_ARENA/Tier_2/grand_arena_tier2_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/grand_arena_tier2_stages.glb",
+    "sha256": "6b0c073322bbec7c79348e9b346ba11470d5c8f0879ee857fcf0cbfc7a0fc146",
+    "triangles": 5466,
+    "states": {
+      "Stage_Intact": 1863,
+      "Stage_Damaged": 1801,
+      "Stage_Critical": 1042,
+      "Stage_Rubble": 760
+    }
+  },
+  "OUTPOST/Tier_1/outpost_tier1_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/outpost_tier1_stages.glb",
+    "sha256": "49a0619d9747c6a03182af35304fb396ee40872ec2ace4fab112789c5c495f06",
+    "triangles": 3300,
+    "states": {
+      "Stage_Intact": 906,
+      "Stage_Damaged": 878,
+      "Stage_Critical": 540,
+      "Stage_Rubble": 210
+    }
+  },
+  "OUTPOST/Tier_2/outpost_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/outpost_stages.glb",
+    "sha256": "8321a49f9771f8b40d8104334a6614a6075c733ed718fc0c44a082a8599f979a",
+    "triangles": 3716,
+    "states": {
+      "Stage_Intact": 1106,
+      "Stage_Damaged": 1094,
+      "Stage_Critical": 540,
+      "Stage_Rubble": 210
+    }
+  },
+  "OUTPOST/Tier_3/outpost_tier3_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/outpost_tier3_stages.glb",
+    "sha256": "d01244f7ea86db6ccc122a8dafb0fb57e175dd631f7beedfd8d1ff3c926a76b1",
+    "triangles": 4184,
+    "states": {
+      "Stage_Intact": 1366,
+      "Stage_Damaged": 1302,
+      "Stage_Critical": 540,
+      "Stage_Rubble": 210
+    }
+  },
+  "PALISADE_WALL/Tier_1/building_palisade_wall_tier1_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_palisade_wall_tier1_o9_stages.glb",
+    "sha256": "74d26f1cb10e06dbae5bd25358512bbe6e9c9e750fc3540476d6dba880859de8",
+    "triangles": 3016,
+    "states": {
+      "Stage_Intact": 996,
+      "Stage_Damaged": 898,
+      "Stage_Critical": 461,
+      "Stage_Rubble": 298
+    }
+  },
+  "PALISADE_WALL/Tier_2/building_palisade_wall_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+    "sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+    "triangles": 3084,
+    "states": {
+      "Stage_Intact": 914,
+      "Stage_Damaged": 914,
+      "Stage_Critical": 557,
+      "Stage_Rubble": 336
+    }
+  },
+  "PALISADE_WALL/Tier_3/building_palisade_wall_tier3_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_palisade_wall_tier3_o9_stages.glb",
+    "sha256": "2b54233d5b3a8bdea7ade8b868098f71acc682668b05120a16c070192b0b22be",
+    "triangles": 4512,
+    "states": {
+      "Stage_Intact": 1564,
+      "Stage_Damaged": 1564,
+      "Stage_Critical": 561,
+      "Stage_Rubble": 460
+    }
+  },
+  "RIVER_FISH_WEIR/building_river_fish_weir_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_river_fish_weir_o9_stages.glb",
+    "sha256": "6fa25fff0617cbdcec85bea55b5cd0e4321bb1bff5ee78779a9f70cbd2d4056f",
+    "triangles": 5008,
+    "states": {
+      "Stage_Intact": 1735,
+      "Stage_Damaged": 1155,
+      "Stage_Critical": 502,
+      "Stage_Rubble": 246
+    }
+  },
+  "SACRED_TOTEM/building_sacred_totem_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_sacred_totem_o9_stages.glb",
+    "sha256": "852a872b81d29b1c24ce7d0d131477d6264ddd222ea628a5ef0e70a8c09d64ec",
+    "triangles": 4713,
+    "states": {
+      "Stage_Intact": 1181,
+      "Stage_Damaged": 1113,
+      "Stage_Critical": 671,
+      "Stage_Rubble": 318
+    }
+  },
+  "SHAMAN_SHACK/Tier_1/building_shaman_shack_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_shaman_shack_o9_stages.glb",
+    "sha256": "25481088639253efff568052c5cfd0acd917cfc0b17a24ea2fb13f6287f5de3f",
+    "triangles": 3539,
+    "states": {
+      "Stage_Intact": 1087,
+      "Stage_Damaged": 1029,
+      "Stage_Critical": 347,
+      "Stage_Rubble": 188
+    }
+  },
+  "SHAMAN_SHACK/Tier_2/building_shaman_shack_tier2_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_shaman_shack_tier2_o9_stages.glb",
+    "sha256": "473c9694677a4b2b49770efea0c3e4390c2cf53b1305b1987fb49b35caeab068",
+    "triangles": 4426,
+    "states": {
+      "Stage_Intact": 1511,
+      "Stage_Damaged": 1453,
+      "Stage_Critical": 386,
+      "Stage_Rubble": 188
+    }
+  },
+  "SHAMAN_SHACK/Tier_3/building_shaman_shack_tier3_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_shaman_shack_tier3_o9_stages.glb",
+    "sha256": "ddbaf4b7f48c412dad071b0852f62d895e527e6063ceeedd740181eae3603c86",
+    "triangles": 5034,
+    "states": {
+      "Stage_Intact": 1756,
+      "Stage_Damaged": 1738,
+      "Stage_Critical": 464,
+      "Stage_Rubble": 188
+    }
+  },
+  "SKY_ROOST/Tier_1/building_sky_roost_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_sky_roost_o9_stages.glb",
+    "sha256": "ef8d71b2439886da4f3c80e39a675c8923e0c8cef575c4b8e5cfe315bcfc3dc5",
+    "triangles": 3450,
+    "states": {
+      "Stage_Intact": 973,
+      "Stage_Damaged": 825,
+      "Stage_Critical": 594,
+      "Stage_Rubble": 348
+    }
+  },
+  "SKY_ROOST/Tier_2/building_sky_roost_tier2_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_sky_roost_tier2_o9_stages.glb",
+    "sha256": "16e1dca4133d2f6b38c1fedeed62e0fd038635994ec50a3db3db1f27f483b8de",
+    "triangles": 4149,
+    "states": {
+      "Stage_Intact": 1281,
+      "Stage_Damaged": 1059,
+      "Stage_Critical": 751,
+      "Stage_Rubble": 348
+    }
+  },
+  "SKY_ROOST/Tier_3/building_sky_roost_tier3_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_sky_roost_tier3_o9_stages.glb",
+    "sha256": "8c9ef822e009caa36d98f57512c94aafb9e0caeb5b63b58d8f520f75bcdcaf7a",
+    "triangles": 4434,
+    "states": {
+      "Stage_Intact": 1263,
+      "Stage_Damaged": 1255,
+      "Stage_Critical": 894,
+      "Stage_Rubble": 312
+    }
+  },
+  "SLEEPING_HUT/building_sleeping_hut_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_sleeping_hut_o9_stages.glb",
+    "sha256": "b3c94526a16b4fabb66c4a6e2362247df8593f9bc293b0e84d38296f99176022",
+    "triangles": 6709,
+    "states": {
+      "Stage_Intact": 1771,
+      "Stage_Damaged": 1665,
+      "Stage_Critical": 958,
+      "Stage_Rubble": 392
+    }
+  },
+  "STANDING_STONE_GATE/Tier_1/building_standing_stone_gate_tier1_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_standing_stone_gate_tier1_o9_stages.glb",
+    "sha256": "08c5fd0a334839736f9f8d209fd5e824430aa30ac8fa46e7d3628ff2537527d6",
+    "triangles": 3428,
+    "states": {
+      "Stage_Intact": 1136,
+      "Stage_Damaged": 1108,
+      "Stage_Critical": 496,
+      "Stage_Rubble": 328
+    }
+  },
+  "STANDING_STONE_GATE/Tier_2/building_standing_stone_gate_tier2_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_standing_stone_gate_tier2_o9_stages.glb",
+    "sha256": "3c4fe668d0fc0dd8a03a16a2af57d1bd13f391a203616a64353fd01d241d2474",
+    "triangles": 3148,
+    "states": {
+      "Stage_Intact": 1000,
+      "Stage_Damaged": 1000,
+      "Stage_Critical": 412,
+      "Stage_Rubble": 376
+    }
+  },
+  "STANDING_STONE_GATE/Tier_3/building_standing_stone_gate_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_standing_stone_gate_o9_stages.glb",
+    "sha256": "f4accf116ada9d28057c36fca433d24cc35a5338b261e6e4a0bc64c06eac174d",
+    "triangles": 2952,
+    "states": {
+      "Stage_Intact": 1108,
+      "Stage_Damaged": 1016,
+      "Stage_Critical": 348,
+      "Stage_Rubble": 120
+    }
+  },
+  "STORAGE_PIT/building_storage_pit_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_storage_pit_o9_stages.glb",
+    "sha256": "6e73f54d657915b95ff70181745203de0a1cbbb893d3435607521b3048612764",
+    "triangles": 6583,
+    "states": {
+      "Stage_Intact": 1765,
+      "Stage_Damaged": 1703,
+      "Stage_Critical": 888,
+      "Stage_Rubble": 304
+    }
+  },
+  "WATCHTOWER/Tier_1/building_watchtower_tier1_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_watchtower_tier1_o9_stages.glb",
+    "sha256": "fff1f7987b694bdaf928ec641ecc9170112a838d2b084b1d9a1a71bd97f71a4c",
+    "triangles": 5756,
+    "states": {
+      "Stage_Intact": 1641,
+      "Stage_Damaged": 1539,
+      "Stage_Critical": 838,
+      "Stage_Rubble": 328
+    }
+  },
+  "WATCHTOWER/Tier_2/building_watchtower_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_watchtower_o9_stages.glb",
+    "sha256": "3db758142ac54c4749a2dcf721705c52a8cc763115fbe9e26d8e463f9fd09c73",
+    "triangles": 5962,
+    "states": {
+      "Stage_Intact": 1678,
+      "Stage_Damaged": 1668,
+      "Stage_Critical": 878,
+      "Stage_Rubble": 328
+    }
+  },
+  "WATCHTOWER/Tier_3/building_watchtower_tier3_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_watchtower_tier3_o9_stages.glb",
+    "sha256": "242c00d4876f55350efe3fcceb0901e9b464dd73e7b654fae7e1edbc91cd1f32",
+    "triangles": 6136,
+    "states": {
+      "Stage_Intact": 1795,
+      "Stage_Damaged": 1705,
+      "Stage_Critical": 898,
+      "Stage_Rubble": 328
+    }
+  },
+  "WEAPON_BENCH/building_weapon_bench_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_weapon_bench_o9_stages.glb",
+    "sha256": "7812a7e37c80270e7b49acc3a2e60caff6ae3753f0afafe988d8af19c7aba460",
+    "triangles": 3135,
+    "states": {
+      "Stage_Intact": 1210,
+      "Stage_Damaged": 979,
+      "Stage_Critical": 264,
+      "Stage_Rubble": 162
+    }
+  },
+  "WEAPON_RACK/building_weapon_rack_o9_stages.glb": {
+    "scene": "res://assets/models/buildings/approved/building_weapon_rack_o9_stages.glb",
+    "sha256": "c9201f2de578122bd78ba4ffbe4e94350a02be6c36ff53827a6b271567c4f94c",
+    "triangles": 5430,
+    "states": {
+      "Stage_Intact": 1510,
+      "Stage_Damaged": 1376,
+      "Stage_Critical": 492,
+      "Stage_Rubble": 204
+    }
+  }
+}
