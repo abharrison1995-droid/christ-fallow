@@ -257,7 +257,7 @@ func setup_for_leader(leader: Node) -> void:
 	# All 22 non-javelin melee IDs passed matched live grip lanes.
 	# Ranged bow/string, sling, throws and armoured cuffs retain their fallback.
 	var grip_args := OS.get_cmdline_user_args()
-	var tested_grip := WeaponGeometry.PARTS.has(eff_w_id) and WeaponGeometry.spec_for(eff_w_id).get("frame") != "BARBED_JAVELIN"
+	var tested_grip: bool = WeaponGeometry.PARTS.has(eff_w_id) and WeaponGeometry.spec_for(eff_w_id).get("frame") != "BARBED_JAVELIN"
 	if not unarmed and not armored and "--legacy-equipped-grip" not in grip_args and (tested_grip or ("--equipped-grip-pilot" in grip_args and WeaponGeometry.is_melee(eff_w_id))):
 		equipped_grip_pilot = load("res://scripts/entities/equipped_grip_pilot.gd").new()
 		add_child(equipped_grip_pilot)
