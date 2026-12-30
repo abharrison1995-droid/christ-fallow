@@ -1,0 +1,122 @@
+{
+  "cave_light_wall_sconce": {
+    "scene": "res://assets/models/final_four/caves/cave_light_wall_sconce.glb",
+    "sha256": "0215667408456de69d67cc92dc13bf75ce4a8f4eb79b1886e7d5ca5676364e7f",
+    "triangles": 858,
+    "master": "10c67f57407c34954dccf6beebc444398f6f782b339c5109636eecb0190a8327",
+    "original": "res://assets/models/cave/cave_entry_and_light/cave_light_wall_sconce.glb",
+    "original_sha256": "942abc4672bc3e6b36fb4e3d9db022d5cac985f9325ec0fa50038126760beb0f"
+  },
+  "cave_light_glow_fungus": {
+    "scene": "res://assets/models/final_four/caves/cave_light_glow_fungus.glb",
+    "sha256": "868ce5636bb99220f1cd3edbeee22f6c6f428789e051cb28183ff54e94fa76b8",
+    "triangles": 726,
+    "master": "532e4b870350d37731eb539b3f29d5a661f06a229dea37f415a4b313b89b5848",
+    "original": "res://assets/models/cave/cave_entry_and_light/cave_light_glow_fungus.glb",
+    "original_sha256": "ff1a5f9f82f213788edc159fd23967ff74d55705a6cdeeb7d59a8a75f9972c57"
+  },
+  "cave_light_glow_worm_patch": {
+    "scene": "res://assets/models/final_four/caves/cave_light_glow_worm_patch.glb",
+    "sha256": "6fd3b185b67d465d7f47c8ff8af18883128760c5085c961d4db26a192220a304",
+    "triangles": 592,
+    "master": "cfb56fc6d13cf2e43368ccfb68b097ae817a16c242e148244c5b868e25a8d62e",
+    "original": "res://assets/models/cave/cave_entry_and_light/cave_light_glow_worm_patch.glb",
+    "original_sha256": "52c15e8913b660c70d4955fe345ec661700ef2a7fbc987c4ada3d9417b4faf52"
+  },
+  "shroom_shelf_fungus": {
+    "scene": "res://assets/models/final_four/caves/shroom_shelf_fungus.glb",
+    "sha256": "b8860076f2db8869a49ba46e5e3ce8b4f71f39c41bb2508516300550a20e55a0",
+    "triangles": 1197,
+    "master": "7cef1ce70e484b0040004d5c323d5694b1ba5786fa66f1c95bef764d383e4acc",
+    "original": "res://assets/models/cave/cave_sound_and_lore/shroom_shelf_fungus.glb",
+    "original_sha256": "574f38f4424fe75309304d523cc0836189d1b0e897e0803864acceb8360aabba"
+  },
+  "cave_flint_vein": {
+    "scene": "res://assets/models/final_four/caves/cave_flint_vein.glb",
+    "sha256": "c608f630e62abe795bba7668b1f9bfff359f2bccde5b5c4627d344bce339119c",
+    "triangles": 996,
+    "master": "70ae6dc87c0622cf8ac2ea1ac670499f11e875a32837e7613d3b45f96693cfe3",
+    "original": "res://assets/models/cave/cave_sound_and_lore/cave_flint_vein.glb",
+    "original_sha256": "290b5910bdd869de52d2037354f40e7982348d31556ac540468f202f3f24b8c5"
+  },
+  "cave_ochre_vein": {
+    "scene": "res://assets/models/final_four/caves/cave_ochre_vein.glb",
+    "sha256": "36f1ed922768acd2e345854cf3b25451fc0aaddf26ce9440410dfffdbb2607c9",
+    "triangles": 820,
+    "master": "ec8331999ec7531d3e14448ade2702ab257cadb221ec138366ef2339aa58379d",
+    "original": "res://assets/models/cave/cave_sound_and_lore/cave_ochre_vein.glb",
+    "original_sha256": "1e9655b7d9568be238489607735d51e3047935dcbea3cd555d99636a8f27b8fb"
+  },
+  "shroom_ochre_bracket": {
+    "scene": "res://assets/models/final_four/caves/shroom_ochre_bracket.glb",
+    "sha256": "3f4f53bdf62f1826ed2cc443df0b95e2a4e40df1cb2830787dca55ae3cbdf04b",
+    "triangles": 1356,
+    "master": "edced0a637ceea47918ec1415fd9681123d221529b2a020927db4d353ba7610d",
+    "original": "res://assets/models/cave/cave_sound_and_lore/shroom_ochre_bracket.glb",
+    "original_sha256": "74772ece0b68dc102e63a222c0c5a6a3426ee15bf0bf3d9ab6d26e6a145a8062"
+  },
+  "shrine_wet_patch": {
+    "scene": "res://assets/models/final_four/caves/shrine_wet_patch.glb",
+    "sha256": "91445e4ab1239e161cba48e6b029647254b534b567ec1366e0d6c23606bf6286",
+    "triangles": 108,
+    "master": "3af134c22c229b1b04bd760b1c1eefabbc17959bc7665b72cc8d9fb0f770003b",
+    "original": "res://assets/models/cave/shrine/shrine_wet_patch.glb",
+    "original_sha256": "4e6a422b39354f5016d1ef43dc37694c05e58e02ee3c76d72bc74aa6dd61ce00"
+  },
+  "shrine_altar": {
+    "scene": "res://assets/models/final_four/caves/shrine_altar.glb",
+    "sha256": "5f4e755b4050c03ae497e895c0ad66fd1a2bf6f5e602dc1352c843d8aa734e2c",
+    "triangles": 953,
+    "master": "20cd33231a13648974753a3cce2f6092113a6b3b070d78b1c8bd853740c81a32",
+    "original": "res://assets/models/cave/shrine/shrine_altar.glb",
+    "original_sha256": "5b5ff2e96ba3a6e50669ce45081ceb0b248e53e4a9af7c950e24b31c1679daab"
+  },
+  "shrine_return_gate": {
+    "scene": "res://assets/models/final_four/caves/shrine_return_gate.glb",
+    "sha256": "0006f26abe07f2a4b7f3aa83f5c9abafeeb06e4eea441cbd8f71aec1b787b8e1",
+    "triangles": 476,
+    "master": "6b46a140f833ec632f6cb99e60eded6369746eef10cbfc02b136709e3b2d6c28",
+    "original": "res://assets/models/cave/shrine/shrine_return_gate.glb",
+    "original_sha256": "61c0a8be8f476a54d0561d18f84996b51cdc1501cffbae0f77a7a399e1fd4bcf"
+  },
+  "shrine_wall_strata": {
+    "scene": "res://assets/models/final_four/caves/shrine_wall_strata.glb",
+    "sha256": "146a8d592cc03994533114be1f3a1b9c1d46255be56975f458683afb64b539bd",
+    "triangles": 240,
+    "master": "59a7c70a0be162dc4f57cb10487c96dd753ebd5c3f8238b2e79984d6d5e28f33",
+    "original": "res://assets/models/cave/shrine/shrine_wall_strata.glb",
+    "original_sha256": "3f511f56c37d3b15b23530ab61472b4dc5fb0930aeaee21a95f50c6741fd4335"
+  },
+  "shrine_painted_panel": {
+    "scene": "res://assets/models/final_four/caves/shrine_painted_panel.glb",
+    "sha256": "e5188310e5a56948bb81f8207cdccbe122344007a93386de44b4a6dc6e0cac37",
+    "triangles": 239,
+    "master": "140f996ec9c062fcd3d3991d261fb098fc79ea47d51ab83d7d3bb20c0d50ac13",
+    "original": "res://assets/models/cave/shrine/shrine_painted_panel.glb",
+    "original_sha256": "bfa02287692a3e7bd14c0c5087db94f355d876dbe5c6fd699b71b89f4d1c8be6"
+  },
+  "shrine_splitstone_ledge": {
+    "scene": "res://assets/models/final_four/caves/shrine_splitstone_ledge.glb",
+    "sha256": "f5f7e00268794c71929726a2a841e4f5062e1e05de750627ca84118a53a9f19a",
+    "triangles": 264,
+    "master": "7e626ccaa9b307f74208a435aaec8d33b10f5ed7db79a927a3f0e7e2a74116a3",
+    "original": "res://assets/models/cave/shrine/shrine_splitstone_ledge.glb",
+    "original_sha256": "8bed00de3ea9c3a7d4498449e261890e2e4cb1cdfafbb60cb0c2369631d03031"
+  },
+  "cave_stalagmite_small": {
+    "scene": "res://assets/models/final_four/caves/cave_stalagmite_small.glb",
+    "sha256": "81a1fb94f6c7f83942a7a39e2c36326639a4b64f1a4ba75281a291637d4687c8",
+    "triangles": 140,
+    "master": "9c0f50c09c66d3679e40c30f4a98613ed54ebc7cad49f2358f438b30698a36ac",
+    "original": "res://assets/models/cave/cave_sound_and_lore/cave_stalagmite_small.glb",
+    "original_sha256": "a2be9ce6c99662faf710f46973d47dd48ca8297d688b73aa7180d00ab4f29f00"
+  },
+  "cave_cavein_debris": {
+    "scene": "res://assets/models/final_four/caves/cave_cavein_debris.glb",
+    "sha256": "3981614b40178648d8afaede0a7cd2038c0251d9f6bdf9ba2238487c93648c1a",
+    "triangles": 836,
+    "master": "876a6576c565971cbf22e6859a48a0eb311c770a91861521bac1ff8d893eb079",
+    "original": "res://assets/models/cave/cave_sound_and_lore/cave_cavein_debris.glb",
+    "original_sha256": "12e5100e3422c7a7851a08a311af478883fbf5c53691049442dd452ededb7d5f"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "caveman_braided": {
+    "scene": "res://assets/models/final_four/kin/caveman_braided.glb",
+    "sha256": "13ff3759e395bd5a751e4b55d55e7524abd7c100dc138e0ae281f8760590b327",
+    "triangles": 5302,
+    "master": "4da315041b42578bff807310228fb5d3ca220ac650ac3247ff12272043ddb58b",
+    "original": "res://assets/models/characters/lineages/caveman/caveman_braided.glb",
+    "original_sha256": "3c2056da274375aca04229b74cf367e84fc69eeedb9949a2ce531d905b20c76a",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "GuardIdle-loop",
+      "GuardWalk-loop",
+      "Attack",
+      "Work-loop",
+      "Hit",
+      "Death",
+      "Wounded-loop"
+    ]
+  },
+  "caveman_broad": {
+    "scene": "res://assets/models/final_four/kin/caveman_broad.glb",
+    "sha256": "95e6e0b353b83158b6297a8236a05c8517d2dfb2335315c8ab259e955a3cd08f",
+    "triangles": 4232,
+    "master": "fb900369a4543bba349ca1fec91867bcf40ac8a7960f0fb293ed190a0ae7d3f5",
+    "original": "res://assets/models/characters/lineages/caveman/caveman_broad.glb",
+    "original_sha256": "4e835c96c7b3d240f21194bc1b248fe8e17e5614261741c4359d66f1fe3d3dff",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "GuardIdle-loop",
+      "GuardWalk-loop",
+      "Attack",
+      "Work-loop",
+      "Hit",
+      "Death",
+      "Wounded-loop"
+    ]
+  },
+  "caveman_cropped": {
+    "scene": "res://assets/models/final_four/kin/caveman_cropped.glb",
+    "sha256": "913878d064edaea3835e0b4a86cfdea804699595276ca76e66a4addff5e44082",
+    "triangles": 4116,
+    "master": "2fc4a8eef04e23e98250f761c5f237d144048795c062455761f8b6b47a3c057e",
+    "original": "res://assets/models/characters/lineages/caveman/caveman_cropped.glb",
+    "original_sha256": "75a0422255a015162ea0df01aa391f6dab4ae461e9fa469c6e7673dd78ec5fd6",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "GuardIdle-loop",
+      "GuardWalk-loop",
+      "Attack",
+      "Work-loop",
+      "Hit",
+      "Death",
+      "Wounded-loop"
+    ]
+  },
+  "caveman_twin_knots": {
+    "scene": "res://assets/models/final_four/kin/caveman_twin_knots.glb",
+    "sha256": "679eb4f45bd4cf31acf7c0ec54ed4b6a37919367e158f03c72a627c8af87ec49",
+    "triangles": 5202,
+    "master": "3ab4329de504850076ec1ad5b2bd7a0e7f9366cf277ef2a3e615b84349d25f77",
+    "original": "res://assets/models/characters/lineages/caveman/caveman_twin_knots.glb",
+    "original_sha256": "6f45fe29b43bfd21a5e01baf780c0280100ee7c6b7a4b0b201da940e35c4baac",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "GuardIdle-loop",
+      "GuardWalk-loop",
+      "Attack",
+      "Work-loop",
+      "Hit",
+      "Death",
+      "Wounded-loop"
+    ]
+  },
+  "deeproot_man": {
+    "scene": "res://assets/models/final_four/kin/deeproot_man.glb",
+    "sha256": "a8d330e5d0eacb9b57a2c8995d6a054759fdd304f1fed8886b6acc423693db45",
+    "triangles": 4732,
+    "master": "8007836897e6bbd888a8d044f6808a92dad9931207bb00990d834997fbc2c313",
+    "original": "res://assets/models/cave/deep_dwellers/deeproot_man.glb",
+    "original_sha256": "8ce563e16be433d6274ac77143e65a54a474d1945eb3c04db51995ad3d9fc146"
+  },
+  "deeproot_woman": {
+    "scene": "res://assets/models/final_four/kin/deeproot_woman.glb",
+    "sha256": "e94ed5503d2110fefc3be4e03083cbef1601d9f0775708a50e778e5faf807b12",
+    "triangles": 5650,
+    "master": "caa10daeb75a94a959946cac0a6b8a66c8af7cca0448fc3db26eb2b40adae91f",
+    "original": "res://assets/models/cave/deep_dwellers/deeproot_woman.glb",
+    "original_sha256": "3bf3b493c3acb8fa9e4712c1285c060b90343f686645b4235a48e8769dc98468"
+  },
+  "gloomcap_man": {
+    "scene": "res://assets/models/final_four/kin/gloomcap_man.glb",
+    "sha256": "c3ab454caf7999b0f2e17c48ab497884bac8d8927f2b81bec1f8811a15aa8d3f",
+    "triangles": 4236,
+    "master": "bdf6d7611995016b44410eeb0fe56da22885b4857224235857b3c42c673ce4f4",
+    "original": "res://assets/models/cave/deep_dwellers/gloomcap_man.glb",
+    "original_sha256": "a7c9ab142cb9a81b30ff554bd12e5d102cebf75a88ad80ca0916f51050b83e3c"
+  },
+  "gloomcap_woman": {
+    "scene": "res://assets/models/final_four/kin/gloomcap_woman.glb",
+    "sha256": "5c14a0a18b28a2a55de8391201657434f2a6b5398f6c6e8d68b8cd40ebc80064",
+    "triangles": 5750,
+    "master": "d673ba839617ec87ff17488a347d5742dc32876ab1cc83ebba154a90dbce6c90",
+    "original": "res://assets/models/cave/deep_dwellers/gloomcap_woman.glb",
+    "original_sha256": "c047da1a8c8602c73117e486b831bc053789da1797ae18befaebf6e9dc68839e"
+  },
+  "deeproot_child": {
+    "scene": "res://assets/models/final_four/kin/deeproot_child.glb",
+    "sha256": "84a4dc2c74bc55ca61f8437bee5f985cbd34f4503d66de2afa1bbbf486e2240b",
+    "triangles": 3204,
+    "master": "746803a15d2e5964f1f00ffb65c847228c4049e515b4a61f226308e26b99ae6b",
+    "original": "res://assets/models/cave/deep_dwellers/deeproot_child.glb",
+    "original_sha256": "20056440c98cfb984ecf4b2c7a813c5195afd578c1bbbb7c1714f42512e052b6"
+  },
+  "gloomcap_child": {
+    "scene": "res://assets/models/final_four/kin/gloomcap_child.glb",
+    "sha256": "3db34f1b5ba269798258bc88a1c24a264ad97784428c67b1f02b4cf6c3df69ae",
+    "triangles": 3056,
+    "master": "5f3b548c22d85bbf5d6f47777b3666596731d6c430afd155c36572b8ae0f98f8",
+    "original": "res://assets/models/cave/deep_dwellers/gloomcap_child.glb",
+    "original_sha256": "65a86c42b7ff9637f5c62828e6e606046b3b2885ef009f214838cb8ec419face"
+  },
+  "caveman_boy": {
+    "scene": "res://assets/models/final_four/kin/caveman_boy.glb",
+    "sha256": "52bf83478365b76c4d7042d9afc27f2558b5d60902a8e5932a35142834c94e86",
+    "triangles": 2684,
+    "master": "e65d09d7a5996d8d9e3b6bbcde9d433c16f0c52edffd9a0382971c277c2a88c5",
+    "original": "res://assets/models/characters/lineages/caveman/caveman_boy.glb",
+    "original_sha256": "8523a57db2640a9945dcfbc077c6920cb49a376070a3cd9dd8ac500ad33b666a",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "GuardIdle-loop",
+      "GuardWalk-loop",
+      "Attack",
+      "Work-loop",
+      "Hit",
+      "Death",
+      "Wounded-loop"
+    ]
+  },
+  "caveman_child": {
+    "scene": "res://assets/models/final_four/kin/caveman_child.glb",
+    "sha256": "6e5f646f69fb30ed2b0691c623568a61d97fd15c53a4331bac816f3094349209",
+    "triangles": 2732,
+    "master": "ab465637074a7aef3ebe5ccd726ed15cab28fd3bd4484705cb77f982bcafbcc8",
+    "original": "res://assets/models/characters/lineages/caveman/caveman_child.glb",
+    "original_sha256": "19cc3b00a9305501ebae630617c7aec915e663826a2f843d3eb9ffa7c14e6ca9",
+    "clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "GuardIdle-loop",
+      "GuardWalk-loop",
+      "Attack",
+      "Work-loop",
+      "Hit",
+      "Death",
+      "Wounded-loop"
+    ]
+  }
+}

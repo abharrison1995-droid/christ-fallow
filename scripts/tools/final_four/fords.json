@@ -1,0 +1,42 @@
+{
+  "flood_dry_12": {
+    "scene": "res://assets/models/cave/traversal/flood_dry_12.glb",
+    "sha256": "35a89d37e2ed0826e2a0f191eab9350f90387da1616f6c98a8a30491bf77f7d2",
+    "triangles": 2
+  },
+  "flood_dry_16": {
+    "scene": "res://assets/models/cave/traversal/flood_dry_16.glb",
+    "sha256": "1f8e189b5b3154f23f51a109bab9698ab8a5c7b5713d12af6fa432c475bca9ca",
+    "triangles": 2
+  },
+  "flood_damp_12": {
+    "scene": "res://assets/models/cave/traversal/flood_damp_12.glb",
+    "sha256": "701d4cfb33adfb679ad01e4d18159ce948e3c6660fd8f3892ba06962ed4c513a",
+    "triangles": 2
+  },
+  "flood_damp_16": {
+    "scene": "res://assets/models/cave/traversal/flood_damp_16.glb",
+    "sha256": "458ccc7a4648331031363b7b24f8585cbd01ae0c4941dc9159a1c0634590e9fe",
+    "triangles": 2
+  },
+  "flood_puddled_12": {
+    "scene": "res://assets/models/cave/traversal/flood_puddled_12.glb",
+    "sha256": "93eafc43a10943736343480a4c685e2f2d5f0c78437483fb6d79469f20345101",
+    "triangles": 2
+  },
+  "flood_puddled_16": {
+    "scene": "res://assets/models/cave/traversal/flood_puddled_16.glb",
+    "sha256": "d3e05fd111483d1a8c4322b8a3a1e256e62b1c343b3c46a7bd336bb15d174b8f",
+    "triangles": 2
+  },
+  "flood_flooded_12": {
+    "scene": "res://assets/models/cave/traversal/flood_flooded_12.glb",
+    "sha256": "171837785bc18bf0e23023b4a29cb0b1e0d8e5682b16cac1a1ae3f827ba68074",
+    "triangles": 12
+  },
+  "flood_flooded_16": {
+    "scene": "res://assets/models/cave/traversal/flood_flooded_16.glb",
+    "sha256": "6c28150898d2329992480d456e8b89adaa37e1a91c44043745db883938b6eca8",
+    "triangles": 12
+  }
+}
