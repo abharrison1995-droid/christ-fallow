@@ -1,6 +1,7 @@
 extends Node3D
 ## One grounded bone-cave pilot and its additive v5 expedition state.
 
+const CaveArt = preload("res://scripts/entities/cave_art.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const WildlifeEntity = preload("res://scripts/entities/wildlife_entity.gd")
@@ -173,7 +174,7 @@ func is_cave_position(point: Vector3) -> bool:
 static func visual_path_for_actor(actor_id: String) -> String:
 	if not CAVE_ACTOR_CATALOG.has(actor_id):
 		return ""
-	return str(CAVE_ACTOR_CATALOG[actor_id]["path"])
+	return CaveArt.fauna(str(CAVE_ACTOR_CATALOG[actor_id]["path"]))
 
 
 func is_valid_saved_actor_position(point: Vector3) -> bool:
@@ -1071,10 +1072,14 @@ func _add_imported_dressing() -> void:
 
 
 func _add_asset(path: String, label: String, at: Vector3, size: float, yaw: float = 0.0, host: Node3D = null) -> Node3D:
-	if not ResourceLoader.exists(path, "PackedScene"):
+	var selected := CaveArt.prop(path)
+	if not ResourceLoader.exists(selected, "PackedScene"):
 		return null
-	var packed := load(path) as PackedScene
+	var packed := load(selected) as PackedScene
 	var node := packed.instantiate() as Node3D if packed != null else null
+	if node == null and selected != path and ResourceLoader.exists(path, "PackedScene"):
+		packed = load(path) as PackedScene
+		node = packed.instantiate() as Node3D if packed != null else null
 	if node == null:
 		return null
 	node.name = label

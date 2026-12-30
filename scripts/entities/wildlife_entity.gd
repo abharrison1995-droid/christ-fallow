@@ -19,6 +19,7 @@ const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const SolidProps = preload("res://scripts/systems/solid_props.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
+const CaveArt = preload("res://scripts/entities/cave_art.gd")
 const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
@@ -305,6 +306,7 @@ func _mount_visual() -> void:
 			_visual_root.add_child(model)
 			add_child(_visual_root)
 			_animal_pivot = _visual_root
+			CaveArt.fit_markers(model)
 			_hit_zones.bind(model)
 			for marker: MeshInstance3D in model.find_children("CaveProbe_*", "MeshInstance3D", true, false):
 				marker.hide()

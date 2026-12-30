@@ -3,6 +3,7 @@ extends RefCounted
 ## probes, guardable contact and hit-stop. Each stays inside its room under the cavern interior,
 ## so it is never saved as wildlife. The cavern records each defeat in its optional v5 block instead.
 
+const CaveArt = preload("res://scripts/entities/cave_art.gd")
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
 const Fauna = preload("res://scripts/systems/hollow_jaw_fauna.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
@@ -21,14 +22,7 @@ const HYENA_APPROVED := "res://assets/models/wildlife/review30/hollow_jaw_cave_h
 ## vertices in marker-bone rest space. Preserve dimensions, classes, probes,
 ## clips, damage, and the old fallback untouched.
 static func fit_hind_markers(model: Node3D) -> void:
-	var lion := model.scene_file_path == LION_APPROVED
-	if not lion and model.scene_file_path != HYENA_APPROVED:
-		return
-	for marker: MeshInstance3D in model.find_children("HitZone_*", "MeshInstance3D", true, false):
-		if marker.name == "HitZone_Legs_HindL":
-			marker.position = Vector3(0.007467, 0.076726, 0.144956) if lion else Vector3(0.007129, 0.031883, 0.079384)
-		elif marker.name == "HitZone_Legs_HindR":
-			marker.position = Vector3(0.006699, 0.083274, 0.149715) if lion else Vector3(0.004882, 0.033571, 0.079004)
+	CaveArt.fit_markers(model)
 
 
 static func visual_path(lion: bool) -> String:

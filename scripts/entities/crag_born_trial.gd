@@ -6,6 +6,7 @@ const ChiefFit = preload("res://scripts/entities/normal_chief_fit.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
+const CaveArt = preload("res://scripts/entities/cave_art.gd")
 const ShieldArt = preload("res://scripts/entities/shield_art.gd")
 const PILOT_FLAG := "--crag-born-trial"
 const BODIES := "res://assets/models/characters/lineages"
@@ -1506,7 +1507,7 @@ static func _instantiate_model(path: String) -> Node3D:
 			var replacement := _instantiate_original(candidate)
 			if replacement != null:
 				return replacement
-	var chosen := EquipmentArt.resolve(path)
+	var chosen := CaveArt.kin(EquipmentArt.resolve(path))
 	var model := _instantiate_original(chosen)
 	return model if model != null or chosen == path else _instantiate_original(path)
 
