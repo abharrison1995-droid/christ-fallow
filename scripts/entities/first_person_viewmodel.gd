@@ -50,6 +50,7 @@ var _torch_light: OmniLight3D
 var _torch_flame: MeshInstance3D
 
 var thumb_pilot: Node3D
+var equipped_grip_pilot: Node3D
 var _built_faction_id: int = -999
 var _built_lineage: int = -999
 var _built_tier: int = -1
@@ -253,6 +254,10 @@ func setup_for_leader(leader: Node) -> void:
 		add_child(thumb_pilot)
 		thumb_pilot.prepare(skin_col)
 		thumb_pilot.sync(self, true)
+	if not unarmed and not armored and WeaponGeometry.is_melee(eff_w_id) and "--equipped-grip-pilot" in OS.get_cmdline_user_args():
+		equipped_grip_pilot = load("res://scripts/entities/equipped_grip_pilot.gd").new()
+		add_child(equipped_grip_pilot)
+		equipped_grip_pilot.prepare_equipped(skin_col, skin_mat)
 	_sync_upper_arms()
 	if eff_w_id == "HUNTING_BOW":
 		_spear_mount.reparent(_left_pivot, false)
@@ -333,6 +338,8 @@ func _release_spear() -> void:
 
 
 func reset_pose() -> void:
+	if equipped_grip_pilot:
+		equipped_grip_pilot.restore_original()
 	_clear_return()
 	_action_name = ""
 	_action_timer = 0.0
@@ -397,6 +404,8 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	if reduced_motion and not _returning() and not melee_pose and not has_active_action and roll <= 0.0 and speed_ratio <= 0.02 and not sway_active and not pose_state_changed and _idle_settled:
 		return
 
+	if equipped_grip_pilot:
+		equipped_grip_pilot.restore_original()
 	if delta > 0.0:
 		_idle_time += delta
 		if speed_ratio > 0.05:
@@ -810,6 +819,8 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	_sync_upper_arms()
 	if thumb_pilot:
 		thumb_pilot.sync(self, not (mounted or airborne or roll > 0.0 or javelin_held or has_active_action or working))
+	if equipped_grip_pilot:
+		equipped_grip_pilot.sync_equipped(self, not (mounted or airborne or roll > 0.0 or javelin_held or has_active_action or working))
 	_last_pose_airborne = airborne
 	_last_pose_mounted = mounted
 	_last_pose_jav_held = javelin_held
@@ -899,18 +910,25 @@ func clear_cave_wall(cave: Node, _solid) -> void:
 		if hit.is_empty():
 			continue
 		var goal: Vector3 = hit.position - ray * 0.016
+		var resync_equipped: bool = is_instance_valid(equipped_grip_pilot) and equipped_grip_pilot.visible
+		if resync_equipped:
+			equipped_grip_pilot.restore_original()
 		if _fitted_pose:
 			_weapon_pose.shift_grip(self, side, to_local(goal) - to_local(tip))
 		else:
 			gear.global_position += goal - tip
 			_fit_weapon_grips(WeaponGeometry.spec_for(_built_weapon_id))
 		_sync_upper_arms()
+		if resync_equipped:
+			equipped_grip_pilot.sync_equipped(self, true)
 
 
 # Grip targets are in world space, shared with the physical third-person arms.
 func pose_grabs(body, drive) -> void:
 	if not drive.holding(0) and not drive.holding(1):
 		return
+	if equipped_grip_pilot:
+		equipped_grip_pilot.restore_original()
 	if thumb_pilot:
 		thumb_pilot.sync(self, false)
 	_release_spear()
@@ -925,6 +943,8 @@ func pose_grabs(body, drive) -> void:
 
 
 func pose_held_shot(shot: RefCounted) -> void:
+	if equipped_grip_pilot:
+		equipped_grip_pilot.restore_original()
 	if thumb_pilot:
 		thumb_pilot.sync(self, false)
 	_release_spear()
@@ -945,6 +965,8 @@ func pose_held_shot(shot: RefCounted) -> void:
 func pose_hunting_bow(pull: float, recoil: float) -> void:
 	if _bow_arrow == null:
 		return
+	if equipped_grip_pilot:
+		equipped_grip_pilot.restore_original()
 	_bow_arrow.visible = pull >= 0.0 and recoil < 0.0
 	if pull < 0.0:
 		_spear_mount.position = Vector3(0.0, 0.008, -0.02)
@@ -1151,6 +1173,7 @@ static func _resolve_tex_kind(lower: String) -> String:
 
 func _clear_children() -> void:
 	thumb_pilot = null
+	equipped_grip_pilot = null
 	_clear_return()
 	_weapon_pose = null
 	for c in get_children():
