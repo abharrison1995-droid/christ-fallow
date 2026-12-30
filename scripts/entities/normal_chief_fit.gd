@@ -51,11 +51,78 @@ static func _piece(material: String, box: AABB, dom_bone: int) -> int:
 	return 0
 
 
+static func _bind_index(skin: Skin, skeleton: Skeleton3D, name: String) -> int:
+	var index := skeleton.find_bone(name)
+	for bind in skin.get_bind_count():
+		if skin.get_bind_bone(bind) == index or str(skin.get_bind_name(bind)) == name:
+			return bind
+	return -1
+
+
+## Two chest centres in the reviewed Goliath bodies were 100% bound to
+## the corresponding hand, stretching attached triangles during BowDraw.
+## Correct only the measured rest coordinates and exact incorrect binding;
+## neighbouring chest vertices use 95% chest / 5% upper arm. Preserve all
+## source geometry, materials, indices, skin, source asset bytes and saves.
+static func repair_goliath_chest(source: Mesh, skin: Skin, skeleton: Skeleton3D) -> Mesh:
+	if source.has_meta("goliath_chest_repair"):
+		return source.get_meta("goliath_chest_repair")
+	if skin == null or source.get_blend_shape_count() != 0:
+		return source
+	var chest := _bind_index(skin, skeleton, "Chest")
+	var hands := [_bind_index(skin, skeleton, "Hand.L"), _bind_index(skin, skeleton, "Hand.R")]
+	var arms := [_bind_index(skin, skeleton, "UpperArm.L"), _bind_index(skin, skeleton, "UpperArm.R")]
+	if chest < 0 or hands.has(-1) or arms.has(-1):
+		return source
+	var surfaces: Array = []
+	var fixed := 0
+	for s in source.get_surface_count():
+		var arr := source.surface_get_arrays(s)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES] if arr[Mesh.ARRAY_BONES] is PackedInt32Array else PackedInt32Array()
+		var weights: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS] if arr[Mesh.ARRAY_WEIGHTS] is PackedFloat32Array else PackedFloat32Array()
+		var stride := weights.size() / maxi(1, verts.size())
+		if stride >= 4:
+			for i in verts.size():
+				var v := verts[i]
+				var is_centre := (absf(absf(v.x)-0.110) < 0.0006 and absf(v.y-1.362) < 0.0006) or (absf(absf(v.x)-0.126) < 0.0006 and absf(v.y-1.370) < 0.0006)
+				if not is_centre or absf(v.z+0.002) >= 0.0006:
+					continue
+				var side := 0 if v.x > 0.0 else 1
+				var base := i * stride
+				if bones[base] != hands[side] or weights[base] < 0.985:
+					continue
+				for j in stride:
+					bones[base+j] = 0
+					weights[base+j] = 0.0
+				bones[base] = chest
+				weights[base] = 0.95
+				bones[base+1] = arms[side]
+				weights[base+1] = 0.05
+				fixed += 1
+			arr[Mesh.ARRAY_BONES] = bones
+			arr[Mesh.ARRAY_WEIGHTS] = weights
+		surfaces.append(arr)
+	if fixed == 0:
+		return source
+	var repaired := ArrayMesh.new()
+	for s in source.get_surface_count():
+		var flags: int = source.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if source is ArrayMesh else 0
+		# The runtime material merge reconstructs the near mesh and uses
+		# its existing separately cached far-body route.
+		repaired.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[s], [], {}, flags)
+		repaired.surface_set_material(s, source.surface_get_material(s))
+	repaired.set_meta("goliath_chest_fixed_vertices", fixed)
+	source.set_meta("goliath_chest_repair", repaired)
+	return repaired
+
+
 ## Weld split normals by position within each material, preserving the
 ## original indices, weights and skin. Match the body bucket's surface order.
-static func classify(source: Mesh) -> PackedByteArray:
-	if source.has_meta("chief_layers"):
-		return source.get_meta("chief_layers")
+static func classify(source: Mesh, peak_coat := false) -> PackedByteArray:
+	var cache := "chief_layers_peak_coat" if peak_coat else "chief_layers"
+	if source.has_meta(cache):
+		return source.get_meta(cache)
 	var layers := PackedByteArray()
 	var has_skin_tunic := false
 	var surf_data: Array[Dictionary] = []
@@ -125,7 +192,7 @@ static func classify(source: Mesh) -> PackedByteArray:
 	if not has_skin_tunic:
 		for sd in surf_data:
 			var mname: String = sd["mat"]
-			if mname not in ["Mat_Hide", "Mat_FurDark"]:
+			if mname not in ["Mat_Hide", "Mat_FurDark"] and not (peak_coat and mname == "Mat_Cuff"):
 				continue
 			var vertices: PackedVector3Array = sd["verts"]
 			var indices: PackedInt32Array = sd["indices"]
@@ -133,17 +200,20 @@ static func classify(source: Mesh) -> PackedByteArray:
 			var weights: PackedFloat32Array = sd["weights"]
 			var surf_tags: PackedByteArray = sd["tags"]
 			for t in surf_tags.size():
-				if surf_tags[t] != 0:
+				# The twin-knots Peaksmen coat's main fabric is Mat_Cuff,
+				# unlike the other coat variants. Some torso pieces already
+				# carry a chest-cover bit; preserve it alongside the tunic.
+				if surf_tags[t] != 0 and not (peak_coat and mname == "Mat_Cuff" and surf_tags[t] == COVER_CHEST):
 					continue
 				var i := t * 3
 				var y := (vertices[indices[i]].y + vertices[indices[i + 1]].y + vertices[indices[i + 2]].y) / 3.0
 				var tb := _dominant_bone(bones, weights, indices[i])
 				if y >= 0.98 and y <= 1.50 and (tb == BONE_SPINE or tb == BONE_CHEST):
-					surf_tags[t] = TUNIC
+					surf_tags[t] |= TUNIC
 			sd["tags"] = surf_tags
 	for sd in surf_data:
 		layers.append_array(sd["tags"] as PackedByteArray)
-	source.set_meta("chief_layers", layers)
+	source.set_meta(cache, layers)
 	return layers
 
 
@@ -193,7 +263,7 @@ static func tunic(source: Mesh, garment: Mesh, layers: PackedByteArray) -> Mesh:
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var keep := PackedInt32Array()
 		for i in range(0, indices.size(), 3):
-			if layers[offset] == TUNIC:
+			if (layers[offset] & TUNIC) != 0:
 				for k in 3:
 					keep.append(indices[i+k])
 			offset += 1

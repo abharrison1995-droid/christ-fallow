@@ -555,8 +555,9 @@ static func _roster_choice(key: String, variant: String, kit: String, identity: 
 		return "normal"
 	if "--normal-chief" in args or Array(args).any(func(arg): return arg.begins_with("--normal-lineage=")):
 		return "normal" if "--normal-chief" in args and chief and key == "crag_born" and variant == "broad" else ""
-	# A bow can be equipped after setup without rebuilding the body.
-	if (key == "goliath" and female) or (key == "peaksmen" and variant == "twin_knots" and not chief):
+	# Restored candidate routes after the targeted Goliath chest-weight and
+	# Peaksmen coat-fit qualification. Keep the earlier hold as rollback.
+	if "--legacy-roster-fit" in args and ((key == "goliath" and female) or (key == "peaksmen" and variant == "twin_knots" and not chief)):
 		return ""
 	if identity in ["possessed", "possessed_chief"]:
 		return "possessed"
@@ -641,7 +642,11 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 
 	if normal_pilot:
 		_normal_body = model.find_child("TribesmanMesh", true, false) as MeshInstance3D
-		_normal_layers = ChiefFit.classify(_normal_body.mesh)
+		var fit_repair := "--legacy-roster-fit" not in OS.get_cmdline_user_args()
+		if fit_repair and key == "goliath":
+			_normal_body.mesh = ChiefFit.repair_goliath_chest(_normal_body.mesh, _normal_body.skin, skeleton)
+		var peak_coat := fit_repair and key == "peaksmen" and variant == "twin_knots" and class_key != "LEADER" and identity != "possessed_chief"
+		_normal_layers = ChiefFit.classify(_normal_body.mesh, peak_coat)
 
 	# The tribal uniform dresses only the lineage body: regional, curated and scout bodies keep their own clothes.
 	var palette := {}
