@@ -3,6 +3,8 @@ extends SceneTree
 const Trial = preload("res://scripts/entities/crag_born_trial.gd")
 var failures := 0
 var clips := 0
+var max_axis_error := 0.0
+var max_origin_error := 0.0
 
 
 func _initialize() -> void:
@@ -45,7 +47,7 @@ func _run() -> void:
 			_check_rig(label, row, old, model)
 		model.free()
 		old.free()
-	print("CATALOGUE ", group, " models=", seen.size(), " clips=", clips, " failures=", failures)
+	print("CATALOGUE ", group, " models=", seen.size(), " clips=", clips, " failures=", failures, " axis_delta=", max_axis_error, " origin_delta=", max_origin_error)
 	quit(0 if failures == 0 and not seen.is_empty() else 1)
 
 
@@ -63,7 +65,27 @@ func _check_rig(label: String, row: Dictionary, old: Node3D, model: Node3D) -> v
 		_check((pa == -1 and pb == -1) or (pa >= 0 and pb >= 0 and a.get_bone_name(pa) == b.get_bone_name(pb)), label + " hierarchy")
 		var x := a.get_bone_global_rest(i)
 		var y := b.get_bone_global_rest(j)
-		_check(x.origin.distance_to(y.origin) < 0.0001 and x.basis.is_equal_approx(y.basis), label + " rest " + a.get_bone_name(i))
+		# Compare each rest axis including scale, using absolute error near zero.
+		var error := 0.0
+		for axis in 3:
+			error = maxf(error, x.basis[axis].distance_to(y.basis[axis]))
+		max_axis_error = maxf(error, max_axis_error)
+		max_origin_error = maxf(max_origin_error, x.origin.distance_to(y.origin))
+		_check(x.origin.distance_to(y.origin) < 0.0001 and error < 0.0001, label + " rest " + a.get_bone_name(i))
+	var old_mesh := old.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var new_mesh := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var original := old_mesh.skin
+	var skin := new_mesh.skin
+	if _check(original != null and skin != null and original.get_bind_count() == skin.get_bind_count(), label + " bind count"):
+		var binds := {}
+		for i in original.get_bind_count():
+			binds[original.get_bind_name(i)] = original.get_bind_pose(i)
+		for i in skin.get_bind_count():
+			var bone := skin.get_bind_name(i)
+			if _check(binds.has(bone), label + " bind " + bone):
+				var x: Transform3D = binds[bone]
+				var y := skin.get_bind_pose(i)
+				_check(x.origin.distance_to(y.origin) < 0.0001 and x.basis.is_equal_approx(y.basis), label + " bind pose " + bone)
 	root.add_child(model)
 	var prior := old.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
