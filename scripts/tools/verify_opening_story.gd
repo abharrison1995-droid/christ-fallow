@@ -24,7 +24,7 @@ func _run() -> void:
 		_check(legacy.get("story_beat") == "", "Invalid beat keeps legacy path")
 	if await _new_game("Awaken at the Waking Hollow"):
 		var chief: Node = state.get_faction_leader(0)
-		var selected := "--normal-roster" in OS.get_cmdline_user_args()
+		var selected := "--legacy-roster" not in OS.get_cmdline_user_args()
 		_check(chief._skinned_trial.normal_pilot == selected, "chief roster matches launch")
 		await _story()
 	else:
@@ -48,6 +48,10 @@ func _story() -> void:
 	host = state.opening_cavern()
 	film = host.story
 	_check(film.beat == "prologue" and paused and state.is_paused, "Cold Continue restores prologue")
+	if "--legacy-roster" not in OS.get_cmdline_user_args():
+		var rig = film.chief._skinned_trial
+		_check(rig.roster_set == "normal" and rig.get_child(0).scene_file_path.contains("/normal/"), "Continue restores the selected normal chief scene")
+		print("CONTINUE ", rig.get_child(0).scene_file_path, " ", rig.look_key, " ", rig._attire)
 	var original: Camera3D = film.original
 	var before: String = film.chief.unit_name
 	await _shot(film, 0.95, "run")

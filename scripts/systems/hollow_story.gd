@@ -255,10 +255,10 @@ func _input(event: InputEvent) -> void:
 		_advance()
 
 
-func _actor(tint: Color, face: String) -> Node3D:
+func _actor(tint: Color, face: String, identity: String = "") -> Node3D:
 	var body := Rig.new()
 	add_child(body)
-	body.setup_kit(MeshFactory, tint, "broad", "FORAGER", GameData.Lineage.CRAG_BORN, "", false, "", "", face)
+	body.setup_kit(MeshFactory, tint, "broad", "FORAGER", GameData.Lineage.CRAG_BORN, "", false, "", "", face, "", identity)
 	for slot in ["Weapon", "Back"]:
 		var prop := body._skeleton.get_node_or_null(slot) as Node3D
 		if prop != null:
@@ -270,7 +270,7 @@ func _exterior() -> void:
 	stage = Node3D.new()
 	add_child(stage)
 	stage.global_transform = chief.global_transform.translated_local(Vector3(0, 0, -2.2))
-	tainted = _actor(Color("73241d"), "ochre_mask")
+	tainted = _actor(Color("73241d"), "ochre_mask", "possessed_chief")
 	tainted.global_transform = stage.global_transform.rotated_local(Vector3.UP, PI)
 	# Temporary anonymous stand-in. No boss instance, encounter state, music or rewards.
 	demon = load("res://assets/models/cave/ash_horn/AshHorn_Ascendant.glb").instantiate()

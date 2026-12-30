@@ -55,7 +55,9 @@ func _verify_founding(button: bool) -> void:
 			elif carried.has(i) and life.stocks[i].visible:
 				unloaded[i] = true
 	_check(moved.size() == 6 and carried.size() == 6 and unloaded.size() == 6, "All six walk, carry and deliver to the hearth")
-	_check(life.chief.global_position.distance_to(leader_pos) > 1.0 and life.chief.normal_pilot == button and life.workers.all(func(actor): return actor.normal_pilot == button), "Chief patrols and all seven respect roster choice")
+	var args := OS.get_cmdline_user_args()
+	var expected_roster := "" if "--legacy-roster" in args else ("normal" if "--normal-roster" in args else "possessed")
+	_check(life.chief.global_position.distance_to(leader_pos) > 1.0 and life.chief.roster_set == expected_roster and life.workers.all(func(actor): return actor.roster_set == expected_roster), "Chief patrols and all seven respect roster choice")
 	_check(roster == state.get_faction_units(0) and not roster.has(life.chief), "Work routines do not add settlers or squad units")
 	var old_clock: float = life.clock
 	state.set_manual_pause(true)
@@ -123,6 +125,9 @@ func _verify_founding(button: bool) -> void:
 	var opponents: Array = rules.active.enemies
 	_check(opponents.size() == 7 and opponents[0].unit_name == "Possessed chieftain" and opponents.all(func(actor): return rules.is_opponent(actor)), "Seven live opponents")
 	_check(state.save_game(), "Save contested camp")
+	_check(opponents.all(func(actor): return actor._skinned_trial.roster_set == expected_roster), "Combat keeps resident identity")
+	if expected_roster == "possessed":
+		_check(opponents[0]._skinned_trial.get_child(0).scene_file_path.ends_with("possessed_crag_born_chief_male.scn"), "Combat chief retains his chief model")
 	await _stand(chief, camp.origin + Vector3.BACK * 4)
 	await _steps(6)
 	_check(not is_instance_valid(life.group), "Distant workers stream out")

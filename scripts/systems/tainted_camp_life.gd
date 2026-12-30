@@ -29,7 +29,8 @@ func _actor(index: int, variant: String, role: String) -> Node3D:
 	body.name = "PossessedChief" if index == JOBS.size() else "Worker%d" % (index + 1)
 	group.add_child(body)
 	var tint := Color("641e1a") if role == "LEADER" else Color("9e513a")
-	body.setup_kit(MeshFactory, tint, variant, role, Data.Lineage.CRAG_BORN, "", false, "", "", "ochre_mask")
+	body.setup_kit(MeshFactory, tint, variant, role, Data.Lineage.CRAG_BORN, "", false, "", "", "ochre_mask", "",
+			"possessed_chief" if role == "LEADER" else "possessed")
 	return body
 
 

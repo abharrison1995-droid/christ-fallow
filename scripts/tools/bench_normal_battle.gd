@@ -24,8 +24,9 @@ func _run() -> void:
 		quit(1)
 		return
 
-	var pilot := "--normal-chief" in uargs or "--normal-roster" in uargs or "--mixed-roster" in uargs
+	var pilot := "--legacy-roster" not in uargs
 	var both_sides := "--both-sides" in uargs
+	var held := 0
 	if both_sides:
 		# Re-dress CPU non-leaders across mixed normal lineages without regional outfit override
 		# so both sides (62/62 fighters) exercise full normal42 models under real battle physics + AI.
@@ -38,6 +39,9 @@ func _run() -> void:
 				continue
 			var lid: int = mix[idx % mix.size()]
 			var variant := Trial.select_body_variant(u.gender, u.is_child, u.unit_id, u.body_variant)
+			if not ("--normal-roster" in uargs or "--mixed-roster" in uargs or "--possessed-roster" in uargs or "--worshipper-roster" in uargs):
+				if (lid == Data.Lineage.GOLIATH and variant in ["braided", "twin_knots"]) or (lid == Data.Lineage.PEAKSMEN and variant == "twin_knots"):
+					held += 1
 			var old_rig: Node = u._skinned_trial
 			var col: Color = state.faction_color(1)
 			var rig := Trial.new()
@@ -94,7 +98,7 @@ func _run() -> void:
 		push_error("FAIL incomplete mixed roster")
 		quit(1)
 		return
-	if both_sides and pilot and not "--normal-chief" in uargs and normal_count != 2 * (size + 1):
+	if both_sides and pilot and not "--normal-chief" in uargs and normal_count != 2 * (size + 1) - held:
 		push_error("FAIL unexpected pilot unit count %d" % normal_count)
 		quit(1)
 		return

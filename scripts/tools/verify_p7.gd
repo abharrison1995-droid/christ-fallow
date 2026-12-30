@@ -141,6 +141,9 @@ func _campaign(worker: Node3D) -> void:
 	_check(threat.threatened(id) and rules.active.is_empty() and _transients() == 0, "Withdrawal leaves the shrine contested")
 	if not await _activate(id):
 		return
+	if not "--legacy-roster" in OS.get_cmdline_user_args() and not "--normal-roster" in OS.get_cmdline_user_args():
+		print("SHRINE ", rules.active.victim._skinned_trial.get_child(0).scene_file_path, " ", rules.active.enemies[1]._skinned_trial.get_child(0).scene_file_path)
+		_check(rules.active.victim._skinned_trial.roster_set == "possessed" and rules.active.enemies[1]._skinned_trial.roster_set == "worshipper", "Distinct victim and willing guard bodies")
 	var first_victim = rules.active.victim
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MID_EVENT))
 	for bad in [null, [], {}, {"fronts": {id: 4}, "patrol": 1}, {"fronts": {"unknown": 1}, "patrol": 0}, {"fronts": {id: -1}, "patrol": 1}, {"fronts": {id: 1.5}, "patrol": 1}, {"fronts": {id: 1}, "patrol": -1}]:

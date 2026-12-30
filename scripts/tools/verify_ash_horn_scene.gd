@@ -43,6 +43,8 @@ func _story() -> void:
 	_press(preferences.get_keybind("interact"))
 	await _steps(6)
 	var boss: CharacterBody3D = room._boss
+	if is_instance_valid(boss):
+		_check(not boss._skinned_trial.normal_pilot, "Ash Horn keeps the original hidden contact rig")
 	if not _check(is_instance_valid(boss) and boss.hp == 180 and room._gate.visible,"Masked 180 and closed gate"):
 		return
 	if not _check(room.story.filming and paused and state.is_paused, "Den camera locked"):

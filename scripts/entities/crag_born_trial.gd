@@ -218,6 +218,9 @@ static func rig_scene_paths(lineage: int, variant: String, class_key: String,
 		out.append("res://assets/models/characters/archetypes/flintmask_scout.glb")
 	else:
 		out.append("%s/%s/%s_%s.glb" % [BODIES, key, key, variant])
+		var candidate := _roster_path(key, variant, class_key)
+		if not candidate.is_empty() and ResourceLoader.exists(candidate, "PackedScene"):
+			out.append(candidate)
 		if uniform_palette(attire, variant).has("Mat_UniformTunic"):
 			out.append(uniform_garment_path(variant))
 	var gear: Array = []
@@ -531,9 +534,47 @@ static func _apply_pilot_mesh(model: Node, body: String) -> void:
 	source.free()
 
 
+## Encounter identity is supplied by the site before setup. Never infer it from
+## a translated name, faction, job or equipment. Keep explicit QA routes isolated.
+static func _roster_choice(key: String, variant: String, kit: String, identity: String = "") -> String:
+	var args := OS.get_cmdline_user_args()
+	if "--legacy-roster" in args or identity == "legacy" or key == "caveman" or variant not in ["broad", "cropped", "braided", "twin_knots"]:
+		return ""
+	var chief := kit == "LEADER" or identity == "possessed_chief"
+	var female := variant in ["braided", "twin_knots"]
+	if "--possessed-roster" in args:
+		return "possessed"
+	if "--worshipper-roster" in args:
+		return "normal" if chief else "worshipper"
+	if "--mixed-roster" in args:
+		return "normal" if chief else ("possessed" if variant in ["broad", "braided"] else "worshipper")
+	if "--normal-roster" in args or ("--normal-lineage=" + key) in args:
+		return "normal"
+	if "--normal-chief" in args or Array(args).any(func(arg): return arg.begins_with("--normal-lineage=")):
+		return "normal" if "--normal-chief" in args and chief and key == "crag_born" and variant == "broad" else ""
+	# A bow can be equipped after setup without rebuilding the body.
+	if (key == "goliath" and female) or (key == "peaksmen" and variant == "twin_knots" and not chief):
+		return ""
+	if identity in ["possessed", "possessed_chief"]:
+		return "possessed"
+	return "worshipper" if identity == "worshipper" and not chief else "normal"
+
+
+static func _roster_path(key: String, variant: String, kit: String, identity: String = "") -> String:
+	var group := _roster_choice(key, variant, kit, identity)
+	if group.is_empty():
+		return ""
+	var slot := variant
+	if kit == "LEADER" or identity == "possessed_chief":
+		slot = "chief_female" if variant in ["braided", "twin_knots"] else "chief_male"
+	if group == "normal":
+		return "res://assets/models/characters/normal/%s_%s.glb" % [key, slot]
+	return "res://assets/models/characters/variants/%s_%s_%s.scn" % [group, key, slot]
+
+
 func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_key: String,
 		lineage: int = GameData.Lineage.CRAG_BORN, regional_body_override: String = "", consecrated: bool = false,
-		attire: String = "", skin_tone: String = "", face_preset: String = "", pilot: String = "") -> bool:
+		attire: String = "", skin_tone: String = "", face_preset: String = "", pilot: String = "", identity: String = "") -> bool:
 	if not supports_lineage(lineage):
 		return false
 	_faction_color = faction_color
@@ -552,38 +593,17 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 		using_regional = true
 	normal_pilot = false
 	roster_set = ""
-	if pilot.is_empty() and body_path == fallback_body_path and variant in ["broad", "cropped", "braided", "twin_knots"] and key != "caveman":
-		var uargs := OS.get_cmdline_user_args()
-		var use_normal := "--normal-roster" in uargs or ("--normal-lineage=" + key) in uargs \
-			or ("--normal-chief" in uargs and class_key == "LEADER" and key == "crag_born" and variant == "broad")
-		var review := ""
-		if "--possessed-roster" in uargs:
-			review = "possessed"
-		elif "--worshipper-roster" in uargs:
-			review = "worshipper"
-		elif "--mixed-roster" in uargs:
-			# Keep campaign identities and spawns intact during the comparison.
-			if class_key == "LEADER":
-				use_normal = true
-			else:
-				review = "possessed" if variant in ["broad", "braided"] else "worshipper"
-		if use_normal or not review.is_empty():
-			var slot := variant
-			if class_key == "LEADER":
-				slot = "chief_female" if variant in ["braided", "twin_knots"] else "chief_male"
-			var normal_path := "res://assets/models/characters/normal/%s_%s.glb" % [key, slot]
-			if not review.is_empty() and not (review == "worshipper" and class_key == "LEADER"):
-				var candidate := "res://assets/models/characters/variants/%s_%s_%s.scn" % [review, key, slot]
-				if ResourceLoader.exists(candidate, "PackedScene"):
-					normal_path = candidate
-					roster_set = review
-			if ResourceLoader.exists(normal_path, "PackedScene"):
-				if roster_set.is_empty():
-					roster_set = "normal"
-				body_path = normal_path
+	var model: Node3D
+	if pilot.is_empty() and body_path == fallback_body_path:
+		var candidate := _roster_path(key, variant, class_key, identity)
+		if not candidate.is_empty() and ResourceLoader.exists(candidate, "PackedScene"):
+			model = _instantiate_model(candidate)
+			if model != null:
+				roster_set = _roster_choice(key, variant, class_key, identity)
 				normal_pilot = true
 				_normal_key = key
-	var model := _instantiate_model(body_path)
+	if model == null:
+		model = _instantiate_model(body_path)
 	if model == null:
 		return false
 	add_child(model)

@@ -220,7 +220,7 @@ func _summon(state) -> bool:
 		return false
 	var danger: int = active.terms.danger
 	var demon := _make_raider(state, spots[0], false, 0, danger, 1.35 + danger * 0.12)
-	var guard := _make_raider(state, spots[1], false, 2, danger, 0.75)
+	var guard := _make_raider(state, spots[1], false, 2, danger, 0.75, "worshipper")
 	demon.unit_name = "Horned Demon"
 	guard.unit_name = "Shrine Worshipper"
 	active.enemies = [demon, guard]
@@ -235,6 +235,7 @@ func _summon(state) -> bool:
 	victim.set_script(load("res://scripts/entities/human_unit.gd"))
 	# The shrine root is rebuilt on every load, including a warm F10.
 	var parent: Node3D = state.world_node._world_sites.shrine_models[active.id]
+	victim.set_meta("roster_identity", "possessed")
 	parent.add_child(victim)
 	victim.setup({"pos": spots[2], "faction_id": -1, "original_faction_id": -1, "unit_name": "Possessed villager",
 		"lineage": Data.Lineage.CRAG_BORN, "gender": Data.Gender.FEMALE, "role": Data.Role.FORAGER})
@@ -293,7 +294,7 @@ func _spawn_wave(state: Node) -> bool:
 	return spawned > 0
 
 
-func _make_raider(state: Node, pos: Vector3, cave: bool, index: int, danger: int, stat_scale: float) -> Node3D:
+func _make_raider(state: Node, pos: Vector3, cave: bool, index: int, danger: int, stat_scale: float, identity: String = "") -> Node3D:
 	var raider := CharacterBody3D.new()
 	raider.set_script(load("res://scripts/entities/human_unit.gd"))
 	state.units_container.add_child(raider)
@@ -302,6 +303,9 @@ func _make_raider(state: Node, pos: Vector3, cave: bool, index: int, danger: int
 	var variant := ""
 	if resident:
 		variant = "broad" if index == 0 else camp.life.JOBS[index - 1][0]
+		identity = "possessed_chief" if index == 0 else "possessed"
+	if not identity.is_empty():
+		raider.set_meta("roster_identity", identity)
 	raider.setup({
 		"faction_id": Placement.OPPONENT_FACTION, "original_faction_id": Placement.OPPONENT_FACTION, "pos": pos,
 		"lineage": Data.Lineage.CAVEMAN if cave else Data.Lineage.CRAG_BORN,

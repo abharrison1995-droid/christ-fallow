@@ -105,6 +105,11 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 			# Members wear the tribal uniform over their lineage body, so a curated whole-body outfit gives way.
 			var regional_override := "" if not attire.is_empty() else CragBornTrial.curated_body_path(unit.curated_outfit_id, unit.gender, unit.is_child)
 			var wants_regional: bool = (not unit.is_leader and not unit.is_caveman and (unit.faction_id in [GameData.NOMADIC_FACTION_ID, -1, 1, 2, 3, 4] or unit.faction_id >= 7 or unit.get_meta("use_regional_outfit", false) == true))
+			# Shrine actors have no saved outfit. Their generated regional or
+			# random curated kit must not hide the encounter's explicit body.
+			if unit.has_meta("roster_identity") and "--legacy-roster" not in OS.get_cmdline_user_args():
+				regional_override = ""
+				wants_regional = false
 			if wants_regional and regional_override.is_empty():
 				var chosen_kit: String = str(unit.outfit_kit)
 				if unit.faction_id > 0 and unit.get_meta("use_regional_outfit", false) != true:
@@ -115,7 +120,8 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 					regional_override = CragBornTrial.regional_body_path(chosen_kit, unit.gender, unit.is_child)
 			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override, unit.is_shaman, attire,
 					unit.skin_tone, unit.face_preset,
-					CragBornTrial.pilot_body(eff_lin, variant, unit.is_leader, unit.unit_id) if unit.faction_id == 0 else ""):
+					CragBornTrial.pilot_body(eff_lin, variant, unit.is_leader, unit.unit_id) if unit.faction_id == 0 else "",
+					"legacy" if unit.has_meta("opening_boss") or not unit.cave_kin_id.is_empty() else str(unit.get_meta("roster_identity", ""))):
 				pilot.name = "SkinnedLineageLeader" if unit.is_leader else ("CragBornTrial" if eff_lin == GameData.Lineage.CRAG_BORN else "SkinnedLineageRig")
 				pilot.set_rig_scale(pilot._base_scale * hand_axis)
 				unit.add_child(pilot)

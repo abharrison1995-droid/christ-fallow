@@ -115,6 +115,7 @@ func _story() -> void:
 	hud = state.hud_controller
 	_check(room.refused and not room._interior.get_node("CaptiveStake").visible and not room.story.filming, "Refusal, release and completed scene persist")
 	var actor: Node3D = room._captive
+	print("BOUND ", actor._skinned_trial.get_child(0).scene_file_path)
 	var id: int = actor.unit_id
 	var units: int = state.units_container.get_child_count()
 	_prompt(hud, button)
@@ -128,6 +129,7 @@ func _story() -> void:
 	await _steps(6)
 	if not _check(room.follower_unit() == actor and actor.unit_name == "Barrius of Ugh" and actor.get_meta("party_id", "") == "barrius_of_ugh", "Same actor joins by stable identity"):
 		return
+	print("JOINED ", actor._skinned_trial.get_child(0).scene_file_path)
 	_check(not room.hire_captive() and not room.open_captive_dialogue(chief) and not room.loot_taken and room._food_held() == 0 and PerkSystem.get_xp(state.factions[0]) == xp, "No repeated hire, XP, food or bundle change")
 	state.rebuild_spatial_systems()
 	_check(not state.spatial_index.query_units_in_radius(actor.global_position, 3.0).has(actor), "Rebuild excludes protected healer")
