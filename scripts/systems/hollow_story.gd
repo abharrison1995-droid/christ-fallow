@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://scripts/systems/cinematic_player.gd"
 ## Only the film runs through pause. The personal follower is outside workforce and squad registries.
 const Rescue = preload("res://scripts/systems/barrius_rescue.gd")
 const DenScene = preload("res://scripts/systems/ash_horn_scene.gd")
@@ -8,39 +8,22 @@ const PROLOGUE_END := 5.4
 const WAKE_END := 13.4
 
 var cavern: Node
-var chief: Node3D
 var survivors: RefCounted
-var speaker_rig: Node3D
 var contact_camp: RefCounted
 var warning_camp: RefCounted
 var warning_pose: Transform3D
 var beat := ""
-var elapsed := 0.0
 var companion: Node3D
 var trail: Array[Vector3] = []
 var recovery := 0.0
 var holding := false
 var regrouping := false
 var lessons: Array[String] = []
-var filming := false
-var original: Camera3D
-var camera: Camera3D
-var original_pose: Transform3D
-var first_person := false
-var hidden: Array[Node] = []
-var old_mouse: Input.MouseMode
-var old_pause := false
-var old_tree_pause := false
-var layer: CanvasLayer
-const Caption = preload("res://scripts/ui/story_caption.gd")
-var caption: Caption
-var fade: ColorRect
 var stage: Node3D
 var tainted: Node3D
 var demon: Node3D
 var glow: OmniLight3D
 var magma: MeshInstance3D
-var calm := false
 var den_scene: RefCounted
 var rescue := Rescue.new()
 
@@ -65,103 +48,51 @@ func begin(host: Node, actor: Node3D, start: String) -> void:
 		_wake(0.0)
 
 
-func _lock_camera() -> bool:
-	original = get_viewport().get_camera_3d()
-	old_pause = GameState.is_paused
-	if original == null or not GameState.set_manual_pause(true):
-		return false
-	hidden.clear()
-	# A paused tween would otherwise pin the last hit over the survivor's face.
-	for popup in get_tree().get_nodes_in_group("combat_popups"):
-		if popup is Label3D and popup.visible:
-			hidden.append(popup)
-			popup.hide()
-	filming = true
-	process_mode = PROCESS_MODE_ALWAYS
-	old_tree_pause = get_tree().paused
-	get_tree().paused = true
-	old_mouse = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	calm = Preferences.get_value("reduced_motion") == true
-	original_pose = chief._skinned_trial.transform
-	first_person = chief.is_first_person_hidden()
-	if first_person:
-		chief.set_first_person_view(false)
-	var hud: Control = GameState.hud_controller
-	for item in [hud, hud.get_world_prompts_overlay(), GameState.player_controller._fp_viewmodel,
-			chief._hp_bg, chief._hp_fill, chief._selection_ring, chief._leader_nameplate]:
-		if is_instance_valid(item) and item.visible:
-			hidden.append(item)
-			item.hide()
-	camera = Camera3D.new()
-	camera.fov = 48
-	add_child(camera)
-	camera.make_current()
-	_overlay()
-	return true
-
-
 func play_survivor(site, actor: Node3D, marker: Label3D) -> void:
-	if filming or chief != GameState.get_faction_leader(0) or not _lock_camera():
+	if filming or chief != GameState.get_faction_leader(0):
 		return
-	survivors = site
-	speaker_rig = actor
-	for item in [marker, GameState.player_controller.get_tutorial_beacon(), GameState.hud_controller.get_waypoint_beacon()]:
-		if is_instance_valid(item) and item.visible:
-			hidden.append(item)
-			item.hide()
-	elapsed = 0.0
-	fade.color = Color.TRANSPARENT
-	_survivor_shot(0.0)
-
-
-func _survivor_shot(delta: float) -> void:
-	elapsed += delta
-	if elapsed >= 12.5:
-		_advance()
-		return
-	speaker_rig.update_action("RELAX_TALK", 0.0, delta, false)
-	var focus := speaker_rig.global_position + Vector3.UP * 0.8
-	camera.global_position = focus + Vector3(0.55, 0.46, 2.5 if calm else 2.6 - 0.04 * elapsed)
-	camera.look_at(focus)
-	if elapsed < 5.5:
-		caption.speaker = "Survivor"
-		caption.text = "FUARK... shady horned man offers you dinolager you say no.. thank you kind sir."
-	else:
-		caption.text = "We'll rebuild this place in your name, you need any help at all, give me a UGH, ok?"
+	var shots := [
+		{"seconds": 5.5, "target": actor, "height": 0.84, "offset": Vector3(0.55, 0.42, 2.5),
+			"end_offset": Vector3(0.46, 0.34, 2.24), "fade_in": 0.3,
+			"speaker": "Survivor", "action": "RELAX_TALK",
+			"line": "FUARK... shady horned man offers you dinolager you say no.. thank you kind sir."},
+		{"seconds": 7.0, "target": actor, "height": 0.91, "offset": Vector3(-0.34, 0.19, 1.98),
+			"end_fov": 43.0, "fade_out": 0.32,
+			"speaker": "Survivor", "action": "RELAX_TALK",
+			"line": "We'll rebuild this place in your name, you need any help at all, give me a UGH, ok?"},
+	]
+	if play(chief, shots, _camp_markers(marker)):
+		survivors = site
 
 
 func play_contact(camp) -> bool:
-	if filming or chief != GameState.get_faction_leader(0) or not _lock_camera():
+	if filming or chief != GameState.get_faction_leader(0):
 		return false
-	contact_camp = camp
-	for item in [camp.marker, camp.life.chief.get_node("ChiefTitle"), GameState.player_controller.get_tutorial_beacon(), GameState.hud_controller.get_waypoint_beacon()]:
-		if is_instance_valid(item) and item.visible:
-			hidden.append(item)
-			item.hide()
-	elapsed = 0.0
-	fade.color = Color.TRANSPARENT
-	_contact_shot(0.0)
-	return true
-
-
-func _contact_shot(delta: float) -> void:
-	elapsed += delta
-	if elapsed >= 5.4:
-		_advance()
-		return
-	var speaker: Node3D = contact_camp.life.chief
+	var speaker: Node3D = camp.life.chief
 	var toward := (chief.global_position - speaker.global_position).slide(Vector3.UP).normalized()
 	if toward.is_zero_approx():
 		toward = Vector3.BACK
+	var side := toward.cross(Vector3.UP) * 0.52
+	var shots := [
+		{"seconds": 1.45, "target": speaker, "height": 1.51, "offset": toward * 2.1 + side,
+			"speaker": "Possessed chieftain", "line": "UGH!", "action": "IDLE",
+			"fade_in": 0.18, "music": "COMBAT"},
+		{"seconds": 1.6, "target": chief, "offset": toward * -2.1 + side,
+			"speaker": chief.unit_name, "line": "..."},
+		{"seconds": 2.35, "target": speaker, "height": 1.51, "offset": toward * 2.0 + side,
+			"speaker": "Possessed chieftain", "line": "WE CAN SMELL OUR OWN", "action": "IDLE",
+			"end_fov": 40.0, "shake": 0.018, "tint": Color(0.38, 0.04, 0.01, 0.14),
+			"sfx": "stun_daze", "db": -15.0, "fade_out": 0.22},
+	]
+	if not play(chief, shots, _camp_markers(camp.marker) + [speaker.get_node("ChiefTitle")]):
+		return false
+	contact_camp = camp
 	speaker.rotation.y = atan2(-toward.x, -toward.z)
-	var reply := elapsed >= 1.45 and elapsed < 3.05
-	var focus := chief.global_position + Vector3.UP * 1.4 if reply else speaker.global_position + Vector3.UP * 1.55
-	var distance := 2.1 if calm or elapsed < 3.05 else lerpf(2.1, 1.65, (elapsed - 3.05) / 2.35)
-	camera.global_position = focus + toward * (-distance if reply else distance) + toward.cross(Vector3.UP) * 0.65
-	camera.look_at(focus)
-	caption.speaker = chief.unit_name if reply else "Possessed chieftain"
-	caption.text = "UGH!" if elapsed < 1.45 else ("..." if reply else "WE CAN SMELL OUR OWN")
+	return true
+
+
+func _camp_markers(marker: Label3D) -> Array:
+	return [marker, GameState.player_controller.get_tutorial_beacon(), GameState.hud_controller.get_waypoint_beacon()]
 
 
 func play_camp_warning(camp) -> bool:
@@ -225,24 +156,6 @@ func play_den_scene(rising: bool) -> bool:
 	return true
 
 
-func _overlay() -> void:
-	layer = CanvasLayer.new()
-	layer.layer = 24
-	add_child(layer)
-	fade = ColorRect.new()
-	layer.add_child(fade)
-	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption = Caption.new()
-	layer.add_child(caption)
-	var skip := Button.new()
-	skip.text = "Skip scene"
-	layer.add_child(skip)
-	skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	skip.position += Vector2(-32, 24)
-	skip.pressed.connect(_advance)
-
-
 func _input(event: InputEvent) -> void:
 	if not filming:
 		return
@@ -250,9 +163,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		den_scene.toggle_pause()
 		return
-	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == Preferences.get_keybind("pause")):
-		get_viewport().set_input_as_handled()
-		_advance()
+	super._input(event)
 
 
 func _actor(tint: Color, face: String, identity: String = "") -> Node3D:
@@ -349,11 +260,8 @@ func _process(delta: float) -> void:
 			rescue.follow(self, delta)
 			_route()
 		return
-	if survivors != null:
-		_survivor_shot(delta)
-		return
-	if contact_camp != null:
-		_contact_shot(delta)
+	if not _shots.is_empty():
+		super._process(delta)
 		return
 	if warning_camp != null:
 		_camp_warning(delta)
@@ -427,6 +335,9 @@ func _wake(delta: float) -> void:
 
 
 func _advance() -> void:
+	if not _shots.is_empty() and contact_camp == null and survivors == null:
+		super._advance()
+		return
 	if not filming:
 		return
 	if survivors != null:
@@ -483,9 +394,7 @@ func _join() -> void:
 func restore() -> void:
 	if not filming:
 		return
-	filming = false
 	survivors = null
-	speaker_rig = null
 	contact_camp = null
 	if warning_camp != null:
 		if is_instance_valid(companion):
@@ -494,27 +403,7 @@ func restore() -> void:
 	if den_scene != null:
 		den_scene.release(self)
 		den_scene = null
-	if is_instance_valid(chief) and is_instance_valid(chief._skinned_trial):
-		chief._skinned_trial.transform = original_pose
-		if first_person:
-			chief.set_first_person_view(true)
-	for item in hidden:
-		if is_instance_valid(item):
-			item.show()
-	if is_instance_valid(original) and original.is_inside_tree():
-		original.make_current()
-	for item in [camera, layer]:
-		if item.is_inside_tree():
-			remove_child(item)
-			item.queue_free()
-	get_tree().paused = old_tree_pause
-	GameState.set_manual_pause(old_pause)
-	Input.mouse_mode = old_mouse
-	process_mode = PROCESS_MODE_INHERIT
-
-
-func _exit_tree() -> void:
-	restore()
+	super.restore()
 
 
 func teach(id: String) -> void:

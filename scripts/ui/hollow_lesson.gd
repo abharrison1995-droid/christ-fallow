@@ -6,6 +6,9 @@ var video: VideoStreamPlayer
 var still: TextureRect
 var toggle: Button
 var resume: Button
+var replay: Button
+var _bindings: Dictionary = {}
+var _dismissed := false
 var _owns_pause := false
 
 
@@ -57,7 +60,9 @@ func _binding(id: String) -> String:
 
 func open(spec: Dictionary) -> void:
 	var id := str(spec.lesson)
-	var lesson: Array = LESSONS.get(id, [])
+	# An author can supply a title, introduction and binding rows without
+	# adding another dialogue implementation or a new campaign save field.
+	var lesson: Array = spec.get("card", LESSONS.get(id, []))
 	var outside: bool = spec.lesson == "settlement"
 	name = "HollowLesson"
 	_owns_pause = not GameState.is_paused and GameState.set_manual_pause(true)
@@ -96,13 +101,15 @@ func open(spec: Dictionary) -> void:
 	list.add_theme_constant_override("separation", 12)
 	body.add_child(list)
 	if not outside:
-		_demo(body, "crouch" if lesson.is_empty() else id)
+		_demo(body, spec.get("clip", "crouch" if lesson.is_empty() else id))
 	for row in rows:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 12)
 		list.add_child(line)
 		var key := _binding(row[0])
 		var cap := Look.label(key, &"SectionTitle", 17)
+		_bindings[cap] = row[0]
+		cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cap.custom_minimum_size.x = 125
 		cap.add_theme_stylebox_override("normal", IronTheme.slice_style("panel_subcard_9slice", [8,5,8,5]))
 		cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -127,6 +134,20 @@ func open(spec: Dictionary) -> void:
 	resume = Look.button("Continue   [Enter]", _resume, &"PrimaryButton")
 	footer.add_child(resume)
 	resume.grab_focus()
+	Preferences.changed.connect(_refresh_bindings)
+	if replay != null:
+		var buttons := [resume, toggle, replay]
+		for i in buttons.size():
+			var button: Button = buttons[i]
+			button.focus_next = button.get_path_to(buttons[(i + 1) % buttons.size()])
+			button.focus_previous = button.get_path_to(buttons[i - 1])
+			button.focus_neighbor_right = button.focus_next
+			button.focus_neighbor_left = button.focus_previous
+
+
+func _refresh_bindings() -> void:
+	for cap: Label in _bindings:
+		cap.text = _binding(_bindings[cap])
 
 
 func _demo(parent: HBoxContainer, id: String) -> void:
@@ -164,7 +185,8 @@ func _demo(parent: HBoxContainer, id: String) -> void:
 	column.add_child(controls)
 	toggle = Look.button("Play", _toggle)
 	controls.add_child(toggle)
-	controls.add_child(Look.button("Replay", _replay))
+	replay = Look.button("Replay", _replay)
+	controls.add_child(replay)
 	video.hide()
 	if Preferences.get_value("reduced_motion") != true:
 		_replay()
@@ -203,7 +225,9 @@ func handle_key(event: InputEventKey) -> bool:
 
 
 func _resume() -> void:
-	closed.emit()
+	if not _dismissed:
+		_dismissed = true
+		closed.emit()
 
 
 func _exit_tree() -> void:
