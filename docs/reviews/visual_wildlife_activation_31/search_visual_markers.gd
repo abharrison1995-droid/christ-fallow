@@ -2,6 +2,14 @@ extends "res://docs/reviews/visual_wildlife_activation_31/verify_visual_pilot.gd
 ## Read-only calibration of the visible replacement's existing semantic markers.
 ## Do not change marker sizes, bone mapping, attack timings, or damage.
 const PROBE := {
+	"crown_peaks/harrington_goat":["Legs_HL","Legs_HR"],
+	"crown_peaks/broad_fronted_moose":["Legs_HL","Legs_HR"],
+	"crown_peaks/edmontosaurus":["Legs_HL","Legs_HR"],
+	"crown_peaks/snow_leopard":["Legs_HL","Legs_HR"],
+	"crown_peaks/cave_lion":["Legs_HL","Legs_HR"],
+	"crown_peaks/wolverine":["Legs_HL","Legs_HR"],
+	"crown_peaks/cryolophosaurus":["Legs_HL","Legs_HR"],
+	"crown_peaks/nanuqsaurus":["Legs_HL","Legs_HR"],
 	"embercrest_badlands/camelops":["Legs_HL","Legs_HR"],
 	"embercrest_badlands/oviraptor":["Legs_HL","Legs_HR"],
 	"embercrest_badlands/collared_peccary":["Legs_HL","Legs_HR"],

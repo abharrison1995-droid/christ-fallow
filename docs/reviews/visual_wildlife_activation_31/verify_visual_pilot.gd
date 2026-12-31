@@ -44,6 +44,11 @@ const PEAKS_GROUND_REMAINING := [
 	"crown_peaks/himalayan_marmot",
 ]
 const EXPECTED_DEFAULTS := [
+	"embercrest_badlands/camelops",
+	"embercrest_badlands/oviraptor",
+	"embercrest_badlands/collared_peccary",
+	"siltfen_marsh/corythosaurus",
+	"siltfen_marsh/ouranosaurus",
 	"embercrest_badlands/protoceratops",
 	"embercrest_badlands/doedicurus",
 	"embercrest_badlands/uintatherium",

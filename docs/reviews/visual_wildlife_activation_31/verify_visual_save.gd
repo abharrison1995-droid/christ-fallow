@@ -5,6 +5,11 @@ const NEW := "res://assets/models/review_or8/eden/glyptotherium.glb"
 const OLD := "res://assets/models/wildlife/regional/awakening_valley/glyptotherium.glb"
 const FIXTURE_HP := 17.25
 const PATHS := {
+	"embercrest_badlands/camelops":"res://assets/models/geometry62/embercrest_badlands/camelops.glb",
+	"embercrest_badlands/oviraptor":"res://assets/models/geometry62/embercrest_badlands/oviraptor.glb",
+	"embercrest_badlands/collared_peccary":"res://assets/models/geometry62/embercrest_badlands/collared_peccary.glb",
+	"siltfen_marsh/corythosaurus":"res://assets/models/geometry62/siltfen_marsh/corythosaurus.glb",
+	"siltfen_marsh/ouranosaurus":"res://assets/models/geometry62/siltfen_marsh/ouranosaurus.glb",
 	"embercrest_badlands/protoceratops":"res://assets/models/geometry62/embercrest_badlands/protoceratops.glb",
 	"embercrest_badlands/doedicurus":"res://assets/models/geometry62/embercrest_badlands/doedicurus.glb",
 	"embercrest_badlands/uintatherium":"res://assets/models/geometry62/embercrest_badlands/uintatherium.glb",

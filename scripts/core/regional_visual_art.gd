@@ -54,6 +54,11 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"embercrest_badlands/camelops",
+	"embercrest_badlands/oviraptor",
+	"embercrest_badlands/collared_peccary",
+	"siltfen_marsh/corythosaurus",
+	"siltfen_marsh/ouranosaurus",
 	"embercrest_badlands/protoceratops",
 	"embercrest_badlands/doedicurus",
 	"embercrest_badlands/uintatherium",
