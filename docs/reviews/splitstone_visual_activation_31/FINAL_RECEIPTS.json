@@ -1,0 +1,64 @@
+[
+  {
+    "case": "splitstone31_final_save_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 24,
+    "failure_lines": [],
+    "console_sha256": "609c288578534d83f0a1f1c5c836602344290484c6d9d5371b665f15f9d494fc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=24 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_final_continue_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 83,
+    "failure_lines": [],
+    "console_sha256": "a13769f869c012c57b96d8073964bdb12f5fabd16e4e64fa8ef269a20dbbde56",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=83 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_final_rollback_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 83,
+    "failure_lines": [],
+    "console_sha256": "7e489b6267b4ea4a0701cf47eff2ee14e331674026ec2b454c0df43f07214882",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=83 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_final_perf_legacy_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 143,
+    "failure_lines": [],
+    "console_sha256": "b8774084bb2705788f6cba133d876eb558807071ab98fc2b93f044bfba80df62",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE PERF combined n=40 p50_ms=28.211 p95_ms=49.175 p99_ms=65.477 max_ms=76.919",
+      "SPLITSTONE REMAINING checks=143 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_final_perf_candidate_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 143,
+    "failure_lines": [],
+    "console_sha256": "54cd2fb75896a80fc9bd7e28a5538e2f3d94a02677850c8859fee7faa643c72f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE PERF combined n=40 p50_ms=28.209 p95_ms=44.938 p99_ms=63.202 max_ms=66.555",
+      "SPLITSTONE REMAINING checks=143 failures=0"
+    ]
+  }
+]
