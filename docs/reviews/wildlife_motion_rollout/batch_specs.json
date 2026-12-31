@@ -158,5 +158,17 @@
     "held_species": {
       "splitstone_canyon/coelophysis": "--wildlife-rollout-b14-hold-coelophysis"
     }
+  },
+  "15": {
+    "species": [
+      "sunbough_forest/heterodontosaurus",
+      "sunbough_forest/sinosauropteryx"
+    ],
+    "flag": "--wildlife-rollout-b15",
+    "family": "biped",
+    "held_species": {
+      "sunbough_forest/heterodontosaurus": "--wildlife-rollout-b15-hold-heterodontosaurus",
+      "sunbough_forest/sinosauropteryx": "--wildlife-rollout-b15-hold-sinosauropteryx"
+    }
   }
 }

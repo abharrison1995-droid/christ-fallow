@@ -1,0 +1,32 @@
+[
+  {
+    "key": "sunbough_forest/heterodontosaurus",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      0.0,
+      0.0,
+      -0.0406750850379467
+    ],
+    "fitted": [
+      0.0173,
+      0.1189,
+      0.0133
+    ],
+    "weighted_vertices": 241
+  },
+  {
+    "key": "sunbough_forest/sinosauropteryx",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      0.0,
+      -0.0476561598479748,
+      -0.0357421226799488
+    ],
+    "fitted": [
+      0.0249,
+      0.0933,
+      0.0121
+    ],
+    "weighted_vertices": 217
+  }
+]

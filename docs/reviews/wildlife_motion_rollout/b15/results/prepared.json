@@ -1,0 +1,13 @@
+{
+  "batch": "15",
+  "keys": [
+    "sunbough_forest/heterodontosaurus",
+    "sunbough_forest/sinosauropteryx"
+  ],
+  "flag": "--wildlife-rollout-b15",
+  "copied_approved_review_assets": [
+    "assets\\models\\regional_review\\sunbough_forest\\heterodontosaurus.glb",
+    "assets\\models\\regional_review\\sunbough_forest\\sinosauropteryx.glb"
+  ],
+  "initial_calibration": []
+}
