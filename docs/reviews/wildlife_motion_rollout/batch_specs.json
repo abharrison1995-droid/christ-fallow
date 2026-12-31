@@ -74,5 +74,15 @@
     ],
     "flag": "--wildlife-rollout-b07",
     "family": "quad"
+  },
+  "08": {
+    "species": [
+      "splitstone_canyon/amargasaurus",
+      "splitstone_canyon/kentrosaurus",
+      "sunbough_forest/american_mastodon",
+      "sunbough_forest/brachiosaurus_fernback"
+    ],
+    "flag": "--wildlife-rollout-b08",
+    "family": "quad"
   }
 }
