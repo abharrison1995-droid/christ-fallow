@@ -51,6 +51,10 @@ const DEFAULT_TYPES := {
 	"earthroot_highlands/iguanodon": "BOAR",
 	"earthroot_highlands/paraceratherium": "MAMMOTH",
 	"earthroot_highlands/styracosaurus": "SLATEBACK_BOAR",
+	"splitstone_canyon/amargasaurus": "MAMMOTH",
+	"splitstone_canyon/kentrosaurus": "SLATEBACK_BOAR",
+	"sunbough_forest/american_mastodon": "MAMMOTH",
+	"sunbough_forest/brachiosaurus_fernback": "MAMMOTH",
 }
 const LEGACY_FLAG := "--legacy-wildlife-contact"
 const RANGE_SQ := 32.0 * 32.0
