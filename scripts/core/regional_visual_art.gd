@@ -8,11 +8,13 @@ const PILOT := {
 	"embercrest_badlands/pronghorn": "res://assets/models/geometry62/embercrest_badlands/pronghorn.glb",
 	"siltfen_marsh/capybara": "res://assets/models/geometry62/siltfen_marsh/capybara.glb",
 }
+## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
+const QUALIFIED := ["awakening_valley/glyptotherium"]
 const LEGACY := "--legacy-regional-visual-art"
 const ENABLE := "--regional-visual-art-pilot"
 
 static func candidate_for(key: String, args: PackedStringArray) -> String:
-	if LEGACY in args or ENABLE not in args:
+	if LEGACY in args or (ENABLE not in args and key not in QUALIFIED):
 		return ""
 	return PILOT.get(key, "")
 

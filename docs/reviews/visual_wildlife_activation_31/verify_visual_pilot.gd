@@ -35,10 +35,14 @@ func _run() -> void:
 	game.world_node.add_child(cam)
 	cam.make_current()
 	game.hud_controller.hide()
-	var enabled=Art.ENABLE in OS.get_cmdline_user_args() and Art.LEGACY not in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
 	for key: String in Art.PILOT:
 		if "--visual-eden" in OS.get_cmdline_user_args() and not key.begins_with("awakening_valley/"):
 			continue
+		if "--visual-glyptotherium" in args and key != "awakening_valley/glyptotherium":
+			continue
+		# Independent expected default, not derived from the selector.
+		var enabled: bool = Art.LEGACY not in args and (Art.ENABLE in args or key == "awakening_valley/glyptotherium")
 		var a=spawn(key,station)
 		_place(hero,nav.ground(station+Vector3.BACK*45.0))
 		await _frames(18)
