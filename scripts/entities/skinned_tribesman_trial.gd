@@ -1043,14 +1043,15 @@ static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_c
 				has_trim = true
 				break
 		var trim_key := faction_color.to_html(false) if has_trim else "none"
-		var src_id := source.resource_path if not source.resource_path.is_empty() else str(source.get_instance_id())
+		var stable_source := str(source.get_meta("fit_source_cache_key", source.resource_path))
+		var src_id := stable_source if not stable_source.is_empty() else str(source.get_instance_id())
 		var cache_key := "%s|%s|%d|%d|%s" % [src_id, trim_key, int(preserve_stone_tier), int(bake_rest_custom0),
 			palette_key if not palette.is_empty() else ""]
 		var cached: Variant = _merged_mesh_cache.get(cache_key)
 		if cached == null:
 			cached = _merged_mesh_for_color(_cached_geometry(instance, source, preserve_stone_tier, bake_rest_custom0),
 				faction_color, palette)
-			if not source.resource_path.is_empty():
+			if not stable_source.is_empty():
 				_merged_mesh_cache[cache_key] = cached
 		var merged_data: Dictionary = cached
 		var merged_mesh: ArrayMesh = merged_data["mesh"]
@@ -1086,7 +1087,7 @@ static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_c
 
 static func _cached_geometry(instance: MeshInstance3D, source: Mesh,
 		preserve_stone_tier: bool, bake_rest_custom0: bool) -> Array:
-	var path := source.resource_path
+	var path := str(source.get_meta("fit_source_cache_key", source.resource_path))
 	if path.is_empty():
 		return _merged_geometry(instance, source, preserve_stone_tier, bake_rest_custom0)
 	var geo_key := "%s|%d|%d" % [path, int(preserve_stone_tier), int(bake_rest_custom0)]

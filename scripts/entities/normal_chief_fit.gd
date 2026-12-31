@@ -113,6 +113,8 @@ static func repair_goliath_chest(source: Mesh, skin: Skin, skeleton: Skeleton3D)
 		repaired.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[s], [], {}, flags)
 		repaired.surface_set_material(s, source.surface_get_material(s))
 	repaired.set_meta("goliath_chest_fixed_vertices", fixed)
+	if not source.resource_path.is_empty():
+		repaired.set_meta("fit_source_cache_key", source.resource_path + "|goliath_chest_v1")
 	source.set_meta("goliath_chest_repair", repaired)
 	return repaired
 
