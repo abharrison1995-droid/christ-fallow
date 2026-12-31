@@ -1,6 +1,8 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"awakening_valley/elk_wapiti": "res://assets/models/wildlife/review30/elk_wapiti.scn",
+	"awakening_valley/western_horse": "res://assets/models/wildlife/review30/western_horse.scn",
 	"awakening_valley/psittacosaurus": "res://assets/models/review_or8/eden/psittacosaurus.glb",
 	"awakening_valley/orodromeus": "res://assets/models/wildlife/review30/orodromeus.scn",
 	"awakening_valley/hypsilophodon": "res://assets/models/wildlife/review30/hypsilophodon.scn",
@@ -58,8 +60,11 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 		if not original.has_animation(clip):
 			return false
 		var anim := original.get_animation(clip)
-		if not is_equal_approx(anim.length, float(expected[clip])):
-			return false
+		var length: float = float(expected[clip])
+		if not is_equal_approx(anim.length, length):
+			anim = _matched_visual_duration(key, clip, anim, length)
+			if anim == null:
+				return false
 		filtered.add_animation(clip, anim)
 	if not filtered.has_animation(&"Idle") or not filtered.has_animation(&"Hit") or not filtered.has_animation(&"Death"):
 		return false
@@ -127,3 +132,21 @@ static func fit_markers(model: Node3D, key: String, args: PackedStringArray) -> 
 		var marker := matches[0] as MeshInstance3D
 		marker.position += offsets[name] as Vector3
 	return true
+
+## Two review30 scenes were packed at a slightly different import cadence.
+## Preserve source animation clock by scaling the local copy's existing keys,
+## not changing the gameplay dispatch clock or imported shared resource.
+static func _matched_visual_duration(key: String, clip: String, anim: Animation, target_length: float) -> Animation:
+	if key not in ["awakening_valley/elk_wapiti", "awakening_valley/western_horse"] or clip not in ["Idle", "Walk", "Run", "Hit"]:
+		return null
+	if anim.length <= 0.0 or target_length <= 0.0 or absf(target_length - anim.length) > 0.04:
+		return null
+	var scale := target_length / anim.length
+	var copy := anim.duplicate(true) as Animation
+	copy.length = target_length
+	for track in copy.get_track_count():
+		# Scale backward for a longer clock so each new key retains order.
+		var indices := range(copy.track_get_key_count(track) - 1, -1, -1) if scale > 1.0 else range(copy.track_get_key_count(track))
+		for i in indices:
+			copy.track_set_key_time(track, i, copy.track_get_key_time(track, i) * scale)
+	return copy
