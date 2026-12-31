@@ -1,0 +1,47 @@
+[
+  {
+    "key": "sunbough_forest/mesopithecus",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.004013272002339363,
+      0.16315168142318726,
+      -0.07545515149831772
+    ],
+    "fitted": [
+      -0.0002,
+      0.0719,
+      0.0071
+    ],
+    "weighted_vertices": 190
+  },
+  {
+    "key": "sunbough_forest/mesopithecus",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.004013272002339363,
+      0.16315168142318726,
+      -0.07545515149831772
+    ],
+    "fitted": [
+      -0.0086,
+      0.0579,
+      0.0137
+    ],
+    "weighted_vertices": 186
+  },
+  {
+    "key": "sunbough_forest/pine_marten",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.00284494087100029,
+      0.09574998170137405,
+      -0.06399138271808624
+    ],
+    "fitted": [
+      0.0103,
+      0.0709,
+      0.0063
+    ],
+    "weighted_vertices": 203
+  }
+]

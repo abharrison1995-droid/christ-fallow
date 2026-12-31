@@ -1,0 +1,26 @@
+[
+  {
+    "key": "sunbough_forest/mesopithecus",
+    "marker": "HitZone_Legs_FR",
+    "previous": null,
+    "fitted": [
+      0.0253276582807302,
+      0.0,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0253276582807302
+  },
+  {
+    "key": "sunbough_forest/pine_marten",
+    "marker": "HitZone_Legs_HR",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.0263311192393303,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0263311192393303
+  }
+]
