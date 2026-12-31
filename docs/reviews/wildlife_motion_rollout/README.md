@@ -18,3 +18,4 @@ Use `qa/inspect.gd`, `qa/fit_boneframe.gd`, `qa/live_combat.gd`, `qa/fit_cleanup
 - [Batch 12: Mesopithecus (held), pine marten and red squirrel](b12/REVIEW.md)
 - [Batch 13: Cryolophosaurus, Albertosaurus, Pachycephalosaurus and Acrocanthosaurus](b13/REVIEW.md)
 - [Batch 14: Coelophysis (held), Dilophosaurus, Therizinosaurus and Forest Allosaurus](b14/REVIEW.md)
+- [Batch 15: Heterodontosaurus and Sinosauropteryx (both held)](b15/REVIEW.md)

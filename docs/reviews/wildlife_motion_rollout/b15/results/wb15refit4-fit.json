@@ -1,0 +1,66 @@
+[
+  {
+    "key": "sunbough_forest/heterodontosaurus",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0173,
+      0.1189,
+      0.0133
+    ],
+    "fitted": [
+      0.0534556284546852,
+      0.118900001049042,
+      0.0132999997586012
+    ],
+    "score": 3,
+    "grid_distance": 0.0361556261777878
+  },
+  {
+    "key": "sunbough_forest/heterodontosaurus",
+    "marker": "HitZone_Body",
+    "previous": [
+      0.0,
+      0.054233442991972,
+      0.0
+    ],
+    "fitted": [
+      0.0,
+      0.108466885983944,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.054233442991972
+  },
+  {
+    "key": "sunbough_forest/sinosauropteryx",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0249,
+      0.0933,
+      0.0121
+    ],
+    "fitted": [
+      -0.00687077268958092,
+      0.093299999833107,
+      0.0120999999344349
+    ],
+    "score": 3,
+    "grid_distance": 0.0317707732319832
+  },
+  {
+    "key": "sunbough_forest/sinosauropteryx",
+    "marker": "HitZone_Body",
+    "previous": [
+      0.0,
+      0.0,
+      0.0714842453598976
+    ],
+    "fitted": [
+      0.0,
+      0.0,
+      0.142968490719795
+    ],
+    "score": 3,
+    "grid_distance": 0.0714842453598976
+  }
+]
