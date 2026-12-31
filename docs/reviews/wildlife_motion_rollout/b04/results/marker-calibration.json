@@ -1,0 +1,92 @@
+[
+  {
+    "key": "earthroot_highlands/homotherium",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.013769811019301414,
+      0.39436501264572144,
+      -0.16677312552928925
+    ],
+    "fitted": [
+      0.0235,
+      0.1981,
+      0.0284
+    ],
+    "weighted_vertices": 242
+  },
+  {
+    "key": "earthroot_highlands/homotherium",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.013769811019301414,
+      0.39436501264572144,
+      -0.16677312552928925
+    ],
+    "fitted": [
+      -0.0231,
+      0.1658,
+      0.0054
+    ],
+    "weighted_vertices": 232
+  },
+  {
+    "key": "splitstone_canyon/cougar",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.007327671628445387,
+      0.32481130957603455,
+      -0.1301688253879547
+    ],
+    "fitted": [
+      0.0039,
+      0.1224,
+      0.0442
+    ],
+    "weighted_vertices": 180
+  },
+  {
+    "key": "splitstone_canyon/cougar",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.007327671628445387,
+      0.32481130957603455,
+      -0.1301688253879547
+    ],
+    "fitted": [
+      -0.0156,
+      0.1211,
+      0.0248
+    ],
+    "weighted_vertices": 197
+  },
+  {
+    "key": "sunbough_forest/eurasian_lynx",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.004880133550614119,
+      0.2704011797904968,
+      -0.1203138455748558
+    ],
+    "fitted": [
+      0.0073,
+      0.1302,
+      0.007
+    ],
+    "weighted_vertices": 266
+  },
+  {
+    "key": "sunbough_forest/eurasian_lynx",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.004880133550614119,
+      0.2704011797904968,
+      -0.1203138455748558
+    ],
+    "fitted": [
+      -0.0115,
+      0.1104,
+      -0.001
+    ],
+    "weighted_vertices": 299
+  }
+]

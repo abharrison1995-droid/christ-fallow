@@ -1,0 +1,98 @@
+[
+  {
+    "key": "earthroot_highlands/homotherium",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0235,
+      0.1981,
+      0.0284
+    ],
+    "fitted": [
+      0.0234999991953373,
+      0.198100000619888,
+      0.0284000001847744
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "earthroot_highlands/homotherium",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0231,
+      0.1658,
+      0.0054
+    ],
+    "fitted": [
+      -0.0230999998748302,
+      0.165800005197525,
+      0.00540000014007092
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "splitstone_canyon/cougar",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0039,
+      0.1224,
+      0.0442
+    ],
+    "fitted": [
+      0.00389999989420176,
+      0.185666099190712,
+      -0.00324957817792892
+    ],
+    "score": 3,
+    "grid_distance": 0.0790826231241226
+  },
+  {
+    "key": "splitstone_canyon/cougar",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0156,
+      0.1211,
+      0.0248
+    ],
+    "fitted": [
+      -0.015599999576807,
+      0.121100001037121,
+      -0.0226495768874884
+    ],
+    "score": 3,
+    "grid_distance": 0.0474495775997639
+  },
+  {
+    "key": "sunbough_forest/eurasian_lynx",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0073,
+      0.1302,
+      0.007
+    ],
+    "fitted": [
+      0.00730000017210841,
+      0.130199998617172,
+      0.00700000021606684
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "sunbough_forest/eurasian_lynx",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0115,
+      0.1104,
+      -0.001
+    ],
+    "fitted": [
+      -0.0115000000223517,
+      0.110399998724461,
+      -0.00100000004749745
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  }
+]

@@ -14,6 +14,12 @@ func pose_meshes(surface:Node3D)->Array:
 
 func trial(key:String)->void:
 	var targets:Dictionary=(REFIT_03 if "--refit" in OS.get_cmdline_user_args() else TARGETS_03) if batch=="03" else TARGETS
+	var requested:Dictionary={}
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--target="):
+			var pair:=arg.trim_prefix("--target=").split(":",false,1)
+			if pair.size()==2:requested[pair[0]]=pair[1].split(",",false)
+	if not requested.is_empty():targets=requested
 	if not targets.has(key):return
 	var h:float=profiles[key].body_height_ref
 	var rank:Dictionary={}
