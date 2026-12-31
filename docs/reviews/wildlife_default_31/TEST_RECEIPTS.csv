@@ -183,3 +183,18 @@ rollback36-mixed-id,ls-qual-rollback36-mixed-1798693593,0,97,0,0,DEFAULT CONTACT
 rollback40-mixed-id,ls-qual-rollback40-mixed-1798699036,0,114,0,0,DEFAULT CONTACT checks=114 failures=0
 selection-b10-id,ls-qual-selection-b10-1798693645,0,0,0,0,SELECTION POLICY checks=3330 failures=0
 selection-b13-id,ls-qual-selection-b13-1798699091,0,0,0,0,SELECTION POLICY checks=5264 failures=0
+b14-cleanup-id,ls-qual-b14-cleanup-1798701079,0,179,0,0,CONTACT checks=179 failures=0
+b14-cleanup-repeat-id,ls-qual-b14-cleanup-repeat-1798701124,0,179,0,0,CONTACT checks=179 failures=0
+b14-combat-id,ls-qual-b14-combat-1798701032,0,153,0,0,CONTACT checks=153 failures=0
+b14-continue-off-id,ls-qual-b14-continue-off-1798701370,0,10,0,0,CONTINUE checks=10 failures=0
+b14-continue-on-id,ls-qual-b14-continue-on-1798701329,0,10,0,0,CONTINUE checks=10 failures=0
+b14-fit-id,ls-qual-b14-fit-1798700973,0,437,0,0,CONTACT checks=437 failures=0
+b14-perf-id,ls-qual-b14-perf-1798701221,0,68,0,0,CONTACT checks=68 failures=0
+b14-perf-off-id,ls-qual-b14-perf-off-1798701274,0,72,0,0,CONTACT checks=72 failures=0
+b14-route-id,ls-qual-b14-route-1798700926,0,74,0,0,CONTACT checks=74 failures=0
+b14-terrain-id,ls-qual-b14-terrain-1798701169,0,81,0,0,CONTACT checks=81 failures=0
+default-43-id,ls-qual-default-43-1798700551,0,336,0,0,DEFAULT CONTACT checks=336 failures=0
+default43-mixed-id,ls-qual-default43-mixed-1798700800,0,123,0,0,DEFAULT CONTACT checks=123 failures=0
+rollback-43-id,ls-qual-rollback-43-1798700681,0,250,0,0,DEFAULT CONTACT checks=250 failures=0
+rollback43-mixed-id,ls-qual-rollback43-mixed-1798700862,0,123,0,0,DEFAULT CONTACT checks=123 failures=0
+selection-b14-id,ls-qual-selection-b14-1798700920,0,0,0,0,SELECTION POLICY checks=6120 failures=0

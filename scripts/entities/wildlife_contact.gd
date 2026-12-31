@@ -78,6 +78,9 @@ const DEFAULT_TYPES := {
 	"earthroot_highlands/albertosaurus": "SABERTOOTH",
 	"earthroot_highlands/pachycephalosaurus": "SLATEBACK_BOAR",
 	"splitstone_canyon/acrocanthosaurus": "SABERTOOTH",
+	"splitstone_canyon/dilophosaurus": "SABERTOOTH",
+	"splitstone_canyon/therizinosaurus": "SLATEBACK_BOAR",
+	"sunbough_forest/allosaurus": "SABERTOOTH",
 }
 const LEGACY_FLAG := "--legacy-wildlife-contact"
 const RANGE_SQ := 32.0 * 32.0
