@@ -27,7 +27,7 @@ Behavior-preserving refactor 5878023 extracts pure eligibility policy from Wildl
 
 ### 28/32-route extension — 04:31 UTC
 28-route post-refactor default 215/215, rollback 159/159 and mixed 77/77 each. 10,080 matched physics samples, exact root and speed; 24-route pre/post policy refactor 8,640 exactly matched. Policy 2,706 matrix checks after B09 merge. B08 all four independently passed 56 route, 540 fit, 158 combat, 196 cleanup, 64 terrain, 48+48 perf, 11+11 cold Continue.
-32-route default 243/243, rollback 179/179 and mixed 87/87 each. 11,520 matched physics samples, exact zero root/speed difference, maximum 12 active concurrent overlays. Every one of these 32 routes is qualified. 
+32-route default 243/243, rollback 179/179 and mixed 87/87 each. 11,520 matched physics samples, exact zero root/speed difference, maximum 12 active concurrent overlays. Every one of these 32 routes is qualified.
 | Mixed count | median wall ms legacy → default | median physics ms legacy → default | 1% low FPS legacy → default |
 |---:|---:|---:|---:|
 |28|6.755 → 7.922|3.945 → 4.918|97.3 → 90.6|
