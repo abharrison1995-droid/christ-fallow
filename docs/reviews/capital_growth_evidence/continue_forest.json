@@ -1,0 +1,216 @@
+{
+	"checks": 10,
+	"failures": 0,
+	"identity_mismatches": [],
+	"night": {
+		"arrived": 25,
+		"eligible": 25,
+		"index": 3,
+		"latest": [
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.431178003549576,
+				"id": 214,
+				"position": "(-1933.495, 162.7883, -598.059)",
+				"target": "(-1933.408, 162.8076, -598.4813)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.45883646607399,
+				"id": 215,
+				"position": "(-1939.451, 162.0856, -594.8712)",
+				"target": "(-1939.064, 162.1332, -595.1183)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.410600006580353,
+				"id": 216,
+				"position": "(-1950.743, 161.0905, -602.3267)",
+				"target": "(-1951.144, 161.0512, -602.4172)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.476727426052094,
+				"id": 217,
+				"position": "(-1957.504, 160.2849, -599.4409)",
+				"target": "(-1957.36, 160.3119, -599.8953)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.39750549197197,
+				"id": 219,
+				"position": "(-1950.767, 161.3749, -615.0194)",
+				"target": "(-1950.995, 161.3579, -615.3451)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.384291797876358,
+				"id": 220,
+				"position": "(-1940.962, 162.226, -606.7632)",
+				"target": "(-1940.655, 162.2635, -606.9949)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.327394217252731,
+				"id": 221,
+				"position": "(-1945.697, 161.7083, -605.6823)",
+				"target": "(-1945.519, 161.7201, -605.4078)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.378375351428986,
+				"id": 222,
+				"position": "(-1910.205, 165.3908, -610.1621)",
+				"target": "(-1910.408, 165.3768, -610.4813)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.417855978012085,
+				"id": 223,
+				"position": "(-1916.415, 164.7177, -606.8912)",
+				"target": "(-1916.064, 164.7575, -607.1183)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.291444420814514,
+				"id": 224,
+				"position": "(-1901.515, 166.1654, -607.2101)",
+				"target": "(-1901.408, 166.1818, -607.4813)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.413390576839447,
+				"id": 226,
+				"position": "(-1918.34, 164.6848, -614.9979)",
+				"target": "(-1918.464, 164.68, -615.3926)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.397342920303345,
+				"id": 227,
+				"position": "(-1950.58, 160.8646, -593.5029)",
+				"target": "(-1950.958, 160.8291, -593.6255)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.379899024963379,
+				"id": 228,
+				"position": "(-1956.946, 160.106, -590.8791)",
+				"target": "(-1956.663, 160.1448, -591.1319)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.384589165449142,
+				"id": 229,
+				"position": "(-1933.669, 163.1403, -614.2907)",
+				"target": "(-1933.396, 163.1736, -614.5613)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.408733248710632,
+				"id": 230,
+				"position": "(-1937.57, 162.6659, -610.4887)",
+				"target": "(-1937.78, 162.6505, -610.8395)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.400139570236206,
+				"id": 231,
+				"position": "(-1941.302, 162.432, -618.2883)",
+				"target": "(-1940.934, 162.4721, -618.4451)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.385331839323044,
+				"id": 233,
+				"position": "(-1925.266, 163.9646, -613.0286)",
+				"target": "(-1925.017, 163.9836, -612.7349)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.328176438808441,
+				"id": 234,
+				"position": "(-1926.042, 163.9776, -618.1205)",
+				"target": "(-1926.117, 163.9762, -618.4402)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.318095088005066,
+				"id": 235,
+				"position": "(-1921.787, 164.4549, -621.4888)",
+				"target": "(-1921.649, 164.4631, -621.2019)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.474296927452087,
+				"id": 236,
+				"position": "(-1908.61, 165.2847, -597.9007)",
+				"target": "(-1908.136, 165.3312, -597.9078)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.328518688678741,
+				"id": 237,
+				"position": "(-1910.156, 165.2386, -602.6945)",
+				"target": "(-1910.209, 165.2413, -603.0187)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.405227869749069,
+				"id": 238,
+				"position": "(-1910.844, 165.4807, -618.7195)",
+				"target": "(-1911.145, 165.4545, -618.9904)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.338257104158401,
+				"id": 240,
+				"position": "(-1958.471, 159.8262, -587.2028)",
+				"target": "(-1958.592, 159.8226, -587.5187)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.37839612364769,
+				"id": 241,
+				"position": "(-1942.68, 162.2738, -617.362)",
+				"target": "(-1942.908, 162.2446, -617.0601)"
+			},
+			{
+				"activity": "RELAX_SLEEP",
+				"arrived": true,
+				"distance": 0.3958660364151,
+				"id": 242,
+				"position": "(-1948.361, 161.6249, -614.7885)",
+				"target": "(-1948.019, 161.6641, -614.9867)"
+			}
+		],
+		"seconds": 13
+	},
+	"restored": 30,
+	"usable": 56,
+	"vacant_homes": 5
+}

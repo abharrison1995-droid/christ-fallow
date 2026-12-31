@@ -114,7 +114,7 @@ static func _defence_anchor_gaps(state:Node,id:String,centre:Vector3)->int:
 		if best==0:break
 	return best
 
-static func anchor(state:Node,id:String,scenic_shore:bool=false,defensible:bool=false)->Dictionary:
+static func anchor(state:Node,id:String,scenic_shore:bool=false,defensible:bool=false,household_flat:bool=false)->Dictionary:
 	var source:Resource=state.valley_layout.source
 	var region:Dictionary=source.regions.filter(func(x):return x.id==id)[0]
 	var origin:=Vector3(region.at.x,0,region.at.y)
@@ -130,8 +130,9 @@ static func anchor(state:Node,id:String,scenic_shore:bool=false,defensible:bool=
 		for barrier in source.barriers:
 			if barrier.id=="lake":lake_shore=barrier.shore
 	for radius in [120.0,180.0,240.0,320.0,420.0,520.0,640.0]:
-		for a in range(16):
-			var angle:=TAU*a/16.0
+		var samples:=32 if household_flat else 16
+		for a in samples:
+			var angle:=TAU*a/float(samples)
 			var p:Vector3=nav.ground(origin+Vector3(cos(angle),0,sin(angle))*radius)
 			if not p.is_finite() or source.region_at(Capital.xy(p))!=id or not Placement.is_dry(nav,p):
 				continue
@@ -159,6 +160,25 @@ static func anchor(state:Node,id:String,scenic_shore:bool=false,defensible:bool=
 				# Bias toward real dry bank with enough space for the concept footprint.
 				score+=maxf(0.0,14.0-absf(bank_distance-85.0)*.10)
 			var ring_gaps:=-1
+			if household_flat:
+				# A provisional capital should not scatter homes on isolated slopes.
+				# Sample the entire usable interior, not only intended building centres.
+				var dry_count:=0
+				var clear_count:=0
+				var variation:=0.0
+				for iz in range(-5,6):
+					for ix in range(-5,6):
+						var at:Vector3=nav.ground(p+rot(Vector2(ix*7.0,iz*7.0),yaw))
+						if not at.is_finite() or not Placement.is_dry(nav,at) or source.region_at(Capital.xy(at))!=id:continue
+						dry_count+=1
+						var local_rise:=0.0
+						for delta in [Vector3.RIGHT*3.0,Vector3.BACK*3.0,Vector3.LEFT*3.0,Vector3.FORWARD*3.0]:
+							var edge:Vector3=nav.ground(at+delta)
+							local_rise=maxf(local_rise,absf(at.y-edge.y))
+						variation+=minf(4.0,local_rise)
+						if local_rise<=.55 and not nav.is_cell_blocked(nav.world_to_cell(at)) and state.world_node.footprint_obstruction(at,1.1).is_empty():clear_count+=1
+				if dry_count<112:continue
+				score+=float(clear_count)*2.3-variation*1.45
 			if defensible:
 				if score<42.0:continue
 				ring_gaps=_defence_anchor_gaps(state,id,p)
@@ -193,8 +213,22 @@ static func build(state:Node,id:String,centre:Vector3,yaw:float,scenic_shore:boo
 		records.append({"id":row.id,"type":row.type,"zone":row.zone,"pos":at,"x":at.x-centre.x,"y":at.y-centre.y,"z":at.z-centre.z,"radius":radius,"intended":row.offset})
 	var fixtures:Array=[]
 	var spots=[["TREE",Vector2(-29,15)],["TREE",Vector2(-32,20)],["STONE",Vector2(30,10)],["STONE",Vector2(32,18)],["FLINT",Vector2(30,25)],["FLINT",Vector2(34,25)],["BERRY_BUSH",Vector2(-12,35)],["BERRY_BUSH",Vector2(-6,36)]]
+	var inner_badlands:=id=="badlands" and "--badlands-household-fit" in OS.get_cmdline_user_args()
+	if inner_badlands:
+		# Two berry fixtures at the old outer slope stranded civilians. Keep
+		# the same resources, but site the food-gathering fringe on an inner
+		# terrace with verified native navigation toward the civic district.
+		spots[-2][1]=Vector2(-17,19)
+		spots[-1][1]=Vector2(-11,16)
 	for spec in spots:
 		var at:=Capital.find_site(state,centre+rot(spec[1],yaw),1.6,occupied,12.0)
+		if inner_badlands and spec[0]=="BERRY_BUSH":
+			at=Vector3.INF
+			for offset in [Vector2.ZERO,Vector2(-4,0),Vector2(4,0),Vector2(0,-4),Vector2(0,4),Vector2(-6,-5),Vector2(6,-5),Vector2(-9,0)]:
+				var site:=Capital.find_site(state,centre+rot(spec[1]+offset,yaw),1.6,occupied,4.0)
+				if not site.is_finite() or Capital.xy(site-centre).length()>28.0 or state.valley_layout.source.region_at(Capital.xy(site))!=id:continue
+				at=site
+				break
 		if at==Vector3.INF or state.valley_layout.source.region_at(Capital.xy(at))!=id:
 			continue
 		state.world_node._spawn_resource_node(str(spec[0]),at)

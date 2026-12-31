@@ -1,0 +1,90 @@
+{
+  "feast_table": {
+    "sha256": "fb03a2f16e38110293630c51bd9a0bd4992ffcbaeef0578a976102b747c4f172",
+    "tris": 348
+  },
+  "feast_bench": {
+    "sha256": "2521c2799f147e4ba8dbb533a473154b7874ff172bf73fd37a979876f9420263",
+    "tris": 136
+  },
+  "bake_oven": {
+    "sha256": "7a144bb08803826355026cadccd57fef4654e9cfac9cca7ab4a9981f58ce5a70",
+    "tris": 664
+  },
+  "outpost_brazier": {
+    "sha256": "a3857e2134ea0ed23678a82d3687c11f7c952881900c8acc49c569f3d21de64f",
+    "tris": 296
+  },
+  "bowyer_bench": {
+    "sha256": "16532fcc0ac9ed5cc527af5ba8d83c912cfcd6d69248945bd7a2437e647b7f8a",
+    "tris": 298
+  },
+  "fletcher_bench": {
+    "sha256": "2855af7e4fda719a71e0052bb77a3f370235a4fb720eaf9d8ed421adeab84741",
+    "tris": 308
+  },
+  "hide_tanning_frame": {
+    "sha256": "00d1e545c4f882ca11215f829e825d23af44e4e353997b28ee585c79024e6066",
+    "tris": 584
+  },
+  "beehive_row": {
+    "sha256": "e739419604570381a88ce15b54e3c57da599af7b370d7de361681d3b48e1025d",
+    "tris": 872
+  },
+  "fish_drying_rack": {
+    "sha256": "b0383a959d4d0546eb21f46f0af520272c5ff3dcd4b1d191ea8dffba861acb48",
+    "tris": 1076
+  },
+  "dugout_cradle": {
+    "sha256": "77fdd15f92bb524e7dbe1f92ee3e27fb967e255c10fc67dbd737cb020e5c15e3",
+    "tris": 686
+  },
+  "rush_loom": {
+    "sha256": "d1c836c67399632a4e801a361be6c6c388ee626a3be80d526f0559fb50145b91",
+    "tris": 1010
+  },
+  "stilt_granary": {
+    "sha256": "135404c0d4de0d93bf167c29ca6198f699c787ce638380c22ea82f670970d1a6",
+    "tris": 1060
+  },
+  "knapping_station": {
+    "sha256": "b8a2b25ae658f9a89a5626c7c395b35eef1a338a59ca1799fe692b7001dcc906",
+    "tris": 562
+  },
+  "grinding_quern": {
+    "sha256": "b7ad120bbe1930fa99edbe0873c25b09112813487a5e01d01e0f8422e063ca57",
+    "tris": 438
+  },
+  "fuel_bay": {
+    "sha256": "34739a8b43c37ff7fdc512c2da1171ef29063753a60862f58041001b91ff4118",
+    "tris": 1252
+  },
+  "roast_spit": {
+    "sha256": "a6328aa79488fda96f33e11be2d15c3d900038010f385e220078d50008ba0b0e",
+    "tris": 714
+  },
+  "practice_mask": {
+    "sha256": "cab2737afce393e7e49ef9b5f041e58627cfb882cbbf4afbf35093a0dac20c40",
+    "tris": 280
+  },
+  "coil_bench": {
+    "sha256": "92a07f45512dde7147e30d344cdf8a5181a03b3c439fe5efa38bb3a8eb64b3fd",
+    "tris": 1036
+  },
+  "water_sling": {
+    "sha256": "7448f82028ecb95c804ce83840b0334f4483de70846140362a0679937a49fb12",
+    "tris": 1196
+  },
+  "seed_hampers": {
+    "sha256": "b7f804c180a74907d55181e01058057ed320f958b035cd265833a89682fe727c",
+    "tris": 904
+  },
+  "shelter_leanto": {
+    "sha256": "a88f24db6edaeb1db45e5c6ec3c485090621435023f966b87d4a81f47f7083b9",
+    "tris": 388
+  },
+  "shelter_windbreak": {
+    "sha256": "318efa75394038440c848bb29a2c73764ac2ed393a4616ddfcbfadd151bce395",
+    "tris": 540
+  }
+}

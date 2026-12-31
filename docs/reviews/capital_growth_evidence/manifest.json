@@ -1,0 +1,1086 @@
+{
+  "base": "422d0a236870d8e0ed86d6325d58261ffefd1d6a",
+  "qualification": "CONDITIONAL GO for opt-in regional previews. No live campaign or default activation.",
+  "regional": {
+    "home": {
+      "run": "capitalgrowth_final_home_05",
+      "result_sha256": "80180cdf7dea196c27a6bf31f3992c8bc34c20abca0c363ceb4b50470cb33175",
+      "checks": 49,
+      "failures": 0,
+      "homes": {
+        "actual": 18,
+        "added": 10,
+        "initial": 8,
+        "target": 18,
+        "usable_places": 64
+      },
+      "nights": [
+        {
+          "index": 1,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 15
+        },
+        {
+          "index": 2,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 16
+        }
+      ],
+      "vacant_homes": 4,
+      "new_homes": [
+        {
+          "new_residents": 0,
+          "night": 1,
+          "unique_valid_claims": true
+        },
+        {
+          "new_residents": 0,
+          "night": 2,
+          "unique_valid_claims": true
+        }
+      ],
+      "reserve_plots": [
+        {
+          "local": [
+            -14.5,
+            25.11474609375
+          ],
+          "native_access": true,
+          "position": "(95.5, 133.5835, -304.8853)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            21.2119903564453,
+            25.2794799804688
+          ],
+          "native_access": true,
+          "position": "(131.212, 133.4306, -304.7205)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            -25.2794647216797,
+            21.2120056152344
+          ],
+          "native_access": true,
+          "position": "(84.72054, 133.2325, -308.788)",
+          "radius_m": 3.65
+        }
+      ],
+      "paving_cells": 361,
+      "paving_added": 41,
+      "approaches": 48,
+      "gates": 2,
+      "towers": 2,
+      "defence_gaps": 0,
+      "landmarks": {
+        "expected": 4,
+        "held": [
+          {
+            "asset": "feast_bench",
+            "reason": "no safe verge near district"
+          }
+        ],
+        "placed": [
+          {
+            "anchor": "hearth",
+            "asset": "feast_table",
+            "footprint_and_access_checked": true,
+            "pos": "(125.7662, 130.4329, -342.4597)",
+            "sha256": "fb03a2f16e38110293630c51bd9a0bd4992ffcbaeef0578a976102b747c4f172",
+            "tris": 348.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "food_lodge",
+            "asset": "bake_oven",
+            "footprint_and_access_checked": true,
+            "pos": "(102.0, 133.5775, -305.0)",
+            "sha256": "7a144bb08803826355026cadccd57fef4654e9cfac9cca7ab4a9981f58ce5a70",
+            "tris": 664.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "totem",
+            "asset": "outpost_brazier",
+            "footprint_and_access_checked": true,
+            "pos": "(96.077, 132.3889, -319.8253)",
+            "sha256": "a3857e2134ea0ed23678a82d3687c11f7c952881900c8acc49c569f3d21de64f",
+            "tris": 296.0,
+            "visual_only": true
+          }
+        ]
+      },
+      "initial_population": 30,
+      "profile": {
+        "accent": "#b58b55",
+        "identity": "Player homeland / flexible Crag-Born example",
+        "lineage": 3,
+        "motif": "Open crescent homes around a hearth and market lanes",
+        "road": "#a58862",
+        "role": 0,
+        "shape": "crescent",
+        "title": "Hearth Ring"
+      },
+      "capture_frames": 180,
+      "region_flags": {
+        "shore_household_fit": false,
+        "badlands_household_fit": false
+      }
+    },
+    "forest": {
+      "run": "capitalgrowth_final_forest_04",
+      "result_sha256": "dc1067a18ff9bb87db68ad682a21ad5b99001c043d8feee5a6524867ba6a2eda",
+      "checks": 49,
+      "failures": 0,
+      "homes": {
+        "actual": 18,
+        "added": 10,
+        "initial": 8,
+        "target": 18,
+        "usable_places": 56
+      },
+      "nights": [
+        {
+          "index": 1,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 10
+        },
+        {
+          "index": 2,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 14
+        }
+      ],
+      "vacant_homes": 5,
+      "new_homes": [
+        {
+          "new_residents": 0,
+          "night": 1,
+          "unique_valid_claims": true
+        },
+        {
+          "new_residents": 0,
+          "night": 2,
+          "unique_valid_claims": true
+        }
+      ],
+      "reserve_plots": [
+        {
+          "local": [
+            -9.9185791015625,
+            27.2510986328125
+          ],
+          "native_access": true,
+          "position": "(-1939.919, 160.9438, -562.7489)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            -21.2120361328125,
+            25.2794799804688
+          ],
+          "native_access": true,
+          "position": "(-1951.212, 159.8074, -564.7205)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            4.0,
+            30.0
+          ],
+          "native_access": true,
+          "position": "(-1926.0, 162.295, -560.0)",
+          "radius_m": 3.65
+        }
+      ],
+      "paving_cells": 1150,
+      "paving_added": 167,
+      "approaches": 49,
+      "gates": 2,
+      "towers": 2,
+      "defence_gaps": 0,
+      "landmarks": {
+        "expected": 4,
+        "held": [],
+        "placed": [
+          {
+            "anchor": "training",
+            "asset": "bowyer_bench",
+            "footprint_and_access_checked": true,
+            "pos": "(-1917.0, 163.9796, -581.0)",
+            "sha256": "16532fcc0ac9ed5cc527af5ba8d83c912cfcd6d69248945bd7a2437e647b7f8a",
+            "tris": 298.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "training",
+            "asset": "fletcher_bench",
+            "footprint_and_access_checked": true,
+            "pos": "(-1917.852, 163.9757, -583.7717)",
+            "sha256": "2855af7e4fda719a71e0052bb77a3f370235a4fb720eaf9d8ed421adeab84741",
+            "tris": 308.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "craft",
+            "asset": "hide_tanning_frame",
+            "footprint_and_access_checked": true,
+            "pos": "(-1947.0, 160.9277, -583.0)",
+            "sha256": "00d1e545c4f882ca11215f829e825d23af44e4e353997b28ee585c79024e6066",
+            "tris": 584.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "food_lodge",
+            "asset": "beehive_row",
+            "footprint_and_access_checked": true,
+            "pos": "(-1915.852, 163.888, -574.7717)",
+            "sha256": "e739419604570381a88ce15b54e3c57da599af7b370d7de361681d3b48e1025d",
+            "tris": 872.0,
+            "visual_only": true
+          }
+        ]
+      },
+      "initial_population": 30,
+      "profile": {
+        "accent": "#788b55",
+        "identity": "Sun-Stalkers / Stalker",
+        "lineage": 2,
+        "motif": "Woodland courts, hunting lodge and archery approach",
+        "road": "#63513a",
+        "role": 2,
+        "shape": "groves",
+        "title": "Canopy Courts"
+      },
+      "capture_frames": 180,
+      "region_flags": {
+        "shore_household_fit": false,
+        "badlands_household_fit": false
+      }
+    },
+    "shore": {
+      "run": "capitalgrowth_final_shore_05",
+      "result_sha256": "158bb6168c274d5f2ae76ae3a79a15dcc9285e9b0371a7b3bd4f78110bcbce15",
+      "checks": 49,
+      "failures": 0,
+      "homes": {
+        "actual": 21,
+        "added": 13,
+        "initial": 8,
+        "target": 21,
+        "usable_places": 59
+      },
+      "nights": [
+        {
+          "index": 1,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 10
+        },
+        {
+          "index": 2,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 14
+        }
+      ],
+      "vacant_homes": 8,
+      "new_homes": [
+        {
+          "new_residents": 0,
+          "night": 1,
+          "unique_valid_claims": true
+        },
+        {
+          "new_residents": 0,
+          "night": 2,
+          "unique_valid_claims": true
+        }
+      ],
+      "reserve_plots": [
+        {
+          "local": [
+            9.9185791015625,
+            27.2510986328125
+          ],
+          "native_access": true,
+          "position": "(1918.802, 59.35154, 473.5494)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            -28.5594482421875,
+            5.03579711914063
+          ],
+          "native_access": true,
+          "position": "(1880.324, 68.78648, 451.3341)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            -28.5594482421875,
+            -5.03579711914063
+          ],
+          "native_access": true,
+          "position": "(1880.324, 67.84404, 441.2625)",
+          "radius_m": 3.65
+        }
+      ],
+      "paving_cells": 1465,
+      "paving_added": 210,
+      "approaches": 52,
+      "gates": 2,
+      "towers": 2,
+      "defence_gaps": 0,
+      "landmarks": {
+        "expected": 4,
+        "held": [
+          {
+            "asset": "fish_drying_rack",
+            "reason": "no safe verge near district"
+          }
+        ],
+        "placed": [
+          {
+            "anchor": "storage",
+            "asset": "water_sling",
+            "footprint_and_access_checked": true,
+            "pos": "(1937.416, 50.99407, 424.4301)",
+            "sha256": "7448f82028ecb95c804ce83840b0334f4483de70846140362a0679937a49fb12",
+            "tris": 1196.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "field_a",
+            "asset": "seed_hampers",
+            "footprint_and_access_checked": true,
+            "pos": "(1942.327, 51.9521, 457.6132)",
+            "sha256": "b7f804c180a74907d55181e01058057ed320f958b035cd265833a89682fe727c",
+            "tris": 904.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "reed_gate",
+            "asset": "outpost_brazier",
+            "footprint_and_access_checked": true,
+            "pos": "(1914.883, 60.0411, 468.2983)",
+            "sha256": "a3857e2134ea0ed23678a82d3687c11f7c952881900c8acc49c569f3d21de64f",
+            "tris": 296.0,
+            "visual_only": true
+          }
+        ]
+      },
+      "initial_population": 30,
+      "profile": {
+        "accent": "#8bada2",
+        "identity": "Swift-Fang Clan / Swift-Kin",
+        "lineage": 1,
+        "motif": "Long dry-bank market and fishing-culture storage rows",
+        "road": "#b09266",
+        "role": 1,
+        "shape": "linear",
+        "title": "Reedbank Spine"
+      },
+      "capture_frames": 180,
+      "region_flags": {
+        "shore_household_fit": true,
+        "badlands_household_fit": false
+      }
+    },
+    "ridge": {
+      "run": "capitalgrowth_final_ridge_04",
+      "result_sha256": "da1fa77081e10f57bd2644d0201868c7ee257827811c0bfce41c7b8e135d7bb3",
+      "checks": 49,
+      "failures": 0,
+      "homes": {
+        "actual": 18,
+        "added": 10,
+        "initial": 8,
+        "target": 18,
+        "usable_places": 59
+      },
+      "nights": [
+        {
+          "index": 1,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 13
+        },
+        {
+          "index": 2,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 17
+        }
+      ],
+      "vacant_homes": 5,
+      "new_homes": [
+        {
+          "new_residents": 0,
+          "night": 1,
+          "unique_valid_claims": true
+        },
+        {
+          "new_residents": 0,
+          "night": 2,
+          "unique_valid_claims": true
+        }
+      ],
+      "reserve_plots": [
+        {
+          "local": [
+            -9.91867733001709,
+            27.2511081695557
+          ],
+          "native_access": true,
+          "position": "(186.1221, 364.3799, -2793.57)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            -22.2153282165527,
+            18.6408519744873
+          ],
+          "native_access": true,
+          "position": "(198.0288, 365.0814, -2802.711)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            11.2865829467773,
+            31.0098819732666
+          ],
+          "native_access": true,
+          "position": "(176.1663, 363.9283, -2774.473)",
+          "radius_m": 3.65
+        }
+      ],
+      "paving_cells": 348,
+      "paving_added": 47,
+      "approaches": 49,
+      "gates": 2,
+      "towers": 2,
+      "defence_gaps": 0,
+      "landmarks": {
+        "expected": 4,
+        "held": [
+          {
+            "asset": "fuel_bay",
+            "reason": "no safe verge near district"
+          }
+        ],
+        "placed": [
+          {
+            "anchor": "craft",
+            "asset": "knapping_station",
+            "footprint_and_access_checked": true,
+            "pos": "(199.3967, 366.5173, -2761.531)",
+            "sha256": "b8a2b25ae658f9a89a5626c7c395b35eef1a338a59ca1799fe692b7001dcc906",
+            "tris": 562.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "craft",
+            "asset": "grinding_quern",
+            "footprint_and_access_checked": true,
+            "pos": "(200.0011, 366.5345, -2764.955)",
+            "sha256": "b7ad120bbe1930fa99edbe0873c25b09112813487a5e01d01e0f8422e063ca57",
+            "tris": 438.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "totem",
+            "asset": "outpost_brazier",
+            "footprint_and_access_checked": true,
+            "pos": "(195.2329, 365.9971, -2770.559)",
+            "sha256": "a3857e2134ea0ed23678a82d3687c11f7c952881900c8acc49c569f3d21de64f",
+            "tris": 296.0,
+            "visual_only": true
+          }
+        ]
+      },
+      "initial_population": 30,
+      "profile": {
+        "accent": "#a2a9a7",
+        "identity": "Earth-Root Tribe / Crag-Born",
+        "lineage": 3,
+        "motif": "Contour-following stone courts with stone and flint workshops",
+        "road": "#878a7b",
+        "role": 0,
+        "shape": "terraces",
+        "title": "Flint Terraces"
+      },
+      "capture_frames": 180,
+      "region_flags": {
+        "shore_household_fit": false,
+        "badlands_household_fit": false
+      }
+    },
+    "badlands": {
+      "run": "capitalgrowth_final_badlands_06",
+      "result_sha256": "9fb362327f7e0cf08b452ffa339a0420479a9ef9e8d141318747d910c4063bb9",
+      "checks": 49,
+      "failures": 0,
+      "homes": {
+        "actual": 18,
+        "added": 10,
+        "initial": 8,
+        "target": 18,
+        "usable_places": 57
+      },
+      "nights": [
+        {
+          "index": 1,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 15
+        },
+        {
+          "index": 2,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 20
+        }
+      ],
+      "vacant_homes": 5,
+      "new_homes": [
+        {
+          "new_residents": 0,
+          "night": 1,
+          "unique_valid_claims": true
+        },
+        {
+          "new_residents": 0,
+          "night": 2,
+          "unique_valid_claims": true
+        }
+      ],
+      "reserve_plots": [
+        {
+          "local": [
+            16.5,
+            28.578857421875
+          ],
+          "native_access": true,
+          "position": "(-205.4706, 231.0256, 2377.852)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            -18.5,
+            32.04296875
+          ],
+          "native_access": true,
+          "position": "(-240.4706, 240.2287, 2381.316)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            26.9970855712891,
+            32.173828125
+          ],
+          "native_access": true,
+          "position": "(-194.9735, 228.7681, 2381.447)",
+          "radius_m": 3.65
+        }
+      ],
+      "paving_cells": 1356,
+      "paving_added": 156,
+      "approaches": 51,
+      "gates": 2,
+      "towers": 2,
+      "defence_gaps": 0,
+      "landmarks": {
+        "expected": 4,
+        "held": [
+          {
+            "asset": "feast_bench",
+            "reason": "no safe verge near district"
+          }
+        ],
+        "placed": [
+          {
+            "anchor": "training",
+            "asset": "practice_mask",
+            "footprint_and_access_checked": true,
+            "pos": "(-211.3533, 229.7145, 2356.959)",
+            "sha256": "cab2737afce393e7e49ef9b5f041e58627cfb882cbbf4afbf35093a0dac20c40",
+            "tris": 280.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "bench",
+            "asset": "knapping_station",
+            "footprint_and_access_checked": true,
+            "pos": "(-201.8677, 228.3349, 2364.523)",
+            "sha256": "b8a2b25ae658f9a89a5626c7c395b35eef1a338a59ca1799fe692b7001dcc906",
+            "tris": 562.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "totem",
+            "asset": "outpost_brazier",
+            "footprint_and_access_checked": true,
+            "pos": "(-211.0859, 230.1388, 2360.444)",
+            "sha256": "a3857e2134ea0ed23678a82d3687c11f7c952881900c8acc49c569f3d21de64f",
+            "tris": 296.0,
+            "visual_only": true
+          }
+        ]
+      },
+      "initial_population": 30,
+      "profile": {
+        "accent": "#bf7955",
+        "identity": "Crag-Goliaths / Goliath",
+        "lineage": 0,
+        "motif": "Broad sheltered ring, martial court and stone sentinels",
+        "road": "#755149",
+        "role": 0,
+        "shape": "bastion",
+        "title": "Ember Bastion"
+      },
+      "capture_frames": 180,
+      "region_flags": {
+        "shore_household_fit": false,
+        "badlands_household_fit": true
+      }
+    },
+    "canyon": {
+      "run": "capitalgrowth_final_canyon_04",
+      "result_sha256": "b7f2672f806588dbce9c8ce67625520a1908060c2d8d7cfe3596811acaf751d2",
+      "checks": 49,
+      "failures": 0,
+      "homes": {
+        "actual": 18,
+        "added": 10,
+        "initial": 8,
+        "target": 18,
+        "usable_places": 63
+      },
+      "nights": [
+        {
+          "index": 1,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 16
+        },
+        {
+          "index": 2,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 16
+        }
+      ],
+      "vacant_homes": 5,
+      "new_homes": [
+        {
+          "new_residents": 0,
+          "night": 1,
+          "unique_valid_claims": true
+        },
+        {
+          "new_residents": 0,
+          "night": 2,
+          "unique_valid_claims": true
+        }
+      ],
+      "reserve_plots": [
+        {
+          "local": [
+            29.0000133514404,
+            2.57492065429688e-05
+          ],
+          "native_access": true,
+          "position": "(1050.088, 285.2089, 1501.083)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            -28.5594635009766,
+            5.03582859039307
+          ],
+          "native_access": true,
+          "position": "(1085.948, 283.773, 1455.779)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            -25.2794990539551,
+            -21.2120418548584
+          ],
+          "native_access": true,
+          "position": "(1102.779, 283.8293, 1476.186)",
+          "radius_m": 3.65
+        }
+      ],
+      "paving_cells": 1418,
+      "paving_added": 155,
+      "approaches": 49,
+      "gates": 2,
+      "towers": 2,
+      "defence_gaps": 0,
+      "landmarks": {
+        "expected": 4,
+        "held": [
+          {
+            "asset": "coil_bench",
+            "reason": "no safe verge near district"
+          },
+          {
+            "asset": "water_sling",
+            "reason": "no safe verge near district"
+          }
+        ],
+        "placed": [
+          {
+            "anchor": "food_lodge",
+            "asset": "seed_hampers",
+            "footprint_and_access_checked": true,
+            "pos": "(1065.478, 283.7671, 1446.581)",
+            "sha256": "b7f804c180a74907d55181e01058057ed320f958b035cd265833a89682fe727c",
+            "tris": 904.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "craft",
+            "asset": "grinding_quern",
+            "footprint_and_access_checked": true,
+            "pos": "(1050.339, 285.1763, 1492.911)",
+            "sha256": "b7ad120bbe1930fa99edbe0873c25b09112813487a5e01d01e0f8422e063ca57",
+            "tris": 438.0,
+            "visual_only": true
+          }
+        ]
+      },
+      "initial_population": 30,
+      "profile": {
+        "accent": "#c58e59",
+        "identity": "Native Ash-Walker bands; no assigned capital clan",
+        "lineage": 4,
+        "motif": "Staggered narrow settlement along a dry rock corridor",
+        "road": "#b28255",
+        "role": 1,
+        "shape": "corridor",
+        "title": "Ochre Passage"
+      },
+      "capture_frames": 180,
+      "region_flags": {
+        "shore_household_fit": false,
+        "badlands_household_fit": false
+      }
+    },
+    "peaks": {
+      "run": "capitalgrowth_final_peaks_06",
+      "result_sha256": "ed9842a77e5d230c838a0f901148803debf7775441bbb93f02c76f60c82fe3a7",
+      "checks": 49,
+      "failures": 0,
+      "homes": {
+        "actual": 18,
+        "added": 10,
+        "initial": 8,
+        "target": 18,
+        "usable_places": 62
+      },
+      "nights": [
+        {
+          "index": 1,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 15
+        },
+        {
+          "index": 2,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 18
+        }
+      ],
+      "vacant_homes": 6,
+      "new_homes": [
+        {
+          "new_residents": 0,
+          "night": 1,
+          "unique_valid_claims": true
+        },
+        {
+          "new_residents": 0,
+          "night": 2,
+          "unique_valid_claims": true
+        }
+      ],
+      "reserve_plots": [
+        {
+          "local": [
+            18.4999504089355,
+            32.0429153442383
+          ],
+          "native_access": true,
+          "position": "(-1001.683, 517.0428, -1649.316)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            8.0000467300415,
+            32.0
+          ],
+          "native_access": true,
+          "position": "(-995.1571, 517.3364, -1641.09)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            31.9999504089355,
+            -9.99997520446777
+          ],
+          "native_access": true,
+          "position": "(-1042.946, 526.0239, -1633.594)",
+          "radius_m": 3.65
+        }
+      ],
+      "paving_cells": 1367,
+      "paving_added": 223,
+      "approaches": 49,
+      "gates": 2,
+      "towers": 2,
+      "defence_gaps": 0,
+      "landmarks": {
+        "expected": 4,
+        "held": [],
+        "placed": [
+          {
+            "anchor": "bench",
+            "asset": "knapping_station",
+            "footprint_and_access_checked": true,
+            "pos": "(-1022.331, 522.6617, -1636.841)",
+            "sha256": "b8a2b25ae658f9a89a5626c7c395b35eef1a338a59ca1799fe692b7001dcc906",
+            "tris": 562.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "storage",
+            "asset": "grinding_quern",
+            "footprint_and_access_checked": true,
+            "pos": "(-1037.9, 527.275, -1620.926)",
+            "sha256": "b7ad120bbe1930fa99edbe0873c25b09112813487a5e01d01e0f8422e063ca57",
+            "tris": 438.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "hearth",
+            "asset": "outpost_brazier",
+            "footprint_and_access_checked": true,
+            "pos": "(-1015.176, 526.6759, -1598.313)",
+            "sha256": "a3857e2134ea0ed23678a82d3687c11f7c952881900c8acc49c569f3d21de64f",
+            "tris": 296.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "training",
+            "asset": "practice_mask",
+            "footprint_and_access_checked": true,
+            "pos": "(-991.7299, 521.1611, -1610.895)",
+            "sha256": "cab2737afce393e7e49ef9b5f041e58627cfb882cbbf4afbf35093a0dac20c40",
+            "tris": 280.0,
+            "visual_only": true
+          }
+        ]
+      },
+      "initial_population": 30,
+      "profile": {
+        "accent": "#b5c0c4",
+        "identity": "Native Peaksmen bands; no assigned capital clan",
+        "lineage": 7,
+        "motif": "Compact wind-sheltered hearth courts and watch post",
+        "road": "#8a8d8c",
+        "role": 0,
+        "shape": "sheltered",
+        "title": "Crown Shelter"
+      },
+      "capture_frames": 180,
+      "region_flags": {
+        "shore_household_fit": false,
+        "badlands_household_fit": false
+      }
+    },
+    "marsh": {
+      "run": "capitalgrowth_final_marsh_04",
+      "result_sha256": "c2fada8a93915b8124b031a1d97d7aaf80722d08639a72715f750c13e5c1b4be",
+      "checks": 49,
+      "failures": 0,
+      "homes": {
+        "actual": 18,
+        "added": 10,
+        "initial": 8,
+        "target": 18,
+        "usable_places": 63
+      },
+      "nights": [
+        {
+          "index": 1,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 11
+        },
+        {
+          "index": 2,
+          "arrived": 25,
+          "eligible": 25,
+          "seconds": 16
+        }
+      ],
+      "vacant_homes": 4,
+      "new_homes": [
+        {
+          "new_residents": 0,
+          "night": 1,
+          "unique_valid_claims": true
+        },
+        {
+          "new_residents": 0,
+          "night": 2,
+          "unique_valid_claims": true
+        }
+      ],
+      "reserve_plots": [
+        {
+          "local": [
+            5.0357666015625,
+            -28.5594482421875
+          ],
+          "native_access": true,
+          "position": "(1897.495, 94.48877, 850.7991)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            -26.0,
+            24.0
+          ],
+          "native_access": true,
+          "position": "(1866.459, 94.91357, 903.3585)",
+          "radius_m": 3.65
+        },
+        {
+          "local": [
+            24.0,
+            30.0
+          ],
+          "native_access": true,
+          "position": "(1916.459, 92.9463, 909.3585)",
+          "radius_m": 3.65
+        }
+      ],
+      "paving_cells": 1272,
+      "paving_added": 194,
+      "approaches": 49,
+      "gates": 2,
+      "towers": 2,
+      "defence_gaps": 0,
+      "landmarks": {
+        "expected": 4,
+        "held": [
+          {
+            "asset": "rush_loom",
+            "reason": "no safe verge near district"
+          }
+        ],
+        "placed": [
+          {
+            "anchor": "reed_depot",
+            "asset": "stilt_granary",
+            "footprint_and_access_checked": true,
+            "pos": "(1900.398, 93.50553, 904.2979)",
+            "sha256": "135404c0d4de0d93bf167c29ca6198f699c787ce638380c22ea82f670970d1a6",
+            "tris": 1060.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "reed_depot",
+            "asset": "fish_drying_rack",
+            "footprint_and_access_checked": true,
+            "pos": "(1900.337, 93.55513, 900.2372)",
+            "sha256": "b0383a959d4d0546eb21f46f0af520272c5ff3dcd4b1d191ea8dffba861acb48",
+            "tris": 1076.0,
+            "visual_only": true
+          },
+          {
+            "anchor": "storage",
+            "asset": "water_sling",
+            "footprint_and_access_checked": true,
+            "pos": "(1916.805, 93.4366, 889.1938)",
+            "sha256": "7448f82028ecb95c804ce83840b0334f4483de70846140362a0679937a49fb12",
+            "tris": 1196.0,
+            "visual_only": true
+          }
+        ]
+      },
+      "initial_population": 30,
+      "profile": {
+        "accent": "#80916d",
+        "identity": "Native Fen Tidal bands; no assigned capital clan",
+        "lineage": 5,
+        "motif": "Three dry-ground reed-hut pods connected by winding paths",
+        "road": "#7e765c",
+        "role": 4,
+        "shape": "pods",
+        "title": "Sedge Causeways"
+      },
+      "capture_frames": 180,
+      "region_flags": {
+        "shore_household_fit": false,
+        "badlands_household_fit": false
+      }
+    }
+  },
+  "continue": {
+    "home": {
+      "run": "capitalgrowth_continue_home_02",
+      "checks": 10,
+      "failures": 0,
+      "restored": 30,
+      "usable": 64,
+      "vacant_homes": 4,
+      "third_night": [
+        25,
+        25
+      ],
+      "identity_mismatches": [],
+      "result_sha256": "8b2d45609d62666dfc8e249a4d4d4348572a0b0fed3d74cebc1bab7e24298948"
+    },
+    "shore": {
+      "run": "capitalgrowth_continue_shore_02",
+      "checks": 10,
+      "failures": 0,
+      "restored": 30,
+      "usable": 59,
+      "vacant_homes": 8,
+      "third_night": [
+        25,
+        25
+      ],
+      "identity_mismatches": [],
+      "result_sha256": "ce242a2f6161939de73011dd0defe67b65000c18848a1f9844b64b2ef46f8962"
+    },
+    "forest": {
+      "run": "capitalgrowth_continue_forest_02",
+      "checks": 10,
+      "failures": 0,
+      "restored": 30,
+      "usable": 56,
+      "vacant_homes": 5,
+      "third_night": [
+        25,
+        25
+      ],
+      "identity_mismatches": [],
+      "result_sha256": "bdfcc1897b7c15bdd6f4ae6d4876df47925ff8e029e440c9172ba7afec43716b"
+    }
+  },
+  "source_provenance": "The selected regional runs were taken on staged dirty candidate variants 04/05/06 atop the same base. Later changes were region-local programmes/flags and the QA Continue verifier; not all eight were rerun on the final immutable commit. Integration qualification remains required."
+}

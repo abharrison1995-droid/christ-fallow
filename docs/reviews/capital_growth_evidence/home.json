@@ -1,0 +1,9876 @@
+{
+	"capture_frames": 180,
+	"checks": 49,
+	"city": {
+		"actual_lineage_key": "CragBorn",
+		"anchor": "(110.0, 131.5572, -330.0)",
+		"anchor_candidates": 96,
+		"anchor_score": 58.8287236633301,
+		"art": {
+			"expected": 7,
+			"failures": [],
+			"markers_verified": 74,
+			"placed": [
+				{
+					"asset": "chief_residence_stages.glb",
+					"markers": {
+						"Approach_0": [
+							6.0,
+							-1.47650146484375,
+							-14.1600036621094
+						],
+						"Bed_0": [
+							8.16000366210938,
+							-1.47650146484375,
+							-18.1199951171875
+						],
+						"Chief_Seat": [
+							6.0,
+							-1.02149963378906,
+							-18.7799987792969
+						],
+						"Door_0": [
+							6.0,
+							-1.47650146484375,
+							-14.7099914550781
+						],
+						"Meeting_0": [
+							4.66000366210938,
+							-1.47650146484375,
+							-17.3500061035156
+						],
+						"Meeting_1": [
+							7.33999633789063,
+							-1.47650146484375,
+							-17.3500061035156
+						]
+					},
+					"purpose": "chief residence art",
+					"radius": 3.8,
+					"sha256": "ce872bab28a466cc8473f2290d406f7c17737d0dbc0879b93a6bc7b5185adba5",
+					"visual_only": true,
+					"x": 6.0,
+					"y": -1.50149536132813,
+					"z": -17.0
+				},
+				{
+					"asset": "tribal_tavern_stages.glb",
+					"markers": {
+						"Approach_0": [
+							7.41421508789063,
+							0.537521362304688,
+							9.72421264648438
+						],
+						"Door_0": [
+							7.41421508789063,
+							0.537521362304688,
+							9.37420654296875
+						],
+						"FX_Ember_1": [
+							7.41421508789063,
+							0.742523193359375,
+							4.314208984375
+						],
+						"FX_Smoke_1": [
+							7.41421508789063,
+							0.932525634765625,
+							4.314208984375
+						],
+						"Hearth_0": [
+							7.41421508789063,
+							0.537521362304688,
+							5.34420776367188
+						],
+						"Seat_0": [
+							9.55421447753906,
+							0.90252685546875,
+							5.73422241210938
+						],
+						"Seat_1": [
+							10.2742156982422,
+							0.90252685546875,
+							5.73422241210938
+						],
+						"Seat_2": [
+							9.55421447753906,
+							0.90252685546875,
+							7.4542236328125
+						],
+						"Seat_3": [
+							10.2742156982422,
+							0.90252685546875,
+							7.4542236328125
+						],
+						"Serve_0": [
+							4.74421691894531,
+							0.537521362304688,
+							4.6942138671875
+						],
+						"Social_0": [
+							4.76421356201172,
+							0.537521362304688,
+							7.04421997070313
+						],
+						"Social_1": [
+							8.52421569824219,
+							0.537521362304688,
+							7.4542236328125
+						],
+						"Social_2": [
+							4.76421356201172,
+							0.537521362304688,
+							8.084228515625
+						],
+						"Social_3": [
+							8.52421569824219,
+							0.537521362304688,
+							5.73422241210938
+						],
+						"Table_Approach": [
+							8.53421783447266,
+							0.537521362304688,
+							6.61422729492188
+						]
+					},
+					"purpose": "tavern art",
+					"radius": 3.8,
+					"sha256": "6f4aa3b29f1e1eb364937f0592fabdb9ce5f5b5a79ad6dbbee321a53fa804fde",
+					"visual_only": true,
+					"x": 7.41421508789063,
+					"y": 0.512527465820313,
+					"z": 6.41421508789063
+				},
+				{
+					"asset": "tribal_forge_workshop_stages.glb",
+					"markers": {
+						"Approach_0": [
+							22.6955108642578,
+							0.119003295898438,
+							4.79925537109375
+						],
+						"Door_0": [
+							22.6955108642578,
+							0.119003295898438,
+							4.45925903320313
+						],
+						"FX_Ember_1": [
+							20.8655090332031,
+							0.614013671875,
+							1.66928100585938
+						],
+						"FX_Smoke_1": [
+							20.8655090332031,
+							1.71400451660156,
+							1.29925537109375
+						],
+						"Input_0": [
+							20.2655181884766,
+							0.119003295898438,
+							3.94927978515625
+						],
+						"Output_0": [
+							25.1755065917969,
+							0.119003295898438,
+							3.79925537109375
+						],
+						"Stock_0": [
+							25.5955047607422,
+							0.464004516601563,
+							2.6292724609375
+						],
+						"Tool_0": [
+							24.6455078125,
+							0.939010620117188,
+							1.26925659179688
+						],
+						"Work_0": [
+							20.8655090332031,
+							0.119003295898438,
+							2.79925537109375
+						],
+						"Work_1": [
+							24.6455078125,
+							0.119003295898438,
+							2.1292724609375
+						]
+					},
+					"purpose": "forge art",
+					"radius": 3.4,
+					"sha256": "51df3e43c5db860d55f497f12705fb1b1c1549bd9fd37c4844e89bd651697c19",
+					"visual_only": true,
+					"x": 22.6955108642578,
+					"y": 0.0940093994140625,
+					"z": 2.46926879882813
+				},
+				{
+					"asset": "training_dummy.glb",
+					"markers": {
+						"Approach_0": [
+							-16.0,
+							1.30616760253906,
+							17.4800109863281
+						],
+						"Hit_0": [
+							-16.0,
+							2.42616271972656,
+							16.1700134277344
+						],
+						"Use_0": [
+							-16.0,
+							1.30616760253906,
+							16.8500061035156
+						]
+					},
+					"purpose": "training prop",
+					"radius": 1.4,
+					"sha256": "2e1ab16aaf9a2852e2b5e345a2de867b3fedaae223767c471780056bf5ef57f6",
+					"visual_only": true,
+					"x": -16.0,
+					"y": 1.30616760253906,
+					"z": 16.0
+				},
+				{
+					"asset": "worksite_loading_bay.glb",
+					"markers": {
+						"Approach_0": [
+							26.0,
+							1.35499572753906,
+							20.6799926757813
+						],
+						"Load_0": [
+							25.5500030517578,
+							1.35499572753906,
+							20.2000122070313
+						],
+						"Load_1": [
+							26.4499969482422,
+							1.35499572753906,
+							20.2000122070313
+						],
+						"Stock_0": [
+							26.0,
+							1.58499145507813,
+							19.0
+						]
+					},
+					"purpose": "loading bay",
+					"radius": 2.2,
+					"sha256": "e819b16fc8568e8ed63f5adafe50d26b4e6bbf45b3a2de0639ffca3b100791c0",
+					"visual_only": true,
+					"x": 26.0,
+					"y": 1.35499572753906,
+					"z": 19.0
+				},
+				{
+					"asset": "mammoth_skull_fountain.glb",
+					"markers": {
+						"Approach_0": [
+							-5.0,
+							-0.414474487304688,
+							-2.3699951171875
+						],
+						"Social_0": [
+							-7.58000183105469,
+							-0.414474487304688,
+							-4.79998779296875
+						],
+						"Social_1": [
+							-2.41999816894531,
+							-0.414474487304688,
+							-4.79998779296875
+						],
+						"Social_2": [
+							-6.90000152587891,
+							-0.414474487304688,
+							-3.0
+						],
+						"Social_3": [
+							-3.09999847412109,
+							-0.414474487304688,
+							-3.0
+						],
+						"WaterVisual_0": [
+							-5.0,
+							-0.14947509765625,
+							-5.0
+						]
+					},
+					"purpose": "civic focal point",
+					"radius": 2.4,
+					"sha256": "12332b551b6e69947714df63cc3b8ff9c79c83b3d2bc5043134fea04baba8f83",
+					"visual_only": true,
+					"x": -5.0,
+					"y": -0.439468383789063,
+					"z": -5.0
+				},
+				{
+					"asset": "regional_rally_point_stages.glb",
+					"markers": {
+						"Approach_0": [
+							6.3681640625,
+							1.39802551269531,
+							22.0703125
+						],
+						"Chief_Address": [
+							6.3681640625,
+							1.39802551269531,
+							13.9502868652344
+						],
+						"Exit_0": [
+							1.3681640625,
+							1.39802551269531,
+							21.9302978515625
+						],
+						"Exit_1": [
+							11.3681640625,
+							1.39802551269531,
+							21.9302978515625
+						],
+						"Guard_0": [
+							1.76816558837891,
+							1.39802551269531,
+							21.1303100585938
+						],
+						"Guard_1": [
+							10.9681625366211,
+							1.39802551269531,
+							21.1303100585938
+						],
+						"Muster_0": [
+							2.26816558837891,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_1": [
+							3.8681640625,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_10": [
+							8.8681640625,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_11": [
+							10.4681625366211,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_12": [
+							2.26816558837891,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_13": [
+							3.8681640625,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_14": [
+							5.46816253662109,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_15": [
+							7.26816558837891,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_16": [
+							8.8681640625,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_17": [
+							10.4681625366211,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_18": [
+							2.26816558837891,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_19": [
+							3.8681640625,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_2": [
+							5.46816253662109,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_20": [
+							5.46816253662109,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_21": [
+							7.26816558837891,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_22": [
+							8.8681640625,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_23": [
+							10.4681625366211,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_3": [
+							7.26816558837891,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_4": [
+							8.8681640625,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_5": [
+							10.4681625366211,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_6": [
+							2.26816558837891,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_7": [
+							3.8681640625,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_8": [
+							5.46816253662109,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_9": [
+							7.26816558837891,
+							1.39802551269531,
+							16.6003112792969
+						]
+					},
+					"purpose": "rally surface",
+					"radius": 4.5,
+					"sha256": "f9c5b0a8f283afd99d4963379a98c4ae205542cf8fad26248677c4c9c6de620f",
+					"visual_only": true,
+					"x": 6.3681640625,
+					"y": 1.37303161621094,
+					"z": 17.1502990722656
+				}
+			]
+		},
+		"buildings": [
+			{
+				"id": "hearth",
+				"intended": "(0.0, 0.0)",
+				"pos": "(110.0, 131.5572, -330.0)",
+				"radius": 2.0,
+				"type": "CAMPFIRE",
+				"x": 0.0,
+				"y": 0.0,
+				"z": 0.0,
+				"zone": "social"
+			},
+			{
+				"id": "chief_house",
+				"intended": "(0.0, -12.0)",
+				"pos": "(110.0, 130.5074, -342.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 0.0,
+				"y": -1.04981994628906,
+				"z": -12.0,
+				"zone": "chief"
+			},
+			{
+				"id": "clinic",
+				"intended": "(-9.0, 0.0)",
+				"pos": "(101.0, 131.545, -330.0)",
+				"radius": 2.2,
+				"type": "SHAMAN_SHACK",
+				"x": -9.0,
+				"y": -0.01220703125,
+				"z": 0.0,
+				"zone": "healing"
+			},
+			{
+				"id": "training",
+				"intended": "(-19.0, 10.0)",
+				"pos": "(91.0, 132.3568, -320.0)",
+				"radius": 2.5,
+				"type": "BARRACKS",
+				"x": -19.0,
+				"y": 0.799560546875,
+				"z": 10.0,
+				"zone": "training"
+			},
+			{
+				"id": "rack",
+				"intended": "(-19.0, 3.0)",
+				"pos": "(91.0, 131.7586, -327.0)",
+				"radius": 1.6,
+				"type": "WEAPON_RACK",
+				"x": -19.0,
+				"y": 0.201416015625,
+				"z": 3.0,
+				"zone": "training"
+			},
+			{
+				"id": "craft",
+				"intended": "(13.0, 1.0)",
+				"pos": "(123.0, 131.5999, -329.0)",
+				"radius": 2.3,
+				"type": "CRAFTING_PIT",
+				"x": 13.0,
+				"y": 0.042724609375,
+				"z": 1.0,
+				"zone": "industry"
+			},
+			{
+				"id": "bench",
+				"intended": "(18.0, 7.0)",
+				"pos": "(128.0, 132.0577, -323.0)",
+				"radius": 1.4,
+				"type": "WEAPON_BENCH",
+				"x": 18.0,
+				"y": 0.50048828125,
+				"z": 7.0,
+				"zone": "industry"
+			},
+			{
+				"id": "storage",
+				"intended": "(21.0, -5.0)",
+				"pos": "(131.0, 131.0506, -335.0)",
+				"radius": 2.0,
+				"type": "STORAGE_PIT",
+				"x": 21.0,
+				"y": -0.506607055664063,
+				"z": -5.0,
+				"zone": "industry"
+			},
+			{
+				"id": "food_lodge",
+				"intended": "(-10.0, 16.0)",
+				"pos": "(100.0, 132.8756, -314.0)",
+				"radius": 2.4,
+				"type": "FORAGER_LODGE",
+				"x": -10.0,
+				"y": 1.31837463378906,
+				"z": 16.0,
+				"zone": "food"
+			},
+			{
+				"id": "field_a",
+				"intended": "(0.0, 24.0)",
+				"pos": "(110.0, 133.4859, -306.0)",
+				"radius": 2.6,
+				"type": "CROP_FIELD",
+				"x": 0.0,
+				"y": 1.92872619628906,
+				"z": 24.0,
+				"zone": "food"
+			},
+			{
+				"id": "field_b",
+				"intended": "(11.0, 25.0)",
+				"pos": "(121.0, 133.5042, -305.0)",
+				"radius": 2.6,
+				"type": "CROP_FIELD",
+				"x": 11.0,
+				"y": 1.94705200195313,
+				"z": 25.0,
+				"zone": "food"
+			},
+			{
+				"id": "totem",
+				"intended": "(0.0, 12.0)",
+				"pos": "(110.0, 132.546, -318.0)",
+				"radius": 1.8,
+				"type": "SACRED_TOTEM",
+				"x": 0.0,
+				"y": 0.988784790039063,
+				"z": 12.0,
+				"zone": "ritual"
+			},
+			{
+				"id": "hut_01",
+				"intended": "(-22.0, -6.0)",
+				"pos": "(88.0, 130.959, -336.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -22.0,
+				"y": -0.598159790039063,
+				"z": -6.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_02",
+				"intended": "(-20.0, -17.0)",
+				"pos": "(90.0, 129.9641, -347.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -20.0,
+				"y": -1.59304809570313,
+				"z": -17.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_03",
+				"intended": "(-10.0, -23.0)",
+				"pos": "(100.0, 129.4636, -353.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -10.0,
+				"y": -2.09355163574219,
+				"z": -23.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_04",
+				"intended": "(1.0, -26.0)",
+				"pos": "(111.0, 129.2256, -356.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 1.0,
+				"y": -2.33158874511719,
+				"z": -26.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_05",
+				"intended": "(12.0, -23.0)",
+				"pos": "(122.0, 129.5003, -353.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 12.0,
+				"y": -2.05691528320313,
+				"z": -23.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_06",
+				"intended": "(22.0, -15.0)",
+				"pos": "(132.0, 130.1778, -345.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 22.0,
+				"y": -1.37942504882813,
+				"z": -15.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_07",
+				"intended": "(24.0, -5.0)",
+				"pos": "(138.0, 130.9834, -335.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 28.0,
+				"y": -0.573745727539063,
+				"z": -5.0,
+				"zone": "housing"
+			},
+			{
+				"id": "east_depot",
+				"intended": "(20.0, 18.0)",
+				"pos": "(130.0, 132.9, -312.0)",
+				"radius": 2.0,
+				"type": "STORAGE_PIT",
+				"x": 20.0,
+				"y": 1.34278869628906,
+				"z": 18.0,
+				"zone": "industry"
+			},
+			{
+				"id": "family_home_01",
+				"intended": "(28.57884, -16.50001)",
+				"pos": "(140.5788, 129.9815, -346.5)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 30.5788421630859,
+				"y": -1.57569885253906,
+				"z": -16.5,
+				"zone": "family housing extension"
+			},
+			{
+				"id": "family_home_02",
+				"intended": "(-27.0, -0.000002)",
+				"pos": "(83.0, 131.4412, -330.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -27.0,
+				"y": -0.115982055664063,
+				"z": 0.0,
+				"zone": "family housing extension"
+			},
+			{
+				"id": "family_home_03",
+				"intended": "(-23.33453, -23.33452)",
+				"pos": "(84.66547, 129.315, -353.3345)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -25.3345260620117,
+				"y": -2.24217224121094,
+				"z": -23.3345336914063,
+				"zone": "family housing extension"
+			},
+			{
+				"id": "family_home_04",
+				"intended": "(16.5, -28.57884)",
+				"pos": "(128.5, 128.962, -358.5788)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 18.5,
+				"y": -2.59515380859375,
+				"z": -28.5788269042969,
+				"zone": "family housing extension"
+			},
+			{
+				"id": "family_home_05",
+				"intended": "(23.33452, -23.33453)",
+				"pos": "(135.3345, 129.4127, -353.3345)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 25.3345184326172,
+				"y": -2.14451599121094,
+				"z": -23.3345336914063,
+				"zone": "family housing extension"
+			},
+			{
+				"id": "family_home_06",
+				"intended": "(-16.5, -28.57884)",
+				"pos": "(93.5, 128.8944, -358.5788)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -16.5,
+				"y": -2.66278076171875,
+				"z": -28.5788269042969,
+				"zone": "family housing extension"
+			},
+			{
+				"id": "family_home_07",
+				"intended": "(-8.541026, -31.87555)",
+				"pos": "(101.459, 128.6241, -361.8755)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -8.54102325439453,
+				"y": -2.93309020996094,
+				"z": -31.8755493164063,
+				"zone": "family housing extension"
+			},
+			{
+				"id": "family_home_08",
+				"intended": "(8.541027, -31.87555)",
+				"pos": "(118.541, 128.6755, -361.8755)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 8.54103088378906,
+				"y": -2.8817138671875,
+				"z": -31.8755493164063,
+				"zone": "family housing extension"
+			},
+			{
+				"id": "family_home_09",
+				"intended": "(-31.87555, -8.541029)",
+				"pos": "(78.12445, 130.6302, -338.541)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -31.8755493164063,
+				"y": -0.92694091796875,
+				"z": -8.541015625,
+				"zone": "family housing extension"
+			},
+			{
+				"id": "family_home_10",
+				"intended": "(37.67111, -10.09394)",
+				"pos": "(147.6711, 130.4545, -340.0939)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 37.6711120605469,
+				"y": -1.10267639160156,
+				"z": -10.0939331054688,
+				"zone": "family housing extension"
+			}
+		],
+		"camera_variant": "default",
+		"capital_civic_polish": true,
+		"civic_landmarks": {
+			"expected": 4,
+			"held": [
+				{
+					"asset": "feast_bench",
+					"reason": "no safe verge near district"
+				}
+			],
+			"placed": [
+				{
+					"anchor": "hearth",
+					"asset": "feast_table",
+					"footprint_and_access_checked": true,
+					"pos": "(125.7662, 130.4329, -342.4597)",
+					"sha256": "fb03a2f16e38110293630c51bd9a0bd4992ffcbaeef0578a976102b747c4f172",
+					"tris": 348.0,
+					"visual_only": true
+				},
+				{
+					"anchor": "food_lodge",
+					"asset": "bake_oven",
+					"footprint_and_access_checked": true,
+					"pos": "(102.0, 133.5775, -305.0)",
+					"sha256": "7a144bb08803826355026cadccd57fef4654e9cfac9cca7ab4a9981f58ce5a70",
+					"tris": 664.0,
+					"visual_only": true
+				},
+				{
+					"anchor": "totem",
+					"asset": "outpost_brazier",
+					"footprint_and_access_checked": true,
+					"pos": "(96.077, 132.3889, -319.8253)",
+					"sha256": "a3857e2134ea0ed23678a82d3687c11f7c952881900c8acc49c569f3d21de64f",
+					"tris": 296.0,
+					"visual_only": true
+				}
+			]
+		},
+		"defence": {
+			"dogleg_repairs": 0,
+			"existing_towers": [],
+			"gaps": [],
+			"gate_checks": [
+				{
+					"a": "(110.0, 127.5715, -373.0)",
+					"at": "(110.0, 127.8706, -370.0)",
+					"b": "(110.0, 128.1636, -367.0)",
+					"walkable": true
+				},
+				{
+					"a": "(110.0, 134.4442, -293.0)",
+					"at": "(110.0, 134.6578, -290.0)",
+					"b": "(110.0, 134.8653, -287.0)",
+					"walkable": true
+				}
+			],
+			"gate_count": 2,
+			"gate_offsets": [
+				0.0,
+				0.0
+			],
+			"records": [
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 2,
+						"hp": 430.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_standing_stone_gate_tier2_o9_stages.glb",
+						"sha256": "3c4fe668d0fc0dd8a03a16a2af57d1bd13f391a203616a64353fd01d241d2474",
+						"tier": 2
+					},
+					"at": "(110.0, 127.8706, -370.0)",
+					"kind": "STANDING_STONE_GATE",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(67.50536, 127.4221, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(70.51607, 127.4772, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(73.52679, 127.523, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(76.5375, 127.572, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(79.54822, 127.6087, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(82.55893, 127.6455, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(85.56964, 127.6822, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(88.58035, 127.719, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(91.59107, 127.746, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(94.60178, 127.7766, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(97.6125, 127.795, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(100.6232, 127.8256, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(103.6339, 127.844, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(106.6446, 127.8501, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(113.3554, 127.8789, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(116.3661, 127.8828, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(119.3768, 127.8828, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(122.3875, 127.8828, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(125.3982, 127.8828, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(128.4089, 127.8803, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(131.4196, 127.8706, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(134.4304, 127.8558, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(137.4411, 127.8374, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(140.4518, 127.819, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(143.4625, 127.8006, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(146.4732, 127.7794, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(149.4839, 127.7517, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(152.4946, 127.7181, -370.0)",
+					"kind": "PALISADE_WALL",
+					"side": "north"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 127.5605, -368.4)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 127.8926, -365.2)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 128.2124, -362.0)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 128.5322, -358.8)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 128.8496, -355.6)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 129.1621, -352.4)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 129.4698, -349.2)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 129.7749, -346.0)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 130.0801, -342.8)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 130.3731, -339.6)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 130.6758, -336.4)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 130.959, -333.2)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 131.252, -330.0)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 131.5376, -326.8)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 131.8135, -323.6)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 132.0968, -320.4)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 132.3702, -317.2)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 132.6314, -314.0)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 132.9049, -310.8)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 133.1637, -307.6)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 133.4176, -304.4)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 133.6788, -301.2)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 133.9254, -298.0)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 134.172, -294.8)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(66.0, 134.4185, -291.6)",
+					"kind": "PALISADE_WALL",
+					"side": "west"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 2,
+						"hp": 430.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_standing_stone_gate_tier2_o9_stages.glb",
+						"sha256": "3c4fe668d0fc0dd8a03a16a2af57d1bd13f391a203616a64353fd01d241d2474",
+						"tier": 2
+					},
+					"at": "(110.0, 134.6578, -290.0)",
+					"kind": "STANDING_STONE_GATE",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(67.50536, 134.5541, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(70.51607, 134.5787, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(73.52679, 134.6061, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(76.5375, 134.6245, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(79.54822, 134.6429, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(82.55893, 134.6612, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(85.56964, 134.6796, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(88.58035, 134.6822, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(91.59107, 134.6919, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(94.60178, 134.6944, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(97.6125, 134.6944, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(100.6232, 134.6906, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(103.6339, 134.6822, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(106.6446, 134.67, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(113.3554, 134.6373, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(116.3661, 134.619, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(119.3768, 134.5922, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(122.3875, 134.5676, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(125.3982, 134.5394, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(128.4089, 134.5063, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(131.4196, 134.4696, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(134.4304, 134.4302, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(137.4411, 134.3839, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(140.4518, 134.3349, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(143.4625, 134.2892, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(146.4732, 134.2341, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(149.4839, 134.179, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(152.4946, 134.1239, -290.0)",
+					"kind": "PALISADE_WALL",
+					"side": "south"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 127.856, -368.4)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 128.1514, -365.2)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 128.4443, -362.0)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 128.7373, -358.8)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 129.0278, -355.6)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 129.3111, -352.4)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 129.5869, -349.2)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 129.8604, -346.0)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 130.1338, -342.8)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 130.4073, -339.6)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 130.6709, -336.4)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 130.9371, -333.2)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 131.191, -330.0)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 131.4449, -326.8)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 131.6988, -323.6)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 131.9429, -320.4)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 132.1895, -317.2)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 132.4239, -314.0)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 132.6583, -310.8)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 132.8926, -307.6)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 133.1173, -304.4)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 133.3443, -301.2)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 133.5592, -298.0)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 133.774, -294.8)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 1.57079637050629,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 450.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_palisade_wall_o9_stages.glb",
+						"sha256": "2b4f18a9b79d996ca2552055b959605d843d10a840923ce06c0364a87bcbd5bd",
+						"tier": 2
+					},
+					"at": "(154.0, 133.9889, -291.6)",
+					"kind": "PALISADE_WALL",
+					"side": "east"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 380.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_watchtower_o9_stages.glb",
+						"sha256": "3db758142ac54c4749a2dcf721705c52a8cc763115fbe9e26d8e463f9fd09c73",
+						"tier": 2
+					},
+					"at": "(72.41422, 128.1603, -363.5858)",
+					"kind": "WATCHTOWER",
+					"side": "gate flanking"
+				},
+				{
+					"angle": 0.0,
+					"art": {
+						"authored_colliders_stripped": 1,
+						"hp": 380.0,
+						"ok": true,
+						"path": "res://assets/models/buildings/approved/building_watchtower_o9_stages.glb",
+						"sha256": "3db758142ac54c4749a2dcf721705c52a8cc763115fbe9e26d8e463f9fd09c73",
+						"tier": 2
+					},
+					"at": "(147.5858, 128.3653, -363.5858)",
+					"kind": "WATCHTOWER",
+					"side": "gate flanking"
+				}
+			],
+			"ring_yaw": 0.0,
+			"seams": {
+				"actual_overlapping_joins": 8,
+				"endpoints_checked": 216,
+				"failed": [],
+				"max_base_step_m": 0.33203125,
+				"max_horizontal_gap_m": 0.0
+			},
+			"shift": "(0.0, 0.0)",
+			"size": "(44.0, 40.0)",
+			"tier": 2,
+			"tower_count": 2,
+			"wall_checks": [
+				{
+					"at": "(67.50536, 127.4221, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(70.51607, 127.4772, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(73.52679, 127.523, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(76.5375, 127.572, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(79.54822, 127.6087, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(82.55893, 127.6455, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(85.56964, 127.6822, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(88.58035, 127.719, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(91.59107, 127.746, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(94.60178, 127.7766, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(97.6125, 127.795, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(100.6232, 127.8256, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(103.6339, 127.844, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(106.6446, 127.8501, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(113.3554, 127.8789, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(116.3661, 127.8828, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(119.3768, 127.8828, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(122.3875, 127.8828, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(125.3982, 127.8828, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(128.4089, 127.8803, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(131.4196, 127.8706, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(134.4304, 127.8558, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(137.4411, 127.8374, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(140.4518, 127.819, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(143.4625, 127.8006, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(146.4732, 127.7794, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(149.4839, 127.7517, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(152.4946, 127.7181, -370.0)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 127.5605, -368.4)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 127.8926, -365.2)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 128.2124, -362.0)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 128.5322, -358.8)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 128.8496, -355.6)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 129.1621, -352.4)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 129.4698, -349.2)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 129.7749, -346.0)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 130.0801, -342.8)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 130.3731, -339.6)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 130.6758, -336.4)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 130.959, -333.2)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 131.252, -330.0)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 131.5376, -326.8)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 131.8135, -323.6)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 132.0968, -320.4)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 132.3702, -317.2)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 132.6314, -314.0)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 132.9049, -310.8)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 133.1637, -307.6)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 133.4176, -304.4)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 133.6788, -301.2)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 133.9254, -298.0)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 134.172, -294.8)",
+					"blocked": true
+				},
+				{
+					"at": "(66.0, 134.4185, -291.6)",
+					"blocked": true
+				},
+				{
+					"at": "(67.50536, 134.5541, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(70.51607, 134.5787, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(73.52679, 134.6061, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(76.5375, 134.6245, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(79.54822, 134.6429, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(82.55893, 134.6612, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(85.56964, 134.6796, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(88.58035, 134.6822, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(91.59107, 134.6919, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(94.60178, 134.6944, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(97.6125, 134.6944, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(100.6232, 134.6906, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(103.6339, 134.6822, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(106.6446, 134.67, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(113.3554, 134.6373, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(116.3661, 134.619, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(119.3768, 134.5922, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(122.3875, 134.5676, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(125.3982, 134.5394, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(128.4089, 134.5063, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(131.4196, 134.4696, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(134.4304, 134.4302, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(137.4411, 134.3839, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(140.4518, 134.3349, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(143.4625, 134.2892, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(146.4732, 134.2341, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(149.4839, 134.179, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(152.4946, 134.1239, -290.0)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 127.856, -368.4)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 128.1514, -365.2)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 128.4443, -362.0)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 128.7373, -358.8)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 129.0278, -355.6)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 129.3111, -352.4)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 129.5869, -349.2)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 129.8604, -346.0)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 130.1338, -342.8)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 130.4073, -339.6)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 130.6709, -336.4)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 130.9371, -333.2)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 131.191, -330.0)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 131.4449, -326.8)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 131.6988, -323.6)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 131.9429, -320.4)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 132.1895, -317.2)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 132.4239, -314.0)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 132.6583, -310.8)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 132.8926, -307.6)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 133.1173, -304.4)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 133.3443, -301.2)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 133.5592, -298.0)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 133.774, -294.8)",
+					"blocked": true
+				},
+				{
+					"at": "(154.0, 133.9889, -291.6)",
+					"blocked": true
+				}
+			]
+		},
+		"defence_anchor_estimated_gaps": -1,
+		"defensible_anchor": false,
+		"fixtures": [
+			{
+				"pos": "(81.0, 132.7047, -315.0)",
+				"type": "TREE",
+				"x": -29.0,
+				"z": 15.0
+			},
+			{
+				"pos": "(78.0, 133.0953, -310.0)",
+				"type": "TREE",
+				"x": -32.0,
+				"z": 20.0
+			},
+			{
+				"pos": "(140.0, 132.1797, -320.0)",
+				"type": "STONE",
+				"x": 30.0,
+				"z": 10.0
+			},
+			{
+				"pos": "(142.0, 132.7657, -312.0)",
+				"type": "STONE",
+				"x": 32.0,
+				"z": 18.0
+			},
+			{
+				"pos": "(140.0, 133.3028, -305.0)",
+				"type": "FLINT",
+				"x": 30.0,
+				"z": 25.0
+			},
+			{
+				"pos": "(146.0, 133.2174, -305.0)",
+				"type": "FLINT",
+				"x": 36.0,
+				"z": 25.0
+			},
+			{
+				"pos": "(98.0, 134.3282, -295.0)",
+				"type": "BERRY_BUSH",
+				"x": -12.0,
+				"z": 35.0
+			},
+			{
+				"pos": "(104.0, 134.3893, -294.0)",
+				"type": "BERRY_BUSH",
+				"x": -6.0,
+				"z": 36.0
+			}
+		],
+		"growth_plots": [
+			{
+				"local": [
+					-14.5,
+					25.11474609375
+				],
+				"native_access": true,
+				"position": "(95.5, 133.5835, -304.8853)",
+				"radius_m": 3.65
+			},
+			{
+				"local": [
+					21.2119903564453,
+					25.2794799804688
+				],
+				"native_access": true,
+				"position": "(131.212, 133.4306, -304.7205)",
+				"radius_m": 3.65
+			},
+			{
+				"local": [
+					-25.2794647216797,
+					21.2120056152344
+				],
+				"native_access": true,
+				"position": "(84.72054, 133.2325, -308.788)",
+				"radius_m": 3.65
+			}
+		],
+		"homes": {
+			"actual": 18,
+			"added": 10,
+			"initial": 8,
+			"target": 18,
+			"usable_places": 64
+		},
+		"household_probe": {
+			"before": {
+				"1": {
+					"home": "(138.0, 130.9834, -335.0)",
+					"slot": 0,
+					"target": "(141.5921, 131.0784, -333.4813)"
+				},
+				"214": {
+					"home": "(110.0, 130.5074, -342.0)",
+					"slot": 0,
+					"target": "(113.5921, 130.6371, -340.4813)"
+				},
+				"215": {
+					"home": "(110.0, 130.5074, -342.0)",
+					"slot": 1,
+					"target": "(108.4813, 130.824, -338.4079)"
+				},
+				"216": {
+					"home": "(90.0, 129.9641, -347.0)",
+					"slot": 0,
+					"target": "(93.59214, 130.1258, -345.4813)"
+				},
+				"217": {
+					"home": "(90.0, 129.9641, -347.0)",
+					"slot": 1,
+					"target": "(87.99487, 130.2581, -343.6549)"
+				},
+				"218": {
+					"home": "(100.0, 129.4636, -353.0)",
+					"slot": 0,
+					"target": "(103.3451, 129.6716, -350.9949)"
+				},
+				"219": {
+					"home": "(100.0, 129.4636, -353.0)",
+					"slot": 1,
+					"target": "(98.48127, 129.7955, -349.4079)"
+				},
+				"220": {
+					"home": "(111.0, 129.2256, -356.0)",
+					"slot": 0,
+					"target": "(114.5921, 129.3647, -354.4813)"
+				},
+				"221": {
+					"home": "(111.0, 129.2256, -356.0)",
+					"slot": 1,
+					"target": "(108.9361, 129.6725, -351.1184)"
+				},
+				"222": {
+					"home": "(122.0, 129.5003, -353.0)",
+					"slot": 0,
+					"target": "(125.5921, 129.6271, -351.4813)"
+				},
+				"223": {
+					"home": "(122.0, 129.5003, -353.0)",
+					"slot": 1,
+					"target": "(120.4813, 129.8291, -349.4079)"
+				},
+				"224": {
+					"home": "(132.0, 130.1778, -345.0)",
+					"slot": 0,
+					"target": "(135.3451, 130.3287, -342.9949)"
+				},
+				"225": {
+					"home": "(132.0, 130.1778, -345.0)",
+					"slot": 1,
+					"target": "(130.4813, 130.4976, -341.4079)"
+				},
+				"226": {
+					"home": "(88.0, 130.959, -336.0)",
+					"slot": 0,
+					"target": "(92.88162, 131.1656, -333.9361)"
+				},
+				"227": {
+					"home": "(93.5, 128.8944, -358.5788)",
+					"slot": 0,
+					"target": "(97.09214, 129.0677, -357.0601)"
+				},
+				"228": {
+					"home": "(93.5, 128.8944, -358.5788)",
+					"slot": 1,
+					"target": "(91.98127, 129.2267, -354.9867)"
+				},
+				"229": {
+					"home": "(93.5, 128.8944, -358.5788)",
+					"slot": 2,
+					"target": "(89.90786, 128.7144, -360.0976)"
+				},
+				"230": {
+					"home": "(101.459, 128.6241, -361.8755)",
+					"slot": 0,
+					"target": "(105.0511, 128.7901, -360.3568)"
+				},
+				"231": {
+					"home": "(101.459, 128.6241, -361.8755)",
+					"slot": 1,
+					"target": "(99.94025, 128.9656, -358.2834)"
+				},
+				"232": {
+					"home": "(118.541, 128.6755, -361.8755)",
+					"slot": 0,
+					"target": "(122.1332, 128.8123, -360.3568)"
+				},
+				"233": {
+					"home": "(128.5, 128.962, -358.5788)",
+					"slot": 1,
+					"target": "(126.9813, 129.3002, -354.9867)"
+				},
+				"234": {
+					"home": "(128.5, 128.962, -358.5788)",
+					"slot": 2,
+					"target": "(125.3953, 128.7527, -360.9391)"
+				},
+				"235": {
+					"home": "(138.0, 130.9834, -335.0)",
+					"slot": 1,
+					"target": "(135.9949, 131.2815, -331.6549)"
+				},
+				"236": {
+					"home": "(83.0, 131.4412, -330.0)",
+					"slot": 0,
+					"target": "(86.59214, 131.6051, -328.4813)"
+				},
+				"237": {
+					"home": "(83.0, 131.4412, -330.0)",
+					"slot": 1,
+					"target": "(81.48127, 131.7454, -326.4079)"
+				},
+				"238": {
+					"home": "(93.5, 128.8944, -358.5788)",
+					"slot": 3,
+					"target": "(95.01873, 128.5559, -362.171)"
+				},
+				"239": {
+					"home": "(83.0, 131.4412, -330.0)",
+					"slot": 2,
+					"target": "(79.65494, 131.2351, -332.0051)"
+				},
+				"240": {
+					"home": "(101.459, 128.6241, -361.8755)",
+					"slot": 2,
+					"target": "(97.86684, 128.4539, -363.3943)"
+				},
+				"241": {
+					"home": "(101.459, 128.6241, -361.8755)",
+					"slot": 3,
+					"target": "(102.9777, 128.2826, -365.4677)"
+				},
+				"242": {
+					"home": "(84.66547, 129.315, -353.3345)",
+					"slot": 0,
+					"target": "(88.25761, 129.5004, -351.8158)"
+				}
+			},
+			"checks": [
+				[
+					"Unique usable rest claims before dusk",
+					true
+				],
+				[
+					"Vacant usable houses at first night: 4",
+					true
+				],
+				[
+					"Night 1: simultaneous native arrivals 25/25",
+					true
+				],
+				[
+					"Night 1: original residents keep exact home/slot/target",
+					true
+				],
+				[
+					"Night 1: all current residents including newborns have unique usable claims",
+					true
+				],
+				[
+					"Night 2: simultaneous native arrivals 25/25",
+					true
+				],
+				[
+					"Night 2: original residents keep exact home/slot/target",
+					true
+				],
+				[
+					"Night 2: all current residents including newborns have unique usable claims",
+					true
+				],
+				[
+					"Actual isolated regional save",
+					true
+				]
+			],
+			"new_homes": [
+				{
+					"new_residents": 0,
+					"night": 1,
+					"unique_valid_claims": true
+				},
+				{
+					"new_residents": 0,
+					"night": 2,
+					"unique_valid_claims": true
+				}
+			],
+			"nights": [
+				{
+					"arrived": 25,
+					"eligible": 25,
+					"index": 1,
+					"latest": [
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.44025719165802,
+							"id": 214,
+							"position": "(113.6104, 130.6747, -340.0414)",
+							"target": "(113.5921, 130.6371, -340.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.343691647052765,
+							"id": 215,
+							"position": "(108.8106, 130.833, -338.3096)",
+							"target": "(108.4813, 130.824, -338.4079)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.369204491376877,
+							"id": 216,
+							"position": "(93.83382, 130.1015, -345.7604)",
+							"target": "(93.59214, 130.1258, -345.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.427261501550674,
+							"id": 217,
+							"position": "(87.67713, 130.2824, -343.3693)",
+							"target": "(87.99487, 130.2581, -343.6549)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.441517442464828,
+							"id": 219,
+							"position": "(98.66676, 129.8333, -349.0072)",
+							"target": "(98.48127, 129.7955, -349.4079)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.392724871635437,
+							"id": 220,
+							"position": "(114.5856, 129.4006, -354.0886)",
+							"target": "(114.5921, 129.3647, -354.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.425471693277359,
+							"id": 221,
+							"position": "(109.1234, 129.7075, -350.7364)",
+							"target": "(108.9361, 129.6725, -351.1184)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.439487129449844,
+							"id": 222,
+							"position": "(125.3842, 129.6626, -351.0941)",
+							"target": "(125.5921, 129.6271, -351.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.43130162358284,
+							"id": 223,
+							"position": "(120.314, 129.8655, -349.0103)",
+							"target": "(120.4813, 129.8291, -349.4079)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.391799479722977,
+							"id": 224,
+							"position": "(135.0183, 130.3492, -342.7787)",
+							"target": "(135.3451, 130.3287, -342.9949)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.464663773775101,
+							"id": 226,
+							"position": "(93.34566, 131.1662, -333.9601)",
+							"target": "(92.88162, 131.1656, -333.9361)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.386760056018829,
+							"id": 227,
+							"position": "(97.37189, 129.0433, -357.3271)",
+							"target": "(97.09214, 129.0677, -357.0601)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.434355556964874,
+							"id": 228,
+							"position": "(92.18938, 129.2653, -354.6054)",
+							"target": "(91.98127, 129.2267, -354.9867)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.413494139909744,
+							"id": 229,
+							"position": "(90.0193, 128.7546, -359.6994)",
+							"target": "(89.90786, 128.7144, -360.0976)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.428533524274826,
+							"id": 230,
+							"position": "(105.2711, 128.7564, -360.7245)",
+							"target": "(105.0511, 128.7901, -360.3568)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.479748666286469,
+							"id": 231,
+							"position": "(100.3211, 128.9964, -357.9917)",
+							"target": "(99.94025, 128.9656, -358.2834)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.423290640115738,
+							"id": 233,
+							"position": "(126.7878, 129.3358, -354.6102)",
+							"target": "(126.9813, 129.3002, -354.9867)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.376193165779114,
+							"id": 234,
+							"position": "(125.5534, 128.7205, -361.2804)",
+							"target": "(125.3953, 128.7527, -360.9391)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.470804989337921,
+							"id": 235,
+							"position": "(135.6301, 131.3092, -331.3573)",
+							"target": "(135.9949, 131.2815, -331.6549)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.333692491054535,
+							"id": 236,
+							"position": "(86.47877, 131.5776, -328.7951)",
+							"target": "(86.59214, 131.6051, -328.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.407545834779739,
+							"id": 237,
+							"position": "(81.83482, 131.7683, -326.2051)",
+							"target": "(81.48127, 131.7454, -326.4079)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.45926696062088,
+							"id": 238,
+							"position": "(94.56528, 128.5603, -362.0981)",
+							"target": "(95.01873, 128.5559, -362.171)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.463017761707306,
+							"id": 240,
+							"position": "(98.10923, 128.4939, -362.9998)",
+							"target": "(97.86684, 128.4539, -363.3943)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.429655373096466,
+							"id": 241,
+							"position": "(102.6056, 128.2593, -365.6825)",
+							"target": "(102.9777, 128.2826, -365.4677)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.388341933488846,
+							"id": 242,
+							"position": "(88.52879, 129.5275, -351.5378)",
+							"target": "(88.25761, 129.5004, -351.8158)"
+						}
+					],
+					"seconds": 15
+				},
+				{
+					"arrived": 25,
+					"eligible": 25,
+					"index": 2,
+					"latest": [
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.41888701915741,
+							"id": 214,
+							"position": "(113.9918, 130.6479, -340.3558)",
+							"target": "(113.5921, 130.6371, -340.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.44460517168045,
+							"id": 215,
+							"position": "(108.8974, 130.8384, -338.2513)",
+							"target": "(108.4813, 130.824, -338.4079)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.411477357149124,
+							"id": 216,
+							"position": "(93.88098, 130.1007, -345.7743)",
+							"target": "(93.59214, 130.1258, -345.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.45625826716423,
+							"id": 217,
+							"position": "(87.65247, 130.2837, -343.3534)",
+							"target": "(87.99487, 130.2581, -343.6549)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.3581483066082,
+							"id": 219,
+							"position": "(98.21742, 129.7717, -349.6501)",
+							"target": "(98.48127, 129.7955, -349.4079)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.327315777540207,
+							"id": 220,
+							"position": "(114.3402, 129.3838, -354.2723)",
+							"target": "(114.5921, 129.3647, -354.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.400434046983719,
+							"id": 221,
+							"position": "(109.2126, 129.6991, -350.8287)",
+							"target": "(108.9361, 129.6725, -351.1184)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.430370658636093,
+							"id": 222,
+							"position": "(125.4472, 129.6642, -351.076)",
+							"target": "(125.5921, 129.6271, -351.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.351103514432907,
+							"id": 223,
+							"position": "(120.8104, 129.8179, -349.5302)",
+							"target": "(120.4813, 129.8291, -349.4079)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.358394354581833,
+							"id": 224,
+							"position": "(135.0483, 130.3477, -342.7939)",
+							"target": "(135.3451, 130.3287, -342.9949)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.459885209798813,
+							"id": 226,
+							"position": "(93.19346, 131.1984, -333.5981)",
+							"target": "(92.88162, 131.1656, -333.9361)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.439950048923492,
+							"id": 227,
+							"position": "(97.41618, 129.0406, -357.3577)",
+							"target": "(97.09214, 129.0677, -357.0601)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.435180127620697,
+							"id": 228,
+							"position": "(91.60538, 129.2435, -354.7674)",
+							"target": "(91.98127, 129.2267, -354.9867)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.459131568670273,
+							"id": 229,
+							"position": "(90.02312, 128.7591, -359.6531)",
+							"target": "(89.90786, 128.7144, -360.0976)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.36547264456749,
+							"id": 230,
+							"position": "(105.2455, 128.7618, -360.6663)",
+							"target": "(105.0511, 128.7901, -360.3568)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.408712923526764,
+							"id": 231,
+							"position": "(100.1852, 128.9991, -357.9562)",
+							"target": "(99.94025, 128.9656, -358.2834)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.460205733776093,
+							"id": 233,
+							"position": "(126.6607, 129.3324, -354.6565)",
+							"target": "(126.9813, 129.3002, -354.9867)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.361576229333878,
+							"id": 234,
+							"position": "(125.5659, 128.7225, -361.2578)",
+							"target": "(125.3953, 128.7527, -360.9391)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.403477400541306,
+							"id": 235,
+							"position": "(135.6389, 131.2999, -331.465)",
+							"target": "(135.9949, 131.2815, -331.6549)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.381188958883286,
+							"id": 236,
+							"position": "(86.44051, 131.5743, -328.831)",
+							"target": "(86.59214, 131.6051, -328.4813)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.377472877502441,
+							"id": 237,
+							"position": "(81.77073, 131.7712, -326.1656)",
+							"target": "(81.48127, 131.7454, -326.4079)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.35671055316925,
+							"id": 238,
+							"position": "(95.32011, 128.5764, -361.9801)",
+							"target": "(95.01873, 128.5559, -362.171)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.354850143194199,
+							"id": 240,
+							"position": "(97.89962, 128.4886, -363.041)",
+							"target": "(97.86684, 128.4539, -363.3943)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.432313054800034,
+							"id": 241,
+							"position": "(102.6033, 128.2592, -365.6839)",
+							"target": "(102.9777, 128.2826, -365.4677)"
+						},
+						{
+							"activity": "RELAX_SLEEP",
+							"arrived": true,
+							"distance": 0.347025126218796,
+							"id": 242,
+							"position": "(88.5017, 129.5245, -351.5691)",
+							"target": "(88.25761, 129.5004, -351.8158)"
+						}
+					],
+					"seconds": 16
+				}
+			],
+			"save_path": "user://regional_household_home.save",
+			"saved": true,
+			"vacant_homes": 4
+		},
+		"missed": [],
+		"occupied": [
+			{
+				"pos": "(110.0, 131.5572, -330.0)",
+				"radius": 2.0
+			},
+			{
+				"pos": "(110.0, 130.5074, -342.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(101.0, 131.545, -330.0)",
+				"radius": 2.2
+			},
+			{
+				"pos": "(91.0, 132.3568, -320.0)",
+				"radius": 2.5
+			},
+			{
+				"pos": "(91.0, 131.7586, -327.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(123.0, 131.5999, -329.0)",
+				"radius": 2.3
+			},
+			{
+				"pos": "(128.0, 132.0577, -323.0)",
+				"radius": 1.4
+			},
+			{
+				"pos": "(131.0, 131.0506, -335.0)",
+				"radius": 2.0
+			},
+			{
+				"pos": "(100.0, 132.8756, -314.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(110.0, 133.4859, -306.0)",
+				"radius": 2.6
+			},
+			{
+				"pos": "(121.0, 133.5042, -305.0)",
+				"radius": 2.6
+			},
+			{
+				"pos": "(110.0, 132.546, -318.0)",
+				"radius": 1.8
+			},
+			{
+				"pos": "(88.0, 130.959, -336.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(90.0, 129.9641, -347.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(100.0, 129.4636, -353.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(111.0, 129.2256, -356.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(122.0, 129.5003, -353.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(132.0, 130.1778, -345.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(138.0, 130.9834, -335.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(130.0, 132.9, -312.0)",
+				"radius": 2.0
+			},
+			{
+				"pos": "(81.0, 132.7047, -315.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(78.0, 133.0953, -310.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(140.0, 132.1797, -320.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(142.0, 132.7657, -312.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(140.0, 133.3028, -305.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(146.0, 133.2174, -305.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(98.0, 134.3282, -295.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(104.0, 134.3893, -294.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(116.0, 130.0557, -347.0)",
+				"radius": 3.8
+			},
+			{
+				"pos": "(117.4142, 132.0697, -323.5858)",
+				"radius": 3.8
+			},
+			{
+				"pos": "(132.6955, 131.6512, -327.5307)",
+				"radius": 3.4
+			},
+			{
+				"pos": "(94.0, 132.8634, -314.0)",
+				"radius": 1.4
+			},
+			{
+				"pos": "(136.0, 132.9122, -311.0)",
+				"radius": 2.2
+			},
+			{
+				"pos": "(105.0, 131.1177, -335.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(116.3682, 132.9302, -312.8497)",
+				"radius": 4.5
+			},
+			{
+				"pos": "(140.5788, 129.9815, -346.5)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(83.0, 131.4412, -330.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(84.66547, 129.315, -353.3345)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(128.5, 128.962, -358.5788)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(135.3345, 129.4127, -353.3345)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(93.5, 128.8944, -358.5788)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(101.459, 128.6241, -361.8755)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(118.541, 128.6755, -361.8755)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(78.12445, 130.6302, -338.541)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(147.6711, 130.4545, -340.0939)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(67.50536, 127.4221, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(70.51607, 127.4772, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(73.52679, 127.523, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(76.5375, 127.572, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(79.54822, 127.6087, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(82.55893, 127.6455, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(85.56964, 127.6822, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(88.58035, 127.719, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(91.59107, 127.746, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(94.60178, 127.7766, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(97.6125, 127.795, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(100.6232, 127.8256, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(103.6339, 127.844, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(106.6446, 127.8501, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(113.3554, 127.8789, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(116.3661, 127.8828, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(119.3768, 127.8828, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(122.3875, 127.8828, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(125.3982, 127.8828, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(128.4089, 127.8803, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(131.4196, 127.8706, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(134.4304, 127.8558, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(137.4411, 127.8374, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(140.4518, 127.819, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(143.4625, 127.8006, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(146.4732, 127.7794, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(149.4839, 127.7517, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(152.4946, 127.7181, -370.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 127.5605, -368.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 127.8926, -365.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 128.2124, -362.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 128.5322, -358.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 128.8496, -355.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 129.1621, -352.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 129.4698, -349.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 129.7749, -346.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 130.0801, -342.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 130.3731, -339.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 130.6758, -336.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 130.959, -333.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 131.252, -330.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 131.5376, -326.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 131.8135, -323.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 132.0968, -320.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 132.3702, -317.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 132.6314, -314.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 132.9049, -310.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 133.1637, -307.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 133.4176, -304.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 133.6788, -301.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 133.9254, -298.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 134.172, -294.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(66.0, 134.4185, -291.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(67.50536, 134.5541, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(70.51607, 134.5787, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(73.52679, 134.6061, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(76.5375, 134.6245, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(79.54822, 134.6429, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(82.55893, 134.6612, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(85.56964, 134.6796, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(88.58035, 134.6822, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(91.59107, 134.6919, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(94.60178, 134.6944, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(97.6125, 134.6944, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(100.6232, 134.6906, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(103.6339, 134.6822, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(106.6446, 134.67, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(113.3554, 134.6373, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(116.3661, 134.619, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(119.3768, 134.5922, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(122.3875, 134.5676, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(125.3982, 134.5394, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(128.4089, 134.5063, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(131.4196, 134.4696, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(134.4304, 134.4302, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(137.4411, 134.3839, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(140.4518, 134.3349, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(143.4625, 134.2892, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(146.4732, 134.2341, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(149.4839, 134.179, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(152.4946, 134.1239, -290.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 127.856, -368.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 128.1514, -365.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 128.4443, -362.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 128.7373, -358.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 129.0278, -355.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 129.3111, -352.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 129.5869, -349.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 129.8604, -346.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 130.1338, -342.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 130.4073, -339.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 130.6709, -336.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 130.9371, -333.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 131.191, -330.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 131.4449, -326.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 131.6988, -323.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 131.9429, -320.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 132.1895, -317.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 132.4239, -314.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 132.6583, -310.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 132.8926, -307.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 133.1173, -304.4)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 133.3443, -301.2)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 133.5592, -298.0)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 133.774, -294.8)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(154.0, 133.9889, -291.6)",
+				"radius": 1.65
+			},
+			{
+				"pos": "(72.41422, 128.1603, -363.5858)",
+				"radius": 2.0
+			},
+			{
+				"pos": "(147.5858, 128.3653, -363.5858)",
+				"radius": 2.0
+			}
+		],
+		"paving": {
+			"approaches": [
+				{
+					"distance_to_target": 4.01563549041748,
+					"id": "hearth",
+					"path_cells": 1,
+					"point": "(110.0, 131.2032, -334.0)"
+				},
+				{
+					"distance_to_target": 4.01563405990601,
+					"id": "chief_house",
+					"path_cells": 3,
+					"point": "(110.0, 130.8614, -338.0)"
+				},
+				{
+					"distance_to_target": 4.01355695724487,
+					"id": "totem",
+					"path_cells": 121,
+					"point": "(110.0, 132.2164, -322.0)"
+				},
+				{
+					"distance_to_target": 4.13827610015869,
+					"id": "clinic",
+					"path_cells": 3,
+					"point": "(100.0, 131.191, -334.0)"
+				},
+				{
+					"distance_to_target": 5.0203595161438,
+					"id": "art_chief_residence_stages.glb",
+					"path_cells": 3,
+					"point": "(116.0, 130.5074, -342.0)"
+				},
+				{
+					"distance_to_target": 5.11638307571411,
+					"id": "craft",
+					"path_cells": 3,
+					"point": "(122.0, 131.1788, -334.0)"
+				},
+				{
+					"distance_to_target": 6.17094421386719,
+					"id": "art_tribal_tavern_stages.glb",
+					"path_cells": 4,
+					"point": "(120.0, 132.5094, -318.0)"
+				},
+				{
+					"distance_to_target": 4.0135555267334,
+					"id": "food_lodge",
+					"path_cells": 5,
+					"point": "(100.0, 132.546, -318.0)"
+				},
+				{
+					"distance_to_target": 6.31608629226685,
+					"id": "rally",
+					"path_cells": 1,
+					"point": "(120.0, 132.5094, -318.0)"
+				},
+				{
+					"distance_to_target": 3.00991773605347,
+					"id": "bench",
+					"path_cells": 8,
+					"point": "(128.0, 131.8135, -326.0)"
+				},
+				{
+					"distance_to_target": 3.17216372489929,
+					"id": "rack",
+					"path_cells": 3,
+					"point": "(92.0, 131.5084, -330.0)"
+				},
+				{
+					"distance_to_target": 4.13674879074097,
+					"id": "training",
+					"path_cells": 4,
+					"point": "(92.0, 132.0211, -324.0)"
+				},
+				{
+					"distance_to_target": 4.01162481307983,
+					"id": "field_a",
+					"path_cells": 61,
+					"point": "(110.0, 133.1807, -310.0)"
+				},
+				{
+					"distance_to_target": 5.84703254699707,
+					"id": "storage",
+					"path_cells": 1,
+					"point": "(128.0, 131.4839, -330.0)"
+				},
+				{
+					"distance_to_target": 5.02203989028931,
+					"id": "hut_03",
+					"path_cells": 8,
+					"point": "(100.0, 129.9336, -348.0)"
+				},
+				{
+					"distance_to_target": 5.6694974899292,
+					"id": "hut_01",
+					"path_cells": 1,
+					"point": "(92.0, 131.3374, -332.0)"
+				},
+				{
+					"distance_to_target": 4.13933801651001,
+					"id": "hut_04",
+					"path_cells": 8,
+					"point": "(110.0, 129.5918, -352.0)"
+				},
+				{
+					"distance_to_target": 5.02091073989868,
+					"id": "hut_05",
+					"path_cells": 6,
+					"point": "(122.0, 129.958, -348.0)"
+				},
+				{
+					"distance_to_target": 5.11349868774414,
+					"id": "field_b",
+					"path_cells": 3,
+					"point": "(122.0, 133.1197, -310.0)"
+				},
+				{
+					"distance_to_target": 5.59285497665405,
+					"id": "art_tribal_forge_workshop_stages.glb",
+					"path_cells": 3,
+					"point": "(132.0, 132.1065, -322.0)"
+				},
+				{
+					"distance_to_target": 5.02091073989868,
+					"id": "hut_02",
+					"path_cells": 1,
+					"point": "(90.0, 130.4219, -342.0)"
+				},
+				{
+					"distance_to_target": 6.01790571212769,
+					"id": "east_depot",
+					"path_cells": 1,
+					"point": "(130.0, 132.4361, -318.0)"
+				},
+				{
+					"distance_to_target": 5.01822185516357,
+					"id": "hut_06",
+					"path_cells": 1,
+					"point": "(132.0, 130.605, -340.0)"
+				},
+				{
+					"distance_to_target": 4.13775873184204,
+					"id": "family_home_02",
+					"path_cells": 1,
+					"point": "(82.0, 131.7891, -326.0)"
+				},
+				{
+					"distance_to_target": 5.01719617843628,
+					"id": "hut_07",
+					"path_cells": 4,
+					"point": "(138.0, 131.3985, -330.0)"
+				},
+				{
+					"distance_to_target": 3.93030524253845,
+					"id": "family_home_08",
+					"path_cells": 8,
+					"point": "(118.0, 129.0425, -358.0)"
+				},
+				{
+					"distance_to_target": 3.93170952796936,
+					"id": "family_home_07",
+					"path_cells": 7,
+					"point": "(102.0, 129.0059, -358.0)"
+				},
+				{
+					"distance_to_target": 4.62711429595947,
+					"id": "family_home_06",
+					"path_cells": 6,
+					"point": "(94.0, 129.3355, -354.0)"
+				},
+				{
+					"distance_to_target": 4.62536001205444,
+					"id": "family_home_04",
+					"path_cells": 7,
+					"point": "(128.0, 129.3843, -354.0)"
+				},
+				{
+					"distance_to_target": 4.01257181167603,
+					"id": "STONE_32",
+					"path_cells": 3,
+					"point": "(140.0, 131.8624, -324.0)"
+				},
+				{
+					"distance_to_target": 4.72613668441772,
+					"id": "family_home_05",
+					"path_cells": 4,
+					"point": "(132.0, 129.7261, -350.0)"
+				},
+				{
+					"distance_to_target": 5.39876413345337,
+					"id": "family_home_03",
+					"path_cells": 4,
+					"point": "(84.0, 129.8116, -348.0)"
+				},
+				{
+					"distance_to_target": 4.56156730651855,
+					"id": "family_home_09",
+					"path_cells": 1,
+					"point": "(78.0, 131.0445, -334.0)"
+				},
+				{
+					"distance_to_target": 3.17265224456787,
+					"id": "TREE_30",
+					"path_cells": 4,
+					"point": "(80.0, 132.4483, -318.0)"
+				},
+				{
+					"distance_to_target": 4.55394315719604,
+					"id": "family_home_01",
+					"path_cells": 2,
+					"point": "(140.0, 130.3731, -342.0)"
+				},
+				{
+					"distance_to_target": 4.01071453094482,
+					"id": "BERRY_BUSH_37",
+					"path_cells": 4,
+					"point": "(104.0, 134.0963, -298.0)"
+				},
+				{
+					"distance_to_target": 4.01162576675415,
+					"id": "STONE_33",
+					"path_cells": 1,
+					"point": "(142.0, 132.4605, -316.0)"
+				},
+				{
+					"distance_to_target": 3.00803589820862,
+					"id": "BERRY_BUSH_36",
+					"path_cells": 4,
+					"point": "(98.0, 134.1085, -298.0)"
+				},
+				{
+					"distance_to_target": 0.0,
+					"id": "gate_1_inside",
+					"path_cells": 6,
+					"point": "(110.0, 134.4442, -293.0)"
+				},
+				{
+					"distance_to_target": 0.0,
+					"id": "gate_0_inside",
+					"path_cells": 8,
+					"point": "(110.0, 128.1636, -367.0)"
+				},
+				{
+					"distance_to_target": 4.0135555267334,
+					"id": "TREE_31",
+					"path_cells": 4,
+					"point": "(78.0, 132.7657, -314.0)"
+				},
+				{
+					"distance_to_target": 4.12065029144287,
+					"id": "family_home_10",
+					"path_cells": 4,
+					"point": "(148.0, 130.7881, -336.0)"
+				},
+				{
+					"distance_to_target": 3.00803589820862,
+					"id": "FLINT_34",
+					"path_cells": 9,
+					"point": "(140.0, 133.0831, -308.0)"
+				},
+				{
+					"distance_to_target": 0.0,
+					"id": "gate_1_outside",
+					"path_cells": 2,
+					"point": "(110.0, 134.8653, -287.0)"
+				},
+				{
+					"distance_to_target": 0.0,
+					"id": "gate_0_outside",
+					"path_cells": 2,
+					"point": "(110.0, 127.5715, -373.0)"
+				},
+				{
+					"distance_to_target": 3.00803589820862,
+					"id": "FLINT_35",
+					"path_cells": 1,
+					"point": "(146.0, 132.9976, -308.0)"
+				},
+				{
+					"distance_to_target": 0.85162889957428,
+					"id": "tower_1_ladder",
+					"path_cells": 128,
+					"point": "(148.0, 128.7007, -360.0)"
+				},
+				{
+					"distance_to_target": 0.855491578578949,
+					"id": "tower_0_ladder",
+					"path_cells": 13,
+					"point": "(72.0, 128.5054, -360.0)"
+				}
+			],
+			"cells": [
+				[
+					0.0,
+					-4.0
+				],
+				[
+					0.0,
+					-6.0
+				],
+				[
+					0.0,
+					-8.0
+				],
+				[
+					2.0,
+					-8.0
+				],
+				[
+					4.0,
+					-8.0
+				],
+				[
+					6.0,
+					-8.0
+				],
+				[
+					8.0,
+					-8.0
+				],
+				[
+					10.0,
+					-8.0
+				],
+				[
+					12.0,
+					-8.0
+				],
+				[
+					14.0,
+					-8.0
+				],
+				[
+					16.0,
+					-8.0
+				],
+				[
+					18.0,
+					-8.0
+				],
+				[
+					18.0,
+					-10.0
+				],
+				[
+					20.0,
+					-10.0
+				],
+				[
+					22.0,
+					-10.0
+				],
+				[
+					24.0,
+					-10.0
+				],
+				[
+					26.0,
+					-10.0
+				],
+				[
+					28.0,
+					-10.0
+				],
+				[
+					30.0,
+					-10.0
+				],
+				[
+					32.0,
+					-10.0
+				],
+				[
+					32.0,
+					-8.0
+				],
+				[
+					32.0,
+					-6.0
+				],
+				[
+					32.0,
+					-4.0
+				],
+				[
+					34.0,
+					-4.0
+				],
+				[
+					34.0,
+					-2.0
+				],
+				[
+					34.0,
+					0.0
+				],
+				[
+					34.0,
+					2.0
+				],
+				[
+					34.0,
+					4.0
+				],
+				[
+					34.0,
+					6.0
+				],
+				[
+					34.0,
+					8.0
+				],
+				[
+					34.0,
+					10.0
+				],
+				[
+					34.0,
+					12.0
+				],
+				[
+					34.0,
+					14.0
+				],
+				[
+					32.0,
+					14.0
+				],
+				[
+					30.0,
+					14.0
+				],
+				[
+					28.0,
+					14.0
+				],
+				[
+					26.0,
+					14.0
+				],
+				[
+					24.0,
+					14.0
+				],
+				[
+					22.0,
+					14.0
+				],
+				[
+					22.0,
+					12.0
+				],
+				[
+					20.0,
+					12.0
+				],
+				[
+					18.0,
+					12.0
+				],
+				[
+					16.0,
+					12.0
+				],
+				[
+					16.0,
+					14.0
+				],
+				[
+					16.0,
+					16.0
+				],
+				[
+					16.0,
+					18.0
+				],
+				[
+					16.0,
+					20.0
+				],
+				[
+					16.0,
+					22.0
+				],
+				[
+					16.0,
+					24.0
+				],
+				[
+					16.0,
+					26.0
+				],
+				[
+					16.0,
+					28.0
+				],
+				[
+					14.0,
+					28.0
+				],
+				[
+					14.0,
+					30.0
+				],
+				[
+					12.0,
+					30.0
+				],
+				[
+					10.0,
+					30.0
+				],
+				[
+					8.0,
+					30.0
+				],
+				[
+					8.0,
+					28.0
+				],
+				[
+					6.0,
+					28.0
+				],
+				[
+					4.0,
+					28.0
+				],
+				[
+					2.0,
+					28.0
+				],
+				[
+					0.0,
+					28.0
+				],
+				[
+					-2.0,
+					28.0
+				],
+				[
+					-4.0,
+					28.0
+				],
+				[
+					-4.0,
+					26.0
+				],
+				[
+					-4.0,
+					24.0
+				],
+				[
+					-4.0,
+					22.0
+				],
+				[
+					-6.0,
+					22.0
+				],
+				[
+					-8.0,
+					22.0
+				],
+				[
+					-8.0,
+					20.0
+				],
+				[
+					-10.0,
+					20.0
+				],
+				[
+					-12.0,
+					20.0
+				],
+				[
+					-14.0,
+					20.0
+				],
+				[
+					-16.0,
+					20.0
+				],
+				[
+					-18.0,
+					20.0
+				],
+				[
+					-20.0,
+					20.0
+				],
+				[
+					-20.0,
+					18.0
+				],
+				[
+					-20.0,
+					16.0
+				],
+				[
+					-20.0,
+					14.0
+				],
+				[
+					-22.0,
+					14.0
+				],
+				[
+					-24.0,
+					14.0
+				],
+				[
+					-24.0,
+					12.0
+				],
+				[
+					-24.0,
+					10.0
+				],
+				[
+					-24.0,
+					8.0
+				],
+				[
+					-24.0,
+					6.0
+				],
+				[
+					-24.0,
+					4.0
+				],
+				[
+					-26.0,
+					4.0
+				],
+				[
+					-28.0,
+					4.0
+				],
+				[
+					-30.0,
+					4.0
+				],
+				[
+					-32.0,
+					4.0
+				],
+				[
+					-32.0,
+					2.0
+				],
+				[
+					-32.0,
+					0.0
+				],
+				[
+					-32.0,
+					-2.0
+				],
+				[
+					-32.0,
+					-4.0
+				],
+				[
+					-30.0,
+					-4.0
+				],
+				[
+					-28.0,
+					-4.0
+				],
+				[
+					-28.0,
+					-6.0
+				],
+				[
+					-28.0,
+					-8.0
+				],
+				[
+					-28.0,
+					-10.0
+				],
+				[
+					-28.0,
+					-12.0
+				],
+				[
+					-26.0,
+					-12.0
+				],
+				[
+					-24.0,
+					-12.0
+				],
+				[
+					-22.0,
+					-12.0
+				],
+				[
+					-20.0,
+					-12.0
+				],
+				[
+					-18.0,
+					-12.0
+				],
+				[
+					-18.0,
+					-10.0
+				],
+				[
+					-16.0,
+					-10.0
+				],
+				[
+					-16.0,
+					-8.0
+				],
+				[
+					-14.0,
+					-8.0
+				],
+				[
+					-14.0,
+					-6.0
+				],
+				[
+					-14.0,
+					-4.0
+				],
+				[
+					-14.0,
+					-2.0
+				],
+				[
+					-14.0,
+					0.0
+				],
+				[
+					-14.0,
+					2.0
+				],
+				[
+					-14.0,
+					4.0
+				],
+				[
+					-12.0,
+					4.0
+				],
+				[
+					-10.0,
+					4.0
+				],
+				[
+					-8.0,
+					4.0
+				],
+				[
+					-6.0,
+					4.0
+				],
+				[
+					-4.0,
+					4.0
+				],
+				[
+					-4.0,
+					6.0
+				],
+				[
+					-2.0,
+					6.0
+				],
+				[
+					-2.0,
+					8.0
+				],
+				[
+					0.0,
+					8.0
+				],
+				[
+					-12.0,
+					-4.0
+				],
+				[
+					-10.0,
+					-4.0
+				],
+				[
+					6.0,
+					-10.0
+				],
+				[
+					6.0,
+					-12.0
+				],
+				[
+					12.0,
+					-6.0
+				],
+				[
+					12.0,
+					-4.0
+				],
+				[
+					14.0,
+					12.0
+				],
+				[
+					12.0,
+					12.0
+				],
+				[
+					10.0,
+					12.0
+				],
+				[
+					-10.0,
+					6.0
+				],
+				[
+					-10.0,
+					8.0
+				],
+				[
+					-10.0,
+					10.0
+				],
+				[
+					-10.0,
+					12.0
+				],
+				[
+					14.0,
+					-4.0
+				],
+				[
+					16.0,
+					-4.0
+				],
+				[
+					16.0,
+					-2.0
+				],
+				[
+					18.0,
+					-2.0
+				],
+				[
+					18.0,
+					0.0
+				],
+				[
+					18.0,
+					2.0
+				],
+				[
+					18.0,
+					4.0
+				],
+				[
+					-16.0,
+					0.0
+				],
+				[
+					-18.0,
+					0.0
+				],
+				[
+					-16.0,
+					4.0
+				],
+				[
+					-16.0,
+					6.0
+				],
+				[
+					-18.0,
+					6.0
+				],
+				[
+					-18.0,
+					-8.0
+				],
+				[
+					-18.0,
+					-6.0
+				],
+				[
+					-18.0,
+					-4.0
+				],
+				[
+					-18.0,
+					-2.0
+				],
+				[
+					-16.0,
+					2.0
+				],
+				[
+					-14.0,
+					6.0
+				],
+				[
+					-12.0,
+					6.0
+				],
+				[
+					-12.0,
+					8.0
+				],
+				[
+					-8.0,
+					12.0
+				],
+				[
+					-6.0,
+					12.0
+				],
+				[
+					-6.0,
+					14.0
+				],
+				[
+					-6.0,
+					16.0
+				],
+				[
+					-4.0,
+					16.0
+				],
+				[
+					-2.0,
+					16.0
+				],
+				[
+					-2.0,
+					18.0
+				],
+				[
+					-2.0,
+					20.0
+				],
+				[
+					0.0,
+					20.0
+				],
+				[
+					-16.0,
+					-12.0
+				],
+				[
+					-14.0,
+					-12.0
+				],
+				[
+					-14.0,
+					-14.0
+				],
+				[
+					-14.0,
+					-16.0
+				],
+				[
+					-12.0,
+					-16.0
+				],
+				[
+					-10.0,
+					-16.0
+				],
+				[
+					-10.0,
+					-18.0
+				],
+				[
+					-8.0,
+					-18.0
+				],
+				[
+					-6.0,
+					-18.0
+				],
+				[
+					-4.0,
+					-18.0
+				],
+				[
+					-4.0,
+					-20.0
+				],
+				[
+					-2.0,
+					-20.0
+				],
+				[
+					-2.0,
+					-22.0
+				],
+				[
+					0.0,
+					-22.0
+				],
+				[
+					12.0,
+					-10.0
+				],
+				[
+					12.0,
+					-12.0
+				],
+				[
+					12.0,
+					-14.0
+				],
+				[
+					12.0,
+					-16.0
+				],
+				[
+					12.0,
+					-18.0
+				],
+				[
+					14.0,
+					20.0
+				],
+				[
+					12.0,
+					20.0
+				],
+				[
+					22.0,
+					10.0
+				],
+				[
+					22.0,
+					8.0
+				],
+				[
+					32.0,
+					0.0
+				],
+				[
+					30.0,
+					0.0
+				],
+				[
+					28.0,
+					0.0
+				],
+				[
+					2.0,
+					-22.0
+				],
+				[
+					4.0,
+					-22.0
+				],
+				[
+					6.0,
+					-22.0
+				],
+				[
+					6.0,
+					-24.0
+				],
+				[
+					6.0,
+					-26.0
+				],
+				[
+					8.0,
+					-26.0
+				],
+				[
+					8.0,
+					-28.0
+				],
+				[
+					-4.0,
+					-22.0
+				],
+				[
+					-4.0,
+					-24.0
+				],
+				[
+					-6.0,
+					-24.0
+				],
+				[
+					-6.0,
+					-26.0
+				],
+				[
+					-6.0,
+					-28.0
+				],
+				[
+					-8.0,
+					-28.0
+				],
+				[
+					-14.0,
+					-18.0
+				],
+				[
+					-14.0,
+					-20.0
+				],
+				[
+					-14.0,
+					-22.0
+				],
+				[
+					-16.0,
+					-22.0
+				],
+				[
+					-16.0,
+					-24.0
+				],
+				[
+					14.0,
+					-18.0
+				],
+				[
+					16.0,
+					-18.0
+				],
+				[
+					16.0,
+					-20.0
+				],
+				[
+					16.0,
+					-22.0
+				],
+				[
+					16.0,
+					-24.0
+				],
+				[
+					18.0,
+					-24.0
+				],
+				[
+					32.0,
+					6.0
+				],
+				[
+					30.0,
+					6.0
+				],
+				[
+					18.0,
+					-20.0
+				],
+				[
+					20.0,
+					-20.0
+				],
+				[
+					22.0,
+					-20.0
+				],
+				[
+					-26.0,
+					-14.0
+				],
+				[
+					-26.0,
+					-16.0
+				],
+				[
+					-26.0,
+					-18.0
+				],
+				[
+					-26.0,
+					12.0
+				],
+				[
+					-28.0,
+					12.0
+				],
+				[
+					-30.0,
+					12.0
+				],
+				[
+					30.0,
+					-12.0
+				],
+				[
+					-4.0,
+					30.0
+				],
+				[
+					-6.0,
+					30.0
+				],
+				[
+					-6.0,
+					32.0
+				],
+				[
+					-8.0,
+					32.0
+				],
+				[
+					-10.0,
+					32.0
+				],
+				[
+					-12.0,
+					32.0
+				],
+				[
+					-4.0,
+					32.0
+				],
+				[
+					-2.0,
+					32.0
+				],
+				[
+					-2.0,
+					34.0
+				],
+				[
+					-2.0,
+					36.0
+				],
+				[
+					-4.0,
+					-28.0
+				],
+				[
+					-4.0,
+					-30.0
+				],
+				[
+					-4.0,
+					-32.0
+				],
+				[
+					-4.0,
+					-34.0
+				],
+				[
+					-2.0,
+					-34.0
+				],
+				[
+					-2.0,
+					-36.0
+				],
+				[
+					-32.0,
+					12.0
+				],
+				[
+					-32.0,
+					14.0
+				],
+				[
+					-32.0,
+					16.0
+				],
+				[
+					36.0,
+					-4.0
+				],
+				[
+					36.0,
+					-6.0
+				],
+				[
+					38.0,
+					-6.0
+				],
+				[
+					36.0,
+					14.0
+				],
+				[
+					36.0,
+					16.0
+				],
+				[
+					36.0,
+					18.0
+				],
+				[
+					36.0,
+					20.0
+				],
+				[
+					36.0,
+					22.0
+				],
+				[
+					34.0,
+					22.0
+				],
+				[
+					32.0,
+					22.0
+				],
+				[
+					30.0,
+					22.0
+				],
+				[
+					34.0,
+					-6.0
+				],
+				[
+					26.0,
+					12.0
+				],
+				[
+					24.0,
+					12.0
+				],
+				[
+					-12.0,
+					-12.0
+				],
+				[
+					-10.0,
+					-12.0
+				],
+				[
+					-8.0,
+					-12.0
+				],
+				[
+					-6.0,
+					-12.0
+				],
+				[
+					-4.0,
+					-12.0
+				],
+				[
+					-4.0,
+					-14.0
+				],
+				[
+					-4.0,
+					-16.0
+				],
+				[
+					-4.0,
+					-26.0
+				],
+				[
+					-2.0,
+					-32.0
+				],
+				[
+					0.0,
+					-32.0
+				],
+				[
+					2.0,
+					-32.0
+				],
+				[
+					4.0,
+					-32.0
+				],
+				[
+					4.0,
+					-34.0
+				],
+				[
+					4.0,
+					-36.0
+				],
+				[
+					6.0,
+					-36.0
+				],
+				[
+					8.0,
+					-36.0
+				],
+				[
+					10.0,
+					-36.0
+				],
+				[
+					12.0,
+					-36.0
+				],
+				[
+					14.0,
+					-36.0
+				],
+				[
+					16.0,
+					-36.0
+				],
+				[
+					18.0,
+					-36.0
+				],
+				[
+					20.0,
+					-36.0
+				],
+				[
+					22.0,
+					-36.0
+				],
+				[
+					24.0,
+					-36.0
+				],
+				[
+					26.0,
+					-36.0
+				],
+				[
+					28.0,
+					-36.0
+				],
+				[
+					30.0,
+					-36.0
+				],
+				[
+					32.0,
+					-36.0
+				],
+				[
+					32.0,
+					-34.0
+				],
+				[
+					32.0,
+					-32.0
+				],
+				[
+					32.0,
+					-30.0
+				],
+				[
+					34.0,
+					-30.0
+				],
+				[
+					36.0,
+					-30.0
+				],
+				[
+					38.0,
+					-30.0
+				],
+				[
+					-28.0,
+					-18.0
+				],
+				[
+					-28.0,
+					-20.0
+				],
+				[
+					-30.0,
+					-20.0
+				],
+				[
+					-30.0,
+					-22.0
+				],
+				[
+					-32.0,
+					-22.0
+				],
+				[
+					-32.0,
+					-24.0
+				],
+				[
+					-34.0,
+					-24.0
+				],
+				[
+					-34.0,
+					-26.0
+				],
+				[
+					-34.0,
+					-28.0
+				],
+				[
+					-36.0,
+					-28.0
+				],
+				[
+					-36.0,
+					-30.0
+				],
+				[
+					-38.0,
+					-30.0
+				],
+				[
+					2.0,
+					-4.0
+				],
+				[
+					2.0,
+					-6.0
+				],
+				[
+					-2.0,
+					-8.0
+				],
+				[
+					4.0,
+					-6.0
+				],
+				[
+					-6.0,
+					6.0
+				],
+				[
+					-4.0,
+					2.0
+				],
+				[
+					-2.0,
+					4.0
+				],
+				[
+					-4.0,
+					8.0
+				],
+				[
+					0.0,
+					6.0
+				],
+				[
+					2.0,
+					8.0
+				],
+				[
+					4.0,
+					-10.0
+				],
+				[
+					6.0,
+					-6.0
+				],
+				[
+					8.0,
+					-6.0
+				],
+				[
+					10.0,
+					-6.0
+				],
+				[
+					2.0,
+					30.0
+				],
+				[
+					0.0,
+					30.0
+				],
+				[
+					-2.0,
+					30.0
+				],
+				[
+					-12.0,
+					-6.0
+				],
+				[
+					-16.0,
+					-2.0
+				],
+				[
+					-8.0,
+					6.0
+				],
+				[
+					-10.0,
+					-6.0
+				],
+				[
+					4.0,
+					-12.0
+				],
+				[
+					10.0,
+					-4.0
+				],
+				[
+					12.0,
+					14.0
+				],
+				[
+					-8.0,
+					8.0
+				],
+				[
+					-8.0,
+					10.0
+				],
+				[
+					-6.0,
+					10.0
+				],
+				[
+					-4.0,
+					12.0
+				],
+				[
+					0.0,
+					16.0
+				],
+				[
+					0.0,
+					18.0
+				],
+				[
+					0.0,
+					-20.0
+				],
+				[
+					-2.0,
+					-18.0
+				],
+				[
+					30.0,
+					2.0
+				],
+				[
+					28.0,
+					2.0
+				],
+				[
+					-8.0,
+					-10.0
+				],
+				[
+					-6.0,
+					-10.0
+				],
+				[
+					-4.0,
+					-10.0
+				],
+				[
+					4.0,
+					-4.0
+				],
+				[
+					-6.0,
+					8.0
+				],
+				[
+					-4.0,
+					0.0
+				],
+				[
+					0.0,
+					4.0
+				],
+				[
+					-4.0,
+					10.0
+				],
+				[
+					2.0,
+					6.0
+				],
+				[
+					6.0,
+					-4.0
+				],
+				[
+					8.0,
+					-4.0
+				],
+				[
+					-10.0,
+					-8.0
+				],
+				[
+					-8.0,
+					-8.0
+				],
+				[
+					4.0,
+					-2.0
+				],
+				[
+					2.0,
+					4.0
+				],
+				[
+					6.0,
+					-2.0
+				],
+				[
+					8.0,
+					-2.0
+				]
+			],
+			"civic_polish_cells": 41,
+			"connected_cells": 361,
+			"exact_gate_links": 4,
+			"failed": [],
+			"grid_cells": 2380,
+			"grid_step_m": 2.0,
+			"max_centroid_ground_gap_m": 0.0364837646484375,
+			"min_centroid_ground_gap_m": 0.033966064453125,
+			"native_edges": 442,
+			"surface": "connected weathered packed-earth paving",
+			"terrain_samples": 22992
+		},
+		"profile": {
+			"accent": "#b58b55",
+			"identity": "Player homeland / flexible Crag-Born example",
+			"lineage": 3,
+			"motif": "Open crescent homes around a hearth and market lanes",
+			"road": "#a58862",
+			"role": 0,
+			"shape": "crescent",
+			"title": "Hearth Ring"
+		},
+		"rally": "(116.3682, 132.9302, -312.8497)",
+		"region": "home",
+		"through_lane": {
+			"length": 0.0,
+			"points": [],
+			"validated": true
+		},
+		"yaw": 0.0
+	},
+	"craft_queued": true,
+	"day_seconds": 36000.0,
+	"deliveries": {
+		"flint": 20.0,
+		"food": 81.25,
+		"stone": 10.0,
+		"wood": 20.0
+	},
+	"draw_calls": {},
+	"failures": 0,
+	"final_stock": {
+		"bone": 104.0,
+		"faith": 5.0,
+		"fiber": 134.0,
+		"flint": 48.0,
+		"food": 685.0,
+		"hide": 108.0,
+		"obsidian": 0.0,
+		"stone": 60.0,
+		"wood": 173.0
+	},
+	"frame_ms": {},
+	"initial_stock": {
+		"bone": 104.0,
+		"faith": 5.0,
+		"fiber": 106.0,
+		"flint": 28.0,
+		"food": 535.0,
+		"hide": 108.0,
+		"obsidian": 0.0,
+		"stone": 35.0,
+		"wood": 123.0
+	},
+	"max_shared_target_group": 8,
+	"max_stationary_seek": 17,
+	"mode": "regional preview",
+	"participants": {
+		"craft": {
+			"222": true,
+			"233": true
+		},
+		"delivery": {
+			"214": true,
+			"215": true,
+			"216": true,
+			"217": true,
+			"219": true,
+			"220": true,
+			"221": true,
+			"222": true,
+			"223": true,
+			"227": true,
+			"228": true,
+			"229": true,
+			"230": true,
+			"231": true,
+			"233": true,
+			"236": true,
+			"237": true,
+			"238": true,
+			"240": true,
+			"241": true
+		},
+		"gather": {
+			"214": true,
+			"215": true,
+			"216": true,
+			"217": true,
+			"219": true,
+			"220": true,
+			"221": true,
+			"222": true,
+			"223": true,
+			"227": true,
+			"228": true,
+			"229": true,
+			"230": true,
+			"231": true,
+			"233": true,
+			"236": true,
+			"237": true,
+			"238": true,
+			"240": true,
+			"241": true
+		},
+		"haul": {
+			"214": true,
+			"215": true,
+			"216": true,
+			"217": true,
+			"219": true,
+			"220": true,
+			"221": true,
+			"222": true,
+			"223": true,
+			"227": true,
+			"228": true,
+			"229": true,
+			"230": true,
+			"231": true,
+			"233": true,
+			"236": true,
+			"237": true,
+			"238": true,
+			"240": true,
+			"241": true
+		},
+		"rally": {
+			"218": true,
+			"225": true,
+			"232": true,
+			"239": true
+		},
+		"sleep": {},
+		"social": {
+			"214": true,
+			"215": true,
+			"216": true,
+			"217": true,
+			"219": true,
+			"220": true,
+			"221": true,
+			"222": true,
+			"223": true,
+			"224": true,
+			"226": true,
+			"227": true,
+			"228": true,
+			"229": true,
+			"230": true,
+			"231": true,
+			"233": true,
+			"234": true,
+			"235": true,
+			"236": true,
+			"237": true,
+			"238": true,
+			"240": true,
+			"241": true,
+			"242": true
+		},
+		"train": {
+			"218": true,
+			"224": true,
+			"225": true,
+			"239": true,
+			"242": true
+		}
+	},
+	"path_segments": 361,
+	"physics_ms": {},
+	"population": 30,
+	"process_ms": {},
+	"rally_result": "",
+	"samples": [
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0003333333333,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 17,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 17,
+				"3": 1,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0103333333333,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0203333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0303333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0403333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0503333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0603333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0703333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0803333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0903333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1003333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1103333333335,
+			"no_gather_target": 0,
+			"rally": 1,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1203333333335,
+			"no_gather_target": 0,
+			"rally": 1,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1303333333335,
+			"no_gather_target": 0,
+			"rally": 2,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 18,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1403333333335,
+			"no_gather_target": 0,
+			"rally": 2,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 18,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1503333333335,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 18,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1603333333335,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 6,
+				"1": 19,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1703333333335,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 6,
+				"1": 19,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 1,
+			"hour": 10.1803333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 7,
+				"1": 18,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 2,
+			"hour": 10.1903333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 8,
+				"1": 17,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 3,
+			"hour": 10.2003333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 9,
+				"1": 16,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 5,
+			"hour": 10.2103333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 107.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 10,
+				"1": 15,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 7,
+			"hour": 10.2203333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 109.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 12,
+				"1": 13,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 8,
+			"hour": 10.2303333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 110.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 13,
+				"1": 12,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 12,
+			"hour": 10.2403333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 114.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 17,
+				"1": 8,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 15,
+			"hour": 10.2503333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 114.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 20,
+				"1": 5,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 16,
+			"hour": 10.2603333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 21,
+				"1": 4,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"wood": 5.0
+			},
+			"hauling": 15,
+			"hour": 10.2703333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 128.0
+			},
+			"training": 2,
+			"work": {
+				"0": 20,
+				"1": 5,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"wood": 5.0
+			},
+			"hauling": 16,
+			"hour": 10.2803333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 128.0
+			},
+			"training": 2,
+			"work": {
+				"0": 21,
+				"1": 4,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"food": 12.5,
+				"wood": 5.0
+			},
+			"hauling": 14,
+			"hour": 10.2903333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 547.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 128.0
+			},
+			"training": 2,
+			"work": {
+				"0": 19,
+				"1": 6,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"food": 18.75,
+				"wood": 10.0
+			},
+			"hauling": 12,
+			"hour": 10.3003333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 553.75,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 133.0
+			},
+			"training": 2,
+			"work": {
+				"0": 17,
+				"1": 8,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 5.0,
+				"food": 25.0,
+				"wood": 15.0
+			},
+			"hauling": 9,
+			"hour": 10.3103333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 33.0,
+				"food": 560.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 138.0
+			},
+			"training": 2,
+			"work": {
+				"0": 10,
+				"1": 11,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 10.0,
+				"food": 31.25,
+				"wood": 15.0
+			},
+			"hauling": 7,
+			"hour": 10.3203333333337,
+			"no_gather_target": 0,
+			"rally": 2,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 4,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 38.0,
+				"food": 566.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 138.0
+			},
+			"training": 2,
+			"work": {
+				"0": 8,
+				"1": 13,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 10.0,
+				"food": 37.5,
+				"wood": 15.0
+			},
+			"hauling": 8,
+			"hour": 10.3303333333337,
+			"no_gather_target": 0,
+			"rally": 2,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 4,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 117.0,
+				"flint": 38.0,
+				"food": 572.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 138.0
+			},
+			"training": 2,
+			"work": {
+				"0": 9,
+				"1": 12,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 10.0,
+				"food": 37.5,
+				"wood": 20.0
+			},
+			"hauling": 7,
+			"hour": 10.3403333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 117.0,
+				"flint": 38.0,
+				"food": 572.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 2,
+			"work": {
+				"0": 9,
+				"1": 12,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 15.0,
+				"food": 50.0,
+				"wood": 20.0
+			},
+			"hauling": 5,
+			"hour": 10.3503333333338,
+			"no_gather_target": 1,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 43.0,
+				"food": 585.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 2,
+			"work": {
+				"0": 6,
+				"1": 14,
+				"6": 2,
+				"7": 7,
+				"8": 1
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.3603333333338,
+			"no_gather_target": 1,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 4,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 2,
+			"work": {
+				"0": 4,
+				"1": 16,
+				"6": 2,
+				"7": 7,
+				"8": 1
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.3703333333338,
+			"no_gather_target": 1,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 3,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 2,
+			"work": {
+				"0": 4,
+				"1": 16,
+				"6": 2,
+				"7": 7,
+				"8": 1
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.3803333333338,
+			"no_gather_target": 1,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 3,
+			"work": {
+				"0": 4,
+				"1": 16,
+				"6": 2,
+				"7": 7,
+				"8": 1
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.3903333333338,
+			"no_gather_target": 1,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 3,
+			"work": {
+				"0": 4,
+				"1": 16,
+				"6": 2,
+				"7": 7,
+				"8": 1
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 62.5,
+				"wood": 20.0
+			},
+			"hauling": 2,
+			"hour": 10.4003333333338,
+			"no_gather_target": 1,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 597.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 4,
+			"work": {
+				"0": 3,
+				"1": 17,
+				"6": 2,
+				"7": 7,
+				"8": 1
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 62.5,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.4103333333338,
+			"no_gather_target": 1,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 119.0,
+				"flint": 48.0,
+				"food": 597.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 4,
+			"work": {
+				"0": 4,
+				"1": 16,
+				"6": 2,
+				"7": 7,
+				"8": 1
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 68.75,
+				"wood": 20.0
+			},
+			"hauling": 4,
+			"hour": 10.4203333333338,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 119.0,
+				"flint": 48.0,
+				"food": 603.75,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 4,
+			"work": {
+				"0": 5,
+				"1": 16,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"wood": 20.0
+			},
+			"hauling": 5,
+			"hour": 10.4303333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 3,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 120.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 6,
+				"1": 15,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"wood": 20.0
+			},
+			"hauling": 5,
+			"hour": 10.4403333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 3,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 120.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 6,
+				"1": 15,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"wood": 20.0
+			},
+			"hauling": 7,
+			"hour": 10.4503333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 122.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 8,
+				"1": 13,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"stone": 5.0,
+				"wood": 20.0
+			},
+			"hauling": 8,
+			"hour": 10.4603333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 122.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 40.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 10,
+				"1": 11,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"stone": 5.0,
+				"wood": 20.0
+			},
+			"hauling": 8,
+			"hour": 10.4703333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 122.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 40.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 9,
+				"1": 12,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 7,
+			"hour": 10.4803333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 122.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 8,
+				"1": 13,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 8,
+			"hour": 10.4903333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 9,
+				"1": 12,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.2,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 10,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 2,
+			"work": {
+				"0": 21,
+				"1": 6,
+				"6": 1,
+				"7": 2
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.21,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.22,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.23,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.24,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.2500000000001,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.2600000000001,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.2700000000001,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.2800000000001,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.2900000000001,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3000000000001,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3100000000001,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3200000000001,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3300000000002,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3400000000002,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3500000000002,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3600000000002,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3700000000002,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 8,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3800000000002,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 8,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.3900000000002,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 8,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4000000000002,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 9,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4100000000003,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 10,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4200000000003,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 10,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4300000000003,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 12,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4400000000003,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 12,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4500000000003,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 12,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4600000000003,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 14,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 22,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4700000000003,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 14,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 22,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4800000000003,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 14,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 22,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.4900000000004,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 16,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.5000000000004,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 16,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.5100000000004,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 16,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.5200000000004,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 16,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 19.5300000000004,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 16,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		}
+	],
+	"seed": 3012
+}

@@ -49,7 +49,7 @@ func _run() -> void:
 			state.faction_controllers[key].set_process(false)
 	var wild:Script=load("res://scripts/core/wild_bands.gd")
 	_check(wild.native_lineage(region_id,Data.Lineage.CRAG_BORN)==int(profile.lineage),"Native regional lineage from WildBands; home uses chosen example")
-	anchor_data=Regional.anchor(state,region_id,camera_variant=="shore",_arg("--defence-anchor","0")=="1")
+	anchor_data=Regional.anchor(state,region_id,camera_variant=="shore",_arg("--defence-anchor","0")=="1",_arg("--household-flat-anchor","0")=="1")
 	centre=anchor_data.centre
 	yaw=anchor_data.yaw
 	if not _check(centre!=Vector3.INF and state.valley_layout.source.region_at(Design.xy(centre))==region_id,"Dry provisional anchor is inside correct region"):
@@ -89,7 +89,8 @@ func _run() -> void:
 	city.art=Regional.review_art(state,region_id,centre,yaw,city,preview)
 	var home_review:bool=housing.review_enabled(state)
 	if home_review:
-		city.homes=District.extend_homes(state,city,region_id,centre,yaw,population)
+		var extra_houses:=clampi(int(_arg("--growth-extra-homes","0")),0,8)
+		city.homes=District.extend_homes(state,city,region_id,centre,yaw,population,extra_houses)
 		_check(city.homes.actual>=city.homes.target,"Native family dwelling extension "+str(city.homes))
 	_spawn_residents()
 	if _arg("--fortify","0")=="1":
@@ -102,7 +103,17 @@ func _run() -> void:
 		_check(city.defence.gate_checks.all(func(g):return g.walkable),"Native gate spans traverse")
 		_check(city.defence.wall_checks.all(func(w):return w.blocked),"Native wall midpoints block traversal")
 		_check(city.defence.seams.failed.is_empty(),"Native perimeter seams block traversal: "+str(city.defence.seams.failed))
+	city["capital_civic_polish"]=_arg("--capital-civic-polish","0")=="1"
 	city.paving=Paving.build(state,region_id,centre,yaw,city,preview)
+	if city.capital_civic_polish:
+		var reserve:Script=load("res://scripts/tools/capital_growth_plots.gd")
+		city.growth_plots=reserve.find_plots(state,city,region_id,centre,yaw)
+		_check(city.growth_plots.size()>=2,"Two or more real dry reserve housing plots: "+str(city.growth_plots))
+		_check(city.paving.get("civic_polish_cells",0)>0,"Connected capital civic surface enlarged")
+	if city.capital_civic_polish and _arg("--capital-civic-landmarks","0")=="1":
+		var landmarks:Script=load("res://scripts/tools/capital_civic_landmarks.gd")
+		city.civic_landmarks=landmarks.build(state,region_id,centre,yaw,city,preview)
+		_check(city.civic_landmarks.placed.size()>=2,"Two or more safe regional civic landmarks: "+str(city.civic_landmarks))
 	var segments:int=city.paving.connected_cells
 	city.through_lane={"length":0.0,"points":[],"validated":city.paving.failed.is_empty()}
 	print("PAVING cells=",segments," approaches=",city.paving.approaches.size()," failed=",city.paving.failed," edges=",city.paving.native_edges)
@@ -115,6 +126,8 @@ func _run() -> void:
 		var usable:=District.usable_capacity(state)
 		city.homes["usable_places"]=usable
 		_check(usable>=population+6,"Physically usable beds with six spare growth places: %d"%usable)
+		if city.capital_civic_polish:
+			_check(usable>=54,"45 future residents plus nine usable spare places: %d"%usable)
 		var people:Array=state.get_faction_units(0,true).filter(func(u):return not u.is_leader and not u.is_child)
 		people.sort_custom(func(a,b):return int(a.unit_id)<int(b.unit_id))
 		for i in range(0,mini(12,people.size()-1),2):
@@ -206,6 +219,10 @@ func _run() -> void:
 		city.tier_probe=await Defence.verify_tiers(self,state,city,camera,out)
 		for check in city.tier_probe.get("checks",[]):_check(bool(check[1]),str(check[0]))
 		print("TIER PROBE ",city.tier_probe)
+	if home_review and _arg("--household-night-probe","0")=="1":
+		var household_probe:Script=load("res://scripts/tools/regional_household_probe.gd")
+		city.household_probe=await household_probe.run(self,state,city,region_id,camera,out)
+		for check in city.household_probe.checks:_check(bool(check[1]),str(check[0]))
 	_write_results(segments)
 	print("REGIONAL CAPITAL ",region_id," checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)

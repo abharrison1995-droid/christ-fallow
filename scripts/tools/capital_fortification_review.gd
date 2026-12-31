@@ -234,7 +234,7 @@ static func fit_ring(state:Node,id:String,centre:Vector3,yaw:float,city:Dictiona
 	var best_size:=Vector2.ZERO
 	var best_offsets:Array=[0.0,0.0]
 	for hx in [38.0,40.0,42.0,44.0,46.0,48.0,50.0,52.0,56.0,60.0]:
-		for hz in [38.0,40.0,42.0,44.0,46.0,48.0,50.0,52.0,56.0,60.0]:
+		for hz in ([44.0,46.0,48.0,50.0,52.0,56.0,60.0] if id=="shore" and "--shore-household-fit" in OS.get_cmdline_user_args() else [38.0,40.0,42.0,44.0,46.0,48.0,50.0,52.0,56.0,60.0]):
 			var gx1:=_gate_slot(state,id,centre,yaw,hx,-hz,original)
 			var gx2:=_gate_slot(state,id,centre,yaw,hx,hz,original)
 			if not is_finite(gx1) or not is_finite(gx2):continue

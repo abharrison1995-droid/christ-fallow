@@ -6,8 +6,9 @@ const Regional=preload("res://scripts/tools/regional_capital_layout.gd")
 const Housing=preload("res://scripts/core/housing_system.gd")
 
 
-static func extend_homes(state:Node,city:Dictionary,region:String,centre:Vector3,yaw:float,residents:int)->Dictionary:
-	var target:=ceili(residents/2.0)+3
+static func extend_homes(state:Node,city:Dictionary,region:String,centre:Vector3,yaw:float,residents:int,extra_houses:int=0)->Dictionary:
+	var shore_fit:=region=="shore" and "--shore-household-fit" in OS.get_cmdline_user_args()
+	var target:=ceili(residents/2.0)+3+(3 if shore_fit else 0)+extra_houses
 	var added:=0
 	var initial:int=state.get_faction_buildings(0,"SLEEPING_HUT",true).size()
 	var seeds:Array[Vector3]=[]
@@ -17,10 +18,20 @@ static func extend_homes(state:Node,city:Dictionary,region:String,centre:Vector3
 	var candidates:Array[Vector2]=[]
 	# Respect the existing civic core and keep extensions along the local
 	# housing perimeter; the actual region's footprint and terrain decide.
-	for r in [27.0,33.0,39.0,44.0]:
-		for i in 24:
-			candidates.append(Vector2.from_angle(i*TAU/24.0)*r)
-	candidates.sort_custom(func(a,b):return _cost(a,seeds,centre,yaw)<_cost(b,seeds,centre,yaw))
+	for r in ([19.0,25.0,31.0,36.0,40.0,44.0,48.0] if shore_fit else [27.0,33.0,39.0,44.0]):
+		for i in (36 if shore_fit else 24):
+			candidates.append(Vector2.from_angle(i*TAU/(36.0 if shore_fit else 24.0))*r)
+	if shore_fit:
+		var weights:Dictionary={}
+		for offset in candidates:
+			var at:Vector3=state.ground_for_overhaul(centre+Regional.rot(offset,yaw))
+			var grade:=0.0
+			for d in [Vector3.RIGHT,Vector3.LEFT,Vector3.FORWARD,Vector3.BACK]:
+				grade+=absf(state.ground_for_overhaul(at+d*4.0).y-at.y)
+			weights[offset]=offset.length()*.18+grade*5.0+maxf(0.0,-offset.x)*.28+absf(offset.y)*.05
+		candidates.sort_custom(func(a,b):return weights[a]<weights[b])
+	else:
+		candidates.sort_custom(func(a,b):return _cost(a,seeds,centre,yaw)<_cost(b,seeds,centre,yaw))
 	for offset in candidates:
 		if initial+added>=target:
 			break

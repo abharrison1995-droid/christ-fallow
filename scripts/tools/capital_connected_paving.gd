@@ -253,6 +253,28 @@ static func build(state:Node,id:String,centre:Vector3,yaw:float,city:Dictionary,
 		if points[idx].distance_to(centre)>9.0 and step>=STEP:continue
 		for other in graph.get_point_connections(idx):
 			if points[other].distance_to(centre)<=9.0 or step<STEP:network[other]=true
+	var before_polish:=network.size()
+	if city.get("capital_civic_polish",false):
+		for pass_index in 3:
+			for idx in network.keys():
+				if idx>=grid*grid:continue
+				var loc:=graph.get_point_position(idx)
+				var radius:=Vector2(14.0,14.0)
+				match id:
+					"shore","canyon":radius=Vector2(9.0,22.0)
+					"ridge","peaks":radius=Vector2(18.0,11.0)
+					"forest","marsh":radius=Vector2(13.0,13.0)
+				for other in graph.get_point_connections(idx):
+					if other>=grid*grid:continue
+					var at:=graph.get_point_position(other)
+					var civic:=Vector2(at.x/radius.x,at.y/radius.y).length_squared()<=1.0
+					# A second connected public court near the rally point.
+					var rally_local:=_local(city.rally,centre,yaw)
+					var court:bool=city.rally.is_finite() and at.distance_to(rally_local)<7.0
+					# Broaden the existing route a single native cell near the central axis.
+					var spine:=pass_index==0 and (absf(loc.x)<4.0 or absf(loc.y)<4.0) and loc.length()<32.0
+					if civic or court or spine:network[other]=true
+	result["civic_polish_cells"]=network.size()-before_polish
 	result.connected_cells=network.size()
 	result.exact_gate_links=0
 	var st:=SurfaceTool.new()
@@ -278,6 +300,15 @@ static func build(state:Node,id:String,centre:Vector3,yaw:float,city:Dictionary,
 					verts.append(p+Vector3.UP*.035)
 					result.terrain_samples+=1
 				var c:=region_color.lightened(rng.randf_range(0.03,.15) if stone else rng.randf_range(0.0,.07))
+				if city.get("capital_civic_polish",false):
+					var rel:=a+Vector2(.25,.25)
+					var accent:=Color(Regional.PROFILES[id].accent)
+					var r:=rel.length()
+					var band:=absf(r-7.0)<.55 or (absf(rel.x)<.55 and absf(rel.y)<20.0)
+					if id in ["ridge","peaks"]:band=absf(absf(rel.y)-5.5)<.4 and absf(rel.x)<18.0
+					elif id in ["shore","canyon"]:band=absf(absf(rel.x)-4.5)<.45 and absf(rel.y)<22.0
+					elif id in ["forest","marsh"]:band=absf(r-6.5)<.45 or absf(r-10.5)<.4
+					if band:c=c.lerp(accent,.36)
 				if stone and (z==0 or x==0):
 					c=c.darkened(.12)
 				# Bevel exposed exterior corners, never cut a shared edge.
