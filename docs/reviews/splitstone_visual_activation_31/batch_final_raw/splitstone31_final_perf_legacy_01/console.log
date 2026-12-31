@@ -1,0 +1,149 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2607 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/desert_bighorn_sheep manifest
+PASS splitstone_canyon/desert_bighorn_sheep original path
+PASS splitstone_canyon/desert_bighorn_sheep candidate path or held fallback
+PASS splitstone_canyon/desert_bighorn_sheep original SHA256
+PASS splitstone_canyon/desert_bighorn_sheep candidate SHA256
+PASS splitstone_canyon/desert_bighorn_sheep benchmark visual
+PASS splitstone_canyon/desert_bighorn_sheep benchmark visual
+PASS splitstone_canyon/macrauchenia benchmark visual
+PASS splitstone_canyon/macrauchenia benchmark visual
+PASS splitstone_canyon/coelophysis benchmark visual
+PASS splitstone_canyon/coelophysis benchmark visual
+PASS splitstone_canyon/kentrosaurus benchmark visual
+PASS splitstone_canyon/kentrosaurus benchmark visual
+PASS splitstone_canyon/therizinosaurus benchmark visual
+PASS splitstone_canyon/therizinosaurus benchmark visual
+PASS splitstone_canyon/amargasaurus benchmark visual
+PASS splitstone_canyon/amargasaurus benchmark visual
+PASS splitstone_canyon/cougar benchmark visual
+PASS splitstone_canyon/cougar benchmark visual
+PASS splitstone_canyon/cave_hyena benchmark visual
+PASS splitstone_canyon/cave_hyena benchmark visual
+PASS splitstone_canyon/golden_jackal benchmark visual
+PASS splitstone_canyon/golden_jackal benchmark visual
+PASS splitstone_canyon/daeodon benchmark visual
+PASS splitstone_canyon/daeodon benchmark visual
+PASS splitstone_canyon/arctodus benchmark visual
+PASS splitstone_canyon/arctodus benchmark visual
+PASS splitstone_canyon/dilophosaurus benchmark visual
+PASS splitstone_canyon/dilophosaurus benchmark visual
+PASS splitstone_canyon/acrocanthosaurus benchmark visual
+PASS splitstone_canyon/acrocanthosaurus benchmark visual
+PASS splitstone_canyon/megalania benchmark visual
+PASS splitstone_canyon/megalania benchmark visual
+PASS splitstone_canyon/ringtail benchmark visual
+PASS splitstone_canyon/ringtail benchmark visual
+PASS splitstone_canyon/rock_hyrax benchmark visual
+PASS splitstone_canyon/rock_hyrax benchmark visual
+PASS splitstone_canyon/leptictidium benchmark visual
+PASS splitstone_canyon/leptictidium benchmark visual
+PASS splitstone_canyon/chuckwalla benchmark visual
+PASS splitstone_canyon/chuckwalla benchmark visual
+PASS splitstone_canyon/bearded_vulture benchmark visual
+PASS splitstone_canyon/bearded_vulture benchmark visual
+PASS splitstone_canyon/canyon_wren benchmark visual
+PASS splitstone_canyon/canyon_wren benchmark visual
+SPLITSTONE PERF combined n=40 p50_ms=28.211 p95_ms=49.175 p99_ms=65.477 max_ms=76.919
+PASS splitstone_canyon/macrauchenia manifest
+PASS splitstone_canyon/macrauchenia original path
+PASS splitstone_canyon/macrauchenia candidate path or held fallback
+PASS splitstone_canyon/macrauchenia original SHA256
+PASS splitstone_canyon/macrauchenia candidate SHA256
+PASS splitstone_canyon/coelophysis manifest
+PASS splitstone_canyon/coelophysis original path
+PASS splitstone_canyon/coelophysis candidate path or held fallback
+PASS splitstone_canyon/coelophysis original SHA256
+PASS splitstone_canyon/coelophysis candidate SHA256
+PASS splitstone_canyon/kentrosaurus manifest
+PASS splitstone_canyon/kentrosaurus original path
+PASS splitstone_canyon/kentrosaurus candidate path or held fallback
+PASS splitstone_canyon/kentrosaurus original SHA256
+PASS splitstone_canyon/kentrosaurus candidate SHA256
+PASS splitstone_canyon/therizinosaurus manifest
+PASS splitstone_canyon/therizinosaurus original path
+PASS splitstone_canyon/therizinosaurus candidate path or held fallback
+PASS splitstone_canyon/therizinosaurus original SHA256
+PASS splitstone_canyon/therizinosaurus candidate SHA256
+PASS splitstone_canyon/amargasaurus manifest
+PASS splitstone_canyon/amargasaurus original path
+PASS splitstone_canyon/amargasaurus candidate path or held fallback
+PASS splitstone_canyon/amargasaurus original SHA256
+PASS splitstone_canyon/amargasaurus candidate SHA256
+PASS splitstone_canyon/cougar manifest
+PASS splitstone_canyon/cougar original path
+PASS splitstone_canyon/cougar candidate path or held fallback
+PASS splitstone_canyon/cougar original SHA256
+PASS splitstone_canyon/cougar candidate SHA256
+PASS splitstone_canyon/cave_hyena manifest
+PASS splitstone_canyon/cave_hyena original path
+PASS splitstone_canyon/cave_hyena candidate path or held fallback
+PASS splitstone_canyon/cave_hyena original SHA256
+PASS splitstone_canyon/cave_hyena candidate SHA256
+PASS splitstone_canyon/golden_jackal manifest
+PASS splitstone_canyon/golden_jackal original path
+PASS splitstone_canyon/golden_jackal candidate path or held fallback
+PASS splitstone_canyon/golden_jackal original SHA256
+PASS splitstone_canyon/golden_jackal candidate SHA256
+PASS splitstone_canyon/daeodon manifest
+PASS splitstone_canyon/daeodon original path
+PASS splitstone_canyon/daeodon candidate path or held fallback
+PASS splitstone_canyon/daeodon original SHA256
+PASS splitstone_canyon/daeodon candidate SHA256
+PASS splitstone_canyon/arctodus manifest
+PASS splitstone_canyon/arctodus original path
+PASS splitstone_canyon/arctodus candidate path or held fallback
+PASS splitstone_canyon/arctodus original SHA256
+PASS splitstone_canyon/arctodus candidate SHA256
+PASS splitstone_canyon/dilophosaurus manifest
+PASS splitstone_canyon/dilophosaurus original path
+PASS splitstone_canyon/dilophosaurus candidate path or held fallback
+PASS splitstone_canyon/dilophosaurus original SHA256
+PASS splitstone_canyon/dilophosaurus candidate SHA256
+PASS splitstone_canyon/acrocanthosaurus manifest
+PASS splitstone_canyon/acrocanthosaurus original path
+PASS splitstone_canyon/acrocanthosaurus candidate path or held fallback
+PASS splitstone_canyon/acrocanthosaurus original SHA256
+PASS splitstone_canyon/acrocanthosaurus candidate SHA256
+PASS splitstone_canyon/megalania manifest
+PASS splitstone_canyon/megalania original path
+PASS splitstone_canyon/megalania candidate path or held fallback
+PASS splitstone_canyon/megalania original SHA256
+PASS splitstone_canyon/megalania candidate SHA256
+PASS splitstone_canyon/ringtail manifest
+PASS splitstone_canyon/ringtail original path
+PASS splitstone_canyon/ringtail candidate path or held fallback
+PASS splitstone_canyon/ringtail original SHA256
+PASS splitstone_canyon/ringtail candidate SHA256
+PASS splitstone_canyon/rock_hyrax manifest
+PASS splitstone_canyon/rock_hyrax original path
+PASS splitstone_canyon/rock_hyrax candidate path or held fallback
+PASS splitstone_canyon/rock_hyrax original SHA256
+PASS splitstone_canyon/rock_hyrax candidate SHA256
+PASS splitstone_canyon/leptictidium manifest
+PASS splitstone_canyon/leptictidium original path
+PASS splitstone_canyon/leptictidium candidate path or held fallback
+PASS splitstone_canyon/leptictidium original SHA256
+PASS splitstone_canyon/leptictidium candidate SHA256
+PASS splitstone_canyon/chuckwalla manifest
+PASS splitstone_canyon/chuckwalla original path
+PASS splitstone_canyon/chuckwalla candidate path or held fallback
+PASS splitstone_canyon/chuckwalla original SHA256
+PASS splitstone_canyon/chuckwalla candidate SHA256
+PASS splitstone_canyon/bearded_vulture manifest
+PASS splitstone_canyon/bearded_vulture original path
+PASS splitstone_canyon/bearded_vulture candidate path or held fallback
+PASS splitstone_canyon/bearded_vulture original SHA256
+PASS splitstone_canyon/bearded_vulture candidate SHA256
+PASS splitstone_canyon/canyon_wren manifest
+PASS splitstone_canyon/canyon_wren original path
+PASS splitstone_canyon/canyon_wren candidate path or held fallback
+PASS splitstone_canyon/canyon_wren original SHA256
+PASS splitstone_canyon/canyon_wren candidate SHA256
+SPLITSTONE REMAINING checks=143 failures=0
