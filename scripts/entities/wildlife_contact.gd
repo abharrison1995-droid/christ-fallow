@@ -80,7 +80,13 @@ func _bind(actor) -> bool:
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	# Never mutate an imported clip shared by another instance.
 	var loops := AnimationLibrary.new()
-	for clip in ["Idle", profile.walk_clip, profile.run_clip, "Hit", actor._attack_clip]:
+	# A procedural-only source does not contain its named attack clip.
+	# Keep its original attack fallback; do not invent a new attack or
+	# prevent the qualified locomotion and incoming-contact rig from binding.
+	var clips: Array = ["Idle", profile.walk_clip, profile.run_clip, "Hit"]
+	if actor._bite_player.has_animation(actor._attack_clip):
+		clips.append(actor._attack_clip)
+	for clip in clips:
 		if not player.has_animation(clip):
 			return false
 		var anim := player.get_animation(clip)
