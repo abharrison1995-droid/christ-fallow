@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arrange unmodified in-game captures. Candidate captures are opt-in."""
+"""Arrange unmodified in-game captures. Candidate captures use the default selector."""
 import argparse
 import json
 from pathlib import Path
@@ -21,7 +21,7 @@ sheet = Image.new("RGB", (width * 2 + 36, 74 + row * len(status)), "#182126")
 draw = ImageDraw.Draw(sheet)
 draw.text((12, 8), "Reedwater | in-game base visuals", font=font, fill="white")
 draw.text((12, 36), "Legacy source", font=small, fill="#cad8d6")
-draw.text((width + 24, 36), "Reviewed GLB · opt-in", font=small, fill="#cad8d6")
+draw.text((width + 24, 36), "Reviewed GLB · default", font=small, fill="#cad8d6")
 for i, (name, disposition) in enumerate(status.items()):
     y = 68 + i * row
     for x, folder, suffix in ((12, args.legacy, "-legacy.jpg"),

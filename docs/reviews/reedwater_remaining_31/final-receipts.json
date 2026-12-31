@@ -1,0 +1,112 @@
+[
+  {
+    "case": "rw31-final-perf40-default-1798727948906892315",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 99,
+    "failure_lines": [],
+    "console_sha256": "b9ff4b86f9912cad666cf3d6813b24766f8eead4319c50168e82b2364ffb4249",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER PERF reedwater_shore/baryonyx n=1 p50_ms=4.299 p95_ms=6.882 p99_ms=9.95 max_ms=10.282",
+      "REEDWATER PERF reedwater_shore/baryonyx n=4 p50_ms=4.04 p95_ms=6.124 p99_ms=8.043 max_ms=9.437",
+      "REEDWATER PERF reedwater_shore/baryonyx n=12 p50_ms=4.188 p95_ms=5.609 p99_ms=6.797 max_ms=7.319",
+      "REEDWATER PERF reedwater_shore/champsosaurus n=1 p50_ms=3.65 p95_ms=4.755 p99_ms=6.418 max_ms=6.469",
+      "REEDWATER PERF reedwater_shore/champsosaurus n=4 p50_ms=3.935 p95_ms=5.253 p99_ms=6.632 max_ms=6.775",
+      "REEDWATER PERF reedwater_shore/champsosaurus n=12 p50_ms=4.204 p95_ms=5.892 p99_ms=7.308 max_ms=7.525",
+      "REEDWATER PERF reedwater_shore/archaeopteryx n=1 p50_ms=3.443 p95_ms=4.943 p99_ms=6.192 max_ms=6.554",
+      "REEDWATER PERF reedwater_shore/archaeopteryx n=4 p50_ms=3.862 p95_ms=5.739 p99_ms=7.921 max_ms=9.763",
+      "REEDWATER PERF reedwater_shore/archaeopteryx n=12 p50_ms=4.312 p95_ms=6.362 p99_ms=7.626 max_ms=16.053",
+      "REEDWATER PERF combined n=40 p50_ms=6.705 p95_ms=9.047 p99_ms=11.417 max_ms=11.442",
+      "REEDWATER REMAINING checks=99 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-final-perf40-legacy-1798728120793931862",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 99,
+    "failure_lines": [],
+    "console_sha256": "7cefb89a07786a319bf9e58cbf5be0a31451c6a81def7b7ce85677d49a5e3fae",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER PERF reedwater_shore/baryonyx n=1 p50_ms=4.018 p95_ms=6.151 p99_ms=7.173 max_ms=7.465",
+      "REEDWATER PERF reedwater_shore/baryonyx n=4 p50_ms=3.63 p95_ms=5.274 p99_ms=6.09 max_ms=6.331",
+      "REEDWATER PERF reedwater_shore/baryonyx n=12 p50_ms=4.441 p95_ms=6.697 p99_ms=7.243 max_ms=8.256",
+      "REEDWATER PERF reedwater_shore/champsosaurus n=1 p50_ms=3.827 p95_ms=5.915 p99_ms=7.283 max_ms=9.046",
+      "REEDWATER PERF reedwater_shore/champsosaurus n=4 p50_ms=3.868 p95_ms=5.901 p99_ms=6.905 max_ms=7.272",
+      "REEDWATER PERF reedwater_shore/champsosaurus n=12 p50_ms=4.589 p95_ms=6.717 p99_ms=7.886 max_ms=7.984",
+      "REEDWATER PERF reedwater_shore/archaeopteryx n=1 p50_ms=3.528 p95_ms=4.692 p99_ms=5.95 max_ms=6.035",
+      "REEDWATER PERF reedwater_shore/archaeopteryx n=4 p50_ms=3.809 p95_ms=5.014 p99_ms=6.447 max_ms=6.473",
+      "REEDWATER PERF reedwater_shore/archaeopteryx n=12 p50_ms=4.543 p95_ms=6.124 p99_ms=7.587 max_ms=7.859",
+      "REEDWATER PERF combined n=40 p50_ms=6.26 p95_ms=8.711 p99_ms=10.061 max_ms=12.718",
+      "REEDWATER REMAINING checks=99 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-sheet-default-1798728133082480818",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 25,
+    "failure_lines": [],
+    "console_sha256": "96fda1ed6528262964001e205d23b28b07837a48e0348be4f7f9ffac1f1ade84",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER CAPTURE reedwater_shore/baryonyx path=res://assets/models/review_or8/reedwater/baryonyx.glb",
+      "REEDWATER CAPTURE reedwater_shore/champsosaurus path=res://assets/models/review_or8/reedwater/champsosaurus.glb",
+      "REEDWATER CAPTURE reedwater_shore/archaeopteryx path=res://assets/models/final_four/shore/archaeopteryx.glb",
+      "REEDWATER REMAINING checks=25 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-sheet-legacy-1798728140114345443",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 25,
+    "failure_lines": [],
+    "console_sha256": "ff8acd8ff9e399a5376a9899440b0bc75d42e4a6235fb00e5aa3389287e5bb16",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER CAPTURE reedwater_shore/baryonyx path=res://assets/models/wildlife/regional/reedwater_shore/baryonyx.glb",
+      "REEDWATER CAPTURE reedwater_shore/champsosaurus path=res://assets/models/wildlife/regional/reedwater_shore/champsosaurus.glb",
+      "REEDWATER CAPTURE reedwater_shore/archaeopteryx path=res://assets/models/wildlife/regional/reedwater_shore/archaeopteryx.glb",
+      "REEDWATER REMAINING checks=25 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-final-save-write-1798728374099538108",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 18,
+    "failure_lines": [],
+    "console_sha256": "fb6fff02238bfb1c9a344a2d74c963621268e76aeb47f12f35fa6440135ce764",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=18 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-final-cold-default-1798728415914990976",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 59,
+    "failure_lines": [],
+    "console_sha256": "8b0903dca8be2a221677069f4991d32a4d4291a31a2633a3f41877fe2cedf621",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=59 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-final-cold-legacy-1798728453349590362",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 59,
+    "failure_lines": [],
+    "console_sha256": "3c09870144d022d63c5a5257d7909b6ff74d11f35c5baf3cde7a19b49bfe6f76",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=59 failures=0"
+    ]
+  }
+]

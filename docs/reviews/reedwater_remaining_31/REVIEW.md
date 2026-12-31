@@ -123,3 +123,29 @@ uses terrain navigation and blocks deep water. Free swimming remains future
 gameplay work. Controlled chase and damage timing stayed unchanged.
 The legacy visual run recorded 30 baseline failures. Same-save cold Continue
 passed 15 checks in both modes. See `batch5-receipts.json` for exact cases.
+
+## Combined regression
+
+Three of the fourteen new routes are active by default. Together with the six
+previously qualified routes, Reedwater now has nine active reviewed visuals.
+The eleven held routes retain their source models. Explicit legacy selection
+restores source visuals for all nine. No live flight or free-swimming mechanism
+was added.
+
+The matched Forward+ Vulkan benchmark used 180 frames per sample, 1, 4 and
+12 actors for each newly qualified route, plus 40 actors across all 20
+Reedwater routes. The mixed default run measured 6.705 ms p50 and 9.047 ms
+p95. Legacy measured 6.260 ms p50 and 8.711 ms p95. These single-run wall
+times include rendering and can vary with host load. Both runs passed 99
+path checks. The compact in-game contact sheet compares the three newly
+qualified default models with legacy under matched framing.
+
+The final combined disposable save included all fourteen new routes.
+Cold Continue passed 59 checks under default and 59 under legacy against
+the same save. The default and legacy contact captures each passed 25 checks.
+Exact case IDs, exits, pass counts and log hashes are in
+`final-receipts.json`. Full evidence remains outside Git on the data volume.
+
+Remaining risk is geometric alignment of the original contact markers on
+the eleven held proposals. The retained sources preserve current behavior.
+Airborne and free-swimming behavior remain outside this visual review.

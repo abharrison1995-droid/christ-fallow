@@ -2,7 +2,13 @@ extends "res://docs/reviews/reedwater_remaining_31/verify.gd"
 ## Matched camera, seed, spacing and physics for legacy and candidate.
 ## Wall time includes the Forward+ renderer. Run through the shared runner.
 
+const PRIOR := ["oryctodromeus", "anzu", "parasaurolophus_reedbank", "scelidosaurus", "giant_beaver", "stupendemys"]
 var rows: FileAccess
+
+func expected_visual(key: String) -> String:
+	var id := key.get_file()
+	var enabled := Routes.enabled(id) if id in Routes.HEIGHTS else (id in PRIOR and Art.LEGACY not in OS.get_cmdline_user_args())
+	return Art.PILOT[key] if enabled else Catalog.glb_path_for(key)
 
 func visual_trial(key: String, enabled: bool) -> void:
 	if rows == null:
@@ -23,14 +29,17 @@ func measure(keys: Array, count: int, enabled: bool) -> void:
 	cam.look_at(origin + Vector3.UP)
 	for k in keys.size():
 		for i in count:
-			var at: Vector3 = nav.ground(origin + Vector3((i % 4 - 1.5) * 3, 0, (k * 3 + i / 4 - 2) * 3))
+			var offset := Vector3((i % 4 - 1.5) * 3, 0, (k * 3 + i / 4 - 2) * 3)
+			if keys.size() > 1:
+				offset = Vector3((k % 5 * 2 + i % 2 - 4.5) * 2.5, 0, (k / 5 * 2 + i / 2 - 3) * 3)
+			var at: Vector3 = nav.ground(origin + offset)
 			var a = spawn(keys[k], at)
 			a._roam_target = nav.ground(at + Vector3.FORWARD * 7)
 			actors.append(a)
 	await _frames(45)
 	for a in actors:
 		var key: String = a.regional_species
-		_check(a._animal_pivot != null and a._animal_pivot.get_child(0).scene_file_path == (Art.PILOT[key] if Routes.enabled(key.get_file()) else Catalog.glb_path_for(key)), key + " benchmark visual")
+		_check(a._animal_pivot != null and a._animal_pivot.get_child(0).scene_file_path == expected_visual(key), key + " benchmark visual")
 	var label := str(keys[0]) if keys.size() == 1 else "combined"
 	var last := Time.get_ticks_usec()
 	var times: Array[float] = []
