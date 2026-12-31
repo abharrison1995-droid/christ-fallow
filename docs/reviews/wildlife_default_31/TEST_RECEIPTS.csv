@@ -1,0 +1,88 @@
+case,run_id,exit,pass_lines,fail_lines,script_errors,summary
+b01-cleanup-id,ls-qual-b01-cleanup-1798677592,1,116,12,0,CONTACT checks=128 failures=12
+b01-cleanup-retry-id,ls-qual-b01-cleanup-retry-1798680744,1,124,12,0,CONTACT checks=136 failures=12
+b01-combat-id,ls-qual-b01-combat-1798677502,0,101,0,0,CONTACT checks=101 failures=0
+b01-continue-off-id,ls-qual-b01-continue-off-1798679260,0,11,0,0,CONTINUE checks=11 failures=0
+b01-continue-on-id,ls-qual-b01-continue-on-1798679167,0,10,0,0,CONTINUE checks=10 failures=0
+b01-fit-id,ls-qual-b01-fit-1798675903,1,332,54,0,CONTACT checks=386 failures=54
+b01-fit-reaction-id,ls-qual-b01-fit-reaction-1798678674,0,390,0,0,CONTACT checks=390 failures=0
+b01-perf-id,ls-qual-b01-perf-1798677817,0,17,0,0,CONTACT checks=17 failures=0
+b01-perf-off-id,ls-qual-b01-perf-off-1798679347,0,25,0,0,CONTACT checks=25 failures=0
+b01-route-off-id,ls-qual-b01-route-off-1798675815,0,21,0,0,CONTACT checks=21 failures=0
+b01-route-on-id,ls-qual-b01-route-on-1798675642,0,23,0,0,CONTACT checks=23 failures=0
+b01-terrain-id,ls-qual-b01-terrain-1798677718,0,30,0,0,CONTACT checks=30 failures=0
+b01-terrain-off-id,ls-qual-b01-terrain-off-1798679208,0,41,0,0,CONTACT checks=41 failures=0
+b02-cleanup-id,ls-qual-b02-cleanup-1798678924,1,52,2,0,CONTACT checks=54 failures=2
+b02-combat-id,ls-qual-b02-combat-1798678877,1,97,4,0,CONTACT checks=101 failures=4
+b02-continue-off-id,ls-qual-b02-continue-off-1798682688,0,11,0,0,CONTINUE checks=11 failures=0
+b02-continue-on-id,ls-qual-b02-continue-on-1798682572,0,10,0,0,CONTINUE checks=10 failures=0
+b02-fit-id,ls-qual-b02-fit-1798678825,1,138,42,0,CONTACT checks=180 failures=42
+b02-fixed-cleanup-id,ls-qual-b02-fixed-cleanup-1798681010,1,132,4,0,CONTACT checks=136 failures=4
+b02-fixed-combat-id,ls-qual-b02-fixed-combat-1798680964,0,105,0,0,CONTACT checks=105 failures=0
+b02-fixed-fit-id,ls-qual-b02-fixed-fit-1798680864,1,393,1,0,CONTACT checks=394 failures=1
+b02-fixed-perf-id,ls-qual-b02-fixed-perf-1798681129,0,25,0,0,CONTACT checks=25 failures=0
+b02-fixed-route-id,ls-qual-b02-fixed-route-1798680817,0,31,0,0,CONTACT checks=31 failures=0
+b02-fixed-terrain-id,ls-qual-b02-fixed-terrain-1798681079,0,38,0,0,CONTACT checks=38 failures=0
+b02-perf-id,ls-qual-b02-perf-1798679032,1,15,6,0,CONTACT checks=21 failures=6
+b02-perf-off-id,ls-qual-b02-perf-off-1798681183,0,29,0,0,CONTACT checks=29 failures=0
+b02-route-off-id,ls-qual-b02-route-off-1798678778,0,25,0,0,CONTACT checks=25 failures=0
+b02-route-on-id,ls-qual-b02-route-on-1798678736,1,21,2,0,CONTACT checks=23 failures=2
+b02-terrain-id,ls-qual-b02-terrain-1798678981,1,28,6,0,CONTACT checks=34 failures=6
+b02-terrain-off-id,ls-qual-b02-terrain-off-1798682634,0,53,0,0,CONTACT checks=53 failures=0
+b03-continue-off-id,ls-qual-b03-continue-off-1798682821,0,11,0,0,CONTINUE checks=11 failures=0
+b03-continue-on-id,ls-qual-b03-continue-on-1798682728,0,11,0,0,CONTINUE checks=11 failures=0
+b03-fixed-cleanup-id,ls-qual-b03-fixed-cleanup-1798681403,0,176,0,0,CONTACT checks=176 failures=0
+b03-fixed-combat-id,ls-qual-b03-fixed-combat-1798681354,0,145,0,0,CONTACT checks=145 failures=0
+b03-fixed-fit-id,ls-qual-b03-fixed-fit-1798681287,0,520,0,0,CONTACT checks=520 failures=0
+b03-fixed-perf-id,ls-qual-b03-fixed-perf-1798681504,0,28,0,0,CONTACT checks=28 failures=0
+b03-fixed-route-id,ls-qual-b03-fixed-route-1798681239,0,36,0,0,CONTACT checks=36 failures=0
+b03-fixed-terrain-id,ls-qual-b03-fixed-terrain-1798681450,0,44,0,0,CONTACT checks=44 failures=0
+b03-perf-off-id,ls-qual-b03-perf-off-1798681562,0,28,0,0,CONTACT checks=28 failures=0
+b03-terrain-off-id,ls-qual-b03-terrain-off-1798682769,0,52,0,0,CONTACT checks=52 failures=0
+b04-cleanup-id,ls-qual-b04-cleanup-1798683023,0,184,0,0,CONTACT checks=184 failures=0
+b04-combat-id,ls-qual-b04-combat-1798682976,0,157,0,0,CONTACT checks=157 failures=0
+b04-continue-off-id,ls-qual-b04-continue-off-1798683280,0,11,0,0,CONTINUE checks=11 failures=0
+b04-continue-on-id,ls-qual-b04-continue-on-1798683238,0,11,0,0,CONTINUE checks=11 failures=0
+b04-fit-id,ls-qual-b04-fit-1798682909,0,528,0,0,CONTACT checks=528 failures=0
+b04-perf-id,ls-qual-b04-perf-1798683124,0,36,0,0,CONTACT checks=36 failures=0
+b04-perf-off-id,ls-qual-b04-perf-off-1798683182,0,36,0,0,CONTACT checks=36 failures=0
+b04-route-id,ls-qual-b04-route-1798682861,0,44,0,0,CONTACT checks=44 failures=0
+b04-terrain-id,ls-qual-b04-terrain-1798683070,0,52,0,0,CONTACT checks=52 failures=0
+b05-cleanup-id,ls-qual-b05-cleanup-1798683483,0,184,0,0,CONTACT checks=184 failures=0
+b05-combat-id,ls-qual-b05-combat-1798683434,0,148,0,0,CONTACT checks=148 failures=0
+b05-continue-off-id,ls-qual-b05-continue-off-1798683740,0,11,0,0,CONTINUE checks=11 failures=0
+b05-continue-on-id,ls-qual-b05-continue-on-1798683698,0,11,0,0,CONTINUE checks=11 failures=0
+b05-fit-id,ls-qual-b05-fit-1798683368,0,528,0,0,CONTACT checks=528 failures=0
+b05-perf-id,ls-qual-b05-perf-1798683584,0,36,0,0,CONTACT checks=36 failures=0
+b05-perf-off-id,ls-qual-b05-perf-off-1798683643,0,36,0,0,CONTACT checks=36 failures=0
+b05-route-id,ls-qual-b05-route-1798683320,0,44,0,0,CONTACT checks=44 failures=0
+b05-terrain-id,ls-qual-b05-terrain-1798683529,0,52,0,0,CONTACT checks=52 failures=0
+b06-cleanup-id,ls-qual-b06-cleanup-1798684794,0,188,0,0,CONTACT checks=188 failures=0
+b06-combat-id,ls-qual-b06-combat-1798684746,0,150,0,0,CONTACT checks=150 failures=0
+b06-continue-off-id,ls-qual-b06-continue-off-1798685048,0,11,0,0,CONTINUE checks=11 failures=0
+b06-continue-on-id,ls-qual-b06-continue-on-1798685007,0,11,0,0,CONTINUE checks=11 failures=0
+b06-fit-id,ls-qual-b06-fit-1798684680,0,532,0,0,CONTACT checks=532 failures=0
+b06-perf-id,ls-qual-b06-perf-1798684893,0,40,0,0,CONTACT checks=40 failures=0
+b06-perf-off-id,ls-qual-b06-perf-off-1798684952,0,40,0,0,CONTACT checks=40 failures=0
+b06-route-id,ls-qual-b06-route-1798684631,0,48,0,0,CONTACT checks=48 failures=0
+b06-terrain-id,ls-qual-b06-terrain-1798684839,0,56,0,0,CONTACT checks=56 failures=0
+combined-ash-id,ls-qual-combined-ash-1798685194,0,64,0,0,ASH HORN MOTION VERIFICATION PASSED (64 checks; 0 failed)
+combined-controls-id,ls-qual-combined-controls-1798685244,0,128,0,0,CONTROLS AND MENU SAFETY VERIFICATION PASSED (128 checks)
+combined-mount-fit-id,ls-qual-combined-mount-fit-1798685151,0,74,0,0,MOUNT RIDER FIT VERIFICATION PASSED (74/74 checks)
+combined-opening-id,ls-qual-combined-opening-1798685089,0,61,0,0,OR1–OR2 checks 61 failures 0; OPENING CAVERN VERIFICATION PASSED (61 checks)
+combined-save-id,ls-qual-combined-save-1798685285,1,0,5,0,
+default-20-id,ls-qual-default-20-1798684384,0,159,0,0,DEFAULT CONTACT checks=159 failures=0
+default-mixed-id,ls-qual-default-mixed-1798684542,0,57,0,0,DEFAULT CONTACT checks=57 failures=0
+p2-cleanup-id,ls-qual-p2-cleanup-1798677666,0,85,0,0,CONTACT checks=85 failures=0
+p2-combat-id,ls-qual-p2-combat-1798677548,0,66,0,0,CONTACT checks=66 failures=0
+p2-continue-off-id,ls-qual-p2-continue-off-1798679127,0,9,0,0,CONTINUE checks=9 failures=0
+p2-continue-on-id,ls-qual-p2-continue-on-1798678966,0,9,0,0,CONTINUE checks=9 failures=0
+p2-fit-id,ls-qual-p2-fit-1798675964,1,221,36,0,CONTACT checks=257 failures=36
+p2-fit-reaction-id,ls-qual-p2-fit-reaction-1798678460,0,257,0,0,CONTACT checks=257 failures=0
+p2-perf-id,ls-qual-p2-perf-1798677870,0,11,0,0,CONTACT checks=11 failures=0
+p2-perf-off-id,ls-qual-p2-perf-off-1798679300,0,11,0,0,CONTACT checks=11 failures=0
+p2-route-off-id,ls-qual-p2-route-off-1798675861,0,11,0,0,CONTACT checks=11 failures=0
+p2-route-on-id,ls-qual-p2-route-on-1798675770,0,15,0,0,CONTACT checks=15 failures=0
+p2-terrain-id,ls-qual-p2-terrain-1798677769,0,21,0,0,CONTACT checks=21 failures=0
+rollback-20-id,ls-qual-rollback-20-1798684466,0,119,0,0,DEFAULT CONTACT checks=119 failures=0
+rollback-mixed-id,ls-qual-rollback-mixed-1798684587,0,57,0,0,DEFAULT CONTACT checks=57 failures=0
