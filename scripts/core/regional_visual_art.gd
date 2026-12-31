@@ -35,3 +35,42 @@ static func preserve_source_motion(model: Node3D) -> bool:
 	player.remove_animation_library(&"")
 	player.add_animation_library(&"", filtered)
 	return true
+
+## Instance-local translations selected by actual posed-skin rays in three
+## poses. Keep original bone attachments, zone shape and damage semantics.
+## This is a diagnostic fit for opt-in routes until live hit gates pass.
+const MARKER_OFFSETS := {
+	"awakening_valley/jefferson_ground_sloth": {
+		"HitZone_Legs_Fore_L": Vector3(0, 0, 0.138),
+		"HitZone_Legs_Fore_R": Vector3(0, 0, 0.138),
+	},
+	"awakening_valley/maiasaura": {
+		"HitZone_Legs_HL": Vector3(0, 0, -0.18),
+		"HitZone_Legs_HR": Vector3(0, 0, -0.18),
+	},
+	"awakening_valley/struthiomimus": {
+		"HitZone_Legs_FL": Vector3(0, -0.108, 0),
+		"HitZone_Legs_FR": Vector3(0, -0.108, 0),
+		"HitZone_Legs_HL": Vector3(0, -0.108, 0),
+		"HitZone_Legs_HR": Vector3(0, -0.108, 0),
+	},
+	"embercrest_badlands/pronghorn": {
+		"HitZone_Legs_HL": Vector3(0, 0, -0.078),
+		"HitZone_Legs_HR": Vector3(0, 0, -0.078),
+	},
+	"siltfen_marsh/capybara": {
+		"HitZone_Legs_HL": Vector3(-0.036, 0, 0),
+	},
+}
+
+static func fit_markers(model: Node3D, key: String, args: PackedStringArray) -> bool:
+	if "--no-regional-visual-marker-fit" in args:
+		return true
+	var offsets: Dictionary = MARKER_OFFSETS.get(key, {})
+	for name: String in offsets:
+		var matches := model.find_children(name, "MeshInstance3D", true, false)
+		if matches.size() != 1 or not matches[0].get_parent() is BoneAttachment3D:
+			return false
+		var marker := matches[0] as MeshInstance3D
+		marker.position += offsets[name] as Vector3
+	return true

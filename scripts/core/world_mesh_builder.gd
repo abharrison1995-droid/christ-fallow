@@ -1233,7 +1233,7 @@ static func build_wildlife_mesh(mf: Node, animal_type: String, region: String = 
 			var reg_model: Node3D = null
 			if not candidate.is_empty():
 				reg_model = _instantiate_model(candidate)
-				if reg_model != null and not visual.preserve_source_motion(reg_model):
+				if reg_model != null and (not visual.preserve_source_motion(reg_model) or not visual.fit_markers(reg_model, regional_species, OS.get_cmdline_user_args())):
 					reg_model.free()
 					reg_model = null
 			if reg_model == null:
