@@ -1,0 +1,89 @@
+{
+  "duration": 12.4,
+  "sections": [
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Death",
+      "start_s": 0.0,
+      "source_seconds": 0.96666663885117,
+      "candidate_seconds": 0.96666663885117
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Display",
+      "start_s": 1.0333333333333334,
+      "source_seconds": 1.03333330154419,
+      "candidate_seconds": 1.03333330154419
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Hit",
+      "start_s": 2.066666666666667,
+      "source_seconds": 0.56666666269302,
+      "candidate_seconds": 0.56666666269302
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Idle",
+      "start_s": 3.1,
+      "source_seconds": 1.76666665077209,
+      "candidate_seconds": 1.76666665077209
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Takeoff",
+      "start_s": 4.133333333333334,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Walk",
+      "start_s": 5.166666666666667,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "FlightLoop",
+      "start_s": 6.2,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.27999997138977
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "ForagePeck",
+      "start_s": 7.233333333333333,
+      "source_seconds": -1.0,
+      "candidate_seconds": 2.09999990463257
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Hop",
+      "start_s": 8.266666666666667,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.81999999284744
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Land",
+      "start_s": 9.3,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.33000004291534
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Run",
+      "start_s": 10.333333333333334,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.54000002145767
+    },
+    {
+      "species": "sunbough_forest/wild_turkey",
+      "clip": "Walk_Grounded",
+      "start_s": 11.366666666666667,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.87999999523163
+    }
+  ]
+}

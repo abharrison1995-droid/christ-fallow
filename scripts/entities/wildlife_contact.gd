@@ -6,6 +6,8 @@ const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
 const PILOT2_TYPES := {"earthroot_highlands/european_mouflon": "DEER", "earthroot_highlands/wild_yak": "BOAR"}
 const ROLLOUT_BATCHES := {
+	"--wildlife-rollout-b18-hold-wild-turkey": {"sunbough_forest/wild_turkey": "DEER"},
+	"--wildlife-rollout-b18": {},
 	"--wildlife-rollout-b17-hold-bearded-vulture": {"splitstone_canyon/bearded_vulture": "DEER"},
 	"--wildlife-rollout-b17-hold-canyon-wren": {"splitstone_canyon/canyon_wren": "DEER"},
 	"--wildlife-rollout-b17-hold-microraptor": {"sunbough_forest/microraptor": "DEER"},
