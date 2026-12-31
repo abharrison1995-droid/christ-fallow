@@ -99,6 +99,7 @@ var _melee_reference_clip: StringName
 var _melee_reference := Vector3.ZERO
 var _melee_reference_cache: Dictionary = {}
 var _riding_pose_spread := NAN
+var _riding_fit_params: Array = []
 var _riding_pose_skel: Skeleton3D = null
 var _riding_pose_bones: PackedInt32Array = PackedInt32Array()
 var _riding_pose_quats: Array[Quaternion] = []
@@ -137,30 +138,51 @@ func squash_corpse(height_ratio: float) -> void:
 	scale = _base_scale * Vector3(1.0, height_ratio, 1.0)
 
 
-func apply_riding_pose(leg_spread: float, resting_arms: bool = true) -> void:
+func apply_riding_pose(leg_spread: float, resting_arms: bool = true, params: Array = []) -> void:
 	if _skeleton == null:
 		return
-	if _riding_pose_skel != _skeleton or _riding_pose_spread != leg_spread:
+	if _riding_pose_skel != _skeleton or _riding_pose_spread != leg_spread or _riding_fit_params != params:
 		_riding_pose_skel = _skeleton
 		_riding_pose_spread = leg_spread
+		_riding_fit_params = params.duplicate()
 		_riding_pose_bones.clear()
 		_riding_pose_quats.clear()
 		for side in ["L", "R"]:
-			for joint in ["UpperLeg", "LowerLeg"]:
+			for joint in (["UpperLeg", "LowerLeg", "Foot"] if params.size() == 7 else ["UpperLeg", "LowerLeg"]):
 				var index := _skeleton.find_bone("%s.%s" % [joint, side])
 				if index < 0:
 					continue
 				var to_bone := _skeleton.get_bone_global_rest(index).basis.inverse()
 				var rest := _skeleton.get_bone_rest(index).basis.get_rotation_quaternion()
-				var angle := deg_to_rad(67.0 if joint == "UpperLeg" else -84.0)
+				var angle := deg_to_rad((float(params[0]) if joint == "UpperLeg" else (-float(params[3]) if joint == "LowerLeg" else float(params[4]))) if params.size() == 7 else (67.0 if joint == "UpperLeg" else -84.0))
 				var pose := Quaternion((to_bone * Vector3.RIGHT).normalized(), angle)
 				if joint == "UpperLeg":
-					var spread := deg_to_rad(-leg_spread if side == "L" else leg_spread)
+					var sign_dir := 1.0 if side == "L" else -1.0
+					var spread := deg_to_rad(-sign_dir * (float(params[1]) if params.size() == 7 else leg_spread))
 					pose = Quaternion((to_bone * Vector3.UP).normalized(), spread) * pose
+					if params.size() == 7:
+						pose = Quaternion((to_bone * Vector3.BACK).normalized(), deg_to_rad(sign_dir * float(params[2]))) * pose
+				elif joint == "LowerLeg" and params.size() == 7:
+					var sign_dir := 1.0 if side == "L" else -1.0
+					pose = Quaternion((to_bone * Vector3.BACK).normalized(), deg_to_rad(-sign_dir * float(params[5]))) * pose
 				_riding_pose_bones.append(index)
 				_riding_pose_quats.append(rest * pose)
 	for i in range(_riding_pose_bones.size()):
 		_skeleton.set_bone_pose_rotation(_riding_pose_bones[i], _riding_pose_quats[i])
+	if params.size() == 7 and float(params[6]) > 0.0:
+		_skeleton.force_update_all_bone_transforms()
+		for side in ["L", "R"]:
+			var i := _skeleton.find_bone("Foot." + side)
+			if i < 0:
+				continue
+			var parent := _skeleton.get_bone_parent(i)
+			var sign_dir := 1.0 if side == "L" else -1.0
+			var current := _skeleton.get_bone_global_pose(i).basis.get_rotation_quaternion()
+			var desired := Quaternion(Vector3.UP, deg_to_rad(-sign_dir * 12.0)) * _skeleton.get_bone_global_rest(i).basis.get_rotation_quaternion()
+			var fraction := minf(1.0, deg_to_rad(float(params[6])) / maxf(0.000001, current.angle_to(desired)))
+			var target := current.slerp(desired, fraction)
+			var parent_q := _skeleton.get_bone_global_pose(parent).basis.get_rotation_quaternion()
+			_skeleton.set_bone_pose_rotation(i, (parent_q.inverse() * target).normalized())
 	if resting_arms:
 		_pose_mounted_carry()
 

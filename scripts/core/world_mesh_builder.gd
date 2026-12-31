@@ -5,6 +5,7 @@ const EquipmentArt = preload("res://scripts/entities/equipment_art.gd")
 
 const Dressing = preload("res://scripts/core/building_dressing.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const MountRiderFit = preload("res://scripts/entities/mount_rider_fit.gd")
 const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.gd")
 const BUILDING_STAGE_NAMES := ["Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble"]
 const WINTER_WILDLIFE := {
@@ -1240,7 +1241,9 @@ static func build_wildlife_mesh(mf: Node, animal_type: String, region: String = 
 	if animal_type == "TRICERATOPS" and TRICERATOPS_REGIONAL_MODELS.has(region):
 		model_key = str(TRICERATOPS_REGIONAL_MODELS[region])
 	if not model_key.is_empty():
-		var model := _instantiate_model("res://assets/models/wildlife/%s.glb" % model_key)
+		var fit := MountRiderFit.profile(model_key)
+		var path: String = fit.get("body", "res://assets/models/wildlife/%s.glb" % model_key)
+		var model := _instantiate_model(path)
 		if model != null:
 			var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 			if player != null and (player.has_animation(&"Bite") or player.has_animation(&"Idle")):
@@ -1248,6 +1251,8 @@ static func build_wildlife_mesh(mf: Node, animal_type: String, region: String = 
 				_apply_psx_glb_materials(model)
 				model.rotation.y = PI  # The existing procedural pivot turns +Z models around.
 				anim_pivot.add_child(model)
+				if not fit.is_empty():
+					root.set_meta("mount_fit_slug", model_key)
 				if Farming.BLOCKOUT_SEATS.has(animal_type):
 					var glb_seat := model.find_child("Seat", true, false)
 					if glb_seat != null:

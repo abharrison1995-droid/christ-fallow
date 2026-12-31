@@ -6,6 +6,7 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
+const MountRiderFit = preload("res://scripts/entities/mount_rider_fit.gd")
 
 
 static func can_interact(animal: CharacterBody3D, faction_id: int) -> bool:
@@ -139,7 +140,8 @@ static func refresh_saddle(animal: CharacterBody3D) -> void:
 			saddle.hide()
 		return
 	if saddle == null:
-		var path := "res://assets/models/gear/mounts/%s.glb" % SADDLES[animal.animal_type]
+		var fit: Dictionary = animal.get_meta("mount_rider_fit", {})
+		var path: String = fit.get("saddle", "res://assets/models/gear/mounts/%s.glb" % SADDLES[animal.animal_type])
 		var scene := load(path) as PackedScene
 		if scene == null:
 			return
@@ -154,12 +156,33 @@ static func refresh_saddle(animal: CharacterBody3D) -> void:
 		var animated: Transform3D = skeleton.get_bone_global_pose(animal._seat_bone)
 		mount_pose = animal._animal_pivot.global_transform.affine_inverse() * skeleton.global_transform * animated \
 			* Transform3D(rest.inverse(), animal._seat_offset)
+		if animal.has_meta("mount_rider_fit"):
+			var world_rest: Basis = animal._animal_pivot.global_transform.basis.inverse() * skeleton.global_transform.basis
+			mount_pose.basis = (mount_pose.basis * world_rest.inverse() * Basis(Vector3.UP, PI)).orthonormalized()
 	mount_pose.origin -= mount_pose.basis.y.normalized() * 0.08
 	saddle.transform = mount_pose
 
 
 static func _setup_rider_seat(animal: CharacterBody3D) -> void:
 	var marker: Marker3D = animal._animal_pivot.get_node_or_null("Seat") as Marker3D
+	var slug := str(animal._visual_root.get_meta("mount_fit_slug", ""))
+	var fit := MountRiderFit.profile(slug)
+	if not fit.is_empty():
+		var rigs: Array[Node] = animal._visual_root.find_children("*", "Skeleton3D", true, false)
+		if not rigs.is_empty():
+			var rig := rigs[0] as Skeleton3D
+			var bone := rig.find_bone("Body")
+			if bone >= 0:
+				var fitted_seat: Vector3 = fit.seat
+				animal._seat_skeleton = rig
+				animal._seat_bone = bone
+				animal._seat_offset = rig.get_bone_global_rest(bone).affine_inverse() * rig.to_local(animal.to_global(fitted_seat))
+				animal.mount_profile = animal.mount_profile.duplicate()
+				animal.mount_profile["seat"] = fitted_seat
+				if marker != null:
+					marker.position = animal._animal_pivot.to_local(animal.to_global(fitted_seat))
+				animal.set_meta("mount_rider_fit", fit)
+				return
 	if marker != null:
 		animal._seat_offset = marker.position
 		return

@@ -901,7 +901,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	if not has_tier_a and unit._procedural_hit != null and unit._procedural_hit.active and unit._skinned_trial._skeleton != null:
 		unit._procedural_hit.apply_to_skeleton(unit._skinned_trial._skeleton, delta, not unit._skinned_trial.last_update_deferred)
 	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
-		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread, resting_arms and bow_pull < 0.0)
+		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread, resting_arms and bow_pull < 0.0, unit.get_meta("rider_fit_pose", []))
 	elif not unit._mounted and not unit._skinned_trial.last_update_deferred:
 		if float(unit._wild_greeting_remaining) > 0.0:
 			unit._skinned_trial.apply_greeting_nod(float(unit._wild_greeting_remaining))

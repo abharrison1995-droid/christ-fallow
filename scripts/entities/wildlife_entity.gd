@@ -602,6 +602,10 @@ func sync_ridden_transform(leader: Node3D, move_velocity: Vector3, delta: float)
 	var seat_position := _animal_pivot.to_global(_seat_offset)
 	if _seat_bone >= 0:
 		seat_position = _seat_skeleton.to_global(_seat_skeleton.get_bone_global_pose(_seat_bone) * _seat_offset)
+	if has_meta("mount_rider_fit"):
+		var fit: Dictionary = get_meta("mount_rider_fit")
+		var params: Array = fit.air_pose if flight != null and flight.airborne() else fit.pose
+		leader.set_meta("rider_fit_pose", params)
 	leader.update_rider_seat(leader.to_local(seat_position))
 	_tick_ridden_contact(delta)
 

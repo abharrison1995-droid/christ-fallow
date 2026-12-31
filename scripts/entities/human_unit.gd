@@ -801,6 +801,8 @@ func _apply_first_person_shadow_mode() -> void:
 
 func set_mounted(mount_shape: CapsuleShape3D, leg_spread: float = 0.0, species: String = "") -> void:
 	_mounted = mount_shape != null
+	if has_meta("rider_fit_pose"):
+		remove_meta("rider_fit_pose")
 	is_on_large_mount = _mounted and Farming.is_large_mount(species)
 	if is_on_large_mount:
 		agent_navigation()
