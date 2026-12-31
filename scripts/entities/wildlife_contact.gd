@@ -72,6 +72,9 @@ const DEFAULT_TYPES := {
 	"sunbough_forest/european_badger": "BOAR",
 	"splitstone_canyon/megalania": "REEDJAW",
 	"sunbough_forest/red_squirrel": "DEER",
+	"earthroot_highlands/albertosaurus": "SABERTOOTH",
+	"earthroot_highlands/pachycephalosaurus": "SLATEBACK_BOAR",
+	"splitstone_canyon/acrocanthosaurus": "SABERTOOTH",
 }
 const LEGACY_FLAG := "--legacy-wildlife-contact"
 const RANGE_SQ := 32.0 * 32.0
