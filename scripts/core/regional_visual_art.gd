@@ -1,6 +1,10 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"splitstone_canyon/acrocanthosaurus": "res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb",
+	"splitstone_canyon/megalania": "res://assets/models/regional_review/splitstone_canyon/megalania.glb",
+	"splitstone_canyon/ringtail": "res://assets/models/regional_review/splitstone_canyon/ringtail.glb",
+	"splitstone_canyon/rock_hyrax": "res://assets/models/regional_review/splitstone_canyon/rock_hyrax.glb",
 	"splitstone_canyon/golden_jackal": "res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb",
 	"splitstone_canyon/daeodon": "res://assets/models/regional_review/splitstone_canyon/daeodon.glb",
 	"splitstone_canyon/arctodus": "res://assets/models/regional_review/splitstone_canyon/arctodus.glb",
@@ -78,6 +82,10 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"splitstone_canyon/acrocanthosaurus",
+	"splitstone_canyon/megalania",
+	"splitstone_canyon/ringtail",
+	"splitstone_canyon/rock_hyrax",
 	"splitstone_canyon/golden_jackal",
 	"splitstone_canyon/daeodon",
 	"splitstone_canyon/arctodus",
@@ -189,6 +197,14 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"splitstone_canyon/acrocanthosaurus": {
+		"HitZone_Legs_HL": Vector3(0.000000000, 0.000000000, -0.132459879),
+		"HitZone_Legs_HR": Vector3(0.000000000, -0.132459879, 0.000000000),
+	},
+	"splitstone_canyon/ringtail": {
+		"HitZone_Legs_HL": Vector3(0.000000000, 0.000000000, -0.027180001),
+		"HitZone_Legs_HR": Vector3(0.000000000, 0.000000000, -0.027180001),
+	},
 	"splitstone_canyon/daeodon": {
 		"HitZone_Legs_HL": Vector3(0.000000000, 0.000000000, -0.113618642),
 	},

@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2547 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/acrocanthosaurus manifest
+PASS splitstone_canyon/acrocanthosaurus original path
+PASS splitstone_canyon/acrocanthosaurus candidate path or held fallback
+PASS splitstone_canyon/acrocanthosaurus original SHA256
+PASS splitstone_canyon/acrocanthosaurus candidate SHA256
+PASS splitstone_canyon/acrocanthosaurus capture route
+PASS splitstone_canyon/acrocanthosaurus capture base without contact overlay
+PASS splitstone_canyon/acrocanthosaurus visible posed mesh
+PASS splitstone_canyon/acrocanthosaurus capture saved
+SPLITSTONE CAPTURE splitstone_canyon/acrocanthosaurus path=res://assets/models/wildlife/regional/splitstone_canyon/acrocanthosaurus.glb bounds=[P: (109.5053, 140.0175, -47.63912), S: (1.107834, 3.581253, 6.108837)]
+PASS splitstone_canyon/megalania manifest
+PASS splitstone_canyon/megalania original path
+PASS splitstone_canyon/megalania candidate path or held fallback
+PASS splitstone_canyon/megalania original SHA256
+PASS splitstone_canyon/megalania candidate SHA256
+PASS splitstone_canyon/megalania capture route
+PASS splitstone_canyon/megalania capture base without contact overlay
+PASS splitstone_canyon/megalania visible posed mesh
+PASS splitstone_canyon/megalania capture saved
+SPLITSTONE CAPTURE splitstone_canyon/megalania path=res://assets/models/wildlife/regional/splitstone_canyon/megalania.glb bounds=[P: (109.3407, 140.0822, -46.90591), S: (1.304649, 1.914948, 5.186649)]
+PASS splitstone_canyon/ringtail manifest
+PASS splitstone_canyon/ringtail original path
+PASS splitstone_canyon/ringtail candidate path or held fallback
+PASS splitstone_canyon/ringtail original SHA256
+PASS splitstone_canyon/ringtail candidate SHA256
+PASS splitstone_canyon/ringtail capture route
+PASS splitstone_canyon/ringtail capture base without contact overlay
+PASS splitstone_canyon/ringtail visible posed mesh
+PASS splitstone_canyon/ringtail capture saved
+SPLITSTONE CAPTURE splitstone_canyon/ringtail path=res://assets/models/wildlife/regional/splitstone_canyon/ringtail.glb bounds=[P: (109.8784, 140.4306, -45.51347), S: (0.312347, 0.592453, 1.438721)]
+PASS splitstone_canyon/rock_hyrax manifest
+PASS splitstone_canyon/rock_hyrax original path
+PASS splitstone_canyon/rock_hyrax candidate path or held fallback
+PASS splitstone_canyon/rock_hyrax original SHA256
+PASS splitstone_canyon/rock_hyrax candidate SHA256
+PASS splitstone_canyon/rock_hyrax capture route
+PASS splitstone_canyon/rock_hyrax capture base without contact overlay
+PASS splitstone_canyon/rock_hyrax visible posed mesh
+PASS splitstone_canyon/rock_hyrax capture saved
+SPLITSTONE CAPTURE splitstone_canyon/rock_hyrax path=res://assets/models/wildlife/regional/splitstone_canyon/rock_hyrax.glb bounds=[P: (109.8601, 140.4331, -45.43413), S: (0.279968, 0.473312, 0.725052)]
+SPLITSTONE REMAINING checks=39 failures=0

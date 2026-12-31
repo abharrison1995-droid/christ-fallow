@@ -1,0 +1,488 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2702 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/acrocanthosaurus manifest
+PASS splitstone_canyon/acrocanthosaurus original path
+PASS splitstone_canyon/acrocanthosaurus candidate path or held fallback
+PASS splitstone_canyon/acrocanthosaurus original SHA256
+PASS splitstone_canyon/acrocanthosaurus candidate SHA256
+PASS splitstone_canyon/acrocanthosaurus far base
+PASS splitstone_canyon/acrocanthosaurus existing contact policy
+PASS splitstone_canyon/acrocanthosaurus far contact released
+PASS splitstone_canyon/acrocanthosaurus near contact active
+PASS splitstone_canyon/acrocanthosaurus same reviewed contact scene
+PASS splitstone_canyon/acrocanthosaurus contact visible
+PASS splitstone_canyon/acrocanthosaurus base skin hidden only while active
+PASS splitstone_canyon/acrocanthosaurus real hit reaction
+PASS splitstone_canyon/acrocanthosaurus contact hit pose
+PASS splitstone_canyon/acrocanthosaurus contact released after recovery
+PASS splitstone_canyon/acrocanthosaurus recovered base path
+PASS splitstone_canyon/acrocanthosaurus death restores base
+PASS splitstone_canyon/acrocanthosaurus base death fall
+SPLITSTONE COEXIST splitstone_canyon/acrocanthosaurus base=res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb contact=true death=true
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus idle Head rig
+PASS acrocanthosaurus idle Head correct region
+RECOVERY acrocanthosaurus idle Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus idle Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT acrocanthosaurus idle Head degrees=0.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=0.75211489200592 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus idle Head arrow damage
+PASS acrocanthosaurus idle Head visible triangle line
+PASS acrocanthosaurus idle Head shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus idle Body rig
+PASS acrocanthosaurus idle Body correct region
+RECOVERY acrocanthosaurus idle Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus idle Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT acrocanthosaurus idle Body degrees=0.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=0.55286026000977 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus idle Body arrow damage
+PASS acrocanthosaurus idle Body visible triangle line
+PASS acrocanthosaurus idle Body shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus idle Legs_FL rig
+PASS acrocanthosaurus idle Legs_FL correct region
+RECOVERY acrocanthosaurus idle Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus idle Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT acrocanthosaurus idle Legs_FL degrees=0.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.51264971494675 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus idle Legs_FL arrow damage
+PASS acrocanthosaurus idle Legs_FL visible triangle line
+PASS acrocanthosaurus idle Legs_FL shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus idle Legs_FR rig
+PASS acrocanthosaurus idle Legs_FR correct region
+RECOVERY acrocanthosaurus idle Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus idle Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT acrocanthosaurus idle Legs_FR degrees=0.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.53545385599136 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus idle Legs_FR arrow damage
+PASS acrocanthosaurus idle Legs_FR visible triangle line
+PASS acrocanthosaurus idle Legs_FR shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus idle Legs_HL rig
+PASS acrocanthosaurus idle Legs_HL correct region
+RECOVERY acrocanthosaurus idle Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus idle Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT acrocanthosaurus idle Legs_HL degrees=0.0 triangles=2 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.53280311822891 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus idle Legs_HL arrow damage
+PASS acrocanthosaurus idle Legs_HL visible triangle line
+PASS acrocanthosaurus idle Legs_HL shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus idle Legs_HR rig
+PASS acrocanthosaurus idle Legs_HR correct region
+RECOVERY acrocanthosaurus idle Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus idle Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT acrocanthosaurus idle Legs_HR degrees=0.0 triangles=2 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.5427782535553 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus idle Legs_HR arrow damage
+PASS acrocanthosaurus idle Legs_HR visible triangle line
+PASS acrocanthosaurus idle Legs_HR shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus idle Miss rig
+PASS acrocanthosaurus idle Miss correct region
+RECOVERY acrocanthosaurus idle Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus idle Miss intended=HitZone_Head query=none attached=
+FIT acrocanthosaurus idle Miss degrees=0.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS acrocanthosaurus idle Miss arrow damage
+PASS acrocanthosaurus idle Miss visible triangle line
+PASS acrocanthosaurus idle Miss no shaft
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus walk Head rig
+PASS acrocanthosaurus walk Head correct region
+RECOVERY acrocanthosaurus walk Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE acrocanthosaurus walk Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT acrocanthosaurus walk Head degrees=-18.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=2.59865593910217 local_error=0.00000095367432 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus walk Head arrow damage
+PASS acrocanthosaurus walk Head visible triangle line
+PASS acrocanthosaurus walk Head shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus walk Body rig
+PASS acrocanthosaurus walk Body correct region
+RECOVERY acrocanthosaurus walk Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE acrocanthosaurus walk Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT acrocanthosaurus walk Body degrees=-18.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=2.60037875175476 local_error=0.00000378489494 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus walk Body arrow damage
+PASS acrocanthosaurus walk Body visible triangle line
+PASS acrocanthosaurus walk Body shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus walk Legs_FL rig
+PASS acrocanthosaurus walk Legs_FL correct region
+RECOVERY acrocanthosaurus walk Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE acrocanthosaurus walk Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT acrocanthosaurus walk Legs_FL degrees=-18.0 triangles=2 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=2.6189661026001 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus walk Legs_FL arrow damage
+PASS acrocanthosaurus walk Legs_FL visible triangle line
+PASS acrocanthosaurus walk Legs_FL shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus walk Legs_FR rig
+PASS acrocanthosaurus walk Legs_FR correct region
+RECOVERY acrocanthosaurus walk Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE acrocanthosaurus walk Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT acrocanthosaurus walk Legs_FR degrees=-18.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=2.58751678466797 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus walk Legs_FR arrow damage
+PASS acrocanthosaurus walk Legs_FR visible triangle line
+PASS acrocanthosaurus walk Legs_FR shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus walk Legs_HL rig
+PASS acrocanthosaurus walk Legs_HL correct region
+RECOVERY acrocanthosaurus walk Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE acrocanthosaurus walk Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT acrocanthosaurus walk Legs_HL degrees=-18.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=2.46877098083496 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus walk Legs_HL arrow damage
+PASS acrocanthosaurus walk Legs_HL visible triangle line
+PASS acrocanthosaurus walk Legs_HL shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus walk Legs_HR rig
+PASS acrocanthosaurus walk Legs_HR correct region
+RECOVERY acrocanthosaurus walk Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE acrocanthosaurus walk Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT acrocanthosaurus walk Legs_HR degrees=-18.0 triangles=2 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=2.72528624534607 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus walk Legs_HR arrow damage
+PASS acrocanthosaurus walk Legs_HR visible triangle line
+PASS acrocanthosaurus walk Legs_HR shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus walk Miss rig
+PASS acrocanthosaurus walk Miss correct region
+RECOVERY acrocanthosaurus walk Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Walk active=true
+BONE acrocanthosaurus walk Miss intended=HitZone_Head query=none attached=
+FIT acrocanthosaurus walk Miss degrees=-18.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS acrocanthosaurus walk Miss arrow damage
+PASS acrocanthosaurus walk Miss visible triangle line
+PASS acrocanthosaurus walk Miss no shaft
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus stop Head rig
+PASS acrocanthosaurus stop Head correct region
+RECOVERY acrocanthosaurus stop Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus stop Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT acrocanthosaurus stop Head degrees=24.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=0.67875564098358 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus stop Head arrow damage
+PASS acrocanthosaurus stop Head visible triangle line
+PASS acrocanthosaurus stop Head shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus stop Body rig
+PASS acrocanthosaurus stop Body correct region
+RECOVERY acrocanthosaurus stop Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus stop Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT acrocanthosaurus stop Body degrees=24.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=0.55567914247513 local_error=0.00000378489494 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus stop Body arrow damage
+PASS acrocanthosaurus stop Body visible triangle line
+PASS acrocanthosaurus stop Body shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus stop Legs_FL rig
+PASS acrocanthosaurus stop Legs_FL correct region
+RECOVERY acrocanthosaurus stop Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus stop Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT acrocanthosaurus stop Legs_FL degrees=24.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.51969277858734 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus stop Legs_FL arrow damage
+PASS acrocanthosaurus stop Legs_FL visible triangle line
+PASS acrocanthosaurus stop Legs_FL shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus stop Legs_FR rig
+PASS acrocanthosaurus stop Legs_FR correct region
+RECOVERY acrocanthosaurus stop Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus stop Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT acrocanthosaurus stop Legs_FR degrees=24.0 triangles=2 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.53421539068222 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus stop Legs_FR arrow damage
+PASS acrocanthosaurus stop Legs_FR visible triangle line
+PASS acrocanthosaurus stop Legs_FR shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus stop Legs_HL rig
+PASS acrocanthosaurus stop Legs_HL correct region
+RECOVERY acrocanthosaurus stop Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus stop Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT acrocanthosaurus stop Legs_HL degrees=24.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.52852034568787 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus stop Legs_HL arrow damage
+PASS acrocanthosaurus stop Legs_HL visible triangle line
+PASS acrocanthosaurus stop Legs_HL shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus stop Legs_HR rig
+PASS acrocanthosaurus stop Legs_HR correct region
+RECOVERY acrocanthosaurus stop Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus stop Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT acrocanthosaurus stop Legs_HR degrees=24.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.56154906749725 local_error=0.00000940263271 attached=true recovery=true observed_hit_reaction=true
+PASS acrocanthosaurus stop Legs_HR arrow damage
+PASS acrocanthosaurus stop Legs_HR visible triangle line
+PASS acrocanthosaurus stop Legs_HR shaft follows visible bone
+PASS splitstone_canyon/acrocanthosaurus correct mode
+PASS acrocanthosaurus stop Miss rig
+PASS acrocanthosaurus stop Miss correct region
+RECOVERY acrocanthosaurus stop Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=true
+BONE acrocanthosaurus stop Miss intended=HitZone_Head query=none attached=
+FIT acrocanthosaurus stop Miss degrees=24.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS acrocanthosaurus stop Miss arrow damage
+PASS acrocanthosaurus stop Miss visible triangle line
+PASS acrocanthosaurus stop Miss no shaft
+PASS acrocanthosaurus melee Head zone
+PASS acrocanthosaurus melee Head independent skinned triangle
+PASS acrocanthosaurus melee Head game damage and one per swing
+PASS acrocanthosaurus melee Head knockback
+MELEE acrocanthosaurus melee Head triangles=2 zone=0 damage=7.80000000000001 knockback=5.5
+PASS acrocanthosaurus melee Body zone
+PASS acrocanthosaurus melee Body independent skinned triangle
+PASS acrocanthosaurus melee Body game damage and one per swing
+PASS acrocanthosaurus melee Body knockback
+MELEE acrocanthosaurus melee Body triangles=2 zone=1 damage=6.24000000000001 knockback=5.5
+PASS acrocanthosaurus melee Legs_FL zone
+PASS acrocanthosaurus melee Legs_FL independent skinned triangle
+PASS acrocanthosaurus melee Legs_FL game damage and one per swing
+PASS acrocanthosaurus melee Legs_FL knockback
+MELEE acrocanthosaurus melee Legs_FL triangles=4 zone=2 damage=4.99199999999999 knockback=5.5
+PASS acrocanthosaurus melee Legs_HR zone
+PASS acrocanthosaurus melee Legs_HR independent skinned triangle
+PASS acrocanthosaurus melee Legs_HR game damage and one per swing
+PASS acrocanthosaurus melee Legs_HR knockback
+MELEE acrocanthosaurus melee Legs_HR triangles=2 zone=2 damage=4.99199999999999 knockback=5.5
+PASS acrocanthosaurus melee Miss zone
+PASS acrocanthosaurus melee Miss independent skinned triangle
+PASS acrocanthosaurus melee Miss game damage and one per swing
+PASS acrocanthosaurus melee Miss knockback
+MELEE acrocanthosaurus melee Miss triangles=0 zone=-1 damage=0.0 knockback=0.0
+PASS splitstone_canyon/acrocanthosaurus live staged target
+PASS Attack authority splitstone_canyon/acrocanthosaurus
+CONTACT_EVENT splitstone_canyon/acrocanthosaurus tick=76 clip_time=0.0 skin_to_target_capsule=0.00730365514755
+CONTACT_EVENT splitstone_canyon/acrocanthosaurus tick=151 clip_time=0.0 skin_to_target_capsule=0.00875097513199
+ATTACK splitstone_canyon/acrocanthosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276
+PASS splitstone_canyon/acrocanthosaurus actual chase/attack damage
+PASS splitstone_canyon/acrocanthosaurus candidate run
+PASS splitstone_canyon/acrocanthosaurus attack constants unchanged
+PASS splitstone_canyon/acrocanthosaurus chase uses visible locomotion before contact
+PASS splitstone_canyon/ringtail manifest
+PASS splitstone_canyon/ringtail original path
+PASS splitstone_canyon/ringtail candidate path or held fallback
+PASS splitstone_canyon/ringtail original SHA256
+PASS splitstone_canyon/ringtail candidate SHA256
+PASS splitstone_canyon/ringtail far base
+PASS splitstone_canyon/ringtail existing contact policy
+PASS splitstone_canyon/ringtail far contact released
+PASS splitstone_canyon/ringtail no unqualified contact
+PASS splitstone_canyon/ringtail real hit reaction
+PASS splitstone_canyon/ringtail contact released after recovery
+PASS splitstone_canyon/ringtail recovered base path
+PASS splitstone_canyon/ringtail death restores base
+PASS splitstone_canyon/ringtail base death fall
+SPLITSTONE COEXIST splitstone_canyon/ringtail base=res://assets/models/regional_review/splitstone_canyon/ringtail.glb contact=false death=true
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail idle Head rig
+PASS ringtail idle Head correct region
+RECOVERY ringtail idle Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail idle Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT ringtail idle Head degrees=0.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.26550674438477 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail idle Head arrow damage
+PASS ringtail idle Head visible triangle line
+PASS ringtail idle Head shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail idle Body rig
+PASS ringtail idle Body correct region
+RECOVERY ringtail idle Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail idle Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT ringtail idle Body degrees=0.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.27802085876465 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail idle Body arrow damage
+PASS ringtail idle Body visible triangle line
+PASS ringtail idle Body shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail idle Legs_FL rig
+PASS ringtail idle Legs_FL correct region
+RECOVERY ringtail idle Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail idle Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT ringtail idle Legs_FL degrees=0.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.36242818832397 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail idle Legs_FL arrow damage
+PASS ringtail idle Legs_FL visible triangle line
+PASS ringtail idle Legs_FL shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail idle Legs_FR rig
+PASS ringtail idle Legs_FR correct region
+RECOVERY ringtail idle Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail idle Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT ringtail idle Legs_FR degrees=0.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.36770057678223 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail idle Legs_FR arrow damage
+PASS ringtail idle Legs_FR visible triangle line
+PASS ringtail idle Legs_FR shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail idle Legs_HL rig
+PASS ringtail idle Legs_HL correct region
+RECOVERY ringtail idle Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail idle Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT ringtail idle Legs_HL degrees=0.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.20586967468262 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail idle Legs_HL arrow damage
+PASS ringtail idle Legs_HL visible triangle line
+PASS ringtail idle Legs_HL shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail idle Legs_HR rig
+PASS ringtail idle Legs_HR correct region
+RECOVERY ringtail idle Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail idle Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT ringtail idle Legs_HR degrees=0.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.20845508575439 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail idle Legs_HR arrow damage
+PASS ringtail idle Legs_HR visible triangle line
+PASS ringtail idle Legs_HR shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail idle Miss rig
+PASS ringtail idle Miss correct region
+RECOVERY ringtail idle Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE ringtail idle Miss intended=HitZone_Head query=none attached=
+FIT ringtail idle Miss degrees=0.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS ringtail idle Miss arrow damage
+PASS ringtail idle Miss visible triangle line
+PASS ringtail idle Miss no shaft
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail walk Head rig
+PASS ringtail walk Head correct region
+RECOVERY ringtail walk Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail walk Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT ringtail walk Head degrees=-18.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.2638988494873 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail walk Head arrow damage
+PASS ringtail walk Head visible triangle line
+PASS ringtail walk Head shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail walk Body rig
+PASS ringtail walk Body correct region
+RECOVERY ringtail walk Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail walk Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT ringtail walk Body degrees=-18.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.26446771621704 local_error=0.00000457465649 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail walk Body arrow damage
+PASS ringtail walk Body visible triangle line
+PASS ringtail walk Body shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail walk Legs_FL rig
+PASS ringtail walk Legs_FL correct region
+RECOVERY ringtail walk Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail walk Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT ringtail walk Legs_FL degrees=-18.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.31784391403198 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail walk Legs_FL arrow damage
+PASS ringtail walk Legs_FL visible triangle line
+PASS ringtail walk Legs_FL shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail walk Legs_FR rig
+PASS ringtail walk Legs_FR correct region
+RECOVERY ringtail walk Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail walk Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT ringtail walk Legs_FR degrees=-18.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.36751270294189 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail walk Legs_FR arrow damage
+PASS ringtail walk Legs_FR visible triangle line
+PASS ringtail walk Legs_FR shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail walk Legs_HL rig
+PASS ringtail walk Legs_HL correct region
+RECOVERY ringtail walk Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail walk Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT ringtail walk Legs_HL degrees=-18.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.1580982208252 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail walk Legs_HL arrow damage
+PASS ringtail walk Legs_HL visible triangle line
+PASS ringtail walk Legs_HL shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail walk Legs_HR rig
+PASS ringtail walk Legs_HR correct region
+RECOVERY ringtail walk Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail walk Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT ringtail walk Legs_HR degrees=-18.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.23758888244629 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail walk Legs_HR arrow damage
+PASS ringtail walk Legs_HR visible triangle line
+PASS ringtail walk Legs_HR shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail walk Miss rig
+PASS ringtail walk Miss correct region
+RECOVERY ringtail walk Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Walk active=false
+BONE ringtail walk Miss intended=HitZone_Head query=none attached=
+FIT ringtail walk Miss degrees=-18.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS ringtail walk Miss arrow damage
+PASS ringtail walk Miss visible triangle line
+PASS ringtail walk Miss no shaft
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail stop Head rig
+PASS ringtail stop Head correct region
+RECOVERY ringtail stop Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail stop Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT ringtail stop Head degrees=24.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.27964878082275 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail stop Head arrow damage
+PASS ringtail stop Head visible triangle line
+PASS ringtail stop Head shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail stop Body rig
+PASS ringtail stop Body correct region
+RECOVERY ringtail stop Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail stop Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT ringtail stop Body degrees=24.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.26956844329834 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail stop Body arrow damage
+PASS ringtail stop Body visible triangle line
+PASS ringtail stop Body shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail stop Legs_FL rig
+PASS ringtail stop Legs_FL correct region
+RECOVERY ringtail stop Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail stop Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT ringtail stop Legs_FL degrees=24.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.35222101211548 local_error=0.00001068040729 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail stop Legs_FL arrow damage
+PASS ringtail stop Legs_FL visible triangle line
+PASS ringtail stop Legs_FL shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail stop Legs_FR rig
+PASS ringtail stop Legs_FR correct region
+RECOVERY ringtail stop Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail stop Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT ringtail stop Legs_FR degrees=24.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.37286806106567 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail stop Legs_FR arrow damage
+PASS ringtail stop Legs_FR visible triangle line
+PASS ringtail stop Legs_FR shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail stop Legs_HL rig
+PASS ringtail stop Legs_HL correct region
+RECOVERY ringtail stop Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail stop Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT ringtail stop Legs_HL degrees=24.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.21223068237305 local_error=0.00001068040729 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail stop Legs_HL arrow damage
+PASS ringtail stop Legs_HL visible triangle line
+PASS ringtail stop Legs_HL shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail stop Legs_HR rig
+PASS ringtail stop Legs_HR correct region
+RECOVERY ringtail stop Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE ringtail stop Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT ringtail stop Legs_HR degrees=24.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.22515916824341 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS ringtail stop Legs_HR arrow damage
+PASS ringtail stop Legs_HR visible triangle line
+PASS ringtail stop Legs_HR shaft follows visible bone
+PASS splitstone_canyon/ringtail correct mode
+PASS ringtail stop Miss rig
+PASS ringtail stop Miss correct region
+RECOVERY ringtail stop Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE ringtail stop Miss intended=HitZone_Head query=none attached=
+FIT ringtail stop Miss degrees=24.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS ringtail stop Miss arrow damage
+PASS ringtail stop Miss visible triangle line
+PASS ringtail stop Miss no shaft
+PASS ringtail melee Head zone
+PASS ringtail melee Head independent skinned triangle
+PASS ringtail melee Head game damage and one per swing
+PASS ringtail melee Head knockback
+MELEE ringtail melee Head triangles=2 zone=0 damage=7.8 knockback=5.5
+PASS ringtail melee Body zone
+PASS ringtail melee Body independent skinned triangle
+PASS ringtail melee Body game damage and one per swing
+PASS ringtail melee Body knockback
+MELEE ringtail melee Body triangles=2 zone=1 damage=6.24 knockback=5.5
+PASS ringtail melee Legs_FL zone
+PASS ringtail melee Legs_FL independent skinned triangle
+PASS ringtail melee Legs_FL game damage and one per swing
+PASS ringtail melee Legs_FL knockback
+MELEE ringtail melee Legs_FL triangles=4 zone=2 damage=4.992 knockback=5.5
+PASS ringtail melee Legs_HR zone
+PASS ringtail melee Legs_HR independent skinned triangle
+PASS ringtail melee Legs_HR game damage and one per swing
+PASS ringtail melee Legs_HR knockback
+MELEE ringtail melee Legs_HR triangles=4 zone=2 damage=4.992 knockback=5.5
+PASS ringtail melee Miss zone
+PASS ringtail melee Miss independent skinned triangle
+PASS ringtail melee Miss game damage and one per swing
+PASS ringtail melee Miss knockback
+MELEE ringtail melee Miss triangles=0 zone=-1 damage=0.0 knockback=0.0
+PASS splitstone_canyon/ringtail live staged target
+CONTACT_EVENT splitstone_canyon/ringtail tick=81 clip_time=0.40000007748604 skin_to_target_capsule=1.19662854075432
+CONTACT_EVENT splitstone_canyon/ringtail tick=156 clip_time=0.95 skin_to_target_capsule=0.99643334746361
+ATTACK splitstone_canyon/ringtail clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276
+PASS splitstone_canyon/ringtail actual chase/attack damage
+HELD splitstone_canyon/ringtail no source authored attack, original fallback timer=0.36 active_clip=Idle
+PASS splitstone_canyon/ringtail candidate run
+PASS splitstone_canyon/ringtail attack constants unchanged
+PASS splitstone_canyon/ringtail chase uses visible locomotion before contact
+SPLITSTONE REMAINING checks=338 failures=0

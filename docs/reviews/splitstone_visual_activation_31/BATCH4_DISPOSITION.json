@@ -1,0 +1,46 @@
+[
+  {
+    "route": "splitstone_canyon/acrocanthosaurus",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb",
+    "original_sha256": "ee44e9a419caaf423c56a4e70034bbe51a00fca3031a6401fb178df953dc1363",
+    "candidate_sha256": "23f4159acda7a550c2dbc9bde62d142eae33df79b03cdf76ac3c913ca648ced8",
+    "triangles": 4732,
+    "movement": "move_01",
+    "base": "base_02",
+    "coexist": "coexist_02"
+  },
+  {
+    "route": "splitstone_canyon/megalania",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/megalania.glb",
+    "original_sha256": "b45ad6d38de2a9c5ee44eec607c07014fc7002913c5a42c6159bb052018efa10",
+    "candidate_sha256": "065b9aa6f37300e472ccca22005b9d2ec952efa978191167eccb6c2fd49f440c",
+    "triangles": 5244,
+    "movement": "move_01",
+    "base": "base_01",
+    "coexist": "coexist_01"
+  },
+  {
+    "route": "splitstone_canyon/ringtail",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/ringtail.glb",
+    "original_sha256": "00674aa76a49a68ddcb7d9180566b36319ceb36754f8b7aa4cd6b912353553a2",
+    "candidate_sha256": "f5fae080bdcc9f907133a9ad2f8bc619bd1931244be6aa538d1442a21a543847",
+    "triangles": 4226,
+    "movement": "move_01",
+    "base": "base_02",
+    "coexist": "coexist_02"
+  },
+  {
+    "route": "splitstone_canyon/rock_hyrax",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/rock_hyrax.glb",
+    "original_sha256": "731375d18c3109fcb7abc12f3844368a346a2f95aa483551a7e8ad0b71284e27",
+    "candidate_sha256": "d71fd12fc21319ab3de30a485f15fbf1b094758f8ec6c57fcc39a7569a7e0a67",
+    "triangles": 4362,
+    "movement": "move_01",
+    "base": "base_01",
+    "coexist": "coexist_01"
+  }
+]

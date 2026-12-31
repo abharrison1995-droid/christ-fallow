@@ -1,0 +1,243 @@
+[
+  {
+    "case": "splitstone31_b4_base_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 656,
+    "failure_lines": [
+      "ERROR: FAIL acrocanthosaurus idle Legs_HL visible triangle line",
+      "ERROR: FAIL acrocanthosaurus idle Legs_HR visible triangle line",
+      "ERROR: FAIL acrocanthosaurus walk Legs_HR visible triangle line",
+      "ERROR: FAIL acrocanthosaurus stop Legs_HL visible triangle line",
+      "ERROR: FAIL acrocanthosaurus melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL ringtail idle Legs_HL visible triangle line",
+      "ERROR: FAIL ringtail idle Legs_HR visible triangle line",
+      "ERROR: FAIL ringtail walk Legs_HL visible triangle line",
+      "ERROR: FAIL ringtail walk Legs_HR visible triangle line",
+      "ERROR: FAIL ringtail stop Legs_HL visible triangle line",
+      "ERROR: FAIL ringtail melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "5cfc4c43f66a782d45bdd16b3f8648af6d386d48c509c76761c48aac4b80cdbb",
+    "stderr_sha256": "69ce778c593739a88a58042b21934e403198b30b75b7bb8f8bb721256275a52d",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/acrocanthosaurus path=res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb visible_skinned_triangles=4660 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/acrocanthosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/megalania path=res://assets/models/regional_review/splitstone_canyon/megalania.glb visible_skinned_triangles=5172 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/megalania clip=Bite authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=58 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/ringtail path=res://assets/models/regional_review/splitstone_canyon/ringtail.glb visible_skinned_triangles=4154 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/ringtail clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/rock_hyrax path=res://assets/models/regional_review/splitstone_canyon/rock_hyrax.glb visible_skinned_triangles=4290 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/rock_hyrax clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=667 failures=11"
+    ]
+  },
+  {
+    "case": "splitstone31_b4_move_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 47,
+    "failure_lines": [],
+    "console_sha256": "da86097b6b8b76eae48050d53387af2ab3a159999d3e68a328a1de357d808282",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE MOVEMENT splitstone_canyon/acrocanthosaurus distance=2.51998901367188 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/megalania distance=2.0789909362793 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/ringtail distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/rock_hyrax distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE REMAINING checks=47 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b4_coexist_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 671,
+    "failure_lines": [
+      "ERROR: FAIL ringtail idle Legs_HL visible triangle line",
+      "ERROR: FAIL ringtail idle Legs_HR visible triangle line",
+      "ERROR: FAIL ringtail walk Legs_HL visible triangle line",
+      "ERROR: FAIL ringtail walk Legs_HR visible triangle line",
+      "ERROR: FAIL ringtail stop Legs_HL visible triangle line",
+      "ERROR: FAIL ringtail melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "1998ae1f80b09b3077a13e666e6240a78368a06124b72a259e66ce3d0c5f4fb7",
+    "stderr_sha256": "78be88584e686cc4b6524484bfea00d33f02a4f9c3dfdc107a341268f94b27a5",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/acrocanthosaurus base=res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb contact=true death=true",
+      "ATTACK splitstone_canyon/acrocanthosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/megalania base=res://assets/models/regional_review/splitstone_canyon/megalania.glb contact=true death=true",
+      "ATTACK splitstone_canyon/megalania clip=Bite authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=58 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/ringtail base=res://assets/models/regional_review/splitstone_canyon/ringtail.glb contact=false death=true",
+      "ATTACK splitstone_canyon/ringtail clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/rock_hyrax base=res://assets/models/regional_review/splitstone_canyon/rock_hyrax.glb contact=true death=true",
+      "ATTACK splitstone_canyon/rock_hyrax clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=677 failures=6"
+    ]
+  },
+  {
+    "case": "splitstone31_b4_search_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 59,
+    "failure_lines": [],
+    "console_sha256": "9898a8b8e3864739177c39324b56a830fa57c1c1578d8cbabca117c6cdbe56d2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE REMAINING checks=59 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/acrocanthosaurus",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.132459878921509,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.132459878921509
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/acrocanthosaurus",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.132459878921509,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.132459878921509,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/ringtail",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0271800011396408,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0271800011396408
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/ringtail",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0271800011396408,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0271800011396408
+          ],
+          "score": 7
+        }
+      }
+    ]
+  },
+  {
+    "case": "splitstone31_b4_legacy_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 324,
+    "failure_lines": [
+      "ERROR: FAIL acrocanthosaurus idle Legs_HL visible triangle line",
+      "ERROR: FAIL acrocanthosaurus idle Legs_HR visible triangle line",
+      "ERROR: FAIL acrocanthosaurus walk Legs_HR visible triangle line",
+      "ERROR: FAIL acrocanthosaurus stop Legs_HL visible triangle line",
+      "ERROR: FAIL acrocanthosaurus melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL ringtail idle Legs_HL visible triangle line",
+      "ERROR: FAIL ringtail idle Legs_HR visible triangle line",
+      "ERROR: FAIL ringtail walk Legs_HL visible triangle line",
+      "ERROR: FAIL ringtail walk Legs_HR visible triangle line",
+      "ERROR: FAIL ringtail stop Legs_HL visible triangle line",
+      "ERROR: FAIL ringtail melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "338956928127f381e48da2bdd6700f6e8b28cb9560ecdd5bb2a0e1c2e00e0577",
+    "stderr_sha256": "69ce778c593739a88a58042b21934e403198b30b75b7bb8f8bb721256275a52d",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/acrocanthosaurus path=res://assets/models/wildlife/regional/splitstone_canyon/acrocanthosaurus.glb visible_skinned_triangles=942 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/acrocanthosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/ringtail path=res://assets/models/wildlife/regional/splitstone_canyon/ringtail.glb visible_skinned_triangles=1120 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/ringtail clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=335 failures=11"
+    ]
+  },
+  {
+    "case": "splitstone31_b4_legacy_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "c1bd4bac02f53eef30bdf1989e19751836ec327b07abda8bcb2c13ce6f7b28df",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/acrocanthosaurus path=res://assets/models/wildlife/regional/splitstone_canyon/acrocanthosaurus.glb bounds=[P: (109.5053, 140.0175, -47.63912), S: (1.107834, 3.581253, 6.108837)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/megalania path=res://assets/models/wildlife/regional/splitstone_canyon/megalania.glb bounds=[P: (109.3407, 140.0822, -46.90591), S: (1.304649, 1.914948, 5.186649)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/ringtail path=res://assets/models/wildlife/regional/splitstone_canyon/ringtail.glb bounds=[P: (109.8784, 140.4306, -45.51347), S: (0.312347, 0.592453, 1.438721)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/rock_hyrax path=res://assets/models/wildlife/regional/splitstone_canyon/rock_hyrax.glb bounds=[P: (109.8601, 140.4331, -45.43413), S: (0.279968, 0.473312, 0.725052)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b4_candidate_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "a8b48519201cfc819ea52aafcd24acb9a53103d151f1fbb8313315073adf4474",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/acrocanthosaurus path=res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb bounds=[P: (109.4702, 140.1085, -47.50953), S: (1.187248, 3.135315, 5.979599)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/megalania path=res://assets/models/regional_review/splitstone_canyon/megalania.glb bounds=[P: (109.3533, 140.2178, -46.85729), S: (1.290894, 1.487854, 5.169273)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/ringtail path=res://assets/models/regional_review/splitstone_canyon/ringtail.glb bounds=[P: (109.8778, 140.3805, -45.55505), S: (0.296104, 0.736008, 1.460754)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/rock_hyrax path=res://assets/models/regional_review/splitstone_canyon/rock_hyrax.glb bounds=[P: (109.8539, 140.3947, -45.45655), S: (0.292206, 0.487579, 0.701984)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b4_base_02",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 335,
+    "failure_lines": [],
+    "console_sha256": "a2cb6892247e8faf3332c5a6a8072893eb476c2260ea8a0e21bf58997283d657",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/acrocanthosaurus path=res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb visible_skinned_triangles=4660 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/acrocanthosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/ringtail path=res://assets/models/regional_review/splitstone_canyon/ringtail.glb visible_skinned_triangles=4154 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/ringtail clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=335 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b4_coexist_02",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 338,
+    "failure_lines": [],
+    "console_sha256": "16ecd17b9d6cfff736afd4c919275dd7d28712c124611016cc7ea5c06be790bd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/acrocanthosaurus base=res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb contact=true death=true",
+      "ATTACK splitstone_canyon/acrocanthosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/ringtail base=res://assets/models/regional_review/splitstone_canyon/ringtail.glb contact=false death=true",
+      "ATTACK splitstone_canyon/ringtail clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=338 failures=0"
+    ]
+  }
+]

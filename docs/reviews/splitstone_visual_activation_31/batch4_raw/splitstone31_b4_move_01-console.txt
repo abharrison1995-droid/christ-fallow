@@ -1,0 +1,56 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2696 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/acrocanthosaurus manifest
+PASS splitstone_canyon/acrocanthosaurus original path
+PASS splitstone_canyon/acrocanthosaurus candidate path or held fallback
+PASS splitstone_canyon/acrocanthosaurus original SHA256
+PASS splitstone_canyon/acrocanthosaurus candidate SHA256
+PASS splitstone_canyon/acrocanthosaurus movement model
+PASS splitstone_canyon/acrocanthosaurus unchanged regional controller
+PASS splitstone_canyon/acrocanthosaurus idle
+PASS splitstone_canyon/acrocanthosaurus live travel and locomotion
+PASS splitstone_canyon/acrocanthosaurus visible live locomotion
+PASS splitstone_canyon/acrocanthosaurus stopped idle
+SPLITSTONE MOVEMENT splitstone_canyon/acrocanthosaurus distance=2.51998901367188 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ "Idle": true, "Walk": true } visible_clips={ "Idle": true, "Walk": true } flight=false
+PASS splitstone_canyon/megalania manifest
+PASS splitstone_canyon/megalania original path
+PASS splitstone_canyon/megalania candidate path or held fallback
+PASS splitstone_canyon/megalania original SHA256
+PASS splitstone_canyon/megalania candidate SHA256
+PASS splitstone_canyon/megalania movement model
+PASS splitstone_canyon/megalania unchanged regional controller
+PASS splitstone_canyon/megalania idle
+PASS splitstone_canyon/megalania live travel and locomotion
+PASS splitstone_canyon/megalania visible live locomotion
+PASS splitstone_canyon/megalania stopped idle
+SPLITSTONE MOVEMENT splitstone_canyon/megalania distance=2.0789909362793 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ "Idle": true, "Walk": true } visible_clips={ "Idle": true, "Walk": true } flight=false
+PASS splitstone_canyon/ringtail manifest
+PASS splitstone_canyon/ringtail original path
+PASS splitstone_canyon/ringtail candidate path or held fallback
+PASS splitstone_canyon/ringtail original SHA256
+PASS splitstone_canyon/ringtail candidate SHA256
+PASS splitstone_canyon/ringtail movement model
+PASS splitstone_canyon/ringtail unchanged regional controller
+PASS splitstone_canyon/ringtail idle
+PASS splitstone_canyon/ringtail live travel and locomotion
+PASS splitstone_canyon/ringtail visible live locomotion
+PASS splitstone_canyon/ringtail stopped idle
+SPLITSTONE MOVEMENT splitstone_canyon/ringtail distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ "Idle": true, "Walk": true } visible_clips={ "Idle": true, "Walk": true } flight=false
+PASS splitstone_canyon/rock_hyrax manifest
+PASS splitstone_canyon/rock_hyrax original path
+PASS splitstone_canyon/rock_hyrax candidate path or held fallback
+PASS splitstone_canyon/rock_hyrax original SHA256
+PASS splitstone_canyon/rock_hyrax candidate SHA256
+PASS splitstone_canyon/rock_hyrax movement model
+PASS splitstone_canyon/rock_hyrax unchanged regional controller
+PASS splitstone_canyon/rock_hyrax idle
+PASS splitstone_canyon/rock_hyrax live travel and locomotion
+PASS splitstone_canyon/rock_hyrax visible live locomotion
+PASS splitstone_canyon/rock_hyrax stopped idle
+SPLITSTONE MOVEMENT splitstone_canyon/rock_hyrax distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ "Idle": true, "Walk": true } visible_clips={ "Idle": true, "Walk": true } flight=false
+SPLITSTONE REMAINING checks=47 failures=0
