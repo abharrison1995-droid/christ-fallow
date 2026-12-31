@@ -107,6 +107,16 @@ b10-perf-id,ls-qual-b10-perf-1798691919,0,53,0,0,CONTACT checks=53 failures=0
 b10-perf-off-id,ls-qual-b10-perf-off-1798691974,0,57,0,0,CONTACT checks=57 failures=0
 b10-route-id,ls-qual-b10-route-1798691573,0,59,0,0,CONTACT checks=59 failures=0
 b10-terrain-id,ls-qual-b10-terrain-1798691868,0,66,0,0,CONTACT checks=66 failures=0
+b11-cleanup-id,ls-qual-b11-cleanup-1798695272,0,168,0,0,CONTACT checks=168 failures=0
+b11-cleanup-repeat-id,ls-qual-b11-cleanup-repeat-1798695335,0,168,0,0,CONTACT checks=168 failures=0
+b11-combat-id,ls-qual-b11-combat-1798695227,0,140,0,0,CONTACT checks=140 failures=0
+b11-continue-off-id,ls-qual-b11-continue-off-1798695595,0,10,0,0,CONTINUE checks=10 failures=0
+b11-continue-on-id,ls-qual-b11-continue-on-1798695554,0,10,0,0,CONTINUE checks=10 failures=0
+b11-fit-id,ls-qual-b11-fit-1798695167,0,426,0,0,CONTACT checks=426 failures=0
+b11-perf-id,ls-qual-b11-perf-1798695445,0,57,0,0,CONTACT checks=57 failures=0
+b11-perf-off-id,ls-qual-b11-perf-off-1798695499,0,61,0,0,CONTACT checks=61 failures=0
+b11-route-id,ls-qual-b11-route-1798695121,0,63,0,0,CONTACT checks=63 failures=0
+b11-terrain-id,ls-qual-b11-terrain-1798695394,1,69,1,0,CONTACT checks=70 failures=1
 combined-ash-id,ls-qual-combined-ash-1798685194,0,64,0,0,
 combined-controls-id,ls-qual-combined-controls-1798685244,0,128,0,0,
 combined-mount-fit-id,ls-qual-combined-mount-fit-1798685151,0,74,0,0,
