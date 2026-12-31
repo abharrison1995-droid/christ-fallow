@@ -5,3 +5,5 @@ ui-campaign-before-id,mount-ui-campaign-before-1798682527,1,174,4,0,CAMPAIGN UI 
 ui-campaign-id,mount-ui-campaign-1798680904,1,174,4,0,CAMPAIGN UI VERIFICATION FAILED
 ui-controls-id,mount-ui-controls-1798680763,0,128,0,0,CONTROLS AND MENU SAFETY VERIFICATION PASSED (128 checks)
 ui-map-id,mount-ui-map-1798681832,0,123,0,0,MAP FOG VERIFICATION PASSED (123 checks)
+ui-final-campaign-id,mount-ui-final-campaign-1798683827,1,174,4,0,CAMPAIGN UI VERIFICATION FAILED
+ui-final-controls-id,mount-ui-final-controls-1798682642,0,128,0,0,CONTROLS AND MENU SAFETY VERIFICATION PASSED (128 checks)
