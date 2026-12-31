@@ -5,7 +5,10 @@ const NEW := "res://assets/models/review_or8/eden/glyptotherium.glb"
 const OLD := "res://assets/models/wildlife/regional/awakening_valley/glyptotherium.glb"
 const FIXTURE_HP := 17.25
 const PATHS := {
-	"awakening_valley/psittacosaurus":"res://assets/models/review_or8/eden/psittacosaurus.glb",
+	"awakening_valley/stockoceros":"res://assets/models/wildlife/review30/stockoceros.scn",
+	"awakening_valley/orodromeus":"res://assets/models/wildlife/review30/orodromeus.scn",
+	"awakening_valley/hypsilophodon":"res://assets/models/wildlife/review30/hypsilophodon.scn",
+	"awakening_valley/dryosaurus":"res://assets/models/wildlife/review30/dryosaurus.scn",
 	"awakening_valley/maiasaura":"res://assets/models/review_or8/eden/maiasaura.glb",
 	"awakening_valley/glyptotherium":"res://assets/models/review_or8/eden/glyptotherium.glb",
 	"awakening_valley/jefferson_ground_sloth":"res://assets/models/review_or8/eden/jefferson_ground_sloth.glb",
@@ -48,7 +51,7 @@ func _run() -> void:
 		station = _open_ground(hero.global_position)
 		var i := 0
 		for key: String in ids:
-			var at: Vector3 = nav.ground(station + Vector3.RIGHT * (i * 4.0))
+			var at: Vector3 = nav.ground(station + Vector3.RIGHT * ((i % 5) * 4.0) + Vector3.FORWARD * (floori(i / 5.0) * 4.0))
 			i += 1
 			var animal = spawn(key, at)
 			await _frames(18)

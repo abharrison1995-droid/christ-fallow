@@ -2,7 +2,10 @@ extends "res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd"
 const Art = preload("res://scripts/core/regional_visual_art.gd")
 const EDEN_NEXT := ["awakening_valley/stockoceros","awakening_valley/dryosaurus","awakening_valley/hypsilophodon","awakening_valley/orodromeus","awakening_valley/psittacosaurus"]
 const EXPECTED_DEFAULTS := [
-	"awakening_valley/psittacosaurus",
+	"awakening_valley/stockoceros",
+	"awakening_valley/orodromeus",
+	"awakening_valley/hypsilophodon",
+	"awakening_valley/dryosaurus",
 	"awakening_valley/glyptotherium",
 	"awakening_valley/maiasaura",
 	"awakening_valley/jefferson_ground_sloth",
@@ -55,6 +58,8 @@ func _run() -> void:
 		if "--visual-eden" in OS.get_cmdline_user_args() and not key.begins_with("awakening_valley/"):
 			continue
 		if "--visual-glyptotherium" in args and key != "awakening_valley/glyptotherium":
+			continue
+		if "--visual-psitta" in args and key != "awakening_valley/psittacosaurus":
 			continue
 		if "--visual-eden-next" in args and key not in EDEN_NEXT:
 			continue

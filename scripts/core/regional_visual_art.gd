@@ -15,7 +15,10 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
-	"awakening_valley/psittacosaurus",
+	"awakening_valley/stockoceros",
+	"awakening_valley/orodromeus",
+	"awakening_valley/hypsilophodon",
+	"awakening_valley/dryosaurus",
 	"awakening_valley/glyptotherium",
 	"awakening_valley/maiasaura",
 	"awakening_valley/jefferson_ground_sloth",
