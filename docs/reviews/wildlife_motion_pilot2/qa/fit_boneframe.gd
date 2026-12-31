@@ -97,7 +97,11 @@ func fire(key: String, pose: String, part: String) -> void:
 				local_error = maxf(local_error,point.distance_to(point.clamp(bounds.position,bounds.end)))
 				travel = maxf(travel,shaft.global_position.distance_to(initial))
 				observed += 1
-				reaction = reaction or (a._hit_flash_timer>0 and not pilot)
+				# A hit can retain the fitted rig; verify its visible authored Hit
+				# clip actually advances, not merely that the original rig is hidden.
+				var fitted_hit: bool = pilot and a._contact.recovering and a._contact.model.is_visible_in_tree() \
+					and a._contact.player.current_animation == &"Hit" and a._contact.player.current_animation_position > 0.0
+				reaction = reaction or (a._hit_flash_timer > 0 and (not pilot or fitted_hit))
 				if a._hit_flash_timer<=0 and (not flag or pilot):
 					if not recovered: recovery_tick = tick
 					recovered = true
@@ -111,7 +115,7 @@ func fire(key: String, pose: String, part: String) -> void:
 		if tick >= 39 and recovered:
 			break
 	print("RECOVERY ",label," first_tick=",recovery_tick," last_flash=",a._hit_flash_timer," knockback=",a._knockback_vel.length()," last_clip=",a._bite_player.current_animation," active=",a._contact.active if a._contact!=null else false)
-	print("FIT ",label," degrees=",degrees," triangles=",path.hits," predicted=",query.get("zone",-1)," HP=",hp-a.hp," impact=",damage_tick," bound=",observed," travel=",travel," local_error=",local_error," attached=",attached," recovery=",recovered)
+	print("FIT ",label," degrees=",degrees," triangles=",path.hits," predicted=",query.get("zone",-1)," HP=",hp-a.hp," impact=",damage_tick," bound=",observed," travel=",travel," local_error=",local_error," attached=",attached," recovery=",recovered," observed_hit_reaction=",reaction)
 	_check(launched and is_equal_approx(hp-a.hp,expected) and (damage_tick<0 if miss else damage_tick>=0),label+" arrow damage")
 	_check((path.hits==0 and query.is_empty()) if miss else (path.hits>0 and not query.is_empty()),label+" visible triangle line")
 	if miss:
