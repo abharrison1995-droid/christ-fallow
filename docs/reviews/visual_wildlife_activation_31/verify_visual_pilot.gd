@@ -1,5 +1,12 @@
 extends "res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd"
 const Art = preload("res://scripts/core/regional_visual_art.gd")
+const EXPECTED_DEFAULTS := [
+	"awakening_valley/glyptotherium",
+	"awakening_valley/jefferson_ground_sloth",
+	"awakening_valley/struthiomimus",
+	"embercrest_badlands/pronghorn",
+	"siltfen_marsh/capybara",
+]
 
 func _run() -> void:
 	if not Harness.isolated_user_data() or FileAccess.file_exists("user://christ_fallow_save.json"):
@@ -41,8 +48,12 @@ func _run() -> void:
 			continue
 		if "--visual-glyptotherium" in args and key != "awakening_valley/glyptotherium":
 			continue
+		if "--visual-qualified" in args and key not in EXPECTED_DEFAULTS:
+			continue
+		if "--visual-maiasaura" in args and key != "awakening_valley/maiasaura":
+			continue
 		# Independent expected default, not derived from the selector.
-		var enabled: bool = Art.LEGACY not in args and (Art.ENABLE in args or key == "awakening_valley/glyptotherium")
+		var enabled: bool = Art.LEGACY not in args and (Art.ENABLE in args or key in EXPECTED_DEFAULTS)
 		await visual_trial(key, enabled)
 	print("VISUAL ART checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)

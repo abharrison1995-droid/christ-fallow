@@ -4,6 +4,16 @@ const ID := "awakening_valley/glyptotherium"
 const NEW := "res://assets/models/review_or8/eden/glyptotherium.glb"
 const OLD := "res://assets/models/wildlife/regional/awakening_valley/glyptotherium.glb"
 const FIXTURE_HP := 17.25
+const PATHS := {
+	"awakening_valley/glyptotherium":"res://assets/models/review_or8/eden/glyptotherium.glb",
+	"awakening_valley/jefferson_ground_sloth":"res://assets/models/review_or8/eden/jefferson_ground_sloth.glb",
+	"awakening_valley/struthiomimus":"res://assets/models/review_or8/eden/struthiomimus.glb",
+	"embercrest_badlands/pronghorn":"res://assets/models/geometry62/embercrest_badlands/pronghorn.glb",
+	"siltfen_marsh/capybara":"res://assets/models/geometry62/siltfen_marsh/capybara.glb",
+}
+
+func expected_path(key: String) -> String:
+	return Catalog.glb_path_for(key) if "--legacy-regional-visual-art" in OS.get_cmdline_user_args() else PATHS[key]
 
 func _run() -> void:
 	var save := "user://christ_fallow_save.json"
@@ -14,7 +24,7 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--source-save="): source = arg.trim_prefix("--source-save=")
 		if arg.begins_with("--out-dir="): out_dir = arg.trim_prefix("--out-dir=")
-	var expected := OLD if "--legacy-regional-visual-art" in OS.get_cmdline_user_args() else NEW
+	var ids: Array = PATHS.keys() if "--visual-multi-save" in OS.get_cmdline_user_args() else [ID]
 	game = root.get_node("GameState")
 	prefs = root.get_node("Preferences")
 	Spawns = load("res://scripts/systems/world_spawners.gd")
@@ -34,11 +44,15 @@ func _run() -> void:
 		nav = game.get_overhaul_navigation()
 		hero = game.get_faction_leader(0)
 		station = _open_ground(hero.global_position)
-		var animal = spawn(ID, station)
-		await _frames(18)
-		# Explicit save identity fixture only; combat tested independently.
-		animal.hp = FIXTURE_HP
-		_check(animal._animal_pivot != null and animal._animal_pivot.get_child(0).scene_file_path == expected, "New campaign fixture uses expected model")
+		var i := 0
+		for key: String in ids:
+			var at: Vector3 = nav.ground(station + Vector3.RIGHT * (i * 4.0))
+			i += 1
+			var animal = spawn(key, at)
+			await _frames(18)
+			# Explicit save identity fixture only; combat tested independently.
+			animal.hp = FIXTURE_HP
+			_check(animal._animal_pivot != null and animal._animal_pivot.get_child(0).scene_file_path == expected_path(key), key + " new campaign fixture uses expected model")
 		_check(game.save_game(), "Write disposable campaign fixture")
 	else:
 		if _button(title,"Continue") == null: _click(title,"Start")
@@ -47,14 +61,15 @@ func _run() -> void:
 			quit(1)
 			return
 		await _frames(30)
-		var matches := []
-		for animal in game.wildlife_container.get_children():
-			if animal.regional_species == ID and is_equal_approx(animal.hp, FIXTURE_HP):
-				matches.append(animal)
-		if _check(matches.size() == 1, "Exact saved species and HP restored once"):
-			var animal = matches[0]
-			_check(animal._animal_pivot != null and animal._animal_pivot.get_child(0).scene_file_path == expected, "Cold Continue materializes expected model")
-			_check(animal.animal_type == Catalog.get_entry(ID).base_type, "Original animal type retained")
-			_check(not animal.is_dead, "Fixture remains alive")
+		for key: String in ids:
+			var matches := []
+			for animal in game.wildlife_container.get_children():
+				if animal.regional_species == key and is_equal_approx(animal.hp, FIXTURE_HP):
+					matches.append(animal)
+			if _check(matches.size() == 1, key + " exact saved species and HP restored once"):
+				var animal = matches[0]
+				_check(animal._animal_pivot != null and animal._animal_pivot.get_child(0).scene_file_path == expected_path(key), key + " cold Continue materializes expected model")
+				_check(animal.animal_type == Catalog.get_entry(key).base_type, key + " original animal type retained")
+				_check(not animal.is_dead, key + " fixture remains alive")
 	print("VISUAL SAVE checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)

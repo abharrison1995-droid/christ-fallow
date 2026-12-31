@@ -9,7 +9,13 @@ const PILOT := {
 	"siltfen_marsh/capybara": "res://assets/models/geometry62/siltfen_marsh/capybara.glb",
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
-const QUALIFIED := ["awakening_valley/glyptotherium"]
+const QUALIFIED := [
+	"awakening_valley/glyptotherium",
+	"awakening_valley/jefferson_ground_sloth",
+	"awakening_valley/struthiomimus",
+	"embercrest_badlands/pronghorn",
+	"siltfen_marsh/capybara",
+]
 const LEGACY := "--legacy-regional-visual-art"
 const ENABLE := "--regional-visual-art-pilot"
 
@@ -45,8 +51,8 @@ const MARKER_OFFSETS := {
 		"HitZone_Legs_Fore_R": Vector3(0, 0, 0.138),
 	},
 	"awakening_valley/maiasaura": {
-		"HitZone_Legs_HL": Vector3(0, 0, -0.18),
-		"HitZone_Legs_HR": Vector3(0, 0, -0.18),
+		"HitZone_Legs_HL": Vector3(0.12, -0.18, 0),
+		"HitZone_Legs_HR": Vector3(0, -0.18, 0),
 	},
 	"awakening_valley/struthiomimus": {
 		"HitZone_Legs_FL": Vector3(0, -0.108, 0),
