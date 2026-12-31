@@ -51,3 +51,31 @@ default and legacy selection, 19 checks each. The route capture also confirmed
 the two original fallbacks. See `batch2-receipts.json` for exact case IDs,
 exits, pass counts, failure lines and log hashes. Full logs and screenshots
 remain in the external `cf-reedwater-activation-evidence-31` directory.
+
+## Batch 3
+
+All four proposed replacements remain held. Their original paths remain selected
+under both default and rollback. No candidate selector entries remain.
+
+| Route | Proposed path | Visible skinned triangles | Source attack |
+| --- | --- | ---: | --- |
+| common_kingfisher | `review_or8/reedwater/common_kingfisher.glb` | 4,626 | Bite fallback |
+| common_loon | `review_or8/reedwater/common_loon.glb` | 4,654 | Bite fallback |
+| great_crested_grebe | `final_four/shore/great_crested_grebe.glb` | 5,390 | Bite fallback |
+| osprey | `final_four/shore/osprey.glb` | 4,830 | Bite fallback |
+
+Paths are relative to `res://assets/models/`. The initial candidate gate
+recorded 231 failures across the four routes, including incorrect body or miss
+contacts and unaligned visible skin. Seven-pose head and body calibration
+could not clear grebe or osprey. Kingfisher and loon cleared head and body
+calibration but failed the hind-limb calibration. Their original marker names
+also cover wing bones. No replacement was promoted.
+
+All four passed real ground travel and stop checks. The regional controller
+does not instantiate Flight, and Takeoff and Dive are not dispatched as live
+flight. Separate paused previews showed the source clips changing bones.
+No authored attack clip exists for these birds. Controlled chase and damage
+still used the existing fallback timing. The independent legacy visual test
+recorded 163 baseline failures. Same-save cold Continue passed 19 checks in
+each mode, and route capture confirmed the four source paths. Exact receipts
+and retained failure details are in `batch3-receipts.json`.
