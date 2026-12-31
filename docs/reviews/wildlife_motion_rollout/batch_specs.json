@@ -97,5 +97,18 @@
     "held_species": {
       "sunbough_forest/chalicotherium": "--wildlife-rollout-b09-hold-chalicotherium"
     }
+  },
+  "10": {
+    "species": [
+      "crown_peaks/himalayan_marmot",
+      "earthroot_highlands/european_ground_squirrel",
+      "splitstone_canyon/chuckwalla",
+      "splitstone_canyon/leptictidium"
+    ],
+    "flag": "--wildlife-rollout-b10",
+    "family": "quad",
+    "held_species": {
+      "splitstone_canyon/chuckwalla": "--wildlife-rollout-b10-hold-chuckwalla"
+    }
   }
 }

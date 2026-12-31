@@ -8,6 +8,8 @@ const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
 const PILOT2_TYPES := {"earthroot_highlands/european_mouflon": "DEER", "earthroot_highlands/wild_yak": "BOAR"}
 const ROLLOUT_BATCHES := {
+	"--wildlife-rollout-b10-hold-chuckwalla": {"splitstone_canyon/chuckwalla": "DEER"},
+	"--wildlife-rollout-b10": {"crown_peaks/himalayan_marmot": "DEER", "earthroot_highlands/european_ground_squirrel": "DEER", "splitstone_canyon/leptictidium": "DEER"},
 	"--wildlife-rollout-b09-hold-chalicotherium": {"sunbough_forest/chalicotherium": "BOAR"},
 	"--wildlife-rollout-b09": {"sunbough_forest/gigantopithecus": "CAVE_BEAR", "sunbough_forest/stegosaurus_mossplate": "SLATEBACK_BOAR", "crown_peaks/giant_pika": "DEER"},
 	"--wildlife-rollout-b08": {"splitstone_canyon/amargasaurus": "MAMMOTH", "splitstone_canyon/kentrosaurus": "SLATEBACK_BOAR", "sunbough_forest/american_mastodon": "MAMMOTH", "sunbough_forest/brachiosaurus_fernback": "MAMMOTH"},

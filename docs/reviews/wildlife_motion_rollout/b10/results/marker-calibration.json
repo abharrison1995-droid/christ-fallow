@@ -1,0 +1,62 @@
+[
+  {
+    "key": "splitstone_canyon/leptictidium",
+    "marker": "HitZone_Legs_FL",
+    "old": [
+      0,
+      0.11766966432332993,
+      -0.023533931002020836
+    ],
+    "fitted": [
+      0.0038,
+      0.0245,
+      0.0028
+    ],
+    "weighted_vertices": 100
+  },
+  {
+    "key": "splitstone_canyon/leptictidium",
+    "marker": "HitZone_Legs_FR",
+    "old": [
+      0,
+      0.11766966432332993,
+      -0.023533931002020836
+    ],
+    "fitted": [
+      -0.005,
+      0.025,
+      -0.0006
+    ],
+    "weighted_vertices": 112
+  },
+  {
+    "key": "splitstone_canyon/leptictidium",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      2.2351741790771484e-08,
+      0.10816653817892075,
+      -0.07211101055145264
+    ],
+    "fitted": [
+      0.0141,
+      0.0746,
+      0.0151
+    ],
+    "weighted_vertices": 215
+  },
+  {
+    "key": "splitstone_canyon/leptictidium",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      -2.2351741790771484e-08,
+      0.10816653817892075,
+      -0.07211101055145264
+    ],
+    "fitted": [
+      -0.0161,
+      0.0678,
+      -0.0038
+    ],
+    "weighted_vertices": 221
+  }
+]
