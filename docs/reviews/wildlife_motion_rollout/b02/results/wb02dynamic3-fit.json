@@ -1,0 +1,97 @@
+[
+  {
+    "key": "earthroot_highlands/plains_zebra",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      -0.0263110436499119,
+      0.266400009393692,
+      0.0108000002801418
+    ],
+    "trial": {
+      "distance": 0.085849940776825,
+      "position": [
+        -0.0263110436499119,
+        0.266400009393692,
+        -0.0750499367713928
+      ],
+      "score": 3
+    },
+    "reason": "closest 3/3 grid candidate"
+  },
+  {
+    "key": "earthroot_highlands/plains_zebra",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0471000000834465,
+      0.254599988460541,
+      0.000199999994947575
+    ],
+    "trial": {
+      "distance": 0.0858499333262444,
+      "position": [
+        -0.0471000000834465,
+        0.254599988460541,
+        -0.0856499299407005
+      ],
+      "score": 3
+    },
+    "reason": "closest 3/3 grid candidate"
+  },
+  {
+    "key": "splitstone_canyon/macrauchenia",
+    "marker": "HitZone_Head",
+    "previous": [
+      0,
+      0,
+      0
+    ],
+    "trial": {
+      "distance": 0.116479508578777,
+      "position": [
+        0.0,
+        -0.116479508578777,
+        0.0
+      ],
+      "score": 3
+    },
+    "reason": "closest 3/3 grid candidate"
+  },
+  {
+    "key": "splitstone_canyon/macrauchenia",
+    "marker": "HitZone_Legs_FL",
+    "previous": [
+      0,
+      0,
+      0
+    ],
+    "trial": {
+      "distance": 0.0776530057191849,
+      "position": [
+        0.0776530057191849,
+        0.0,
+        0.0
+      ],
+      "score": 3
+    },
+    "reason": "closest distinct 3/3 grid candidate after real shot failure"
+  },
+  {
+    "key": "sunbough_forest/roe_deer",
+    "marker": "HitZone_Legs_FL",
+    "previous": [
+      0,
+      0,
+      0
+    ],
+    "trial": {
+      "distance": 0.0621176697313786,
+      "position": [
+        0.0621176697313786,
+        0.0,
+        0.0
+      ],
+      "score": 3
+    },
+    "reason": "closest distinct 3/3 grid candidate after real shot failure"
+  }
+]

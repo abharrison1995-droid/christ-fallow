@@ -11,5 +11,18 @@
     "held_species": {
       "earthroot_highlands/saiga": "--wildlife-rollout-b01-hold-saiga"
     }
+  },
+  "02": {
+    "species": [
+      "crown_peaks/broad_fronted_moose",
+      "earthroot_highlands/plains_zebra",
+      "splitstone_canyon/macrauchenia",
+      "sunbough_forest/roe_deer"
+    ],
+    "flag": "--wildlife-rollout-b02",
+    "family": "quad",
+    "held_species": {
+      "splitstone_canyon/macrauchenia": "--wildlife-rollout-b02-hold-macrauchenia"
+    }
   }
 }

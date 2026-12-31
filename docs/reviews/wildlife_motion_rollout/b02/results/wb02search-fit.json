@@ -1,0 +1,110 @@
+[
+  {
+    "key": "crown_peaks/broad_fronted_moose",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0529,
+      0.2075,
+      0.0289
+    ],
+    "fitted": [
+      0.0529000014066696,
+      0.207499995827675,
+      -0.0865540653467178
+    ],
+    "score": 3,
+    "grid_distance": 0.115454062819481
+  },
+  {
+    "key": "crown_peaks/broad_fronted_moose",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0467,
+      0.1859,
+      -0.0083
+    ],
+    "fitted": [
+      -0.0467000007629395,
+      0.185900002717972,
+      -0.123754061758518
+    ],
+    "score": 3,
+    "grid_distance": 0.115454062819481
+  },
+  {
+    "key": "earthroot_highlands/plains_zebra",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.05,
+      0.2664,
+      0.0108
+    ],
+    "fitted": [
+      -0.0263110436499119,
+      0.266400009393692,
+      0.0108000002801418
+    ],
+    "score": 3,
+    "grid_distance": 0.0763110443949699
+  },
+  {
+    "key": "earthroot_highlands/plains_zebra",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0471,
+      0.2546,
+      0.0002
+    ],
+    "fitted": [
+      -0.0471000000834465,
+      0.254599988460541,
+      0.000199999994947575
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "splitstone_canyon/macrauchenia",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0345,
+      0.164,
+      0.0307
+    ],
+    "fitted": [
+      0.0344999991357327,
+      0.164000004529953,
+      -0.0566596388816834
+    ],
+    "score": 3,
+    "grid_distance": 0.0873596370220184
+  },
+  {
+    "key": "splitstone_canyon/macrauchenia",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0323,
+      0.1562,
+      0.0062
+    ],
+    "fitted": [
+      -0.0322999991476536,
+      0.156200006604195,
+      -0.0811596363782883
+    ],
+    "score": 3,
+    "grid_distance": 0.0873596370220184
+  },
+  {
+    "key": "sunbough_forest/roe_deer",
+    "marker": "HitZone_Legs_HL",
+    "held_score": 0,
+    "reason": "no active samples"
+  },
+  {
+    "key": "sunbough_forest/roe_deer",
+    "marker": "HitZone_Legs_HR",
+    "held_score": 0,
+    "reason": "no active samples"
+  }
+]
