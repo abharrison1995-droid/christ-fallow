@@ -11,3 +11,4 @@ Use `qa/inspect.gd`, `qa/fit_boneframe.gd`, `qa/live_combat.gd`, `qa/fit_cleanup
 - [Batch 05: Daeodon, forest brown bear, Bootherium and Titanohyrax](b05/REVIEW.md)
 - [Batch 06: Toxodon, Sivatherium, Edmontosaurus and Ankylosaurus](b06/REVIEW.md)
 - [Batch 07: Diplodocus, Iguanodon, Paraceratherium and Styracosaurus](b07/REVIEW.md)
+- [Batch 08: Amargasaurus, Kentrosaurus, American mastodon and fernback Brachiosaurus](b08/REVIEW.md)

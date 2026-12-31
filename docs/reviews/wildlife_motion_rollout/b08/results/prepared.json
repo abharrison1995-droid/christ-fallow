@@ -1,0 +1,15 @@
+{
+  "batch": "08",
+  "keys": [
+    "splitstone_canyon/amargasaurus",
+    "splitstone_canyon/kentrosaurus",
+    "sunbough_forest/american_mastodon",
+    "sunbough_forest/brachiosaurus_fernback"
+  ],
+  "flag": "--wildlife-rollout-b08",
+  "copied_approved_review_assets": [
+    "assets\\models\\regional_review\\sunbough_forest\\american_mastodon.glb",
+    "assets\\models\\regional_review\\sunbough_forest\\brachiosaurus_fernback.glb"
+  ],
+  "initial_calibration": []
+}
