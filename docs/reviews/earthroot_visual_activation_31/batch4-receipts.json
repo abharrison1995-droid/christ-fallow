@@ -1,0 +1,522 @@
+[
+  {
+    "case": "earth31-b4-skin-1798732538723317303",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 243,
+    "failure_lines": [],
+    "console_sha256": "68af8322915a1dfc870a163e3a0ce38aa50160165df27aa2a170307c5e15fe67",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT REMAINING checks=243 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/paraceratherium",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/paraceratherium",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/paraceratherium",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/paraceratherium",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/paraceratherium",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/paraceratherium",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/diplodocus",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/diplodocus",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/diplodocus",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/diplodocus",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/diplodocus",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/diplodocus",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/homotherium",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/homotherium",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/homotherium",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/homotherium",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/homotherium",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/homotherium",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/albertosaurus",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/albertosaurus",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/albertosaurus",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/albertosaurus",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/albertosaurus",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/albertosaurus",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      }
+    ]
+  },
+  {
+    "case": "earth31-b4-live-1798732595286479762",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 757,
+    "failure_lines": [],
+    "console_sha256": "08b2bbea7ee193e70adfc77be77cef2bd7ab94257a02565a091fbe89a579ddbd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/paraceratherium path=res://assets/models/regional_review/earthroot_highlands/paraceratherium.glb visible_skinned_triangles=4402 attack=Attack seconds=1.10000002384186 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/paraceratherium clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=137 attack_ticks=52 first_clip=138 damage_ticks=[138] hp=241.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/diplodocus path=res://assets/models/regional_review/earthroot_highlands/diplodocus.glb visible_skinned_triangles=4654 attack=Attack seconds=1.10000002384186 clips=[\"Attack\", \"Browse\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/diplodocus clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=137 attack_ticks=52 first_clip=138 damage_ticks=[138] hp=241.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/homotherium path=res://assets/models/regional_review/earthroot_highlands/homotherium.glb visible_skinned_triangles=4806 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Snarl\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/homotherium clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=85 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/albertosaurus path=res://assets/models/regional_review/earthroot_highlands/albertosaurus.glb visible_skinned_triangles=5382 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/albertosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=76 attack_ticks=88 first_clip=77 damage_ticks=[77, 152] hp=235.570518717276",
+      "EARTHROOT REMAINING checks=757 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b4-coexist-1798732676000113593",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 767,
+    "failure_lines": [],
+    "console_sha256": "5bc6a2c5035cc0bb3ad0fc406de2f92e9c865b7f3e14bce9549c12728c6eabad",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT COEXIST earthroot_highlands/paraceratherium base=res://assets/models/regional_review/earthroot_highlands/paraceratherium.glb contact=true death=true",
+      "ATTACK earthroot_highlands/paraceratherium clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=137 attack_ticks=52 first_clip=138 damage_ticks=[138] hp=241.520518717276",
+      "EARTHROOT COEXIST earthroot_highlands/diplodocus base=res://assets/models/regional_review/earthroot_highlands/diplodocus.glb contact=true death=true",
+      "ATTACK earthroot_highlands/diplodocus clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=137 attack_ticks=52 first_clip=138 damage_ticks=[138] hp=241.520518717276",
+      "EARTHROOT COEXIST earthroot_highlands/homotherium base=res://assets/models/regional_review/earthroot_highlands/homotherium.glb contact=true death=true",
+      "ATTACK earthroot_highlands/homotherium clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=85 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "EARTHROOT COEXIST earthroot_highlands/albertosaurus base=res://assets/models/regional_review/earthroot_highlands/albertosaurus.glb contact=true death=true",
+      "ATTACK earthroot_highlands/albertosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "EARTHROOT REMAINING checks=767 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b4-rollback-contact-1798732758839747909",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 75,
+    "failure_lines": [],
+    "console_sha256": "2aab05ef4b7981b99d1f4faaff77994af4e69e6938ff56b62872fb40c9c9d915",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT COEXIST earthroot_highlands/paraceratherium base=res://assets/models/wildlife/regional/earthroot_highlands/paraceratherium.glb contact=true death=true",
+      "EARTHROOT COEXIST earthroot_highlands/diplodocus base=res://assets/models/wildlife/regional/earthroot_highlands/diplodocus.glb contact=true death=true",
+      "EARTHROOT COEXIST earthroot_highlands/homotherium base=res://assets/models/wildlife/regional/earthroot_highlands/homotherium.glb contact=true death=true",
+      "EARTHROOT COEXIST earthroot_highlands/albertosaurus base=res://assets/models/wildlife/regional/earthroot_highlands/albertosaurus.glb contact=true death=true",
+      "EARTHROOT REMAINING checks=75 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b4-legacy-1798732802393939426",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 740,
+    "failure_lines": [
+      "ERROR: FAIL homotherium idle Legs_HL visible triangle line",
+      "ERROR: FAIL homotherium idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL homotherium idle Legs_HR visible triangle line",
+      "ERROR: FAIL homotherium idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL homotherium walk Legs_HL visible triangle line",
+      "ERROR: FAIL homotherium walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL homotherium stop Legs_HL visible triangle line",
+      "ERROR: FAIL homotherium stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL homotherium melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL albertosaurus idle Legs_HR visible triangle line",
+      "ERROR: FAIL albertosaurus idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL albertosaurus walk Legs_HR visible triangle line",
+      "ERROR: FAIL albertosaurus stop Legs_HL visible triangle line",
+      "ERROR: FAIL albertosaurus stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL albertosaurus stop Legs_HR visible triangle line",
+      "ERROR: FAIL albertosaurus stop Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL albertosaurus melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "2c70926e9b827a22d4357b63958116236ff9a51fa40c3c889a72e21e2f793da2",
+    "stderr_sha256": "e15a04cd877fe39389d4cfacb00ba7c190eeababfb77c37d94c0445a03cbae76",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/paraceratherium path=res://assets/models/wildlife/regional/earthroot_highlands/paraceratherium.glb visible_skinned_triangles=1064 attack=Attack seconds=1.10000002384186 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/paraceratherium clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=137 attack_ticks=52 first_clip=138 damage_ticks=[138] hp=241.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/diplodocus path=res://assets/models/wildlife/regional/earthroot_highlands/diplodocus.glb visible_skinned_triangles=1076 attack=Attack seconds=1.10000002384186 clips=[\"Attack\", \"Browse\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/diplodocus clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=137 attack_ticks=52 first_clip=138 damage_ticks=[138] hp=241.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/homotherium path=res://assets/models/wildlife/regional/earthroot_highlands/homotherium.glb visible_skinned_triangles=1020 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Snarl\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/homotherium clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=85 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/albertosaurus path=res://assets/models/wildlife/regional/earthroot_highlands/albertosaurus.glb visible_skinned_triangles=926 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/albertosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "EARTHROOT REMAINING checks=757 failures=17"
+    ]
+  },
+  {
+    "case": "earth31-b4-movement-1798732875924908684",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 47,
+    "failure_lines": [],
+    "console_sha256": "4e2be33d390f99d95919699cc1a6ef46286df98c9f04d9b2798f9a52082583c8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MOVEMENT earthroot_highlands/paraceratherium distance=1.38599014282227 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/diplodocus distance=1.38599014282227 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/homotherium distance=2.51998901367188 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Run\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/albertosaurus distance=2.51998901367188 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk_Grounded\": true } flight=false",
+      "EARTHROOT REMAINING checks=47 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b4-save-write-1798732919726611761",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 8,
+    "failure_lines": [],
+    "console_sha256": "a138cadb698c68ee926fca8bb00dc0c295883301916a5552d7ee52f2d07111bc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=8 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b4-cold-default-1798732961140700457",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "8794625e89f832d9db189de7cb1ea47e9c2cdf684c51b4f04ac4d7c62de42291",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b4-cold-legacy-1798733000603690095",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "eeed6513da94f867d48b774be56636a734ccefbb49b1be54d9cce6f5d780f682",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  }
+]

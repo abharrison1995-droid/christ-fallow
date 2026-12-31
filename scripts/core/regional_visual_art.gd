@@ -1,6 +1,18 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"earthroot_highlands/corsac_fox": "res://assets/models/regional_review/earthroot_highlands/corsac_fox.glb",
+	"earthroot_highlands/european_ground_squirrel": "res://assets/models/regional_review/earthroot_highlands/european_ground_squirrel.glb",
+	"earthroot_highlands/paraceratherium": "res://assets/models/regional_review/earthroot_highlands/paraceratherium.glb",
+	"earthroot_highlands/diplodocus": "res://assets/models/regional_review/earthroot_highlands/diplodocus.glb",
+	"earthroot_highlands/homotherium": "res://assets/models/regional_review/earthroot_highlands/homotherium.glb",
+	"earthroot_highlands/albertosaurus": "res://assets/models/regional_review/earthroot_highlands/albertosaurus.glb",
+	"earthroot_highlands/iguanodon": "res://assets/models/regional_review/earthroot_highlands/iguanodon.glb",
+	"earthroot_highlands/pachycephalosaurus": "res://assets/models/regional_review/earthroot_highlands/pachycephalosaurus.glb",
+	"earthroot_highlands/ankylosaurus": "res://assets/models/regional_review/earthroot_highlands/ankylosaurus.glb",
+	"earthroot_highlands/styracosaurus": "res://assets/models/regional_review/earthroot_highlands/styracosaurus.glb",
+	"earthroot_highlands/toxodon": "res://assets/models/regional_review/earthroot_highlands/toxodon.glb",
+	"earthroot_highlands/titanohyrax": "res://assets/models/regional_review/earthroot_highlands/titanohyrax.glb",
 	"crown_peaks/harrington_goat": "res://assets/models/regional_review/crown_peaks/harrington_goat.glb",
 	"crown_peaks/broad_fronted_moose": "res://assets/models/regional_review/crown_peaks/broad_fronted_moose.glb",
 	"crown_peaks/bootherium": "res://assets/models/regional_review/crown_peaks/bootherium.glb",
@@ -54,6 +66,18 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"earthroot_highlands/corsac_fox",
+	"earthroot_highlands/european_ground_squirrel",
+	"earthroot_highlands/paraceratherium",
+	"earthroot_highlands/diplodocus",
+	"earthroot_highlands/homotherium",
+	"earthroot_highlands/albertosaurus",
+	"earthroot_highlands/iguanodon",
+	"earthroot_highlands/pachycephalosaurus",
+	"earthroot_highlands/ankylosaurus",
+	"earthroot_highlands/styracosaurus",
+	"earthroot_highlands/toxodon",
+	"earthroot_highlands/titanohyrax",
 	"embercrest_badlands/camelops",
 	"embercrest_badlands/oviraptor",
 	"embercrest_badlands/collared_peccary",
@@ -141,6 +165,80 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"crown_peaks/harrington_goat": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.082020),
+		"HitZone_Legs_HR": Vector3(0.000000, -0.082020, 0.000000),
+	},
+	"crown_peaks/broad_fronted_moose": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.153960),
+		"HitZone_Legs_HR": Vector3(0.000000, 0.000000, -0.153960),
+	},
+	"crown_peaks/edmontosaurus": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.118380),
+		"HitZone_Legs_HR": Vector3(0.000000, 0.000000, -0.118380),
+	},
+	"crown_peaks/snow_leopard": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.060000),
+		"HitZone_Legs_HR": Vector3(0.000000, -0.060000, 0.000000),
+	},
+	"crown_peaks/cave_lion": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.086640),
+		"HitZone_Legs_HR": Vector3(0.000000, -0.086640, 0.000000),
+	},
+	"crown_peaks/wolverine": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.039000),
+		"HitZone_Legs_HR": Vector3(0.000000, 0.039000, 0.000000),
+	},
+	"crown_peaks/cryolophosaurus": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.111960),
+		"HitZone_Legs_HR": Vector3(0.000000, 0.000000, -0.111960),
+	},
+	"crown_peaks/nanuqsaurus": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.126000),
+		"HitZone_Legs_HR": Vector3(0.000000, 0.000000, -0.126000),
+	},
+	"earthroot_highlands/corsac_fox": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.040700),
+		"HitZone_Legs_HR": Vector3(0.000000, 0.000000, -0.040700),
+	},
+	"earthroot_highlands/european_ground_squirrel": {
+		"HitZone_Legs_FR": Vector3(-0.007100, 0.027700, 0.003000),
+	},
+	"earthroot_highlands/diplodocus": {
+	},
+	"earthroot_highlands/paraceratherium": {
+	},
+	"earthroot_highlands/homotherium": {
+		"HitZone_Legs_HL": Vector3(0.023500, 0.198100, 0.028400),
+		"HitZone_Legs_HR": Vector3(-0.023100, 0.165800, 0.005400),
+	},
+	"earthroot_highlands/albertosaurus": {
+		"HitZone_Legs_HR": Vector3(-0.099400, 0.287600, -0.004800),
+		"HitZone_Legs_HL": Vector3(0.075600, 0.308300, 0.040200),
+		"HitZone_Body": Vector3(0.000000, 0.370616, 0.000000),
+		"HitZone_Head": Vector3(0.000000, -0.123539, 0.000000),
+	},
+	"earthroot_highlands/styracosaurus": {
+	},
+	"earthroot_highlands/iguanodon": {
+		"HitZone_Legs_HL": Vector3(0.103500, 0.259000, 0.015700),
+		"HitZone_Legs_HR": Vector3(-0.123600, 0.210700, 0.013100),
+		"HitZone_Legs_FL": Vector3(0.072172, 0.108257, 0.000000),
+	},
+	"earthroot_highlands/pachycephalosaurus": {
+		"HitZone_Legs_HL": Vector3(0.064200, 0.203700, -0.006900),
+		"HitZone_Legs_HR": Vector3(-0.064400, 0.202300, 0.016300),
+		"HitZone_Body": Vector3(0.000000, 0.197179, 0.000000),
+	},
+	"earthroot_highlands/ankylosaurus": {
+		"HitZone_Body": Vector3(0.000000, -0.149512, 0.000000),
+	},
+	"earthroot_highlands/titanohyrax": {
+		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.053061),
+		"HitZone_Legs_HR": Vector3(-0.035374, 0.000000, 0.000000),
+	},
+	"earthroot_highlands/toxodon": {
+	},
 	"embercrest_badlands/camelops": {
 		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.1332),
 		"HitZone_Legs_HR": Vector3(0.0, -0.1332, 0.0),

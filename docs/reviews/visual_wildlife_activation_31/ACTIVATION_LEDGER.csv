@@ -59,26 +59,26 @@ reedwater_shore/rhamphorhynchus,False,False,held,Luna,f5ecfcf/cb97a0d: substanti
 reedwater_shore/lake_sturgeon,False,False,held,Luna,ae7a349: head fit/live impact mismatch
 reedwater_shore/northern_pike,False,False,held,Luna,ae7a349: head fit/live impact mismatch
 reedwater_shore/knightia,False,False,held,Luna,ae7a349: head fit/live impact mismatch
-earthroot_highlands/irish_elk,True,False,not_qualified,Luna,
-earthroot_highlands/saiga,True,False,not_qualified,Luna,
-earthroot_highlands/plains_zebra,True,True,not_qualified,Luna,
-earthroot_highlands/european_mouflon,True,True,not_qualified,Luna,
-earthroot_highlands/steppe_bison,True,True,not_qualified,Luna,
-earthroot_highlands/wild_yak,True,True,not_qualified,Luna,
-earthroot_highlands/toxodon,True,True,not_qualified,Luna,
-earthroot_highlands/titanohyrax,True,True,not_qualified,Luna,
-earthroot_highlands/iguanodon,True,True,not_qualified,Luna,
-earthroot_highlands/pachycephalosaurus,True,True,not_qualified,Luna,
-earthroot_highlands/ankylosaurus,True,True,not_qualified,Luna,
-earthroot_highlands/styracosaurus,True,True,not_qualified,Luna,
-earthroot_highlands/paraceratherium,True,True,not_qualified,Luna,
-earthroot_highlands/diplodocus,True,True,not_qualified,Luna,
-earthroot_highlands/homotherium,False,True,not_qualified,Luna,
-earthroot_highlands/albertosaurus,False,True,not_qualified,Luna,
-earthroot_highlands/corsac_fox,False,True,not_qualified,Luna,
-earthroot_highlands/common_kestrel,False,False,not_qualified,Luna,
-earthroot_highlands/great_bustard,False,False,not_qualified,Luna,
-earthroot_highlands/european_ground_squirrel,False,False,not_qualified,Luna,
+earthroot_highlands/irish_elk,True,False,held,Luna,6e5562b retained prior base: contact fitting hold
+earthroot_highlands/saiga,True,False,held,Luna,6e5562b retained prior base: contact fitting hold
+earthroot_highlands/plains_zebra,True,True,held,Luna,6e5562b retained prior base: contact fitting hold
+earthroot_highlands/european_mouflon,True,True,held,Luna,6e5562b retained prior base: contact fitting hold
+earthroot_highlands/steppe_bison,True,True,held,Luna,6e5562b retained prior base: contact fitting hold
+earthroot_highlands/wild_yak,True,True,held,Luna,6e5562b retained prior base: contact fitting hold
+earthroot_highlands/toxodon,True,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/titanohyrax,True,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/iguanodon,True,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/pachycephalosaurus,True,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/ankylosaurus,True,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/styracosaurus,True,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/paraceratherium,True,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/diplodocus,True,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/homotherium,False,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/albertosaurus,False,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/corsac_fox,False,True,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
+earthroot_highlands/common_kestrel,False,False,held,Luna,6e5562b retained prior base: contact fitting hold
+earthroot_highlands/great_bustard,False,False,held,Luna,6e5562b retained prior base: contact fitting hold
+earthroot_highlands/european_ground_squirrel,False,False,staged_pending_combined,Luna,6e5562b Earthroot handover; independent combined pending
 splitstone_canyon/desert_bighorn_sheep,True,True,not_qualified,Big Steve,
 splitstone_canyon/macrauchenia,True,False,not_qualified,Big Steve,
 splitstone_canyon/coelophysis,True,False,not_qualified,Big Steve,
@@ -101,28 +101,28 @@ splitstone_canyon/leptictidium,False,True,not_qualified,Big Steve,
 splitstone_canyon/chuckwalla,False,False,not_qualified,Big Steve,
 crown_peaks/siberian_ibex,True,False,qualified,Big Steve,2fccb9f: 1001/1001 default; cold Continue 75/75 both
 crown_peaks/himalayan_tahr,True,False,qualified,Big Steve,2fccb9f: 1001/1001 default; cold Continue 75/75 both
-crown_peaks/harrington_goat,True,True,held,Big Steve,hind-limb visible triangle failures; paired baseline also red; calibration queued
-crown_peaks/broad_fronted_moose,True,True,held,Big Steve,hind-limb visible triangle failures; paired baseline also red; calibration queued
+crown_peaks/harrington_goat,True,True,held,Big Steve,marker search 91/91; three-pose 16 hind offsets; live retry pending
+crown_peaks/broad_fronted_moose,True,True,held,Big Steve,marker search 91/91; three-pose 16 hind offsets; live retry pending
 crown_peaks/leaellynasaura,True,False,qualified,Big Steve,2fccb9f: 1001/1001 default; cold Continue 75/75 both
 crown_peaks/bootherium,True,True,pilot_pending,Big Steve,zero base-only pilot failures; normal overlay coexistence required
 crown_peaks/woolly_rhinoceros,True,False,qualified,Big Steve,55c2076: 832/832; cold Continue 63/63 both
-crown_peaks/edmontosaurus,True,True,held,Big Steve,hind-limb visible triangle failures; paired baseline also red; calibration queued
+crown_peaks/edmontosaurus,True,True,held,Big Steve,marker search 91/91; three-pose 16 hind offsets; live retry pending
 crown_peaks/pachyrhinosaurus,True,False,qualified,Big Steve,55c2076: 832/832; cold Continue 63/63 both
 crown_peaks/scolosaurus,True,False,qualified,Big Steve,55c2076: 832/832; cold Continue 63/63 both
-crown_peaks/snow_leopard,False,False,held,Big Steve,hind-limb visible triangle failures; paired baseline also red; calibration queued
-crown_peaks/cave_lion,False,True,held,Big Steve,hind-limb visible triangle failures; paired baseline also red; calibration queued
-crown_peaks/wolverine,False,False,held,Big Steve,hind-limb visible triangle failures; paired baseline also red; calibration queued
-crown_peaks/cryolophosaurus,False,False,held,Big Steve,hind-limb visible triangle failures; paired baseline also red; calibration queued
-crown_peaks/nanuqsaurus,False,False,held,Big Steve,hind-limb visible triangle failures; paired baseline also red; calibration queued
+crown_peaks/snow_leopard,False,False,held,Big Steve,marker search 91/91; three-pose 16 hind offsets; live retry pending
+crown_peaks/cave_lion,False,True,held,Big Steve,marker search 91/91; three-pose 16 hind offsets; live retry pending
+crown_peaks/wolverine,False,False,held,Big Steve,marker search 91/91; three-pose 16 hind offsets; live retry pending
+crown_peaks/cryolophosaurus,False,False,held,Big Steve,marker search 91/91; three-pose 16 hind offsets; live retry pending
+crown_peaks/nanuqsaurus,False,False,held,Big Steve,marker search 91/91; three-pose 16 hind offsets; live retry pending
 crown_peaks/golden_eagle,False,False,not_qualified,Big Steve,
 crown_peaks/alpine_chough,False,False,not_qualified,Big Steve,
 crown_peaks/rock_ptarmigan,False,False,not_qualified,Big Steve,
 crown_peaks/giant_pika,False,True,held,Big Steve,actual small-limb arrow damage/shaft intermittent; paired comparison needs diagnosis
 crown_peaks/himalayan_marmot,False,False,held,Big Steve,actual small-limb arrow damage/shaft intermittent; paired comparison needs diagnosis
 embercrest_badlands/pronghorn,True,False,qualified,Big Steve,prior ten default 1649/1649; cold Continue 43/43 both
-embercrest_badlands/camelops,True,False,staged_pending_combined,Big Steve,a94d4ba fitted pilot 1833/1833; default/cold save pending
-embercrest_badlands/oviraptor,True,False,staged_pending_combined,Big Steve,a94d4ba fitted pilot 1833/1833; default/cold save pending
-embercrest_badlands/collared_peccary,True,False,staged_pending_combined,Big Steve,a94d4ba fitted pilot 1833/1833; default/cold save pending
+embercrest_badlands/camelops,True,False,qualified,Big Steve,c6339b9: default 1833/1833; cold Continue 119/119 both
+embercrest_badlands/oviraptor,True,False,qualified,Big Steve,c6339b9: default 1833/1833; cold Continue 119/119 both
+embercrest_badlands/collared_peccary,True,False,qualified,Big Steve,c6339b9: default 1833/1833; cold Continue 119/119 both
 embercrest_badlands/protoceratops,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
 embercrest_badlands/doedicurus,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
 embercrest_badlands/uintatherium,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
@@ -140,8 +140,8 @@ embercrest_badlands/gila_monster,False,False,not_qualified,Big Steve,
 embercrest_badlands/sidewinder,False,False,not_qualified,Big Steve,
 embercrest_badlands/texas_horned_lizard,False,False,not_qualified,Big Steve,
 siltfen_marsh/capybara,True,False,qualified,Big Steve,prior ten default 1649/1649; cold Continue 43/43 both
-siltfen_marsh/corythosaurus,True,False,staged_pending_combined,Big Steve,a94d4ba fitted pilot 1833/1833; default/cold save pending
-siltfen_marsh/ouranosaurus,True,False,staged_pending_combined,Big Steve,a94d4ba fitted pilot 1833/1833; default/cold save pending
+siltfen_marsh/corythosaurus,True,False,qualified,Big Steve,c6339b9: default 1833/1833; cold Continue 119/119 both
+siltfen_marsh/ouranosaurus,True,False,qualified,Big Steve,c6339b9: default 1833/1833; cold Continue 119/119 both
 siltfen_marsh/moeritherium,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
 siltfen_marsh/diprotodon,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
 siltfen_marsh/nigersaurus,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both

@@ -1,0 +1,541 @@
+[
+  {
+    "case": "earth31-b3-skin-1798731947601462369",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 243,
+    "failure_lines": [],
+    "console_sha256": "556b664849c0aae6550958c066caac2a9cd830728c868b174f728f4080bcaaa5",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT REMAINING checks=243 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/iguanodon",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/iguanodon",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/iguanodon",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/iguanodon",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/iguanodon",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/iguanodon",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/pachycephalosaurus",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/pachycephalosaurus",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/pachycephalosaurus",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/pachycephalosaurus",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/pachycephalosaurus",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/pachycephalosaurus",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/ankylosaurus",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/ankylosaurus",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/ankylosaurus",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/ankylosaurus",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/ankylosaurus",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/ankylosaurus",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/styracosaurus",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/styracosaurus",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/styracosaurus",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/styracosaurus",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/styracosaurus",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/styracosaurus",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      }
+    ]
+  },
+  {
+    "case": "earth31-b3-live-1798732004482388268",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 757,
+    "failure_lines": [],
+    "console_sha256": "ce13b90c4f3c26dfc04e87e515118ba3e49ea6ba99faca81b7a52f08f6e7bf1b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/iguanodon path=res://assets/models/regional_review/earthroot_highlands/iguanodon.glb visible_skinned_triangles=4336 attack=Attack seconds=0.89999997615814 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/iguanodon clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=71 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/pachycephalosaurus path=res://assets/models/regional_review/earthroot_highlands/pachycephalosaurus.glb visible_skinned_triangles=4568 attack=HeadButt seconds=0.83333331346512 clips=[\"Death\", \"HeadButt\", \"HeadDisplay\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/pachycephalosaurus clip=HeadButt authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=50 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/ankylosaurus path=res://assets/models/regional_review/earthroot_highlands/ankylosaurus.glb visible_skinned_triangles=4844 attack=FrontRam seconds=0.89999997615814 clips=[\"Death\", \"FrontRam\", \"Hit\", \"Idle\", \"Run\", \"TailSweep\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/ankylosaurus clip=FrontRam authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/styracosaurus path=res://assets/models/regional_review/earthroot_highlands/styracosaurus.glb visible_skinned_triangles=5624 attack=HornCharge seconds=0.96666663885117 clips=[\"Death\", \"Hit\", \"HornCharge\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/styracosaurus clip=HornCharge authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=58 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT REMAINING checks=757 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b3-coexist-1798732085852493468",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 767,
+    "failure_lines": [],
+    "console_sha256": "b12350e5ac03aae12eaea39a0d463e2c17016e22abdca81d2d89f4647956d74f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT COEXIST earthroot_highlands/iguanodon base=res://assets/models/regional_review/earthroot_highlands/iguanodon.glb contact=true death=true",
+      "ATTACK earthroot_highlands/iguanodon clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=71 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT COEXIST earthroot_highlands/pachycephalosaurus base=res://assets/models/regional_review/earthroot_highlands/pachycephalosaurus.glb contact=true death=true",
+      "ATTACK earthroot_highlands/pachycephalosaurus clip=HeadButt authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=50 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT COEXIST earthroot_highlands/ankylosaurus base=res://assets/models/regional_review/earthroot_highlands/ankylosaurus.glb contact=true death=true",
+      "ATTACK earthroot_highlands/ankylosaurus clip=FrontRam authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT COEXIST earthroot_highlands/styracosaurus base=res://assets/models/regional_review/earthroot_highlands/styracosaurus.glb contact=true death=true",
+      "ATTACK earthroot_highlands/styracosaurus clip=HornCharge authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=58 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT REMAINING checks=767 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b3-rollback-contact-1798732168033340102",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 75,
+    "failure_lines": [],
+    "console_sha256": "964d2c13e28fa44f09ca8f023e14bf1a068a1cd386021c9fb5b24a05d5199f52",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT COEXIST earthroot_highlands/iguanodon base=res://assets/models/wildlife/regional/earthroot_highlands/iguanodon.glb contact=true death=true",
+      "EARTHROOT COEXIST earthroot_highlands/pachycephalosaurus base=res://assets/models/wildlife/regional/earthroot_highlands/pachycephalosaurus.glb contact=true death=true",
+      "EARTHROOT COEXIST earthroot_highlands/ankylosaurus base=res://assets/models/wildlife/regional/earthroot_highlands/ankylosaurus.glb contact=true death=true",
+      "EARTHROOT COEXIST earthroot_highlands/styracosaurus base=res://assets/models/wildlife/regional/earthroot_highlands/styracosaurus.glb contact=true death=true",
+      "EARTHROOT REMAINING checks=75 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b3-legacy-1798732210560443173",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 739,
+    "failure_lines": [
+      "ERROR: FAIL iguanodon idle Legs_HL visible triangle line",
+      "ERROR: FAIL iguanodon idle Legs_HR visible triangle line",
+      "ERROR: FAIL iguanodon idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL iguanodon walk Legs_HL visible triangle line",
+      "ERROR: FAIL iguanodon walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL iguanodon stop Legs_HL visible triangle line",
+      "ERROR: FAIL iguanodon stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL iguanodon melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL pachycephalosaurus idle Legs_HL visible triangle line",
+      "ERROR: FAIL pachycephalosaurus idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL pachycephalosaurus idle Legs_HR visible triangle line",
+      "ERROR: FAIL pachycephalosaurus idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL pachycephalosaurus walk Legs_HR visible triangle line",
+      "ERROR: FAIL pachycephalosaurus stop Body arrow damage",
+      "ERROR: FAIL pachycephalosaurus stop Body impact-time actual zone and skin ray",
+      "ERROR: FAIL pachycephalosaurus stop Legs_HL visible triangle line",
+      "ERROR: FAIL pachycephalosaurus stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL pachycephalosaurus melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "c21f9cc151d4129e923225e63e607742a9352ee55b4733a61faa02ad36e5b3af",
+    "stderr_sha256": "63202185ace9930dd78e7f3b39f4f84e29151819b463254f920c564ea4f446c3",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/iguanodon path=res://assets/models/wildlife/regional/earthroot_highlands/iguanodon.glb visible_skinned_triangles=1068 attack=Attack seconds=0.89999997615814 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/iguanodon clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=71 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/pachycephalosaurus path=res://assets/models/wildlife/regional/earthroot_highlands/pachycephalosaurus.glb visible_skinned_triangles=886 attack=HeadButt seconds=0.83333331346512 clips=[\"Death\", \"HeadButt\", \"HeadDisplay\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/pachycephalosaurus clip=HeadButt authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=50 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/ankylosaurus path=res://assets/models/wildlife/regional/earthroot_highlands/ankylosaurus.glb visible_skinned_triangles=1420 attack=FrontRam seconds=0.89999997615814 clips=[\"Death\", \"FrontRam\", \"Hit\", \"Idle\", \"Run\", \"TailSweep\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/ankylosaurus clip=FrontRam authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/styracosaurus path=res://assets/models/wildlife/regional/earthroot_highlands/styracosaurus.glb visible_skinned_triangles=1334 attack=HornCharge seconds=0.96666663885117 clips=[\"Death\", \"Hit\", \"HornCharge\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/styracosaurus clip=HornCharge authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=58 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT REMAINING checks=757 failures=18"
+    ]
+  },
+  {
+    "case": "earth31-b3-movement-1798732283566422847",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 46,
+    "failure_lines": [
+      "ERROR: FAIL earthroot_highlands/pachycephalosaurus visible live locomotion"
+    ],
+    "console_sha256": "974f5fc76a2a0d62e3ed5a0bd817dd024eb00b0116b78f307da415cde86f8e18",
+    "stderr_sha256": "e3fda00ed3996310d1670e1bab45c1ef8fc48b8e6b5955a4f870bedbcbbbd38b",
+    "summary": [
+      "EARTHROOT MOVEMENT earthroot_highlands/iguanodon distance=1.95299911499023 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/pachycephalosaurus distance=1.82699203491211 moving_ticks=44 visible_ticks=0 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk_Grounded\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/ankylosaurus distance=1.82699203491211 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/styracosaurus distance=1.82699203491211 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk\": true } flight=false",
+      "EARTHROOT REMAINING checks=47 failures=1"
+    ]
+  },
+  {
+    "case": "earth31-b3-movement-visible-1798732357813871400",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 47,
+    "failure_lines": [],
+    "console_sha256": "98db15984a46c17903c33d52838cadc862220cf6a08605f760ae8e9e6c264395",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MOVEMENT earthroot_highlands/iguanodon distance=1.95299911499023 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/pachycephalosaurus distance=1.82699203491211 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk_Grounded\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/ankylosaurus distance=1.82699203491211 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/styracosaurus distance=1.82699203491211 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Walk\": true } flight=false",
+      "EARTHROOT REMAINING checks=47 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b3-save-write-1798732403078012356",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 8,
+    "failure_lines": [],
+    "console_sha256": "368ae634610af3850c75f6629104cab64608b954afd762320f594448af28c8b1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=8 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b3-cold-default-1798732443190126104",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "d127a00258361cf00e4d0c19da440ae1bd48daedba50f90eccbecf6629210bbf",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b3-cold-legacy-1798732481920432740",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "3ed8d1eab0c048a484822c7bc2d0ee1c135ada3e01607f5983dda1409781fd90",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  }
+]

@@ -1,0 +1,668 @@
+[
+  {
+    "case": "earth31-b5-skin-1798733056235790624",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 241,
+    "failure_lines": [
+      "ERROR: FAIL earthroot_highlands/common_kestrel Body seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/great_bustard Body seven-pose visible calibration"
+    ],
+    "console_sha256": "c6be5a0b46406630355721a3a75fc17b7d80fef27160dbe978eea5b2d8a4027b",
+    "stderr_sha256": "5c03bd2157289fc61ba9997a9ab1169c2b64e7b0a56d500f224c5690dc300dad",
+    "summary": [
+      "EARTHROOT REMAINING checks=243 failures=2"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/corsac_fox",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/corsac_fox",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/corsac_fox",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/corsac_fox",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/corsac_fox",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0407000444829464,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0407000444829464
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/corsac_fox",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0407000444829464,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0407000444829464
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/common_kestrel",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/common_kestrel",
+        "part": "Body",
+        "best": {
+          "distance": 0.0524642765522003,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0524642765522003
+          ],
+          "score": 3
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/common_kestrel",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/common_kestrel",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/common_kestrel",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0524642765522003,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            -0.0524642765522003,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/common_kestrel",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0524642765522003,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.0524642765522003,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/great_bustard",
+        "part": "Head",
+        "best": {
+          "distance": 0.0421083383262157,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            -0.0421083383262157,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/great_bustard",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/great_bustard",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/great_bustard",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/great_bustard",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0887721702456474,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            -0.0280722249299288,
+            -0.0842166766524315,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/great_bustard",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0842166766524315,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.0842166766524315,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_ground_squirrel",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_ground_squirrel",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_ground_squirrel",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_ground_squirrel",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_ground_squirrel",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_ground_squirrel",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      }
+    ]
+  },
+  {
+    "case": "earth31-b5-live-1798733290961662054",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 710,
+    "failure_lines": [
+      "ERROR: FAIL common_kestrel idle Body correct region",
+      "ERROR: FAIL common_kestrel idle Body arrow damage",
+      "ERROR: FAIL common_kestrel idle Body impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel idle Legs_HL arrow damage",
+      "ERROR: FAIL common_kestrel idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL common_kestrel idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel idle Legs_HR arrow damage",
+      "ERROR: FAIL common_kestrel idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL common_kestrel idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel walk Body correct region",
+      "ERROR: FAIL common_kestrel walk Body arrow damage",
+      "ERROR: FAIL common_kestrel walk Body impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel stop Body correct region",
+      "ERROR: FAIL common_kestrel stop Body arrow damage",
+      "ERROR: FAIL common_kestrel stop Body impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel stop Legs_HL arrow damage",
+      "ERROR: FAIL common_kestrel stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL common_kestrel stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel stop Legs_HR arrow damage",
+      "ERROR: FAIL common_kestrel stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL common_kestrel stop Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel melee Body zone",
+      "ERROR: FAIL great_bustard idle Body correct region",
+      "ERROR: FAIL great_bustard idle Body arrow damage",
+      "ERROR: FAIL great_bustard idle Body impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard idle Legs_HL arrow damage",
+      "ERROR: FAIL great_bustard idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL great_bustard idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard idle Legs_HR arrow damage",
+      "ERROR: FAIL great_bustard idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL great_bustard idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard walk Body correct region",
+      "ERROR: FAIL great_bustard walk Body arrow damage",
+      "ERROR: FAIL great_bustard walk Body impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard walk Miss arrow damage",
+      "ERROR: FAIL great_bustard walk Miss no shaft",
+      "ERROR: FAIL great_bustard walk Miss impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard stop Body correct region",
+      "ERROR: FAIL great_bustard stop Body arrow damage",
+      "ERROR: FAIL great_bustard stop Body impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard melee Body zone"
+    ],
+    "console_sha256": "6de806ce5f5e927b202b62322c01933b5301b951b7097df130abbbfd05b51009",
+    "stderr_sha256": "f35c6e8ff552b8f26e04256a70d1a56cfa59f3a058feb1b0df7f35392a980bdd",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/corsac_fox path=res://assets/models/regional_review/earthroot_highlands/corsac_fox.glb visible_skinned_triangles=4230 attack=Bite seconds=0.69999998807907 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/corsac_fox clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=75 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/common_kestrel path=res://assets/models/regional_review/earthroot_highlands/common_kestrel.glb visible_skinned_triangles=2528 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Hover\", \"Idle\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/common_kestrel clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/great_bustard path=res://assets/models/regional_review/earthroot_highlands/great_bustard.glb visible_skinned_triangles=2842 attack=Bite seconds=0.0 clips=[\"Death\", \"Display\", \"Hit\", \"Idle\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/great_bustard clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/european_ground_squirrel path=res://assets/models/regional_review/earthroot_highlands/european_ground_squirrel.glb visible_skinned_triangles=3124 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/european_ground_squirrel clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT REMAINING checks=751 failures=41"
+    ]
+  },
+  {
+    "case": "earth31-b5-source-poses-1798733499166715275",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 51,
+    "failure_lines": [],
+    "console_sha256": "d11ce0c4fb5058873900e41625719c028b72651fd34c4b763a6eb11e18c3fa26",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MOVEMENT earthroot_highlands/corsac_fox distance=2.33098602294922 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/common_kestrel distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT SOURCE POSE earthroot_highlands/common_kestrel clip=Takeoff seconds=0.89999997615814 changed_bones=8 preview_only=true",
+      "EARTHROOT SOURCE POSE earthroot_highlands/common_kestrel clip=Hover seconds=0.83333331346512 changed_bones=2 preview_only=true",
+      "EARTHROOT MOVEMENT earthroot_highlands/great_bustard distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT SOURCE POSE earthroot_highlands/great_bustard clip=Takeoff seconds=0.89999997615814 changed_bones=8 preview_only=true",
+      "EARTHROOT SOURCE POSE earthroot_highlands/great_bustard clip=Display seconds=1.03333330154419 changed_bones=4 preview_only=true",
+      "EARTHROOT MOVEMENT earthroot_highlands/european_ground_squirrel distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT REMAINING checks=51 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b5-coexist-1798733554811083972",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 380,
+    "failure_lines": [],
+    "console_sha256": "64ac79a991632dacdb26298de055a78b737fe5d69b173e8220dce9dbd6a1f24f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT COEXIST earthroot_highlands/corsac_fox base=res://assets/models/regional_review/earthroot_highlands/corsac_fox.glb contact=true death=true",
+      "ATTACK earthroot_highlands/corsac_fox clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=75 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "EARTHROOT COEXIST earthroot_highlands/european_ground_squirrel base=res://assets/models/regional_review/earthroot_highlands/european_ground_squirrel.glb contact=false death=true",
+      "ATTACK earthroot_highlands/european_ground_squirrel clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT REMAINING checks=380 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b5-rollback-contact-1798733619861749454",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 63,
+    "failure_lines": [],
+    "console_sha256": "861d3dde183be45a3bfde161ac023e933c8e2dba669143a1633e5398001b1914",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT COEXIST earthroot_highlands/corsac_fox base=res://assets/models/wildlife/regional/earthroot_highlands/corsac_fox.glb contact=true death=true",
+      "EARTHROOT COEXIST earthroot_highlands/common_kestrel base=res://assets/models/wildlife/regional/earthroot_highlands/common_kestrel.glb contact=false death=true",
+      "EARTHROOT COEXIST earthroot_highlands/great_bustard base=res://assets/models/wildlife/regional/earthroot_highlands/great_bustard.glb contact=false death=true",
+      "EARTHROOT COEXIST earthroot_highlands/european_ground_squirrel base=res://assets/models/wildlife/regional/earthroot_highlands/european_ground_squirrel.glb contact=false death=true",
+      "EARTHROOT REMAINING checks=63 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b5-legacy-1798733662320970472",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 649,
+    "failure_lines": [
+      "ERROR: FAIL corsac_fox idle Legs_HL visible triangle line",
+      "ERROR: FAIL corsac_fox idle Legs_HR visible triangle line",
+      "ERROR: FAIL corsac_fox idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL corsac_fox walk Legs_HL visible triangle line",
+      "ERROR: FAIL corsac_fox walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL corsac_fox stop Legs_HL visible triangle line",
+      "ERROR: FAIL corsac_fox melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL common_kestrel idle Body correct region",
+      "ERROR: FAIL common_kestrel idle Body arrow damage",
+      "ERROR: FAIL common_kestrel idle Body impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel idle Legs_HL correct region",
+      "ERROR: FAIL common_kestrel idle Legs_HL arrow damage",
+      "ERROR: FAIL common_kestrel idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel idle Legs_HR correct region",
+      "ERROR: FAIL common_kestrel idle Legs_HR arrow damage",
+      "ERROR: FAIL common_kestrel idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel idle Miss correct region",
+      "ERROR: FAIL common_kestrel idle Miss arrow damage",
+      "ERROR: FAIL common_kestrel idle Miss visible triangle line",
+      "ERROR: FAIL common_kestrel idle Miss no shaft",
+      "ERROR: FAIL common_kestrel idle Miss impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel walk Body correct region",
+      "ERROR: FAIL common_kestrel walk Body arrow damage",
+      "ERROR: FAIL common_kestrel walk Body impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel walk Legs_HL correct region",
+      "ERROR: FAIL common_kestrel walk Legs_HL arrow damage",
+      "ERROR: FAIL common_kestrel walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel walk Legs_HR correct region",
+      "ERROR: FAIL common_kestrel walk Legs_HR arrow damage",
+      "ERROR: FAIL common_kestrel walk Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel walk Miss correct region",
+      "ERROR: FAIL common_kestrel walk Miss arrow damage",
+      "ERROR: FAIL common_kestrel walk Miss visible triangle line",
+      "ERROR: FAIL common_kestrel walk Miss no shaft",
+      "ERROR: FAIL common_kestrel walk Miss impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel stop Body correct region",
+      "ERROR: FAIL common_kestrel stop Body arrow damage",
+      "ERROR: FAIL common_kestrel stop Body impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel stop Legs_HL correct region",
+      "ERROR: FAIL common_kestrel stop Legs_HL arrow damage",
+      "ERROR: FAIL common_kestrel stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL common_kestrel stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel stop Legs_HR correct region",
+      "ERROR: FAIL common_kestrel stop Legs_HR arrow damage",
+      "ERROR: FAIL common_kestrel stop Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL common_kestrel stop Miss correct region",
+      "ERROR: FAIL common_kestrel stop Miss visible triangle line",
+      "ERROR: FAIL common_kestrel melee Body zone",
+      "ERROR: FAIL common_kestrel melee Legs_HR zone",
+      "ERROR: FAIL great_bustard idle Body correct region",
+      "ERROR: FAIL great_bustard idle Body arrow damage",
+      "ERROR: FAIL great_bustard idle Body impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard idle Legs_HL correct region",
+      "ERROR: FAIL great_bustard idle Legs_HL arrow damage",
+      "ERROR: FAIL great_bustard idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard idle Legs_HR correct region",
+      "ERROR: FAIL great_bustard idle Legs_HR arrow damage",
+      "ERROR: FAIL great_bustard idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard idle Miss correct region",
+      "ERROR: FAIL great_bustard idle Miss arrow damage",
+      "ERROR: FAIL great_bustard idle Miss visible triangle line",
+      "ERROR: FAIL great_bustard idle Miss no shaft",
+      "ERROR: FAIL great_bustard idle Miss impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard walk Body correct region",
+      "ERROR: FAIL great_bustard walk Body arrow damage",
+      "ERROR: FAIL great_bustard walk Body impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard walk Legs_HL correct region",
+      "ERROR: FAIL great_bustard walk Legs_HL arrow damage",
+      "ERROR: FAIL great_bustard walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard walk Legs_HR correct region",
+      "ERROR: FAIL great_bustard walk Legs_HR arrow damage",
+      "ERROR: FAIL great_bustard walk Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard walk Miss correct region",
+      "ERROR: FAIL great_bustard walk Miss arrow damage",
+      "ERROR: FAIL great_bustard walk Miss visible triangle line",
+      "ERROR: FAIL great_bustard walk Miss no shaft",
+      "ERROR: FAIL great_bustard walk Miss impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard stop Body correct region",
+      "ERROR: FAIL great_bustard stop Body arrow damage",
+      "ERROR: FAIL great_bustard stop Body impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard stop Legs_HL correct region",
+      "ERROR: FAIL great_bustard stop Legs_HL arrow damage",
+      "ERROR: FAIL great_bustard stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard stop Legs_HR correct region",
+      "ERROR: FAIL great_bustard stop Legs_HR arrow damage",
+      "ERROR: FAIL great_bustard stop Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard stop Miss correct region",
+      "ERROR: FAIL great_bustard stop Miss arrow damage",
+      "ERROR: FAIL great_bustard stop Miss visible triangle line",
+      "ERROR: FAIL great_bustard stop Miss no shaft",
+      "ERROR: FAIL great_bustard stop Miss impact-time actual zone and skin ray",
+      "ERROR: FAIL great_bustard melee Body zone",
+      "ERROR: FAIL great_bustard melee Legs_HR zone",
+      "ERROR: FAIL great_bustard melee Miss zone",
+      "ERROR: FAIL great_bustard melee Miss game damage and one per swing",
+      "ERROR: FAIL great_bustard melee Miss knockback",
+      "ERROR: FAIL european_ground_squirrel stop Legs_FL arrow damage",
+      "ERROR: FAIL european_ground_squirrel stop Legs_FL shaft follows visible bone",
+      "ERROR: FAIL european_ground_squirrel stop Legs_FL impact-time actual zone and skin ray",
+      "ERROR: FAIL european_ground_squirrel stop Legs_HL arrow damage",
+      "ERROR: FAIL european_ground_squirrel stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL european_ground_squirrel stop Legs_HL impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "145d793ed8c99edf45dda53ed4f75bb12044ac16cc2ff7ebc13885afd1a4a944",
+    "stderr_sha256": "2dd42c3094a2ed8c05e161208b6960906d46859b936efb7d1a06813b8c5b6ef8",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/corsac_fox path=res://assets/models/wildlife/regional/earthroot_highlands/corsac_fox.glb visible_skinned_triangles=968 attack=Bite seconds=0.69999998807907 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/corsac_fox clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=75 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/common_kestrel path=res://assets/models/wildlife/regional/earthroot_highlands/common_kestrel.glb visible_skinned_triangles=488 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Hover\", \"Idle\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/common_kestrel clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/great_bustard path=res://assets/models/wildlife/regional/earthroot_highlands/great_bustard.glb visible_skinned_triangles=488 attack=Bite seconds=0.0 clips=[\"Death\", \"Display\", \"Hit\", \"Idle\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/great_bustard clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/european_ground_squirrel path=res://assets/models/wildlife/regional/earthroot_highlands/european_ground_squirrel.glb visible_skinned_triangles=956 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/european_ground_squirrel clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT REMAINING checks=751 failures=102"
+    ]
+  },
+  {
+    "case": "earth31-b5-movement-1798733735135290977",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 47,
+    "failure_lines": [],
+    "console_sha256": "99946b75f20e3b5efd23fb706ad767498111c56acf2e6d087b1e477e1ea63ea7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MOVEMENT earthroot_highlands/corsac_fox distance=2.33098602294922 moving_ticks=44 visible_ticks=45 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Run_Grounded\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/common_kestrel distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/great_bustard distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/european_ground_squirrel distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT REMAINING checks=47 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b5-save-write-1798733777359109406",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 8,
+    "failure_lines": [],
+    "console_sha256": "be413690e21ed59edc6cf8fb5dac2ab51734e99ec263e58b192b5b7e1f655e34",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=8 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b5-cold-default-1798733817932198849",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "fba008ffa81b88de89c6b68f1c0ee64a0280b5ec13ae457fff4cf1b9979d8311",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b5-cold-legacy-1798733855408367094",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "db3af0663e08417e463232899377153fed9e5439aea89af40f7f56c79360ff08",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  }
+]

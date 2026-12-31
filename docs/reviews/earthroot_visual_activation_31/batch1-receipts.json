@@ -1,0 +1,1071 @@
+[
+  {
+    "case": "earth31-b1-cold-default-1798730416898142649",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "7ea283005789ef18cb1bdf977ab1873fa33986acb3cdb27cfa85436d4c3b95b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b1-cold-legacy-1798730454581800888",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "9584ab49e89a8b3758e7a3775a13d11b0a10861f0680a27da641fbdd37381dd6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b1-default-1798730201685088630",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 377,
+    "failure_lines": [],
+    "console_sha256": "117d35a12c67eec0a2a39572d385789f37ba42a1675ec7d9a46ef8f960680384",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/saiga path=res://assets/models/regional_review/earthroot_highlands/saiga.glb visible_skinned_triangles=5774 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/saiga clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/european_mouflon path=res://assets/models/regional_review/earthroot_highlands/european_mouflon.glb visible_skinned_triangles=5900 attack=HeadButt seconds=0.76666665077209 clips=[\"Death\", \"HeadButt\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/european_mouflon clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=80 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT REMAINING checks=377 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b1-impact-diagonal-1798729984218768037",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 15,
+    "failure_lines": [],
+    "console_sha256": "d5245af60a23083082fc46a10be69f89a873bf17ac92f896b645692378cac676",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT REMAINING checks=15 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "earthroot_highlands/irish_elk",
+        "part": "Legs_HL",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0867503955960274,
+          "offset": [
+            0.0500853657722473,
+            0.0500853657722473,
+            0.0500853657722473
+          ],
+          "score": 3
+        }
+      },
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_FR",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0,
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 3
+        }
+      }
+    ]
+  },
+  {
+    "case": "earth31-b1-impact-fit2-1798729867997321127",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 20,
+    "failure_lines": [
+      "ERROR: FAIL earthroot_highlands/irish_elk Legs_HL three-pose impact calibration",
+      "ERROR: FAIL earthroot_highlands/plains_zebra Legs_FR three-pose impact calibration"
+    ],
+    "console_sha256": "add08beb18388b46f71567e0e1a51fcf306d936589910ddaa78a0fa96ec53bec",
+    "stderr_sha256": "edbf6f44ca03fc12a3d8a22ea6205a47c2a2bd83f54637185139e96a92cf933f",
+    "summary": [
+      "EARTHROOT REMAINING checks=22 failures=2"
+    ],
+    "calibration": [
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "earthroot_highlands/irish_elk",
+        "part": "Legs_FR",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0,
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 3
+        }
+      },
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "earthroot_highlands/irish_elk",
+        "part": "Legs_HL",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": -1,
+              "good": false,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0,
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 2
+        }
+      },
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "earthroot_highlands/saiga",
+        "part": "Legs_HL",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0,
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 3
+        }
+      },
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_FR",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 0,
+              "good": false,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0,
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 2
+        }
+      }
+    ]
+  },
+  {
+    "case": "earth31-b1-legacy-1798730260161522193",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 708,
+    "failure_lines": [
+      "ERROR: FAIL irish_elk idle Legs_HL visible triangle line",
+      "ERROR: FAIL irish_elk idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL irish_elk idle Legs_HR visible triangle line",
+      "ERROR: FAIL irish_elk idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL irish_elk walk Legs_FR impact-time actual zone and skin ray",
+      "ERROR: FAIL irish_elk walk Legs_HL visible triangle line",
+      "ERROR: FAIL irish_elk walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL irish_elk walk Legs_HR visible triangle line",
+      "ERROR: FAIL irish_elk stop Legs_HL visible triangle line",
+      "ERROR: FAIL irish_elk stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL irish_elk stop Legs_HR visible triangle line",
+      "ERROR: FAIL irish_elk stop Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL irish_elk melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL saiga idle Legs_HL visible triangle line",
+      "ERROR: FAIL saiga idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL saiga idle Legs_HR visible triangle line",
+      "ERROR: FAIL saiga idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL saiga walk Legs_HL visible triangle line",
+      "ERROR: FAIL saiga walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL saiga walk Legs_HR visible triangle line",
+      "ERROR: FAIL saiga stop Legs_HL visible triangle line",
+      "ERROR: FAIL saiga stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL saiga melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL plains_zebra idle Legs_HL visible triangle line",
+      "ERROR: FAIL plains_zebra idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL plains_zebra idle Legs_HR visible triangle line",
+      "ERROR: FAIL plains_zebra idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL plains_zebra walk Legs_FR impact-time actual zone and skin ray",
+      "ERROR: FAIL plains_zebra walk Legs_HL visible triangle line",
+      "ERROR: FAIL plains_zebra walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL plains_zebra walk Legs_HR visible triangle line",
+      "ERROR: FAIL plains_zebra stop Legs_HL visible triangle line",
+      "ERROR: FAIL plains_zebra stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL plains_zebra melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL european_mouflon idle Legs_HL visible triangle line",
+      "ERROR: FAIL european_mouflon idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL european_mouflon idle Legs_HR visible triangle line",
+      "ERROR: FAIL european_mouflon idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL european_mouflon walk Legs_HL visible triangle line",
+      "ERROR: FAIL european_mouflon walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL european_mouflon walk Legs_HR visible triangle line",
+      "ERROR: FAIL european_mouflon stop Legs_HL visible triangle line",
+      "ERROR: FAIL european_mouflon stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL european_mouflon melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "5bd822c04d1efd92808620ea10bcf26ce0b0928dcc2bacd81b8227b7c3f8d09d",
+    "stderr_sha256": "21a0f76d97c1dea19da20bc3d0aadc49308f42e1fbb2a0ae9526f3552ef554f4",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/irish_elk path=res://assets/models/wildlife/regional/earthroot_highlands/irish_elk.glb visible_skinned_triangles=1228 attack=AntlerGore seconds=0.89999997615814 clips=[\"AntlerGore\", \"Death\", \"HeadDisplay\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/irish_elk clip=AntlerGore authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=88 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/saiga path=res://assets/models/wildlife/regional/earthroot_highlands/saiga.glb visible_skinned_triangles=1088 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/saiga clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/plains_zebra path=res://assets/models/wildlife/regional/earthroot_highlands/plains_zebra.glb visible_skinned_triangles=1212 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/plains_zebra clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/european_mouflon path=res://assets/models/wildlife/regional/earthroot_highlands/european_mouflon.glb visible_skinned_triangles=1100 attack=HeadButt seconds=0.76666665077209 clips=[\"Death\", \"HeadButt\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/european_mouflon clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=80 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT REMAINING checks=752 failures=44"
+    ]
+  },
+  {
+    "case": "earth31-b1-live-1798729382940040898",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 445,
+    "failure_lines": [
+      "ERROR: FAIL irish_elk walk Legs_FR impact-time actual zone and skin ray",
+      "ERROR: FAIL irish_elk walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL saiga stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL earthroot_highlands/plains_zebra no overlay",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL earthroot_highlands/plains_zebra correct mode",
+      "ERROR: FAIL plains_zebra melee Head independent skinned triangle",
+      "ERROR: FAIL plains_zebra melee Body independent skinned triangle",
+      "ERROR: FAIL plains_zebra melee Legs_FL independent skinned triangle",
+      "ERROR: FAIL plains_zebra melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL earthroot_highlands/european_mouflon no overlay",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL earthroot_highlands/european_mouflon correct mode",
+      "ERROR: FAIL european_mouflon melee Head independent skinned triangle",
+      "ERROR: FAIL european_mouflon melee Body independent skinned triangle",
+      "ERROR: FAIL european_mouflon melee Legs_FL independent skinned triangle",
+      "ERROR: FAIL european_mouflon melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "6ee0ab62266aa6cc00ddf820c92e63e35059fdc6eb249d0bb571fd62ad0ac665",
+    "stderr_sha256": "f280150a7952c878115ff98cd33e94e600ee00d1604d47855d25f5a096215afe",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/irish_elk path=res://assets/models/regional_review/earthroot_highlands/irish_elk.glb visible_skinned_triangles=4674 attack=AntlerGore seconds=0.89999997615814 clips=[\"AntlerGore\", \"Death\", \"HeadDisplay\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/irish_elk clip=AntlerGore authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=88 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/saiga path=res://assets/models/regional_review/earthroot_highlands/saiga.glb visible_skinned_triangles=5774 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/saiga clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/plains_zebra path=res://assets/models/regional_review/earthroot_highlands/plains_zebra.glb visible_skinned_triangles=0 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=true",
+      "ATTACK earthroot_highlands/plains_zebra clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/european_mouflon path=res://assets/models/regional_review/earthroot_highlands/european_mouflon.glb visible_skinned_triangles=0 attack=HeadButt seconds=0.76666665077209 clips=[\"Death\", \"HeadButt\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=true",
+      "ATTACK earthroot_highlands/european_mouflon clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=80 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT REMAINING checks=500 failures=55"
+    ]
+  },
+  {
+    "case": "earth31-b1-live-base-1798729776748047539",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 376,
+    "failure_lines": [
+      "ERROR: FAIL plains_zebra walk Legs_FR impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "e328585756556d3056eb84e921ef8666e82b30378583a8aef95dc77ec023fb86",
+    "stderr_sha256": "be491b3259594d3631d98529a1724f17887b68b62c290347eeac97637a228d2e",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/plains_zebra path=res://assets/models/regional_review/earthroot_highlands/plains_zebra.glb visible_skinned_triangles=4524 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/plains_zebra clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/european_mouflon path=res://assets/models/regional_review/earthroot_highlands/european_mouflon.glb visible_skinned_triangles=5900 attack=HeadButt seconds=0.76666665077209 clips=[\"Death\", \"HeadButt\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/european_mouflon clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=80 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT REMAINING checks=377 failures=1"
+    ]
+  },
+  {
+    "case": "earth31-b1-live-fit-1798730112775284000",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 747,
+    "failure_lines": [
+      "ERROR: FAIL irish_elk walk Legs_FR impact-time actual zone and skin ray",
+      "ERROR: FAIL irish_elk stop Legs_HL visible triangle line",
+      "ERROR: FAIL irish_elk stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL irish_elk stop Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL plains_zebra walk Legs_FR impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "51d3bdf86210df41f6529e4439deaca7773dd4b9746c9f64daeca97d7dcecc3e",
+    "stderr_sha256": "b0c4c6ca010fed32ccee74b835d9c176ba904c5d1e01a1d132756d747a1f0357",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/irish_elk path=res://assets/models/regional_review/earthroot_highlands/irish_elk.glb visible_skinned_triangles=4674 attack=AntlerGore seconds=0.89999997615814 clips=[\"AntlerGore\", \"Death\", \"HeadDisplay\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/irish_elk clip=AntlerGore authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=88 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/saiga path=res://assets/models/regional_review/earthroot_highlands/saiga.glb visible_skinned_triangles=5774 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/saiga clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/plains_zebra path=res://assets/models/regional_review/earthroot_highlands/plains_zebra.glb visible_skinned_triangles=4524 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/plains_zebra clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/european_mouflon path=res://assets/models/regional_review/earthroot_highlands/european_mouflon.glb visible_skinned_triangles=5900 attack=HeadButt seconds=0.76666665077209 clips=[\"Death\", \"HeadButt\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/european_mouflon clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=80 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT REMAINING checks=752 failures=5"
+    ]
+  },
+  {
+    "case": "earth31-b1-movement-1798730333286719554",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 43,
+    "failure_lines": [],
+    "console_sha256": "97061164d7429e6ebc789fa0cff81e7d9d8579003823632427e37b44672150c0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MOVEMENT earthroot_highlands/irish_elk distance=2.51998901367188 moving_ticks=38 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/saiga distance=2.51998901367188 moving_ticks=39 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/plains_zebra distance=2.51998901367188 moving_ticks=38 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/european_mouflon distance=2.51998901367188 moving_ticks=39 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT REMAINING checks=43 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b1-save-write-1798730375826457025",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 8,
+    "failure_lines": [],
+    "console_sha256": "023b0b91dc4661d4df4c68ee3c90fd8e3e74a5179c8a927fba8fe166a9591f39",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=8 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b1-skin-1798728944251038458",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 231,
+    "failure_lines": [
+      "ERROR: FAIL earthroot_highlands/plains_zebra Head seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/plains_zebra Body seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/plains_zebra Legs_FL seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/plains_zebra Legs_FR seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/plains_zebra Legs_HL seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/plains_zebra Legs_HR seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/european_mouflon Head seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/european_mouflon Body seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/european_mouflon Legs_FL seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/european_mouflon Legs_FR seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/european_mouflon Legs_HL seven-pose visible calibration",
+      "ERROR: FAIL earthroot_highlands/european_mouflon Legs_HR seven-pose visible calibration"
+    ],
+    "console_sha256": "3019f0f51e1d46b378251656babd89e407540a040a8d3198e1f839a55104bf64",
+    "stderr_sha256": "6d2c1afdc80b072b461c8d0e07fe6c15fb853669a2d5a5f75686a0428c3dbbd4",
+    "summary": [
+      "EARTHROOT REMAINING checks=243 failures=12"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/irish_elk",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/irish_elk",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/irish_elk",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/irish_elk",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/irish_elk",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.144222050905228,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0799999982118607,
+            0.0,
+            -0.119999997317791
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/irish_elk",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.119999997317791,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.119999997317791,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/saiga",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/saiga",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/saiga",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/saiga",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/saiga",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0793221294879913,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0439999997615814,
+            0.0,
+            -0.0659999996423721
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/saiga",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0659999996423721,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0659999996423721
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      }
+    ]
+  },
+  {
+    "case": "earth31-b1-skin-base-1798729617737539540",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 123,
+    "failure_lines": [],
+    "console_sha256": "fb24f4bf37103e1f9e3ef68048d09c376c0e949bcaeb7d8f09f0744b1ee173c2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT REMAINING checks=123 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.114466570317745,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.114466570317745
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/plains_zebra",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.114466570317745,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.114466570317745,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0833494290709496,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0833494290709496
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/european_mouflon",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0833494290709496,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.0833494290709496,
+            0.0
+          ],
+          "score": 7
+        }
+      }
+    ]
+  }
+]

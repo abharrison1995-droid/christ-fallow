@@ -1,0 +1,86 @@
+[
+  {
+    "case": "earth31-b12-base-1798731705123954428",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 564,
+    "failure_lines": [
+      "ERROR: FAIL saiga stop Legs_HL impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "f782040bad3925223d7443f812f3b66046f3752422eb1b169f3bc49b1ea9b471",
+    "stderr_sha256": "d1ee26e2aefeccae804a0c9a484d2dabfb58816a6245544ae76064dc0b1448b3",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/saiga path=res://assets/models/regional_review/earthroot_highlands/saiga.glb visible_skinned_triangles=5774 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/saiga clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT MODEL earthroot_highlands/toxodon path=res://assets/models/regional_review/earthroot_highlands/toxodon.glb visible_skinned_triangles=4480 attack=Attack seconds=0.89999997615814 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/toxodon clip=Attack authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/titanohyrax path=res://assets/models/regional_review/earthroot_highlands/titanohyrax.glb visible_skinned_triangles=4366 attack=Bite seconds=0.69999998807907 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/titanohyrax clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=42 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT REMAINING checks=565 failures=1"
+    ]
+  },
+  {
+    "case": "earth31-b12-coexist-1798731294512951406",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 950,
+    "failure_lines": [
+      "ERROR: FAIL european_mouflon walk Legs_FL impact-time actual zone and skin ray",
+      "ERROR: FAIL european_mouflon walk Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL steppe_bison walk Legs_HR impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "624b907b39f41d3d5549c4b3fe0cf409854e6d3d10ce02e0e4ccfaaf8416aed8",
+    "stderr_sha256": "5ae833f5f36d5bbd71e69b8c281307b35c7513619cdd624fffa3a6313b34cf69",
+    "summary": [
+      "EARTHROOT COEXIST earthroot_highlands/saiga base=res://assets/models/regional_review/earthroot_highlands/saiga.glb contact=false death=true",
+      "ATTACK earthroot_highlands/saiga clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT COEXIST earthroot_highlands/european_mouflon base=res://assets/models/regional_review/earthroot_highlands/european_mouflon.glb contact=true death=true",
+      "ATTACK earthroot_highlands/european_mouflon clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=80 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "EARTHROOT COEXIST earthroot_highlands/steppe_bison base=res://assets/models/regional_review/earthroot_highlands/steppe_bison.glb contact=true death=true",
+      "ATTACK earthroot_highlands/steppe_bison clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=75 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT COEXIST earthroot_highlands/toxodon base=res://assets/models/regional_review/earthroot_highlands/toxodon.glb contact=true death=true",
+      "ATTACK earthroot_highlands/toxodon clip=Attack authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT COEXIST earthroot_highlands/titanohyrax base=res://assets/models/regional_review/earthroot_highlands/titanohyrax.glb contact=true death=true",
+      "ATTACK earthroot_highlands/titanohyrax clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=42 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT REMAINING checks=953 failures=3"
+    ]
+  },
+  {
+    "case": "earth31-b12-cold-b1-1798731836299282824",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "c562f619346d1665e55f1533d20c02083f3e6dc6554fc28a76b4901a1130660e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b12-cold-b2-1798731874796837115",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "4d6b02193be1ae3f79497d3bfeb31d7edd17950b09d1f8e85b8fd07bd005cd6e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b12-rollback-1798731794154675278",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "b3d4fc2f3504a0266e451bbbbdeef4603f40415494ab58d938eb4526e4161512",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT COEXIST earthroot_highlands/toxodon base=res://assets/models/wildlife/regional/earthroot_highlands/toxodon.glb contact=true death=true",
+      "EARTHROOT COEXIST earthroot_highlands/titanohyrax base=res://assets/models/wildlife/regional/earthroot_highlands/titanohyrax.glb contact=true death=true",
+      "EARTHROOT REMAINING checks=39 failures=0"
+    ]
+  }
+]

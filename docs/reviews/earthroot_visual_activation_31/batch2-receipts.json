@@ -1,0 +1,594 @@
+[
+  {
+    "case": "earth31-b2-skin-1798730535513911929",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 243,
+    "failure_lines": [],
+    "console_sha256": "9268d640087cf06438edab71d800ea894c34dfd12b8a269ccb87091c1ece088e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT REMAINING checks=243 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/steppe_bison",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/steppe_bison",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/steppe_bison",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/steppe_bison",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/steppe_bison",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.133438989520073,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.133438989520073,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/steppe_bison",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/wild_yak",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/wild_yak",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/wild_yak",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/wild_yak",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/wild_yak",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.122698612511158,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.122698612511158,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/wild_yak",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/toxodon",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/toxodon",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/toxodon",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/toxodon",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/toxodon",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/toxodon",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/titanohyrax",
+        "part": "Head",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/titanohyrax",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/titanohyrax",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/titanohyrax",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/titanohyrax",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0530605725944042,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0530605725944042
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "earthroot_highlands/titanohyrax",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0353737138211727,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            -0.0353737138211727,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      }
+    ]
+  },
+  {
+    "case": "earth31-b2-live-1798730591742071279",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 753,
+    "failure_lines": [
+      "ERROR: FAIL steppe_bison idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL steppe_bison stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL wild_yak idle Legs_HL impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "0c2128e5c7779e72054325ec03e22456f4701cdbe3d8d1a9fc6445e7de417b0e",
+    "stderr_sha256": "4c3105f5c4ba5700bfddf5a43cad8907b8d5609982b0b9737827911674573dd2",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/steppe_bison path=res://assets/models/regional_review/earthroot_highlands/steppe_bison.glb visible_skinned_triangles=5164 attack=Attack seconds=0.96666663885117 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Stampede\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/steppe_bison clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=75 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/wild_yak path=res://assets/models/regional_review/earthroot_highlands/wild_yak.glb visible_skinned_triangles=4902 attack=Attack seconds=0.96666663885117 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/wild_yak clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=75 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/toxodon path=res://assets/models/regional_review/earthroot_highlands/toxodon.glb visible_skinned_triangles=4480 attack=Attack seconds=0.89999997615814 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/toxodon clip=Attack authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/titanohyrax path=res://assets/models/regional_review/earthroot_highlands/titanohyrax.glb visible_skinned_triangles=4366 attack=Bite seconds=0.69999998807907 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/titanohyrax clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=42 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT REMAINING checks=756 failures=3"
+    ]
+  },
+  {
+    "case": "earth31-b2-impact-1798730673673335651",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 15,
+    "failure_lines": [],
+    "console_sha256": "3833b64833860150bfaf4dc086e146deeacfce02786536832e050ae908cbd7b5",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT REMAINING checks=15 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "earthroot_highlands/steppe_bison",
+        "part": "Legs_HL",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0667194947600365,
+          "offset": [
+            -0.0471778064966202,
+            0.0,
+            -0.0471778064966202
+          ],
+          "score": 3
+        }
+      },
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "earthroot_highlands/wild_yak",
+        "part": "Legs_HL",
+        "best": {
+          "details": [
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 6,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.061349306255579,
+          "offset": [
+            0.061349306255579,
+            0.0,
+            0.0
+          ],
+          "score": 3
+        }
+      }
+    ]
+  },
+  {
+    "case": "earth31-b2-live-fit-1798730783936611970",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 378,
+    "failure_lines": [
+      "ERROR: FAIL wild_yak idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL wild_yak stop Legs_HL impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "a6708e2e50540137128ff30af32df2d182debc3ef8a4f95a519be40658c58680",
+    "stderr_sha256": "58225f17ff02c7cd7299e0ba897a3e5df23d778ef4c9f10892256f6d9a30d07a",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/steppe_bison path=res://assets/models/regional_review/earthroot_highlands/steppe_bison.glb visible_skinned_triangles=5164 attack=Attack seconds=0.96666663885117 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Stampede\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/steppe_bison clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=75 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/wild_yak path=res://assets/models/regional_review/earthroot_highlands/wild_yak.glb visible_skinned_triangles=4902 attack=Attack seconds=0.96666663885117 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/wild_yak clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=75 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT REMAINING checks=380 failures=2"
+    ]
+  },
+  {
+    "case": "earth31-b2-default-1798730849160050839",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 568,
+    "failure_lines": [],
+    "console_sha256": "b4645d8cbe38bea61372bd4fb8eaf7916250685501c91ddce9b6fa7a641f5252",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/steppe_bison path=res://assets/models/regional_review/earthroot_highlands/steppe_bison.glb visible_skinned_triangles=5164 attack=Attack seconds=0.96666663885117 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Stampede\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/steppe_bison clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=75 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/toxodon path=res://assets/models/regional_review/earthroot_highlands/toxodon.glb visible_skinned_triangles=4480 attack=Attack seconds=0.89999997615814 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/toxodon clip=Attack authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/titanohyrax path=res://assets/models/regional_review/earthroot_highlands/titanohyrax.glb visible_skinned_triangles=4366 attack=Bite seconds=0.69999998807907 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/titanohyrax clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=42 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT REMAINING checks=568 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b2-legacy-1798730916410987090",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 754,
+    "failure_lines": [
+      "ERROR: FAIL steppe_bison walk Legs_HL visible triangle line",
+      "ERROR: FAIL steppe_bison walk Legs_HL impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "4aff2892963c0c03920822a7105ff09b88fb5508ce5095bca45c5d2830027912",
+    "stderr_sha256": "4f0ce3357545cf54f6518c89824eb8801bff98f8ec1f2fba8ed9bd647b82becf",
+    "summary": [
+      "EARTHROOT MODEL earthroot_highlands/steppe_bison path=res://assets/models/wildlife/regional/earthroot_highlands/steppe_bison.glb visible_skinned_triangles=1144 attack=Attack seconds=0.96666663885117 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Stampede\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/steppe_bison clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=75 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/wild_yak path=res://assets/models/wildlife/regional/earthroot_highlands/wild_yak.glb visible_skinned_triangles=1216 attack=Attack seconds=0.96666663885117 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/wild_yak clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=97 attack_ticks=75 first_clip=98 damage_ticks=[98, 173] hp=257.570518717276",
+      "EARTHROOT MODEL earthroot_highlands/toxodon path=res://assets/models/wildlife/regional/earthroot_highlands/toxodon.glb visible_skinned_triangles=1028 attack=Attack seconds=0.89999997615814 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/toxodon clip=Attack authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT MODEL earthroot_highlands/titanohyrax path=res://assets/models/wildlife/regional/earthroot_highlands/titanohyrax.glb visible_skinned_triangles=1012 attack=Bite seconds=0.69999998807907 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK earthroot_highlands/titanohyrax clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=42 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "EARTHROOT REMAINING checks=756 failures=2"
+    ]
+  },
+  {
+    "case": "earth31-b2-movement-1798730989791008633",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 43,
+    "failure_lines": [],
+    "console_sha256": "33476e74384d2ddb9ad1af96ce9667b7df10620cd372195b4aa03e3e55bd0b97",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "EARTHROOT MOVEMENT earthroot_highlands/steppe_bison distance=1.82279205322266 moving_ticks=35 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/wild_yak distance=1.82279205322266 moving_ticks=36 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/toxodon distance=1.94879150390625 moving_ticks=37 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT MOVEMENT earthroot_highlands/titanohyrax distance=1.94879150390625 moving_ticks=38 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "EARTHROOT REMAINING checks=43 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b2-save-write-1798731032168134509",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 8,
+    "failure_lines": [],
+    "console_sha256": "aa83c2ced938a0dfcc08b27f8d74c2d74d60c1342070d9c9c354a7bb82c49d75",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=8 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b2-cold-default-1798731073564746357",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "551a757b15e71c37e745a4d7d24d1ff31578cc477b2b80ce6fd8a386f229c7bf",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "earth31-b2-cold-legacy-1798731113287059469",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "fed30e87d1ad027b9c7484013d91ca597e932ce194a1ba95ab92edfe6606efa9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  }
+]

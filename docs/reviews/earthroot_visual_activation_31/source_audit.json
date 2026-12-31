@@ -1,0 +1,1122 @@
+{
+  "albertosaurus": {
+    "batch": 4,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "9283f8fd372966d778e4e6e49309a1a538ca350ba7d7f90862d18d4d7c43cf3f",
+      "path": "res://assets/models/regional_review/earthroot_highlands/albertosaurus.glb",
+      "sha256": "335f0a15bd979964816312ab5657ecdcefbff828a6249d1ff00ba447ef594551",
+      "triangles": 5454
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "677c1d20c807f7504836603bad0ce35da969ff9abf634cb2b39ff2334a004131",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/albertosaurus.glb",
+      "sha256": "3ecf564ab299520ccb708b4601424247f3f8cd896063b3fdee78eb1ca142e2b0",
+      "triangles": 998
+    },
+    "review_branch": "little-steve/wildlife-rollout-b13",
+    "review_sha": "5b93ed96e078dc234f760c67f45a6cf4e4fbd3fa",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "ankylosaurus": {
+    "batch": 3,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "3342c3930f62e4c1854568ccb4bd5cfab70b9d9f05e4923405e481af99c5e5eb",
+      "path": "res://assets/models/regional_review/earthroot_highlands/ankylosaurus.glb",
+      "sha256": "850fe2c6e6daf0f33f05875ce801e243b087bc213c3228511222273e71be9f25",
+      "triangles": 4916
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "FrontRam",
+      "TailSweep",
+      "Hit",
+      "Death",
+      "TailSweep_Grounded",
+      "Brace"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.899999976158142,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "TailSweep": 0.966666638851166,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "76e475a06fac19013045788be3a319e0913aba72c3b3a25af51ae6ec53687490",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/ankylosaurus.glb",
+      "sha256": "ddc2dc719cdb35f61ca4fe4a44fee2478b2ecc3879fa1696de0de4d023efa4db",
+      "triangles": 1492
+    },
+    "review_branch": "little-steve/wildlife-rollout-b06",
+    "review_sha": "028783336253c66a8533858a81ccd8cf71b2d029",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "FrontRam",
+      "TailSweep",
+      "Hit",
+      "Death"
+    ]
+  },
+  "common_kestrel": {
+    "batch": 5,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "fd97e7265e078351001c49d01283aabc5f6ce27310f54191b66602a9e6d8411a",
+      "path": "res://assets/models/regional_review/earthroot_highlands/common_kestrel.glb",
+      "sha256": "7f91c564f9a7a94fa86b0a33eceab92076f15d86201262f1b670ae1fa4800a77",
+      "triangles": 2600
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Hover",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "TalonStrike",
+      "FlightLoop-loop",
+      "Land",
+      "ForagePeck"
+    ],
+    "imported_clip_contract": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Hover": 0.833333313465118,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Wing.L",
+      "HitZone_Legs_FR": "Wing.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "a3ec53b082ac6ba7e3b93b1ebc9c7f1d2069d04a26987b52bef2d8c412575bd9",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/common_kestrel.glb",
+      "sha256": "1e9606edaeeca372673b7f9501dfe917073fc5d823af3b4ae88eedb5a83b3573",
+      "triangles": 560
+    },
+    "review_branch": "little-steve/wildlife-rollout-b16",
+    "review_sha": "8ba3bfe4687d9ad6b093507a8e4d37bd771e66ec",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Hover",
+      "Hit",
+      "Death"
+    ]
+  },
+  "corsac_fox": {
+    "batch": 5,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "cd432b9bf28300c62990acef500c4782f0083972a1b020b9beb8818e8f1a6209",
+      "path": "res://assets/models/regional_review/earthroot_highlands/corsac_fox.glb",
+      "sha256": "df3a137f8497a553ff7e7caa6b876d503fdc290581db16fcc1d48f5b2d316beb",
+      "triangles": 4302
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Sniff"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "0b2ec6d3ff89a5594bcefa845db2db4468675b37414936481efa4ccfcf0d6a94",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/corsac_fox.glb",
+      "sha256": "603dce81408b8e06cc5ef8ddc80b9071ee7919063386c453c4fe0c0b29a2435c",
+      "triangles": 1040
+    },
+    "review_branch": "little-steve/wildlife-motion-pilot2",
+    "review_sha": "a770754ee8749a0b680956fdaf4a909373bce29a",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "diplodocus": {
+    "batch": 4,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "a47fefb751f1f68c1435228e6c689621e224c4d0e08a768df06158fe62805726",
+      "path": "res://assets/models/regional_review/earthroot_highlands/diplodocus.glb",
+      "sha256": "c551b0951a5f8ae062f81d26903a4508bcf257b230100826826132309ef9242a",
+      "triangles": 4726
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Browse",
+      "Hit",
+      "Death",
+      "TailDefence"
+    ],
+    "imported_clip_contract": {
+      "Attack": 1.10000002384186,
+      "Browse": 1.23333334922791,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "7e741922212aa6e6aff183c537db46e4d2f3befca80c39149141785e99bd9bc9",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/diplodocus.glb",
+      "sha256": "de4819b767ca2870a8d73dda51efd890188cc5dac54d23aadf014175b69b6379",
+      "triangles": 1148
+    },
+    "review_branch": "little-steve/wildlife-rollout-b07",
+    "review_sha": "a715af72fc763344193db7044155adeef6a4d2b3",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Browse",
+      "Hit",
+      "Death"
+    ]
+  },
+  "european_ground_squirrel": {
+    "batch": 5,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "f5f066d52c32a8f019c3e288fcb95cdc73bde0734e7ce61b096ca4e6086fb28e",
+      "path": "res://assets/models/regional_review/earthroot_highlands/european_ground_squirrel.glb",
+      "sha256": "eb5d7c9cf54f58aac82c033787e8a1d817b9dca1a7db37cd356c1f7d8910a123",
+      "triangles": 3196
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Forage"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "13e8aa5879fa7f054ecdc533059a081aeb19d9117c9133e5fd783a8b4ade332a",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/european_ground_squirrel.glb",
+      "sha256": "700595ae7a0e5cd7d952b4286ffec188a8ea8a17a2251cf4421aba376317123e",
+      "triangles": 1028
+    },
+    "review_branch": "little-steve/wildlife-rollout-b10",
+    "review_sha": "cfbdf1221d5434006d70c6f2d9140be23830a2d3",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "european_mouflon": {
+    "batch": 1,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "fde96187a61a2f5221817c42903de62c686016ecff9b8a0f0bc41e48685e0760",
+      "path": "res://assets/models/regional_review/earthroot_highlands/european_mouflon.glb",
+      "sha256": "ea4d9cdf756ed0072f7d45f840670ee22ad2ab23cd96471b216d66b03dcd435a",
+      "triangles": 5972
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HeadButt_Grounded",
+      "Browse"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.766666650772095,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "ea4f14e3fa48d8ae0f2c68f9ab21a2b5b160cc8a0eb1004964048a5909a2a18f",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/european_mouflon.glb",
+      "sha256": "f4a4b08850c6941cc89d2c01b59a77393c5f58910fa69a3ff49b8a326c070ed0",
+      "triangles": 1172
+    },
+    "review_branch": "little-steve/wildlife-motion-pilot2",
+    "review_sha": "a770754ee8749a0b680956fdaf4a909373bce29a",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "Hit",
+      "Death"
+    ]
+  },
+  "great_bustard": {
+    "batch": 5,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "cfb2d300c970adbd26995e71a5faf1e265a828489285e0e4cf1c9e474f60bd73",
+      "path": "res://assets/models/regional_review/earthroot_highlands/great_bustard.glb",
+      "sha256": "7d2021fca45c74b34bf06cfce70ae9ed7685ccd7326a2335d5af7ad8ec4cb16a",
+      "triangles": 2914
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Display",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Run-loop",
+      "Hop",
+      "FlightLoop-loop",
+      "Land",
+      "ForagePeck"
+    ],
+    "imported_clip_contract": {
+      "Death": 0.966666638851166,
+      "Display": 1.03333330154419,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Wing.L",
+      "HitZone_Legs_FR": "Wing.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "e939b7dd2707ed4f1e2d886ac7ec7d8310fd0443161a2834c39deaeb8f42ac5d",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/great_bustard.glb",
+      "sha256": "039d4b6bdc9ee4bffcf91d085be008ff4e29d64a216bb08b16afe1abfb46aea0",
+      "triangles": 560
+    },
+    "review_branch": "little-steve/wildlife-rollout-b16",
+    "review_sha": "8ba3bfe4687d9ad6b093507a8e4d37bd771e66ec",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Display",
+      "Hit",
+      "Death"
+    ]
+  },
+  "homotherium": {
+    "batch": 4,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "23a863da340b0dabef55cd85d5b6db33b5f03db2e9e8a3ff16b9ff982c094a55",
+      "path": "res://assets/models/regional_review/earthroot_highlands/homotherium.glb",
+      "sha256": "394498c39f7a232e6c6d4aed492b4070470bf260bf951d4f73c8711b0272a166",
+      "triangles": 4878
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Snarl",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Stalk-loop"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Snarl": 0.833333313465118,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "e234b4fc5beeeaf15e0c7dda0d1bf89bea66a65ffe1d87a101bad529e8adba7b",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/homotherium.glb",
+      "sha256": "d00bd3c00bf0f5ce0f55dca60bd9b8c1ffee9222bf7a7ee6cba0ecb4cf6c48cd",
+      "triangles": 1092
+    },
+    "review_branch": "little-steve/wildlife-rollout-b04",
+    "review_sha": "3edf7ee5132f1b68323f19d2e6acc3b2ae4334d8",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Snarl",
+      "Hit",
+      "Death"
+    ]
+  },
+  "iguanodon": {
+    "batch": 3,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "17890676657a2b364493b8c80cca569d16460ae9f8d9ae9344ef4f0b1c5707eb",
+      "path": "res://assets/models/regional_review/earthroot_highlands/iguanodon.glb",
+      "sha256": "ec91bb163186ef092e6f555f1b51f6e2e1ce71fdad80aa28564e72fe1cf1cd4f",
+      "triangles": 4408
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "ForelimbDefence",
+      "Browse"
+    ],
+    "imported_clip_contract": {
+      "Attack": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "68a0552156cf028f174c5575dfec64142da70baa9bdd66dfec537ce785f91384",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/iguanodon.glb",
+      "sha256": "d065015cd5121d888041e135ccef99df599e255db3aadf2cc57016dd0e89b25c",
+      "triangles": 1140
+    },
+    "review_branch": "little-steve/wildlife-rollout-b07",
+    "review_sha": "a715af72fc763344193db7044155adeef6a4d2b3",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death"
+    ]
+  },
+  "irish_elk": {
+    "batch": 1,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "bb678049b1f9c3a2b721e246ba99726d8da11b1637fb4325c4e84259fd7b0044",
+      "path": "res://assets/models/regional_review/earthroot_highlands/irish_elk.glb",
+      "sha256": "12d137cff7cab8f6c361c6319effa8e1a89f49529474d90fe573f288e7fee79e",
+      "triangles": 4746
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "AntlerGore",
+      "HeadDisplay",
+      "Hit",
+      "Death",
+      "Jump",
+      "AntlerGore_Grounded",
+      "Browse"
+    ],
+    "imported_clip_contract": {
+      "AntlerGore": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "HeadDisplay": 1.03333330154419,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "a5175935cf0e50c7a122549243b02a9d21789e64908fd58abcadbfb0f520e0e3",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/irish_elk.glb",
+      "sha256": "8f4e271b7d09d1f35b6d69dc3a0d7910087a6435b354df009b8e2dbb1b631f97",
+      "triangles": 1300
+    },
+    "review_branch": "little-steve/wildlife-rollout-b01",
+    "review_sha": "1bafb4ae0ebb8183bd5edc0a18e8625ff9fad615",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "AntlerGore",
+      "HeadDisplay",
+      "Hit",
+      "Death"
+    ]
+  },
+  "pachycephalosaurus": {
+    "batch": 3,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "d2a119a7bb8678bbcebec74d833b2f69138292e0aaa3b35f2a56308eb5a472bc",
+      "path": "res://assets/models/regional_review/earthroot_highlands/pachycephalosaurus.glb",
+      "sha256": "3bb0aa37f3327ffeebdb2849913d5e228227d31f506e7103af9f15543f339ba3",
+      "triangles": 4640
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "HeadDisplay",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HeadButt_Grounded",
+      "Threat"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.833333313465118,
+      "HeadDisplay": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "86f75f93fa0924789afbe0d7a6a5259a267187ff1f13edb842b30ea9b54a344f",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/pachycephalosaurus.glb",
+      "sha256": "dc94dff039d161c383b09a80f0e0b7f186b45829b1d4260bd9bba53049e7f874",
+      "triangles": 958
+    },
+    "review_branch": "little-steve/wildlife-rollout-b13",
+    "review_sha": "5b93ed96e078dc234f760c67f45a6cf4e4fbd3fa",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "HeadDisplay",
+      "Hit",
+      "Death"
+    ]
+  },
+  "paraceratherium": {
+    "batch": 4,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "0a23393f86dbf89377e2b023cb9ba1fc96294d3f7b11034fdaaa109fbe6b0d97",
+      "path": "res://assets/models/regional_review/earthroot_highlands/paraceratherium.glb",
+      "sha256": "40b910128c2241eab32275e6af109e16b066b47b6dd34fe8fbd29ced593be655",
+      "triangles": 4474
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "Stomp",
+      "Browse"
+    ],
+    "imported_clip_contract": {
+      "Attack": 1.10000002384186,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "3dc722d5d10cef0550f9536beb582d30c25b965a6418011dcfa66bebc393e9e4",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/paraceratherium.glb",
+      "sha256": "ce3cb01f6aa2b521e64d011a5f18d3cc247e4b1a52b2b787e80a8bb5df7221f2",
+      "triangles": 1136
+    },
+    "review_branch": "little-steve/wildlife-rollout-b07",
+    "review_sha": "a715af72fc763344193db7044155adeef6a4d2b3",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death"
+    ]
+  },
+  "plains_zebra": {
+    "batch": 1,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "2ea095f7969586d071d6701e52bf890b6c06e093142776e1b1fcd1435c18b4f8",
+      "path": "res://assets/models/regional_review/earthroot_highlands/plains_zebra.glb",
+      "sha256": "e4b535b9c9cd51c3bead8912f863b166fe5ca9f858987a2eaaf9c563e6b7f664",
+      "triangles": 4596
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Jump",
+      "HindKick",
+      "Graze"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "dbd863f934fa84af74056ff106983ada568c4a9721228097566287072df610f3",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/plains_zebra.glb",
+      "sha256": "c447dede658f89af622c5a4e28520cc18552bd7d559fd4deb43a82930421b1d4",
+      "triangles": 1284
+    },
+    "review_branch": "little-steve/wildlife-rollout-b02",
+    "review_sha": "3f7d7b609d7b6effb1cfa75e7c7b6b907ff1c500",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "saiga": {
+    "batch": 1,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "65c5e09a1b2e1873c93d80d31492bbdab546099d4fa1ae8366d5cba88a4e67f4",
+      "path": "res://assets/models/regional_review/earthroot_highlands/saiga.glb",
+      "sha256": "5e1fda9b46ddf109d15f32f9fe71acfbff1fdf1442dae1315865d3a013932611",
+      "triangles": 5846
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HornDefence",
+      "Graze"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "aff63818419df1777f3c68e5ef8badfb8f0661bdd365505ab613ee01a777265e",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/saiga.glb",
+      "sha256": "6b5021c1e35d60888864dfd1fd993628544e50d28318051fdfc6443f39fb15d7",
+      "triangles": 1160
+    },
+    "review_branch": "little-steve/wildlife-rollout-b01",
+    "review_sha": "1bafb4ae0ebb8183bd5edc0a18e8625ff9fad615",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "steppe_bison": {
+    "batch": 2,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "7d205862d8e619db9c72de3c7f687fbc27871dd8eea0dcf744c51ced04e8632e",
+      "path": "res://assets/models/regional_review/earthroot_highlands/steppe_bison.glb",
+      "sha256": "07550f1fb6dd3ede9d71cbd5383eaf823cc3c596c217cfc84bbc59efd05b21e7",
+      "triangles": 5236
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Stampede",
+      "Hit",
+      "Death",
+      "HornCharge_Grounded",
+      "Graze"
+    ],
+    "imported_clip_contract": {
+      "Attack": 0.966666638851166,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Stampede": 0.766666650772095,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "56f20319c182aebef885f76c807fb8a5d9b699fd54770d250a74c9abe7860c0b",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/steppe_bison.glb",
+      "sha256": "2b5f2899b3dd2a65c89d116724485de8df76c3cc29c4883de9aa71130e5eee6e",
+      "triangles": 1216
+    },
+    "review_branch": "little-steve/wildlife-motion-pilot2",
+    "review_sha": "a770754ee8749a0b680956fdaf4a909373bce29a",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Stampede",
+      "Hit",
+      "Death"
+    ]
+  },
+  "styracosaurus": {
+    "batch": 3,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "89f1bd15eb1da805b069c027cf891f4d5c11a924233bae90dbd99cc26377e1b8",
+      "path": "res://assets/models/regional_review/earthroot_highlands/styracosaurus.glb",
+      "sha256": "dab41fb3e1986773dee3a011e68cdffcdbd12931ba5838211e7b706c19811a21",
+      "triangles": 5696
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HornCharge",
+      "Hit",
+      "Death",
+      "HornCharge_Grounded",
+      "Brace"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "HornCharge": 0.966666638851166,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "6f9affffcc5127a033b7bccb6b1bdbbdfe8fdb1ee8e62cbcc3608d1680057720",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/styracosaurus.glb",
+      "sha256": "20b55468f7d8e619525d008a2a898a4a55dabe4c42489a77272f8e27cdb573bb",
+      "triangles": 1406
+    },
+    "review_branch": "little-steve/wildlife-rollout-b07",
+    "review_sha": "a715af72fc763344193db7044155adeef6a4d2b3",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HornCharge",
+      "Hit",
+      "Death"
+    ]
+  },
+  "titanohyrax": {
+    "batch": 2,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "0dec635ef73b01f97ce2891469e62b00a4953103572e98d9c5708fc9b0745b40",
+      "path": "res://assets/models/regional_review/earthroot_highlands/titanohyrax.glb",
+      "sha256": "e39dd632a0780a8a20e14d305e90a5ba62e0b5983ede7cdcfbcde681a79401ea",
+      "triangles": 4438
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Forage"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "6f04d661d807e6e1e4e08be3a1c3ea3a1e5dde452de7f81800c4f9c7e9856421",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/titanohyrax.glb",
+      "sha256": "3255801fa46f2f78f9d9aa4affc2e130634f69aaf1e625a06a6d25fdea3d0e3c",
+      "triangles": 1084
+    },
+    "review_branch": "little-steve/wildlife-rollout-b05",
+    "review_sha": "0e7d49e0d866863bbfb5d6af4fee8f2240629c55",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "toxodon": {
+    "batch": 2,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "235d523e0e2f731f848e9dd3eaac0b64c99a8402544079e07ea02519a1b3bf7d",
+      "path": "res://assets/models/regional_review/earthroot_highlands/toxodon.glb",
+      "sha256": "68c8dbb68cf287f31a06fe13b6fa7045b4e7d0e6d36143aa007da9d8b7673432",
+      "triangles": 4552
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "HeadDefence",
+      "Graze"
+    ],
+    "imported_clip_contract": {
+      "Attack": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "fad108c933ceba1db5ec811dc3e8cad47efb08a351f9eaa8c8993df3bbe43fe3",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/toxodon.glb",
+      "sha256": "3dcf30c5b553ace2d58058203b4d7049198537b5642494019efd9acc0f9ed73b",
+      "triangles": 1100
+    },
+    "review_branch": "little-steve/wildlife-rollout-b06",
+    "review_sha": "028783336253c66a8533858a81ccd8cf71b2d029",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death"
+    ]
+  },
+  "wild_yak": {
+    "batch": 2,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "10d8386c5b0fcd7ca503d73150612e18b6563ffbd8c2a68976adc5cfa6a14666",
+      "path": "res://assets/models/regional_review/earthroot_highlands/wild_yak.glb",
+      "sha256": "467b07c8b5c582100483f998bfb2d7aa8e8c0e0fa7f4a51d644947e323fa9158",
+      "triangles": 4974
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "HornCharge_Grounded",
+      "Graze"
+    ],
+    "imported_clip_contract": {
+      "Attack": 0.966666638851166,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "f1d65151d9b90b4f10987c9530e24875a76d64241c2dfd4b2b1dad8cb1b445ff",
+      "path": "res://assets/models/wildlife/regional/earthroot_highlands/wild_yak.glb",
+      "sha256": "f5e8510fa1400aac5dd8836cb6a5807917697f89ee1ad96f7413450cc90bfce5",
+      "triangles": 1288
+    },
+    "review_branch": "little-steve/wildlife-motion-pilot2",
+    "review_sha": "a770754ee8749a0b680956fdaf4a909373bce29a",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death"
+    ]
+  }
+}

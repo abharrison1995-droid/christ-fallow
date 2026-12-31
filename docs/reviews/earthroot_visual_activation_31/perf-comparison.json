@@ -1,0 +1,631 @@
+[
+  {
+    "route": "earthroot_highlands/toxodon",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.66,
+      "p95": 4.534,
+      "p99": 5.408,
+      "max": 6.043
+    },
+    "legacy_ms": {
+      "p50": 1.658,
+      "p95": 4.188,
+      "p99": 5.551,
+      "max": 5.673
+    },
+    "p95_delta_pct": 8.261700095510992
+  },
+  {
+    "route": "earthroot_highlands/toxodon",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.722,
+      "p95": 4.852,
+      "p99": 5.282,
+      "max": 5.618
+    },
+    "legacy_ms": {
+      "p50": 1.712,
+      "p95": 4.622,
+      "p99": 5.863,
+      "max": 6.325
+    },
+    "p95_delta_pct": 4.9762007788836105
+  },
+  {
+    "route": "earthroot_highlands/toxodon",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.805,
+      "p95": 5.711,
+      "p99": 6.53,
+      "max": 7.524
+    },
+    "legacy_ms": {
+      "p50": 1.816,
+      "p95": 5.915,
+      "p99": 6.786,
+      "max": 6.908
+    },
+    "p95_delta_pct": -3.448858833474211
+  },
+  {
+    "route": "earthroot_highlands/titanohyrax",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.685,
+      "p95": 3.967,
+      "p99": 5.321,
+      "max": 6.317
+    },
+    "legacy_ms": {
+      "p50": 1.777,
+      "p95": 3.88,
+      "p99": 5.171,
+      "max": 5.225
+    },
+    "p95_delta_pct": 2.2422680412371276
+  },
+  {
+    "route": "earthroot_highlands/titanohyrax",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.708,
+      "p95": 4.288,
+      "p99": 5.572,
+      "max": 6.366
+    },
+    "legacy_ms": {
+      "p50": 1.88,
+      "p95": 4.91,
+      "p99": 5.853,
+      "max": 7.089
+    },
+    "p95_delta_pct": -12.668024439918534
+  },
+  {
+    "route": "earthroot_highlands/titanohyrax",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.843,
+      "p95": 5.672,
+      "p99": 7.097,
+      "max": 7.385
+    },
+    "legacy_ms": {
+      "p50": 1.822,
+      "p95": 5.543,
+      "p99": 6.681,
+      "max": 6.889
+    },
+    "p95_delta_pct": 2.327259606711163
+  },
+  {
+    "route": "earthroot_highlands/iguanodon",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.608,
+      "p95": 3.896,
+      "p99": 4.632,
+      "max": 4.883
+    },
+    "legacy_ms": {
+      "p50": 1.636,
+      "p95": 3.708,
+      "p99": 4.968,
+      "max": 5.041
+    },
+    "p95_delta_pct": 5.070118662351675
+  },
+  {
+    "route": "earthroot_highlands/iguanodon",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.717,
+      "p95": 4.528,
+      "p99": 5.203,
+      "max": 5.434
+    },
+    "legacy_ms": {
+      "p50": 1.733,
+      "p95": 4.519,
+      "p99": 5.561,
+      "max": 5.63
+    },
+    "p95_delta_pct": 0.19915910599688225
+  },
+  {
+    "route": "earthroot_highlands/iguanodon",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.835,
+      "p95": 5.919,
+      "p99": 7.534,
+      "max": 8.038
+    },
+    "legacy_ms": {
+      "p50": 1.874,
+      "p95": 5.899,
+      "p99": 8.168,
+      "max": 8.288
+    },
+    "p95_delta_pct": 0.339040515341571
+  },
+  {
+    "route": "earthroot_highlands/pachycephalosaurus",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.731,
+      "p95": 3.911,
+      "p99": 4.78,
+      "max": 5.424
+    },
+    "legacy_ms": {
+      "p50": 1.679,
+      "p95": 3.872,
+      "p99": 5.158,
+      "max": 5.169
+    },
+    "p95_delta_pct": 1.0072314049586861
+  },
+  {
+    "route": "earthroot_highlands/pachycephalosaurus",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.739,
+      "p95": 4.466,
+      "p99": 5.518,
+      "max": 5.662
+    },
+    "legacy_ms": {
+      "p50": 1.713,
+      "p95": 4.223,
+      "p99": 5.455,
+      "max": 5.544
+    },
+    "p95_delta_pct": 5.754203173099692
+  },
+  {
+    "route": "earthroot_highlands/pachycephalosaurus",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.833,
+      "p95": 5.7,
+      "p99": 6.595,
+      "max": 7.03
+    },
+    "legacy_ms": {
+      "p50": 1.792,
+      "p95": 5.172,
+      "p99": 6.585,
+      "max": 6.758
+    },
+    "p95_delta_pct": 10.208816705336442
+  },
+  {
+    "route": "earthroot_highlands/ankylosaurus",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.69,
+      "p95": 4.141,
+      "p99": 5.656,
+      "max": 5.746
+    },
+    "legacy_ms": {
+      "p50": 1.732,
+      "p95": 4.11,
+      "p99": 5.724,
+      "max": 6.197
+    },
+    "p95_delta_pct": 0.754257907542577
+  },
+  {
+    "route": "earthroot_highlands/ankylosaurus",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.673,
+      "p95": 4.423,
+      "p99": 5.219,
+      "max": 6.261
+    },
+    "legacy_ms": {
+      "p50": 1.81,
+      "p95": 4.452,
+      "p99": 6.084,
+      "max": 6.762
+    },
+    "p95_delta_pct": -0.6513926325247055
+  },
+  {
+    "route": "earthroot_highlands/ankylosaurus",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.83,
+      "p95": 5.901,
+      "p99": 6.585,
+      "max": 6.843
+    },
+    "legacy_ms": {
+      "p50": 2.005,
+      "p95": 6.033,
+      "p99": 7.389,
+      "max": 7.557
+    },
+    "p95_delta_pct": -2.1879661859771304
+  },
+  {
+    "route": "earthroot_highlands/styracosaurus",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.676,
+      "p95": 3.929,
+      "p99": 4.527,
+      "max": 4.844
+    },
+    "legacy_ms": {
+      "p50": 1.766,
+      "p95": 4.041,
+      "p99": 4.496,
+      "max": 5.57
+    },
+    "p95_delta_pct": -2.7715911902994494
+  },
+  {
+    "route": "earthroot_highlands/styracosaurus",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.685,
+      "p95": 4.317,
+      "p99": 4.896,
+      "max": 4.989
+    },
+    "legacy_ms": {
+      "p50": 1.852,
+      "p95": 4.659,
+      "p99": 6.312,
+      "max": 6.848
+    },
+    "p95_delta_pct": -7.340631036703149
+  },
+  {
+    "route": "earthroot_highlands/styracosaurus",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.84,
+      "p95": 5.95,
+      "p99": 6.922,
+      "max": 7.137
+    },
+    "legacy_ms": {
+      "p50": 1.932,
+      "p95": 5.816,
+      "p99": 7.021,
+      "max": 7.074
+    },
+    "p95_delta_pct": 2.3039889958734516
+  },
+  {
+    "route": "earthroot_highlands/paraceratherium",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.617,
+      "p95": 4.209,
+      "p99": 4.676,
+      "max": 4.707
+    },
+    "legacy_ms": {
+      "p50": 1.722,
+      "p95": 3.821,
+      "p99": 5.596,
+      "max": 5.627
+    },
+    "p95_delta_pct": 10.154409840355916
+  },
+  {
+    "route": "earthroot_highlands/paraceratherium",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.714,
+      "p95": 4.455,
+      "p99": 5.335,
+      "max": 5.725
+    },
+    "legacy_ms": {
+      "p50": 1.721,
+      "p95": 4.669,
+      "p99": 5.835,
+      "max": 5.903
+    },
+    "p95_delta_pct": -4.583422574427065
+  },
+  {
+    "route": "earthroot_highlands/paraceratherium",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.809,
+      "p95": 5.7,
+      "p99": 6.276,
+      "max": 6.316
+    },
+    "legacy_ms": {
+      "p50": 1.85,
+      "p95": 5.607,
+      "p99": 7.234,
+      "max": 7.289
+    },
+    "p95_delta_pct": 1.6586409844836725
+  },
+  {
+    "route": "earthroot_highlands/diplodocus",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.722,
+      "p95": 4.058,
+      "p99": 10.563,
+      "max": 25.416
+    },
+    "legacy_ms": {
+      "p50": 1.681,
+      "p95": 3.89,
+      "p99": 5.166,
+      "max": 5.323
+    },
+    "p95_delta_pct": 4.318766066838031
+  },
+  {
+    "route": "earthroot_highlands/diplodocus",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.697,
+      "p95": 4.497,
+      "p99": 4.937,
+      "max": 4.941
+    },
+    "legacy_ms": {
+      "p50": 1.668,
+      "p95": 4.817,
+      "p99": 5.87,
+      "max": 6.575
+    },
+    "p95_delta_pct": -6.64313888312228
+  },
+  {
+    "route": "earthroot_highlands/diplodocus",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.807,
+      "p95": 5.724,
+      "p99": 6.417,
+      "max": 6.544
+    },
+    "legacy_ms": {
+      "p50": 1.789,
+      "p95": 5.616,
+      "p99": 6.975,
+      "max": 7.344
+    },
+    "p95_delta_pct": 1.9230769230769384
+  },
+  {
+    "route": "earthroot_highlands/homotherium",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.668,
+      "p95": 3.948,
+      "p99": 4.9,
+      "max": 6.283
+    },
+    "legacy_ms": {
+      "p50": 1.767,
+      "p95": 4.126,
+      "p99": 5.662,
+      "max": 6.181
+    },
+    "p95_delta_pct": -4.314105671352408
+  },
+  {
+    "route": "earthroot_highlands/homotherium",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.745,
+      "p95": 4.729,
+      "p99": 5.631,
+      "max": 6.593
+    },
+    "legacy_ms": {
+      "p50": 1.693,
+      "p95": 4.337,
+      "p99": 5.473,
+      "max": 5.646
+    },
+    "p95_delta_pct": 9.038505879640324
+  },
+  {
+    "route": "earthroot_highlands/homotherium",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.852,
+      "p95": 5.958,
+      "p99": 6.6,
+      "max": 7.784
+    },
+    "legacy_ms": {
+      "p50": 1.843,
+      "p95": 5.808,
+      "p99": 6.983,
+      "max": 7.129
+    },
+    "p95_delta_pct": 2.5826446280991844
+  },
+  {
+    "route": "earthroot_highlands/albertosaurus",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.646,
+      "p95": 3.731,
+      "p99": 4.472,
+      "max": 4.592
+    },
+    "legacy_ms": {
+      "p50": 1.626,
+      "p95": 3.989,
+      "p99": 5.891,
+      "max": 6.069
+    },
+    "p95_delta_pct": -6.467786412634746
+  },
+  {
+    "route": "earthroot_highlands/albertosaurus",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.737,
+      "p95": 4.731,
+      "p99": 5.337,
+      "max": 5.407
+    },
+    "legacy_ms": {
+      "p50": 1.643,
+      "p95": 4.126,
+      "p99": 5.758,
+      "max": 5.854
+    },
+    "p95_delta_pct": 14.66311197285506
+  },
+  {
+    "route": "earthroot_highlands/albertosaurus",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.846,
+      "p95": 6.196,
+      "p99": 7.656,
+      "max": 8.19
+    },
+    "legacy_ms": {
+      "p50": 1.853,
+      "p95": 5.488,
+      "p99": 6.882,
+      "max": 6.986
+    },
+    "p95_delta_pct": 12.900874635568504
+  },
+  {
+    "route": "earthroot_highlands/corsac_fox",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.768,
+      "p95": 4.705,
+      "p99": 6.123,
+      "max": 7.485
+    },
+    "legacy_ms": {
+      "p50": 1.649,
+      "p95": 4.04,
+      "p99": 5.227,
+      "max": 5.228
+    },
+    "p95_delta_pct": 16.460396039603964
+  },
+  {
+    "route": "earthroot_highlands/corsac_fox",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.813,
+      "p95": 5.075,
+      "p99": 5.617,
+      "max": 5.711
+    },
+    "legacy_ms": {
+      "p50": 1.855,
+      "p95": 4.649,
+      "p99": 6.018,
+      "max": 6.121
+    },
+    "p95_delta_pct": 9.163260916326088
+  },
+  {
+    "route": "earthroot_highlands/corsac_fox",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.897,
+      "p95": 6.251,
+      "p99": 6.956,
+      "max": 8.995
+    },
+    "legacy_ms": {
+      "p50": 1.971,
+      "p95": 5.896,
+      "p99": 7.118,
+      "max": 9.456
+    },
+    "p95_delta_pct": 6.021031207598382
+  },
+  {
+    "route": "earthroot_highlands/european_ground_squirrel",
+    "count": 1,
+    "default_ms": {
+      "p50": 1.765,
+      "p95": 4.783,
+      "p99": 5.515,
+      "max": 5.581
+    },
+    "legacy_ms": {
+      "p50": 1.788,
+      "p95": 3.909,
+      "p99": 4.924,
+      "max": 5.472
+    },
+    "p95_delta_pct": 22.35865950370941
+  },
+  {
+    "route": "earthroot_highlands/european_ground_squirrel",
+    "count": 4,
+    "default_ms": {
+      "p50": 1.653,
+      "p95": 4.392,
+      "p99": 4.756,
+      "max": 5.301
+    },
+    "legacy_ms": {
+      "p50": 1.813,
+      "p95": 4.227,
+      "p99": 5.403,
+      "max": 5.514
+    },
+    "p95_delta_pct": 3.9034776437189445
+  },
+  {
+    "route": "earthroot_highlands/european_ground_squirrel",
+    "count": 12,
+    "default_ms": {
+      "p50": 1.793,
+      "p95": 4.922,
+      "p99": 5.515,
+      "max": 6.827
+    },
+    "legacy_ms": {
+      "p50": 1.927,
+      "p95": 4.872,
+      "p99": 6.289,
+      "max": 6.595
+    },
+    "p95_delta_pct": 1.026272577996723
+  },
+  {
+    "route": "combined",
+    "count": 40,
+    "default_ms": {
+      "p50": 2.568,
+      "p95": 8.509,
+      "p99": 9.611,
+      "max": 9.859
+    },
+    "legacy_ms": {
+      "p50": 2.899,
+      "p95": 9.86,
+      "p99": 12.047,
+      "max": 14.083
+    },
+    "p95_delta_pct": -13.701825557809322
+  }
+]
