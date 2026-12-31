@@ -101,3 +101,25 @@ controller has no live Flight instance for these routes. Existing chase and
 damage timing is retained, with no authored attack clip. Legacy visual checks
 recorded 102 baseline failures. Same-save cold Continue passed 15 checks in
 each mode. See `batch4-receipts.json` for exact cases and retained trials.
+
+## Batch 5
+
+All three fish retain their original visuals.
+
+| Route | Proposed path under `res://assets/models/final_four/shore/` | Visible skinned triangles | Reason |
+| --- | --- | ---: | --- |
+| lake_sturgeon | `lake_sturgeon.glb` | 4,486 | Head fit reached 4 of 7 poses |
+| northern_pike | `northern_pike.glb` | 3,410 | Head fit reached 7 of 7 poses but failed live impact and three-pose impact calibration |
+| knightia | `knightia.glb` | 3,334 | Head fit reached 4 of 7 poses |
+
+Each candidate retained the original Bite fallback with no authored attack.
+The initial candidate test recorded 30 failures, and the pike follow-up
+recorded one impact failure. The measured impact search did not establish a
+three-pose fit. No fish candidate remains in the selector.
+
+All three passed actual shallow-terrain travel, with Swim selected by the
+existing locomotion controller, and returned to Idle. The controller still
+uses terrain navigation and blocks deep water. Free swimming remains future
+gameplay work. Controlled chase and damage timing stayed unchanged.
+The legacy visual run recorded 30 baseline failures. Same-save cold Continue
+passed 15 checks in both modes. See `batch5-receipts.json` for exact cases.

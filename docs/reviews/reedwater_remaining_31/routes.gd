@@ -16,7 +16,7 @@ const FISH := ["lake_sturgeon", "northern_pike", "knightia"]
 const BIRDS := ["common_kingfisher", "common_loon", "great_crested_grebe", "osprey", "archaeopteryx", "pterodaustro", "rhamphorhynchus"]
 # Update only after the batch passes its live gates. Independent of the selector.
 const ADMITTED := ["baryonyx", "champsosaurus", "archaeopteryx"]
-const HELD := ["north_american_river_otter", "painted_turtle", "common_kingfisher", "common_loon", "great_crested_grebe", "osprey", "pterodaustro", "rhamphorhynchus"]
+const HELD := ["north_american_river_otter", "painted_turtle", "common_kingfisher", "common_loon", "great_crested_grebe", "osprey", "pterodaustro", "rhamphorhynchus", "lake_sturgeon", "northern_pike", "knightia"]
 static func key(id: String) -> String:
 	return "reedwater_shore/" + id
 static func ids() -> Array:

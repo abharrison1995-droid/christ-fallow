@@ -1,0 +1,214 @@
+[
+  {
+    "case": "rw31-b5-pilot-1798727152463351966",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 252,
+    "failure_lines": [
+      "ERROR: FAIL lake_sturgeon idle Head correct region",
+      "ERROR: FAIL lake_sturgeon idle Head arrow damage",
+      "ERROR: FAIL lake_sturgeon idle Head impact-time actual zone and skin ray",
+      "ERROR: FAIL lake_sturgeon walk Head correct region",
+      "ERROR: FAIL lake_sturgeon walk Head arrow damage",
+      "ERROR: FAIL lake_sturgeon walk Head impact-time actual zone and skin ray",
+      "ERROR: FAIL lake_sturgeon stop Head correct region",
+      "ERROR: FAIL lake_sturgeon stop Head arrow damage",
+      "ERROR: FAIL lake_sturgeon stop Head impact-time actual zone and skin ray",
+      "ERROR: FAIL lake_sturgeon melee Head zone",
+      "ERROR: FAIL northern_pike idle Head correct region",
+      "ERROR: FAIL northern_pike idle Head arrow damage",
+      "ERROR: FAIL northern_pike idle Head impact-time actual zone and skin ray",
+      "ERROR: FAIL northern_pike walk Head correct region",
+      "ERROR: FAIL northern_pike walk Head arrow damage",
+      "ERROR: FAIL northern_pike walk Head impact-time actual zone and skin ray",
+      "ERROR: FAIL northern_pike stop Head correct region",
+      "ERROR: FAIL northern_pike stop Head arrow damage",
+      "ERROR: FAIL northern_pike stop Head impact-time actual zone and skin ray",
+      "ERROR: FAIL northern_pike melee Head zone",
+      "ERROR: FAIL knightia idle Head correct region",
+      "ERROR: FAIL knightia idle Head arrow damage",
+      "ERROR: FAIL knightia idle Head impact-time actual zone and skin ray",
+      "ERROR: FAIL knightia walk Head correct region",
+      "ERROR: FAIL knightia walk Head arrow damage",
+      "ERROR: FAIL knightia walk Head impact-time actual zone and skin ray",
+      "ERROR: FAIL knightia stop Head correct region",
+      "ERROR: FAIL knightia stop Head arrow damage",
+      "ERROR: FAIL knightia stop Head impact-time actual zone and skin ray",
+      "ERROR: FAIL knightia melee Head zone"
+    ],
+    "console_sha256": "8d1723c7398d12be4398bdeaa01c778c81454ef854db777f87016fd64fafd30d",
+    "stderr_sha256": "14049aad146f9147ba424eb873161169f0fcacc457f3bd5657f9cb21b645fc24",
+    "summary": [
+      "REEDWATER MODEL reedwater_shore/lake_sturgeon path=res://assets/models/final_four/shore/lake_sturgeon.glb visible_skinned_triangles=4486 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Swim\"] overlay=false",
+      "ATTACK reedwater_shore/lake_sturgeon clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER MODEL reedwater_shore/northern_pike path=res://assets/models/final_four/shore/northern_pike.glb visible_skinned_triangles=3410 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Swim\"] overlay=false",
+      "ATTACK reedwater_shore/northern_pike clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER MODEL reedwater_shore/knightia path=res://assets/models/final_four/shore/knightia.glb visible_skinned_triangles=3334 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Swim\"] overlay=false",
+      "ATTACK reedwater_shore/knightia clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER REMAINING checks=282 failures=30"
+    ]
+  },
+  {
+    "case": "rw31-b5-movement-1798727159289180166",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 45,
+    "failure_lines": [],
+    "console_sha256": "46309ba03886339c90a40fd576ae3b20feac17680ba472c372b41d8b493d51c1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER MOVEMENT reedwater_shore/lake_sturgeon distance=2.62525129318237 moving_ticks=44 shallow_ticks=44 clips={ \"Idle\": true, \"Swim\": true } flight=false",
+      "REEDWATER SOURCE POSE reedwater_shore/lake_sturgeon clip=Swim seconds=0.83333331346512 changed_bones=6 preview_only=true",
+      "REEDWATER MOVEMENT reedwater_shore/northern_pike distance=2.36281609535217 moving_ticks=44 shallow_ticks=44 clips={ \"Idle\": true, \"Swim\": true } flight=false",
+      "REEDWATER SOURCE POSE reedwater_shore/northern_pike clip=Swim seconds=0.83333331346512 changed_bones=6 preview_only=true",
+      "REEDWATER MOVEMENT reedwater_shore/knightia distance=2.36281609535217 moving_ticks=44 shallow_ticks=44 clips={ \"Idle\": true, \"Swim\": true } flight=false",
+      "REEDWATER SOURCE POSE reedwater_shore/knightia clip=Swim seconds=0.83333331346512 changed_bones=6 preview_only=true",
+      "REEDWATER REMAINING checks=45 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b5-legacy-1798727650251063940",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 252,
+    "failure_lines": [
+      "ERROR: FAIL lake_sturgeon idle Head correct region",
+      "ERROR: FAIL lake_sturgeon idle Head arrow damage",
+      "ERROR: FAIL lake_sturgeon idle Head impact-time actual zone and skin ray",
+      "ERROR: FAIL lake_sturgeon walk Head correct region",
+      "ERROR: FAIL lake_sturgeon walk Head arrow damage",
+      "ERROR: FAIL lake_sturgeon walk Head impact-time actual zone and skin ray",
+      "ERROR: FAIL lake_sturgeon stop Head correct region",
+      "ERROR: FAIL lake_sturgeon stop Head arrow damage",
+      "ERROR: FAIL lake_sturgeon stop Head impact-time actual zone and skin ray",
+      "ERROR: FAIL lake_sturgeon melee Head zone",
+      "ERROR: FAIL northern_pike idle Head correct region",
+      "ERROR: FAIL northern_pike idle Head arrow damage",
+      "ERROR: FAIL northern_pike idle Head impact-time actual zone and skin ray",
+      "ERROR: FAIL northern_pike walk Head correct region",
+      "ERROR: FAIL northern_pike walk Head arrow damage",
+      "ERROR: FAIL northern_pike walk Head impact-time actual zone and skin ray",
+      "ERROR: FAIL northern_pike stop Head correct region",
+      "ERROR: FAIL northern_pike stop Head arrow damage",
+      "ERROR: FAIL northern_pike stop Head impact-time actual zone and skin ray",
+      "ERROR: FAIL northern_pike melee Head zone",
+      "ERROR: FAIL knightia idle Head correct region",
+      "ERROR: FAIL knightia idle Head arrow damage",
+      "ERROR: FAIL knightia idle Head impact-time actual zone and skin ray",
+      "ERROR: FAIL knightia walk Head correct region",
+      "ERROR: FAIL knightia walk Head arrow damage",
+      "ERROR: FAIL knightia walk Head impact-time actual zone and skin ray",
+      "ERROR: FAIL knightia stop Head correct region",
+      "ERROR: FAIL knightia stop Head arrow damage",
+      "ERROR: FAIL knightia stop Head impact-time actual zone and skin ray",
+      "ERROR: FAIL knightia melee Head zone"
+    ],
+    "console_sha256": "ebac043d2195dd7622ccaafd82b5c21d082ad5fe8a0cc8f84cfd2b95a7799b74",
+    "stderr_sha256": "14049aad146f9147ba424eb873161169f0fcacc457f3bd5657f9cb21b645fc24",
+    "summary": [
+      "REEDWATER MODEL reedwater_shore/lake_sturgeon path=res://assets/models/wildlife/regional/reedwater_shore/lake_sturgeon.glb visible_skinned_triangles=360 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Swim\"] overlay=false",
+      "ATTACK reedwater_shore/lake_sturgeon clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER MODEL reedwater_shore/northern_pike path=res://assets/models/wildlife/regional/reedwater_shore/northern_pike.glb visible_skinned_triangles=328 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Swim\"] overlay=false",
+      "ATTACK reedwater_shore/northern_pike clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER MODEL reedwater_shore/knightia path=res://assets/models/wildlife/regional/reedwater_shore/knightia.glb visible_skinned_triangles=328 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Swim\"] overlay=false",
+      "ATTACK reedwater_shore/knightia clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER REMAINING checks=282 failures=30"
+    ]
+  },
+  {
+    "case": "rw31-b5-skin-search-1798727210671770365",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 85,
+    "failure_lines": [
+      "ERROR: FAIL reedwater_shore/lake_sturgeon Head seven-pose visible calibration",
+      "ERROR: FAIL reedwater_shore/knightia Head seven-pose visible calibration"
+    ],
+    "console_sha256": "43fc1b1c21696daf15362edc91407d1e648d07c7aafb2bdc474ed420522ff0dd",
+    "stderr_sha256": "9ee3b823a4ffbe59cd433dba479d8193f8dbca95f9ab9df1e32c08ef3c088fe8",
+    "summary": [
+      "REEDWATER REMAINING checks=87 failures=2"
+    ]
+  },
+  {
+    "case": "rw31-b5-pike-fitted-1798727270870769842",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 95,
+    "failure_lines": [
+      "ERROR: FAIL northern_pike stop Head impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "c23194c9993af0604abaaeed34bda57b5859dfc13d51cbdd947b48363fb7e4ba",
+    "stderr_sha256": "a9caa48d21d43e5ec6e2e41c152e7b61df3044168032c3c2ab870c12017a4530",
+    "summary": [
+      "REEDWATER MODEL reedwater_shore/northern_pike path=res://assets/models/final_four/shore/northern_pike.glb visible_skinned_triangles=3410 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Swim\"] overlay=false",
+      "ATTACK reedwater_shore/northern_pike clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER REMAINING checks=96 failures=1"
+    ]
+  },
+  {
+    "case": "rw31-b5-pike-impact-1798727360956030488",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 8,
+    "failure_lines": [
+      "ERROR: FAIL reedwater_shore/northern_pike Head three-pose impact calibration"
+    ],
+    "console_sha256": "1b3d48e714f650615e385cfe79b7225f4e0fe5698291abd04f746cdaa4c7bd5a",
+    "stderr_sha256": "349c81d03f2455644f21bb34eeb9a95c22c9f0ea91a92fb3a9772e32ad35211c",
+    "summary": [
+      "REEDWATER REMAINING checks=9 failures=1"
+    ]
+  },
+  {
+    "case": "rw31-b5-routes-1798727450353447623",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 27,
+    "failure_lines": [],
+    "console_sha256": "a14ef8d76284f2f3ca974fd2fbcd1faf4e64f025dff63dd18b267f38d4ac5cee",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER CAPTURE reedwater_shore/lake_sturgeon path=res://assets/models/wildlife/regional/reedwater_shore/lake_sturgeon.glb",
+      "REEDWATER CAPTURE reedwater_shore/northern_pike path=res://assets/models/wildlife/regional/reedwater_shore/northern_pike.glb",
+      "REEDWATER CAPTURE reedwater_shore/knightia path=res://assets/models/wildlife/regional/reedwater_shore/knightia.glb",
+      "REEDWATER REMAINING checks=27 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b5-save-write-1798727491637482794",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 7,
+    "failure_lines": [],
+    "console_sha256": "a03a26914b943919e7125ced54e54dac5b88adcd76159c3699b0ca75668c5327",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=7 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b5-cold-default-1798727531832814036",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 15,
+    "failure_lines": [],
+    "console_sha256": "80d540999e73820dcbdc88db09e93ebb902f4b83bd792170edb0036e2ff71e49",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=15 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b5-cold-legacy-1798727569850684784",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 15,
+    "failure_lines": [],
+    "console_sha256": "ac07556e6f3c8e8f3cab7f31218eece81fc6456be4bef6e1e52ebcc955595dad",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=15 failures=0"
+    ]
+  }
+]
