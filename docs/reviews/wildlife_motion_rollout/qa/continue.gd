@@ -27,7 +27,8 @@ func _run() -> void:
 	var hero: CharacterBody3D=game.get_faction_leader(0)
 	var ids: Array = specs[batch].species.duplicate()
 	var held: Dictionary = specs[batch].get("held_species",{})
-	if pilot:
+	# The rollback case may load the exact same qualified-only save as the pilot.
+	if pilot or "--saved-active-subset" in OS.get_cmdline_user_args():
 		for key in held:
 			if not held[key] in OS.get_cmdline_user_args():ids.erase(key)
 	var actors: Array=[]

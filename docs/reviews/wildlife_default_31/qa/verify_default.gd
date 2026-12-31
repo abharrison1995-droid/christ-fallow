@@ -29,6 +29,10 @@ const HELD := [
 	"sunbough_forest/gigantopithecus",
 	"sunbough_forest/stegosaurus_mossplate",
 	"crown_peaks/giant_pika",
+	"crown_peaks/himalayan_marmot",
+	"earthroot_highlands/european_ground_squirrel",
+	"splitstone_canyon/chuckwalla",
+	"splitstone_canyon/leptictidium",
 ]
 
 func _run() -> void:
