@@ -1,0 +1,11 @@
+{
+  "batch": "18",
+  "keys": [
+    "sunbough_forest/wild_turkey"
+  ],
+  "flag": "--wildlife-rollout-b18",
+  "copied_approved_review_assets": [
+    "assets\\models\\regional_review\\sunbough_forest\\wild_turkey.glb"
+  ],
+  "initial_calibration": []
+}

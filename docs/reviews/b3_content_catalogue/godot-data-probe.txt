@@ -1,0 +1,469 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS eight actual regions
+PASS 32 actual candidate shrines
+PASS four authored cave mouths
+PASS 160 registered regional species
+PASS 23 base wildlife archetypes
+PASS nine Hollow Jaw fauna
+PASS three Waking Hollow tutorial foes
+PASS eight apex lairs
+PASS five arena tiers
+PASS seven shared special moves
+PASS home 20 entries
+PASS awakening_valley/elk_wapiti base stats
+PASS awakening_valley/elk_wapiti model resource
+PASS awakening_valley/western_horse base stats
+PASS awakening_valley/western_horse model resource
+PASS awakening_valley/stockoceros base stats
+PASS awakening_valley/stockoceros model resource
+PASS awakening_valley/dryosaurus base stats
+PASS awakening_valley/dryosaurus model resource
+PASS awakening_valley/hypsilophodon base stats
+PASS awakening_valley/hypsilophodon model resource
+PASS awakening_valley/orodromeus base stats
+PASS awakening_valley/orodromeus model resource
+PASS awakening_valley/struthiomimus base stats
+PASS awakening_valley/struthiomimus model resource
+PASS awakening_valley/maiasaura base stats
+PASS awakening_valley/maiasaura model resource
+PASS awakening_valley/jefferson_ground_sloth base stats
+PASS awakening_valley/jefferson_ground_sloth model resource
+PASS awakening_valley/glyptotherium base stats
+PASS awakening_valley/glyptotherium model resource
+PASS awakening_valley/psittacosaurus base stats
+PASS awakening_valley/psittacosaurus model resource
+PASS awakening_valley/red_fox base stats
+PASS awakening_valley/red_fox model resource
+PASS awakening_valley/barn_owl base stats
+PASS awakening_valley/barn_owl model resource
+PASS awakening_valley/grey_partridge base stats
+PASS awakening_valley/grey_partridge model resource
+PASS awakening_valley/european_hare base stats
+PASS awakening_valley/european_hare model resource
+PASS awakening_valley/nuralagus base stats
+PASS awakening_valley/nuralagus model resource
+PASS awakening_valley/paenemarmota base stats
+PASS awakening_valley/paenemarmota model resource
+PASS awakening_valley/european_hedgehog base stats
+PASS awakening_valley/european_hedgehog model resource
+PASS awakening_valley/harvest_mouse base stats
+PASS awakening_valley/harvest_mouse model resource
+PASS awakening_valley/european_grass_snake base stats
+PASS awakening_valley/european_grass_snake model resource
+PASS home seed pick 0
+PASS home seed pick 1
+PASS home seed pick 2
+PASS home seed pick 3
+PASS home seed pick 4
+PASS home seed pick 5
+PASS home seed pick 6
+PASS home seed pick 7
+PASS home seed pick 8
+PASS home seed pick 9
+PASS home seed pick 10
+PASS home seed pick 11
+PASS home seed pick 12
+PASS home seed pick 13
+PASS home seed pick 14
+PASS home seed pick 15
+PASS forest 20 entries
+PASS sunbough_forest/roe_deer base stats
+PASS sunbough_forest/roe_deer model resource
+PASS sunbough_forest/heterodontosaurus base stats
+PASS sunbough_forest/heterodontosaurus model resource
+PASS sunbough_forest/sinosauropteryx base stats
+PASS sunbough_forest/sinosauropteryx model resource
+PASS sunbough_forest/sivatherium base stats
+PASS sunbough_forest/sivatherium model resource
+PASS sunbough_forest/chalicotherium base stats
+PASS sunbough_forest/chalicotherium model resource
+PASS sunbough_forest/american_mastodon base stats
+PASS sunbough_forest/american_mastodon model resource
+PASS sunbough_forest/brachiosaurus_fernback base stats
+PASS sunbough_forest/brachiosaurus_fernback model resource
+PASS sunbough_forest/stegosaurus_mossplate base stats
+PASS sunbough_forest/stegosaurus_mossplate model resource
+PASS sunbough_forest/gigantopithecus base stats
+PASS sunbough_forest/gigantopithecus model resource
+PASS sunbough_forest/brown_bear base stats
+PASS sunbough_forest/brown_bear model resource
+PASS sunbough_forest/eurasian_lynx base stats
+PASS sunbough_forest/eurasian_lynx model resource
+PASS sunbough_forest/amphicyon base stats
+PASS sunbough_forest/amphicyon model resource
+PASS sunbough_forest/allosaurus base stats
+PASS sunbough_forest/allosaurus model resource
+PASS sunbough_forest/european_badger base stats
+PASS sunbough_forest/european_badger model resource
+PASS sunbough_forest/pine_marten base stats
+PASS sunbough_forest/pine_marten model resource
+PASS sunbough_forest/red_squirrel base stats
+PASS sunbough_forest/red_squirrel model resource
+PASS sunbough_forest/mesopithecus base stats
+PASS sunbough_forest/mesopithecus model resource
+PASS sunbough_forest/microraptor base stats
+PASS sunbough_forest/microraptor model resource
+PASS sunbough_forest/tawny_owl base stats
+PASS sunbough_forest/tawny_owl model resource
+PASS sunbough_forest/wild_turkey base stats
+PASS sunbough_forest/wild_turkey model resource
+PASS forest seed pick 0
+PASS forest seed pick 1
+PASS forest seed pick 2
+PASS forest seed pick 3
+PASS forest seed pick 4
+PASS forest seed pick 5
+PASS forest seed pick 6
+PASS forest seed pick 7
+PASS forest seed pick 8
+PASS forest seed pick 9
+PASS forest seed pick 10
+PASS forest seed pick 11
+PASS forest seed pick 12
+PASS forest seed pick 13
+PASS forest seed pick 14
+PASS forest seed pick 15
+PASS shore 20 entries
+PASS reedwater_shore/oryctodromeus base stats
+PASS reedwater_shore/oryctodromeus model resource
+PASS reedwater_shore/anzu base stats
+PASS reedwater_shore/anzu model resource
+PASS reedwater_shore/parasaurolophus_reedbank base stats
+PASS reedwater_shore/parasaurolophus_reedbank model resource
+PASS reedwater_shore/scelidosaurus base stats
+PASS reedwater_shore/scelidosaurus model resource
+PASS reedwater_shore/giant_beaver base stats
+PASS reedwater_shore/giant_beaver model resource
+PASS reedwater_shore/stupendemys base stats
+PASS reedwater_shore/stupendemys model resource
+PASS reedwater_shore/baryonyx base stats
+PASS reedwater_shore/baryonyx model resource
+PASS reedwater_shore/champsosaurus base stats
+PASS reedwater_shore/champsosaurus model resource
+PASS reedwater_shore/north_american_river_otter base stats
+PASS reedwater_shore/north_american_river_otter model resource
+PASS reedwater_shore/painted_turtle base stats
+PASS reedwater_shore/painted_turtle model resource
+PASS reedwater_shore/common_kingfisher base stats
+PASS reedwater_shore/common_kingfisher model resource
+PASS reedwater_shore/common_loon base stats
+PASS reedwater_shore/common_loon model resource
+PASS reedwater_shore/great_crested_grebe base stats
+PASS reedwater_shore/great_crested_grebe model resource
+PASS reedwater_shore/osprey base stats
+PASS reedwater_shore/osprey model resource
+PASS reedwater_shore/archaeopteryx base stats
+PASS reedwater_shore/archaeopteryx model resource
+PASS reedwater_shore/pterodaustro base stats
+PASS reedwater_shore/pterodaustro model resource
+PASS reedwater_shore/rhamphorhynchus base stats
+PASS reedwater_shore/rhamphorhynchus model resource
+PASS reedwater_shore/lake_sturgeon base stats
+PASS reedwater_shore/lake_sturgeon model resource
+PASS reedwater_shore/northern_pike base stats
+PASS reedwater_shore/northern_pike model resource
+PASS reedwater_shore/knightia base stats
+PASS reedwater_shore/knightia model resource
+PASS shore seed pick 0
+PASS shore seed pick 1
+PASS shore seed pick 2
+PASS shore seed pick 3
+PASS shore seed pick 4
+PASS shore seed pick 5
+PASS shore seed pick 6
+PASS shore seed pick 7
+PASS shore seed pick 8
+PASS shore seed pick 9
+PASS shore seed pick 10
+PASS shore seed pick 11
+PASS shore seed pick 12
+PASS shore seed pick 13
+PASS shore seed pick 14
+PASS shore seed pick 15
+PASS ridge 20 entries
+PASS earthroot_highlands/irish_elk base stats
+PASS earthroot_highlands/irish_elk model resource
+PASS earthroot_highlands/saiga base stats
+PASS earthroot_highlands/saiga model resource
+PASS earthroot_highlands/plains_zebra base stats
+PASS earthroot_highlands/plains_zebra model resource
+PASS earthroot_highlands/european_mouflon base stats
+PASS earthroot_highlands/european_mouflon model resource
+PASS earthroot_highlands/steppe_bison base stats
+PASS earthroot_highlands/steppe_bison model resource
+PASS earthroot_highlands/wild_yak base stats
+PASS earthroot_highlands/wild_yak model resource
+PASS earthroot_highlands/toxodon base stats
+PASS earthroot_highlands/toxodon model resource
+PASS earthroot_highlands/titanohyrax base stats
+PASS earthroot_highlands/titanohyrax model resource
+PASS earthroot_highlands/iguanodon base stats
+PASS earthroot_highlands/iguanodon model resource
+PASS earthroot_highlands/pachycephalosaurus base stats
+PASS earthroot_highlands/pachycephalosaurus model resource
+PASS earthroot_highlands/ankylosaurus base stats
+PASS earthroot_highlands/ankylosaurus model resource
+PASS earthroot_highlands/styracosaurus base stats
+PASS earthroot_highlands/styracosaurus model resource
+PASS earthroot_highlands/paraceratherium base stats
+PASS earthroot_highlands/paraceratherium model resource
+PASS earthroot_highlands/diplodocus base stats
+PASS earthroot_highlands/diplodocus model resource
+PASS earthroot_highlands/homotherium base stats
+PASS earthroot_highlands/homotherium model resource
+PASS earthroot_highlands/albertosaurus base stats
+PASS earthroot_highlands/albertosaurus model resource
+PASS earthroot_highlands/corsac_fox base stats
+PASS earthroot_highlands/corsac_fox model resource
+PASS earthroot_highlands/common_kestrel base stats
+PASS earthroot_highlands/common_kestrel model resource
+PASS earthroot_highlands/great_bustard base stats
+PASS earthroot_highlands/great_bustard model resource
+PASS earthroot_highlands/european_ground_squirrel base stats
+PASS earthroot_highlands/european_ground_squirrel model resource
+PASS ridge seed pick 0
+PASS ridge seed pick 1
+PASS ridge seed pick 2
+PASS ridge seed pick 3
+PASS ridge seed pick 4
+PASS ridge seed pick 5
+PASS ridge seed pick 6
+PASS ridge seed pick 7
+PASS ridge seed pick 8
+PASS ridge seed pick 9
+PASS ridge seed pick 10
+PASS ridge seed pick 11
+PASS ridge seed pick 12
+PASS ridge seed pick 13
+PASS ridge seed pick 14
+PASS ridge seed pick 15
+PASS badlands 20 entries
+PASS embercrest_badlands/pronghorn base stats
+PASS embercrest_badlands/pronghorn model resource
+PASS embercrest_badlands/camelops base stats
+PASS embercrest_badlands/camelops model resource
+PASS embercrest_badlands/oviraptor base stats
+PASS embercrest_badlands/oviraptor model resource
+PASS embercrest_badlands/collared_peccary base stats
+PASS embercrest_badlands/collared_peccary model resource
+PASS embercrest_badlands/protoceratops base stats
+PASS embercrest_badlands/protoceratops model resource
+PASS embercrest_badlands/doedicurus base stats
+PASS embercrest_badlands/doedicurus model resource
+PASS embercrest_badlands/uintatherium base stats
+PASS embercrest_badlands/uintatherium model resource
+PASS embercrest_badlands/coyote base stats
+PASS embercrest_badlands/coyote model resource
+PASS embercrest_badlands/hyaenodon base stats
+PASS embercrest_badlands/hyaenodon model resource
+PASS embercrest_badlands/inostrancevia base stats
+PASS embercrest_badlands/inostrancevia model resource
+PASS embercrest_badlands/fasolasuchus base stats
+PASS embercrest_badlands/fasolasuchus model resource
+PASS embercrest_badlands/utahraptor base stats
+PASS embercrest_badlands/utahraptor model resource
+PASS embercrest_badlands/ceratosaurus base stats
+PASS embercrest_badlands/ceratosaurus model resource
+PASS embercrest_badlands/carnotaurus base stats
+PASS embercrest_badlands/carnotaurus model resource
+PASS embercrest_badlands/blackcrown base stats
+PASS embercrest_badlands/blackcrown model resource
+PASS embercrest_badlands/greater_roadrunner base stats
+PASS embercrest_badlands/greater_roadrunner model resource
+PASS embercrest_badlands/mojave_desert_tortoise base stats
+PASS embercrest_badlands/mojave_desert_tortoise model resource
+PASS embercrest_badlands/gila_monster base stats
+PASS embercrest_badlands/gila_monster model resource
+PASS embercrest_badlands/sidewinder base stats
+PASS embercrest_badlands/sidewinder model resource
+PASS embercrest_badlands/texas_horned_lizard base stats
+PASS embercrest_badlands/texas_horned_lizard model resource
+PASS badlands seed pick 0
+PASS badlands seed pick 1
+PASS badlands seed pick 2
+PASS badlands seed pick 3
+PASS badlands seed pick 4
+PASS badlands seed pick 5
+PASS badlands seed pick 6
+PASS badlands seed pick 7
+PASS badlands seed pick 8
+PASS badlands seed pick 9
+PASS badlands seed pick 10
+PASS badlands seed pick 11
+PASS badlands seed pick 12
+PASS badlands seed pick 13
+PASS badlands seed pick 14
+PASS badlands seed pick 15
+PASS canyon 20 entries
+PASS splitstone_canyon/desert_bighorn_sheep base stats
+PASS splitstone_canyon/desert_bighorn_sheep model resource
+PASS splitstone_canyon/macrauchenia base stats
+PASS splitstone_canyon/macrauchenia model resource
+PASS splitstone_canyon/coelophysis base stats
+PASS splitstone_canyon/coelophysis model resource
+PASS splitstone_canyon/kentrosaurus base stats
+PASS splitstone_canyon/kentrosaurus model resource
+PASS splitstone_canyon/therizinosaurus base stats
+PASS splitstone_canyon/therizinosaurus model resource
+PASS splitstone_canyon/amargasaurus base stats
+PASS splitstone_canyon/amargasaurus model resource
+PASS splitstone_canyon/cougar base stats
+PASS splitstone_canyon/cougar model resource
+PASS splitstone_canyon/cave_hyena base stats
+PASS splitstone_canyon/cave_hyena model resource
+PASS splitstone_canyon/golden_jackal base stats
+PASS splitstone_canyon/golden_jackal model resource
+PASS splitstone_canyon/daeodon base stats
+PASS splitstone_canyon/daeodon model resource
+PASS splitstone_canyon/arctodus base stats
+PASS splitstone_canyon/arctodus model resource
+PASS splitstone_canyon/dilophosaurus base stats
+PASS splitstone_canyon/dilophosaurus model resource
+PASS splitstone_canyon/acrocanthosaurus base stats
+PASS splitstone_canyon/acrocanthosaurus model resource
+PASS splitstone_canyon/megalania base stats
+PASS splitstone_canyon/megalania model resource
+PASS splitstone_canyon/bearded_vulture base stats
+PASS splitstone_canyon/bearded_vulture model resource
+PASS splitstone_canyon/canyon_wren base stats
+PASS splitstone_canyon/canyon_wren model resource
+PASS splitstone_canyon/ringtail base stats
+PASS splitstone_canyon/ringtail model resource
+PASS splitstone_canyon/rock_hyrax base stats
+PASS splitstone_canyon/rock_hyrax model resource
+PASS splitstone_canyon/leptictidium base stats
+PASS splitstone_canyon/leptictidium model resource
+PASS splitstone_canyon/chuckwalla base stats
+PASS splitstone_canyon/chuckwalla model resource
+PASS canyon seed pick 0
+PASS canyon seed pick 1
+PASS canyon seed pick 2
+PASS canyon seed pick 3
+PASS canyon seed pick 4
+PASS canyon seed pick 5
+PASS canyon seed pick 6
+PASS canyon seed pick 7
+PASS canyon seed pick 8
+PASS canyon seed pick 9
+PASS canyon seed pick 10
+PASS canyon seed pick 11
+PASS canyon seed pick 12
+PASS canyon seed pick 13
+PASS canyon seed pick 14
+PASS canyon seed pick 15
+PASS peaks 20 entries
+PASS crown_peaks/siberian_ibex base stats
+PASS crown_peaks/siberian_ibex model resource
+PASS crown_peaks/himalayan_tahr base stats
+PASS crown_peaks/himalayan_tahr model resource
+PASS crown_peaks/harrington_goat base stats
+PASS crown_peaks/harrington_goat model resource
+PASS crown_peaks/broad_fronted_moose base stats
+PASS crown_peaks/broad_fronted_moose model resource
+PASS crown_peaks/leaellynasaura base stats
+PASS crown_peaks/leaellynasaura model resource
+PASS crown_peaks/bootherium base stats
+PASS crown_peaks/bootherium model resource
+PASS crown_peaks/woolly_rhinoceros base stats
+PASS crown_peaks/woolly_rhinoceros model resource
+PASS crown_peaks/edmontosaurus base stats
+PASS crown_peaks/edmontosaurus model resource
+PASS crown_peaks/pachyrhinosaurus base stats
+PASS crown_peaks/pachyrhinosaurus model resource
+PASS crown_peaks/scolosaurus base stats
+PASS crown_peaks/scolosaurus model resource
+PASS crown_peaks/snow_leopard base stats
+PASS crown_peaks/snow_leopard model resource
+PASS crown_peaks/cave_lion base stats
+PASS crown_peaks/cave_lion model resource
+PASS crown_peaks/wolverine base stats
+PASS crown_peaks/wolverine model resource
+PASS crown_peaks/cryolophosaurus base stats
+PASS crown_peaks/cryolophosaurus model resource
+PASS crown_peaks/nanuqsaurus base stats
+PASS crown_peaks/nanuqsaurus model resource
+PASS crown_peaks/golden_eagle base stats
+PASS crown_peaks/golden_eagle model resource
+PASS crown_peaks/alpine_chough base stats
+PASS crown_peaks/alpine_chough model resource
+PASS crown_peaks/rock_ptarmigan base stats
+PASS crown_peaks/rock_ptarmigan model resource
+PASS crown_peaks/giant_pika base stats
+PASS crown_peaks/giant_pika model resource
+PASS crown_peaks/himalayan_marmot base stats
+PASS crown_peaks/himalayan_marmot model resource
+PASS peaks seed pick 0
+PASS peaks seed pick 1
+PASS peaks seed pick 2
+PASS peaks seed pick 3
+PASS peaks seed pick 4
+PASS peaks seed pick 5
+PASS peaks seed pick 6
+PASS peaks seed pick 7
+PASS peaks seed pick 8
+PASS peaks seed pick 9
+PASS peaks seed pick 10
+PASS peaks seed pick 11
+PASS peaks seed pick 12
+PASS peaks seed pick 13
+PASS peaks seed pick 14
+PASS peaks seed pick 15
+PASS marsh 20 entries
+PASS siltfen_marsh/capybara base stats
+PASS siltfen_marsh/capybara model resource
+PASS siltfen_marsh/corythosaurus base stats
+PASS siltfen_marsh/corythosaurus model resource
+PASS siltfen_marsh/ouranosaurus base stats
+PASS siltfen_marsh/ouranosaurus model resource
+PASS siltfen_marsh/moeritherium base stats
+PASS siltfen_marsh/moeritherium model resource
+PASS siltfen_marsh/diprotodon base stats
+PASS siltfen_marsh/diprotodon model resource
+PASS siltfen_marsh/nigersaurus base stats
+PASS siltfen_marsh/nigersaurus model resource
+PASS siltfen_marsh/fishing_cat base stats
+PASS siltfen_marsh/fishing_cat model resource
+PASS siltfen_marsh/austroraptor base stats
+PASS siltfen_marsh/austroraptor model resource
+PASS siltfen_marsh/suchomimus base stats
+PASS siltfen_marsh/suchomimus model resource
+PASS siltfen_marsh/spinosaurus base stats
+PASS siltfen_marsh/spinosaurus model resource
+PASS siltfen_marsh/deinosuchus base stats
+PASS siltfen_marsh/deinosuchus model resource
+PASS siltfen_marsh/titanoboa base stats
+PASS siltfen_marsh/titanoboa model resource
+PASS siltfen_marsh/koolasuchus base stats
+PASS siltfen_marsh/koolasuchus model resource
+PASS siltfen_marsh/beelzebufo base stats
+PASS siltfen_marsh/beelzebufo model resource
+PASS siltfen_marsh/alligator_snapping_turtle base stats
+PASS siltfen_marsh/alligator_snapping_turtle model resource
+PASS siltfen_marsh/cottonmouth base stats
+PASS siltfen_marsh/cottonmouth model resource
+PASS siltfen_marsh/alligator_gar base stats
+PASS siltfen_marsh/alligator_gar model resource
+PASS siltfen_marsh/great_blue_heron base stats
+PASS siltfen_marsh/great_blue_heron model resource
+PASS siltfen_marsh/roseate_spoonbill base stats
+PASS siltfen_marsh/roseate_spoonbill model resource
+PASS siltfen_marsh/shoebill base stats
+PASS siltfen_marsh/shoebill model resource
+PASS marsh seed pick 0
+PASS marsh seed pick 1
+PASS marsh seed pick 2
+PASS marsh seed pick 3
+PASS marsh seed pick 4
+PASS marsh seed pick 5
+PASS marsh seed pick 6
+PASS marsh seed pick 7
+PASS marsh seed pick 8
+PASS marsh seed pick 9
+PASS marsh seed pick 10
+PASS marsh seed pick 11
+PASS marsh seed pick 12
+PASS marsh seed pick 13
+PASS marsh seed pick 14
+PASS marsh seed pick 15
+B3 engine data checks=466 failures=0

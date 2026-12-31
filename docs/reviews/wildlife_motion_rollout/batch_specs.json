@@ -202,5 +202,15 @@
       "sunbough_forest/microraptor": "--wildlife-rollout-b17-hold-microraptor",
       "sunbough_forest/tawny_owl": "--wildlife-rollout-b17-hold-tawny-owl"
     }
+  },
+  "18": {
+    "species": [
+      "sunbough_forest/wild_turkey"
+    ],
+    "flag": "--wildlife-rollout-b18",
+    "family": "winged",
+    "held_species": {
+      "sunbough_forest/wild_turkey": "--wildlife-rollout-b18-hold-wild-turkey"
+    }
   }
 }

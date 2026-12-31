@@ -21,3 +21,4 @@ Use `qa/inspect.gd`, `qa/fit_boneframe.gd`, `qa/live_combat.gd`, `qa/fit_cleanup
 - [Batch 15: Heterodontosaurus and Sinosauropteryx (both held)](b15/REVIEW.md)
 - [Batch 16: Alpine chough, golden eagle, kestrel, great bustard (flight asset-only, ground held)](b16/REVIEW.md)
 - [Batch 17: bearded vulture, canyon wren, Microraptor, tawny owl (ground held, glide/flight asset-only)](b17/REVIEW.md)
+- [Batch 18: wild turkey (diagnostic hold)](b18/REVIEW.md)
