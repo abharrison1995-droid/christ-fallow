@@ -30,6 +30,19 @@ const MARSH_BADLANDS_CLEARED := [
 	"siltfen_marsh/diprotodon",
 	"siltfen_marsh/nigersaurus",
 ]
+const PEAKS_GROUND_REMAINING := [
+	"crown_peaks/harrington_goat",
+	"crown_peaks/broad_fronted_moose",
+	"crown_peaks/bootherium",
+	"crown_peaks/edmontosaurus",
+	"crown_peaks/snow_leopard",
+	"crown_peaks/cave_lion",
+	"crown_peaks/wolverine",
+	"crown_peaks/cryolophosaurus",
+	"crown_peaks/nanuqsaurus",
+	"crown_peaks/giant_pika",
+	"crown_peaks/himalayan_marmot",
+]
 const EXPECTED_DEFAULTS := [
 	"embercrest_badlands/protoceratops",
 	"embercrest_badlands/doedicurus",
@@ -80,6 +93,17 @@ func _run() -> void:
 	hero=game.get_faction_leader(0)
 	station=_open_ground(hero.global_position)
 	profiles={
+		"crown_peaks/harrington_goat":{"body_height_ref":1.367},
+		"crown_peaks/broad_fronted_moose":{"body_height_ref":2.566},
+		"crown_peaks/bootherium":{"body_height_ref":1.902},
+		"crown_peaks/edmontosaurus":{"body_height_ref":1.973},
+		"crown_peaks/snow_leopard":{"body_height_ref":1.0},
+		"crown_peaks/cave_lion":{"body_height_ref":1.444},
+		"crown_peaks/wolverine":{"body_height_ref":0.65},
+		"crown_peaks/cryolophosaurus":{"body_height_ref":1.866},
+		"crown_peaks/nanuqsaurus":{"body_height_ref":2.1},
+		"crown_peaks/giant_pika":{"body_height_ref":0.33},
+		"crown_peaks/himalayan_marmot":{"body_height_ref":0.405},
 		"embercrest_badlands/camelops":{"body_height_ref":2.22},
 		"embercrest_badlands/oviraptor":{"body_height_ref":1.26},
 		"embercrest_badlands/collared_peccary":{"body_height_ref":0.81},
@@ -126,6 +150,8 @@ func _run() -> void:
 		if "--visual-marsh-badlands-cleared" in args and key not in MARSH_BADLANDS_CLEARED:
 			continue
 		if "--visual-marsh-badlands" in args and key not in MARSH_BADLANDS_NEXT:
+			continue
+		if "--visual-peaks-ground" in args and key not in PEAKS_GROUND_REMAINING:
 			continue
 		if "--visual-peaks-next" in args and key not in PEAKS_NEXT:
 			continue

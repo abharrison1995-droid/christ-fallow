@@ -101,31 +101,31 @@ splitstone_canyon/leptictidium,False,True,not_qualified,Big Steve,
 splitstone_canyon/chuckwalla,False,False,not_qualified,Big Steve,
 crown_peaks/siberian_ibex,True,False,qualified,Big Steve,2fccb9f: 1001/1001 default; cold Continue 75/75 both
 crown_peaks/himalayan_tahr,True,False,qualified,Big Steve,2fccb9f: 1001/1001 default; cold Continue 75/75 both
-crown_peaks/harrington_goat,True,True,not_qualified,Big Steve,
-crown_peaks/broad_fronted_moose,True,True,not_qualified,Big Steve,
+crown_peaks/harrington_goat,True,True,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
+crown_peaks/broad_fronted_moose,True,True,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
 crown_peaks/leaellynasaura,True,False,qualified,Big Steve,2fccb9f: 1001/1001 default; cold Continue 75/75 both
-crown_peaks/bootherium,True,True,not_qualified,Big Steve,
+crown_peaks/bootherium,True,True,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
 crown_peaks/woolly_rhinoceros,True,False,qualified,Big Steve,55c2076: 832/832; cold Continue 63/63 both
-crown_peaks/edmontosaurus,True,True,not_qualified,Big Steve,
+crown_peaks/edmontosaurus,True,True,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
 crown_peaks/pachyrhinosaurus,True,False,qualified,Big Steve,55c2076: 832/832; cold Continue 63/63 both
 crown_peaks/scolosaurus,True,False,qualified,Big Steve,55c2076: 832/832; cold Continue 63/63 both
-crown_peaks/snow_leopard,False,False,not_qualified,Big Steve,
-crown_peaks/cave_lion,False,True,not_qualified,Big Steve,
-crown_peaks/wolverine,False,False,not_qualified,Big Steve,
-crown_peaks/cryolophosaurus,False,False,not_qualified,Big Steve,
-crown_peaks/nanuqsaurus,False,False,not_qualified,Big Steve,
+crown_peaks/snow_leopard,False,False,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
+crown_peaks/cave_lion,False,True,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
+crown_peaks/wolverine,False,False,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
+crown_peaks/cryolophosaurus,False,False,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
+crown_peaks/nanuqsaurus,False,False,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
 crown_peaks/golden_eagle,False,False,not_qualified,Big Steve,
 crown_peaks/alpine_chough,False,False,not_qualified,Big Steve,
 crown_peaks/rock_ptarmigan,False,False,not_qualified,Big Steve,
-crown_peaks/giant_pika,False,True,not_qualified,Big Steve,
-crown_peaks/himalayan_marmot,False,False,not_qualified,Big Steve,
+crown_peaks/giant_pika,False,True,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
+crown_peaks/himalayan_marmot,False,False,pilot_pending,Big Steve,matched source contract exact reviewed GLB; paired pilot pending
 embercrest_badlands/pronghorn,True,False,qualified,Big Steve,prior ten default 1649/1649; cold Continue 43/43 both
-embercrest_badlands/camelops,True,False,held,Big Steve,"2fccb9f: hind-limb posed skin, calibration pending"
-embercrest_badlands/oviraptor,True,False,held,Big Steve,"2fccb9f: hind-limb posed skin, calibration pending"
-embercrest_badlands/collared_peccary,True,False,held,Big Steve,"2fccb9f: hind-limb posed skin, calibration pending"
-embercrest_badlands/protoceratops,True,False,staged_pending_combined,Big Steve,2fccb9f: zero per-route pilot failures; combined default/save pending
-embercrest_badlands/doedicurus,True,False,staged_pending_combined,Big Steve,2fccb9f: zero per-route pilot failures; combined default/save pending
-embercrest_badlands/uintatherium,True,False,staged_pending_combined,Big Steve,2fccb9f: zero per-route pilot failures; combined default/save pending
+embercrest_badlands/camelops,True,False,held,Big Steve,"marker probe58/58; calibrated hind-leg offsets, live retry pending"
+embercrest_badlands/oviraptor,True,False,held,Big Steve,"marker probe58/58; calibrated hind-leg offsets, live retry pending"
+embercrest_badlands/collared_peccary,True,False,held,Big Steve,"marker probe58/58; calibrated hind-leg offsets, live retry pending"
+embercrest_badlands/protoceratops,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
+embercrest_badlands/doedicurus,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
+embercrest_badlands/uintatherium,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
 embercrest_badlands/coyote,False,False,not_qualified,Big Steve,
 embercrest_badlands/hyaenodon,False,False,not_qualified,Big Steve,
 embercrest_badlands/inostrancevia,False,False,not_qualified,Big Steve,
@@ -140,11 +140,11 @@ embercrest_badlands/gila_monster,False,False,not_qualified,Big Steve,
 embercrest_badlands/sidewinder,False,False,not_qualified,Big Steve,
 embercrest_badlands/texas_horned_lizard,False,False,not_qualified,Big Steve,
 siltfen_marsh/capybara,True,False,qualified,Big Steve,prior ten default 1649/1649; cold Continue 43/43 both
-siltfen_marsh/corythosaurus,True,False,held,Big Steve,"2fccb9f: hind-limb posed skin, calibration pending"
-siltfen_marsh/ouranosaurus,True,False,held,Big Steve,"2fccb9f: hind-limb posed skin, calibration pending"
-siltfen_marsh/moeritherium,True,False,staged_pending_combined,Big Steve,2fccb9f: zero per-route pilot failures; combined default/save pending
-siltfen_marsh/diprotodon,True,False,staged_pending_combined,Big Steve,2fccb9f: zero per-route pilot failures; combined default/save pending
-siltfen_marsh/nigersaurus,True,False,staged_pending_combined,Big Steve,2fccb9f: zero per-route pilot failures; combined default/save pending
+siltfen_marsh/corythosaurus,True,False,held,Big Steve,"marker probe58/58; calibrated hind-leg offsets, live retry pending"
+siltfen_marsh/ouranosaurus,True,False,held,Big Steve,"marker probe58/58; calibrated hind-leg offsets, live retry pending"
+siltfen_marsh/moeritherium,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
+siltfen_marsh/diprotodon,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
+siltfen_marsh/nigersaurus,True,False,qualified,Big Steve,76e69de: 1003/1003; cold Continue 99/99 both
 siltfen_marsh/fishing_cat,False,False,not_qualified,Big Steve,
 siltfen_marsh/austroraptor,False,False,not_qualified,Big Steve,
 siltfen_marsh/suchomimus,False,False,not_qualified,Big Steve,

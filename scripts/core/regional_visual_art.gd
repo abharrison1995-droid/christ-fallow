@@ -1,6 +1,17 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"crown_peaks/harrington_goat": "res://assets/models/regional_review/crown_peaks/harrington_goat.glb",
+	"crown_peaks/broad_fronted_moose": "res://assets/models/regional_review/crown_peaks/broad_fronted_moose.glb",
+	"crown_peaks/bootherium": "res://assets/models/regional_review/crown_peaks/bootherium.glb",
+	"crown_peaks/edmontosaurus": "res://assets/models/regional_review/crown_peaks/edmontosaurus.glb",
+	"crown_peaks/snow_leopard": "res://assets/models/geometry62/crown_peaks/snow_leopard.glb",
+	"crown_peaks/cave_lion": "res://assets/models/regional_review/crown_peaks/cave_lion.glb",
+	"crown_peaks/wolverine": "res://assets/models/geometry62/crown_peaks/wolverine.glb",
+	"crown_peaks/cryolophosaurus": "res://assets/models/regional_review/crown_peaks/cryolophosaurus.glb",
+	"crown_peaks/nanuqsaurus": "res://assets/models/geometry62/crown_peaks/nanuqsaurus.glb",
+	"crown_peaks/giant_pika": "res://assets/models/regional_review/crown_peaks/giant_pika.glb",
+	"crown_peaks/himalayan_marmot": "res://assets/models/regional_review/crown_peaks/himalayan_marmot.glb",
 	"embercrest_badlands/camelops": "res://assets/models/geometry62/embercrest_badlands/camelops.glb",
 	"embercrest_badlands/oviraptor": "res://assets/models/geometry62/embercrest_badlands/oviraptor.glb",
 	"embercrest_badlands/collared_peccary": "res://assets/models/geometry62/embercrest_badlands/collared_peccary.glb",
@@ -125,6 +136,26 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"embercrest_badlands/camelops": {
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.1332),
+		"HitZone_Legs_HR": Vector3(0.0, -0.1332, 0.0),
+	},
+	"embercrest_badlands/oviraptor": {
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.0756),
+		"HitZone_Legs_HR": Vector3(0.0, 0.0, -0.0756),
+	},
+	"embercrest_badlands/collared_peccary": {
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.0486),
+		"HitZone_Legs_HR": Vector3(0.0, -0.0486, 0.0),
+	},
+	"siltfen_marsh/corythosaurus": {
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.1248),
+		"HitZone_Legs_HR": Vector3(0.0, 0.0, -0.1248),
+	},
+	"siltfen_marsh/ouranosaurus": {
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.1392),
+		"HitZone_Legs_HR": Vector3(0.0, -0.1392, 0.0),
+	},
 	"crown_peaks/leaellynasaura": {
 		"HitZone_Legs_FR": Vector3(-0.044, 0.0, 0.0),
 		"HitZone_Legs_HL": Vector3(0.0, -0.066, 0.0),
