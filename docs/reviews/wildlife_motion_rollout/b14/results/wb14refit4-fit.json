@@ -1,0 +1,18 @@
+[
+  {
+    "key": "splitstone_canyon/coelophysis",
+    "marker": "HitZone_Body",
+    "previous": [
+      0.0,
+      0.21763207273396606,
+      0.0408060141157834
+    ],
+    "fitted": [
+      0.0,
+      0.108816035091877,
+      0.0408060140907764
+    ],
+    "score": 3,
+    "grid_distance": 0.108816035091877
+  }
+]

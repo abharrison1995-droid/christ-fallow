@@ -1,0 +1,98 @@
+[
+  {
+    "key": "splitstone_canyon/coelophysis",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0148,
+      0.0938,
+      0.0055
+    ],
+    "fitted": [
+      0.0148000000044703,
+      0.093800000846386,
+      0.00549999997019768
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "splitstone_canyon/coelophysis",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0034,
+      0.0835,
+      0.0029
+    ],
+    "fitted": [
+      -0.00340000004507601,
+      0.137908011674881,
+      0.00289999996311963
+    ],
+    "score": 3,
+    "grid_distance": 0.0544080138206482
+  },
+  {
+    "key": "splitstone_canyon/dilophosaurus",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0543,
+      0.2092,
+      -0.0166
+    ],
+    "fitted": [
+      0.0542999990284443,
+      0.209199994802475,
+      -0.0165999997407198
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "splitstone_canyon/dilophosaurus",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.047,
+      0.1967,
+      0.0016
+    ],
+    "fitted": [
+      -0.0469999983906746,
+      0.196700006723404,
+      0.0015999999595806
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "sunbough_forest/allosaurus",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0651,
+      0.3286,
+      0.0168
+    ],
+    "fitted": [
+      0.0650999993085861,
+      0.328599989414215,
+      0.0167999994009733
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "sunbough_forest/allosaurus",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0797,
+      0.3032,
+      -0.0088
+    ],
+    "fitted": [
+      -0.0797000005841255,
+      0.303200006484985,
+      -0.00879999995231628
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  }
+]

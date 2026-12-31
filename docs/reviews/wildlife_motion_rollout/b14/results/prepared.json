@@ -1,0 +1,53 @@
+{
+  "batch": "14",
+  "keys": [
+    "splitstone_canyon/coelophysis",
+    "splitstone_canyon/dilophosaurus",
+    "splitstone_canyon/therizinosaurus",
+    "sunbough_forest/allosaurus"
+  ],
+  "flag": "--wildlife-rollout-b14",
+  "copied_approved_review_assets": [
+    "assets\\models\\regional_review\\sunbough_forest\\allosaurus.glb"
+  ],
+  "initial_calibration": [
+    {
+      "key": "sunbough_forest/allosaurus",
+      "foot": "FootHind.L",
+      "before": [
+        0.3410000116539682,
+        0.01400007307356906,
+        -0.24017122755105774
+      ],
+      "after": [
+        0.3199139457830929,
+        0.003233090646121609,
+        -0.09078945221770515
+      ],
+      "local": [
+        -0.021086066961288452,
+        0.40087775442464424,
+        0.00023357579137818496
+      ]
+    },
+    {
+      "key": "sunbough_forest/allosaurus",
+      "foot": "FootHind.R",
+      "before": [
+        -0.34100001162402904,
+        0.014000073109157756,
+        -0.24017122755387182
+      ],
+      "after": [
+        -0.4148374959874299,
+        0.0029250856842610346,
+        -0.1065410447591838
+      ],
+      "local": [
+        -0.07383748888969416,
+        0.41077167262030373,
+        0.012493999135799225
+      ]
+    }
+  ]
+}

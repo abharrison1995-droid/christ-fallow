@@ -145,5 +145,18 @@
     ],
     "flag": "--wildlife-rollout-b13",
     "family": "biped"
+  },
+  "14": {
+    "species": [
+      "splitstone_canyon/coelophysis",
+      "splitstone_canyon/dilophosaurus",
+      "splitstone_canyon/therizinosaurus",
+      "sunbough_forest/allosaurus"
+    ],
+    "flag": "--wildlife-rollout-b14",
+    "family": "biped",
+    "held_species": {
+      "splitstone_canyon/coelophysis": "--wildlife-rollout-b14-hold-coelophysis"
+    }
   }
 }
