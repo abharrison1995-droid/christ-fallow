@@ -22,7 +22,7 @@ func melee(key: String, part: String) -> void:
 	await _frames(20)
 	var surface: Node3D = a._contact.model if flag and a._contact.active else a._animal_pivot
 	var zone := "Head" if part=="Miss" else part
-	var marker: MeshInstance3D = surface.find_children("HitZone_"+zone+"*","MeshInstance3D",true,false)[0]
+	var marker:MeshInstance3D=marker_mesh(surface,zone)
 	var aim := marker.to_global(marker.get_aabb().get_center())
 	var axis: Vector3 = a.global_basis.x*(-1.0 if part=="Legs_HR" else 1.0)
 	var side := axis*1.65

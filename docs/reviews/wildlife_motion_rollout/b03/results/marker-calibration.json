@@ -1,0 +1,136 @@
+[
+  {
+    "key": "splitstone_canyon/cave_hyena",
+    "marker": "HitZone_Legs_Fore_L",
+    "old": null,
+    "fitted": [
+      0.0524,
+      -0.1293,
+      0.0297
+    ],
+    "weighted_vertices": 149
+  },
+  {
+    "key": "splitstone_canyon/cave_hyena",
+    "marker": "HitZone_Legs_Fore_R",
+    "old": null,
+    "fitted": [
+      -0.048,
+      -0.1987,
+      0.0483
+    ],
+    "weighted_vertices": 152
+  },
+  {
+    "key": "splitstone_canyon/cave_hyena",
+    "marker": "HitZone_Legs_Hind_L",
+    "old": null,
+    "fitted": [
+      0.0233,
+      -0.1308,
+      -0.0633
+    ],
+    "weighted_vertices": 194
+  },
+  {
+    "key": "splitstone_canyon/cave_hyena",
+    "marker": "HitZone_Legs_Hind_R",
+    "old": null,
+    "fitted": [
+      -0.0296,
+      -0.1077,
+      -0.0546
+    ],
+    "weighted_vertices": 197
+  },
+  {
+    "key": "splitstone_canyon/golden_jackal",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.0074683078564703465,
+      0.23473425209522247,
+      -0.08569738268852234
+    ],
+    "fitted": [
+      0.0065,
+      0.0902,
+      0.0038
+    ],
+    "weighted_vertices": 181
+  },
+  {
+    "key": "splitstone_canyon/golden_jackal",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.0074683078564703465,
+      0.23473425209522247,
+      -0.08569738268852234
+    ],
+    "fitted": [
+      -0.0122,
+      0.0884,
+      0.0118
+    ],
+    "weighted_vertices": 209
+  },
+  {
+    "key": "sunbough_forest/amphicyon",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.014029580168426037,
+      0.41476795077323914,
+      -0.16660873591899872
+    ],
+    "fitted": [
+      0.0358,
+      0.2377,
+      0.0354
+    ],
+    "weighted_vertices": 203
+  },
+  {
+    "key": "sunbough_forest/amphicyon",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.014029580168426037,
+      0.41476795077323914,
+      -0.16660873591899872
+    ],
+    "fitted": [
+      -0.0387,
+      0.2002,
+      0.0349
+    ],
+    "weighted_vertices": 199
+  },
+  {
+    "key": "crown_peaks/cave_lion",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.007571941241621971,
+      0.4127454459667206,
+      -0.15226326882839203
+    ],
+    "fitted": [
+      -0.0021,
+      0.14,
+      0.0348
+    ],
+    "weighted_vertices": 197
+  },
+  {
+    "key": "crown_peaks/cave_lion",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.007571941241621971,
+      0.4127454459667206,
+      -0.15226326882839203
+    ],
+    "fitted": [
+      -0.0345,
+      0.1386,
+      0.0141
+    ],
+    "weighted_vertices": 203
+  }
+]

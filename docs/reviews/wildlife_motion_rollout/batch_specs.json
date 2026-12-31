@@ -24,5 +24,15 @@
     "held_species": {
       "splitstone_canyon/macrauchenia": "--wildlife-rollout-b02-hold-macrauchenia"
     }
+  },
+  "03": {
+    "species": [
+      "splitstone_canyon/cave_hyena",
+      "splitstone_canyon/golden_jackal",
+      "sunbough_forest/amphicyon",
+      "crown_peaks/cave_lion"
+    ],
+    "flag": "--wildlife-rollout-b03",
+    "family": "quad"
   }
 }

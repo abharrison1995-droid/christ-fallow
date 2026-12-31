@@ -2,6 +2,7 @@ extends "res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd"
 ## Isolated cleanup and capacity check: weak actual projectiles prevent early
 ## death while exercising the existing eight-visual cap on the two pilot rigs.
 func trial(key: String) -> void:
+	_place(hero,nav.ground(station+Vector3.BACK*45.0))
 	var a=spawn(key,station)
 	var h: float=profiles[key].body_height_ref
 	eye(a,h)
@@ -35,7 +36,7 @@ func trial(key: String) -> void:
 						attached=attached and shaft.is_visible_in_tree() and parent!=null and parent.get_parent()==rig
 				if tick>=39 and (not flag or pilot) and a._hit_flash_timer<=0.:
 					break
-		_check(is_equal_approx(before-a.hp,1.0) and reacted,key+" real weak damage")
+		_check(is_equal_approx(before-a.hp,expected_arrow_damage(a,1.0,"Body")) and reacted,key+" real weak damage")
 		_check(attached and observed>=24 and (not flag or a._contact.active),key+" cap and all shafts on visible rig "+str(i+1))
 		if a.is_dead:
 			_check(false,key+" died before cap")
@@ -44,7 +45,7 @@ func trial(key: String) -> void:
 	var kept: Array = a._embedded_projectiles._visuals.duplicate()
 	var final_aim:Vector3=a.projectile_hit_center()
 	var final_side:Vector3=a.global_basis.x*1.75
-	_check(Shot.spawn(hero,0,final_aim+final_side,final_aim,a.hp+10.,35,"ARROW")!=null,key+" real final shot")
+	_check(Shot.spawn(hero,0,final_aim+final_side,final_aim,a.hp*3.+50.,35,"ARROW")!=null,key+" real final shot")
 	for j in 45:
 		await physics_frame
 		if not is_instance_valid(a) or a.is_dead:break

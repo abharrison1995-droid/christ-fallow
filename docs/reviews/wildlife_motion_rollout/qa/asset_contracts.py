@@ -12,7 +12,14 @@ class GLB:
  def rig(self): return [(self.ns[j]['name'],self.p.get(j),{k:self.ns[j].get(k) for k in ['translation','rotation','scale','matrix']}) for j in self.skin['joints']]
  def tracks(self):return {a['name']:{(self.ns[ch['target']['node']]['name'],ch['target']['path']):(self.arr(a['samplers'][ch['sampler']]['input']),self.arr(a['samplers'][ch['sampler']]['output']),a['samplers'][ch['sampler']].get('interpolation','LINEAR')) for ch in a['channels']} for a in self.g['animations']}
  def markers(self):return {n['name']:(self.p.get(i),{k:n.get(k) for k in ['translation','rotation','scale','matrix']}) for i,n in enumerate(self.ns) if n.get('name','').startswith('HitZone_')}
- def receipt(self):return dict(sha256=hashlib.sha256(self.b).hexdigest(),triangles=sum(self.g['accessors'][p['indices']]['count']//3 for m in self.g['meshes'] for p in m['primitives']),joints=len(self.skin['joints']),clips=list(self.tracks()),markers=self.markers())
+ def triangles(self):
+  total=0
+  for m in self.g['meshes']:
+   for p in m['primitives']:
+    n=self.g['accessors'][p.get('indices',p['attributes']['POSITION'])]['count'];mode=p.get('mode',4)
+    total+=n//3 if mode==4 else max(0,n-2) if mode in (5,6) else 0
+  return total
+ def receipt(self):return dict(sha256=hashlib.sha256(self.b).hexdigest(),triangles=self.triangles(),joints=len(self.skin['joints']),clips=list(self.tracks()),markers=self.markers())
  def weighted(self,bone):
   if bone not in self.names:return None
   j=self.names.index(bone);pts=[]

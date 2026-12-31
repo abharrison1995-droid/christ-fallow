@@ -1,0 +1,1825 @@
+{
+  "splitstone_canyon/cave_hyena": {
+    "legacy": {
+      "sha256": "48f1be805cb3dc47827be00ae1136792b04d7e23600f30972eed3a60795643b3",
+      "triangles": 1168,
+      "joints": 22,
+      "clips": [
+        "Idle-loop",
+        "Walk-loop",
+        "Run-loop",
+        "Threat",
+        "Bite",
+        "Snap",
+        "Laugh",
+        "Snarl",
+        "Circle-loop",
+        "Scavenge",
+        "Hit",
+        "Death"
+      ],
+      "markers": {
+        "HitZone_Head": [
+          "Head",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Body": [
+          "Body",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_Hind_L": [
+          "Hind.L",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_Fore_L": [
+          "Fore.L",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_Hind_R": [
+          "Hind.R",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_Fore_R": [
+          "Fore.R",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "sha256": "2be0112ee5c74fba42ff1907f1c1cfd40dc238270bb0245d46a172b2bd38ba6d",
+      "triangles": 4538,
+      "joints": 22,
+      "clips": [
+        "Idle-loop",
+        "Walk-loop",
+        "Run-loop",
+        "Threat",
+        "Bite",
+        "Snap",
+        "Laugh",
+        "Snarl",
+        "Circle-loop",
+        "Scavenge",
+        "Hit",
+        "Death",
+        "Jump",
+        "Bite_Grounded"
+      ],
+      "markers": {
+        "HitZone_Head": [
+          "Head",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Body": [
+          "Body",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_Hind_L": [
+          "Hind.L",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_Fore_L": [
+          "Fore.L",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_Hind_R": [
+          "Hind.R",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_Fore_R": [
+          "Fore.R",
+          {
+            "translation": null,
+            "rotation": null,
+            "scale": null,
+            "matrix": null
+          }
+        ]
+      }
+    },
+    "rig_exact": true,
+    "bind_exact": true,
+    "marker_nodes_exact": true,
+    "source_tracks_exact": {
+      "Idle-loop": true,
+      "Walk-loop": true,
+      "Run-loop": true,
+      "Threat": true,
+      "Bite": true,
+      "Snap": true,
+      "Laugh": true,
+      "Snarl": true,
+      "Circle-loop": true,
+      "Scavenge": true,
+      "Hit": true,
+      "Death": true
+    },
+    "marker_weighted_calibration": {
+      "HitZone_Head": {
+        "vertices": 637,
+        "median_local": [
+          -0.0031,
+          0.0259,
+          -0.1097
+        ],
+        "lowest_local": [
+          -0.01138245,
+          -0.19001657,
+          0.098028
+        ],
+        "lowest_mesh": [
+          -0.01138245,
+          0.63698345,
+          -0.71097201
+        ]
+      },
+      "HitZone_Body": {
+        "vertices": 436,
+        "median_local": [
+          -0.0117,
+          -0.0381,
+          0.4334
+        ],
+        "lowest_local": [
+          -0.02367599,
+          -0.22946405,
+          -0.05818646
+        ],
+        "lowest_mesh": [
+          -0.02367599,
+          0.43653595,
+          -0.05818646
+        ]
+      },
+      "HitZone_Legs_Hind_L": {
+        "vertices": 194,
+        "median_local": [
+          0.0233,
+          -0.1308,
+          -0.0633
+        ],
+        "lowest_local": [
+          -0.0573201,
+          -0.27778253,
+          -0.14932843
+        ],
+        "lowest_mesh": [
+          0.0983979,
+          0.34359547,
+          0.23764656
+        ]
+      },
+      "HitZone_Legs_Fore_L": {
+        "vertices": 149,
+        "median_local": [
+          0.0524,
+          -0.1293,
+          0.0297
+        ],
+        "lowest_local": [
+          0.00287201,
+          -0.33521426,
+          0.0987322
+        ],
+        "lowest_mesh": [
+          0.15859,
+          0.42518073,
+          -0.29228079
+        ]
+      },
+      "HitZone_Legs_Hind_R": {
+        "vertices": 197,
+        "median_local": [
+          -0.0296,
+          -0.1077,
+          -0.0546
+        ],
+        "lowest_local": [
+          -0.06116761,
+          -0.27278554,
+          -0.11761805
+        ],
+        "lowest_mesh": [
+          -0.21688561,
+          0.34859246,
+          0.26935694
+        ]
+      },
+      "HitZone_Legs_Fore_R": {
+        "vertices": 152,
+        "median_local": [
+          -0.048,
+          -0.1987,
+          0.0483
+        ],
+        "lowest_local": [
+          -0.00391752,
+          -0.34077996,
+          0.09911069
+        ],
+        "lowest_mesh": [
+          -0.15963551,
+          0.41961503,
+          -0.2919023
+        ]
+      }
+    },
+    "foot_weighted_calibration": {
+      "FootHind.L": {
+        "vertices": 177,
+        "median_local": [
+          0.0003,
+          -0.0382,
+          -0.1021
+        ],
+        "lowest_local": [
+          0.00998108,
+          -0.06395062,
+          -0.06275487
+        ],
+        "lowest_mesh": [
+          0.16569908,
+          0.00067269,
+          0.37222013
+        ]
+      },
+      "FootFore.L": {
+        "vertices": 308,
+        "median_local": [
+          0.0003,
+          -0.0604,
+          -0.1166
+        ],
+        "lowest_local": [
+          0.01290019,
+          -0.07836965,
+          -0.13257688
+        ],
+        "lowest_mesh": [
+          0.16861819,
+          0.00071143,
+          -0.47558987
+        ]
+      },
+      "FootHind.R": {
+        "vertices": 179,
+        "median_local": [
+          -0.0003,
+          -0.039,
+          -0.1021
+        ],
+        "lowest_local": [
+          0.02654238,
+          -0.06329558,
+          -0.04912362
+        ],
+        "lowest_mesh": [
+          -0.12917562,
+          0.00132773,
+          0.38585138
+        ]
+      },
+      "FootFore.R": {
+        "vertices": 307,
+        "median_local": [
+          -0.0003,
+          -0.0604,
+          -0.1166
+        ],
+        "lowest_local": [
+          0.00136596,
+          -0.07856302,
+          -0.1032179
+        ],
+        "lowest_mesh": [
+          -0.15435204,
+          0.00051806,
+          -0.44623089
+        ]
+      }
+    }
+  },
+  "splitstone_canyon/golden_jackal": {
+    "legacy": {
+      "sha256": "061d8e5e0fec2aebac928d6bccbf850ec6c975ef72f5e6574d0f073eee9983f7",
+      "triangles": 1064,
+      "joints": 21,
+      "clips": [
+        "Idle-loop",
+        "Walk-loop",
+        "Run-loop",
+        "Bite",
+        "Hit",
+        "Death"
+      ],
+      "markers": {
+        "HitZone_Head": [
+          "Head",
+          {
+            "translation": [
+              0,
+              0.11641719937324524,
+              0.02910420298576355
+            ],
+            "rotation": [
+              0.7882054448127747,
+              0,
+              0,
+              0.615412175655365
+            ],
+            "scale": [
+              1,
+              0.9999997615814209,
+              0.9999997615814209
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FL": [
+          "Fore.L",
+          {
+            "translation": [
+              -7.450580596923828e-09,
+              0.2390144169330597,
+              0.02172858454287052
+            ],
+            "rotation": [
+              -0.9989727735519409,
+              0,
+              0,
+              0.045314427465200424
+            ],
+            "scale": [
+              1,
+              1.0000001192092896,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FR": [
+          "Fore.R",
+          {
+            "translation": [
+              7.450580596923828e-09,
+              0.2390144169330597,
+              0.02172858454287052
+            ],
+            "rotation": [
+              -0.9989727735519409,
+              0,
+              0,
+              0.045314427465200424
+            ],
+            "scale": [
+              1,
+              1.0000001192092896,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HL": [
+          "Hind.L",
+          {
+            "translation": [
+              -0.0074683078564703465,
+              0.23473425209522247,
+              -0.08569738268852234
+            ],
+            "rotation": [
+              0.9844435453414917,
+              0.018424659967422485,
+              0.018424656242132187,
+              0.17375843226909637
+            ],
+            "scale": [
+              1,
+              0.9999998807907104,
+              1
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HR": [
+          "Hind.R",
+          {
+            "translation": [
+              0.0074683078564703465,
+              0.23473425209522247,
+              -0.08569738268852234
+            ],
+            "rotation": [
+              0.9844435453414917,
+              -0.018424659967422485,
+              -0.018424656242132187,
+              0.17375843226909637
+            ],
+            "scale": [
+              1,
+              0.9999998807907104,
+              1
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Body": [
+          "Body",
+          {
+            "translation": [
+              0,
+              0.24480001628398895,
+              0
+            ],
+            "rotation": [
+              0.7071067690849304,
+              0,
+              0,
+              0.7071067690849304
+            ],
+            "scale": [
+              1,
+              1,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "sha256": "0ddc703939aa1529614654eb887bac156e432248c5707c372984360a5a76980b",
+      "triangles": 4274,
+      "joints": 21,
+      "clips": [
+        "Idle-loop",
+        "Walk-loop",
+        "Run-loop",
+        "Bite",
+        "Hit",
+        "Death",
+        "Walk_Grounded-loop",
+        "Jump",
+        "Pounce",
+        "JumpAttack",
+        "Bite_Grounded",
+        "Sniff"
+      ],
+      "markers": {
+        "HitZone_Head": [
+          "Head",
+          {
+            "translation": [
+              0,
+              0.11641719937324524,
+              0.02910420298576355
+            ],
+            "rotation": [
+              0.7882054448127747,
+              0,
+              0,
+              0.615412175655365
+            ],
+            "scale": [
+              1,
+              0.9999997615814209,
+              0.9999997615814209
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FL": [
+          "Fore.L",
+          {
+            "translation": [
+              -7.450580596923828e-09,
+              0.2390144169330597,
+              0.02172858454287052
+            ],
+            "rotation": [
+              -0.9989727735519409,
+              0,
+              0,
+              0.045314427465200424
+            ],
+            "scale": [
+              1,
+              1.0000001192092896,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FR": [
+          "Fore.R",
+          {
+            "translation": [
+              7.450580596923828e-09,
+              0.2390144169330597,
+              0.02172858454287052
+            ],
+            "rotation": [
+              -0.9989727735519409,
+              0,
+              0,
+              0.045314427465200424
+            ],
+            "scale": [
+              1,
+              1.0000001192092896,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HL": [
+          "Hind.L",
+          {
+            "translation": [
+              -0.0074683078564703465,
+              0.23473425209522247,
+              -0.08569738268852234
+            ],
+            "rotation": [
+              0.9844435453414917,
+              0.018424659967422485,
+              0.018424656242132187,
+              0.17375843226909637
+            ],
+            "scale": [
+              1,
+              0.9999998807907104,
+              1
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HR": [
+          "Hind.R",
+          {
+            "translation": [
+              0.0074683078564703465,
+              0.23473425209522247,
+              -0.08569738268852234
+            ],
+            "rotation": [
+              0.9844435453414917,
+              -0.018424659967422485,
+              -0.018424656242132187,
+              0.17375843226909637
+            ],
+            "scale": [
+              1,
+              0.9999998807907104,
+              1
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Body": [
+          "Body",
+          {
+            "translation": [
+              0,
+              0.24480001628398895,
+              0
+            ],
+            "rotation": [
+              0.7071067690849304,
+              0,
+              0,
+              0.7071067690849304
+            ],
+            "scale": [
+              1,
+              1,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ]
+      }
+    },
+    "rig_exact": true,
+    "bind_exact": true,
+    "marker_nodes_exact": true,
+    "source_tracks_exact": {
+      "Idle-loop": true,
+      "Walk-loop": true,
+      "Run-loop": true,
+      "Bite": true,
+      "Hit": true,
+      "Death": true
+    },
+    "marker_weighted_calibration": {
+      "HitZone_Head": {
+        "vertices": 629,
+        "median_local": [
+          -0.0034,
+          0.0837,
+          0.0311
+        ],
+        "lowest_local": [
+          0.02918936,
+          0.00100642,
+          -0.15198506
+        ],
+        "lowest_mesh": [
+          0.02918936,
+          0.55230874,
+          -0.58411455
+        ]
+      },
+      "HitZone_Legs_FL": {
+        "vertices": 144,
+        "median_local": [
+          -0.002,
+          0.065,
+          0.0084
+        ],
+        "lowest_local": [
+          0.02448664,
+          0.22282011,
+          -0.02946023
+        ],
+        "lowest_mesh": [
+          0.14448664,
+          0.26076218,
+          -0.2504876
+        ]
+      },
+      "HitZone_Legs_FR": {
+        "vertices": 134,
+        "median_local": [
+          -0.0023,
+          0.0579,
+          0.0124
+        ],
+        "lowest_local": [
+          -0.01997668,
+          0.21863288,
+          -0.03384022
+        ],
+        "lowest_mesh": [
+          -0.13997668,
+          0.26532876,
+          -0.24650469
+        ]
+      },
+      "HitZone_Legs_HL": {
+        "vertices": 181,
+        "median_local": [
+          0.0065,
+          0.0902,
+          0.0038
+        ],
+        "lowest_local": [
+          -0.04403009,
+          0.23333058,
+          0.00993578
+        ],
+        "lowest_mesh": [
+          0.08628482,
+          0.28300783,
+          0.24912536
+        ]
+      },
+      "HitZone_Legs_HR": {
+        "vertices": 209,
+        "median_local": [
+          -0.0122,
+          0.0884,
+          0.0118
+        ],
+        "lowest_local": [
+          -0.0222663,
+          0.24833296,
+          0.03643598
+        ],
+        "lowest_mesh": [
+          -0.15392312,
+          0.27998602,
+          0.22195052
+        ]
+      },
+      "HitZone_Body": {
+        "vertices": 398,
+        "median_local": [
+          0.0198,
+          -0.1329,
+          0.0168
+        ],
+        "lowest_local": [
+          -0.00567264,
+          0.21985868,
+          -0.15962225
+        ],
+        "lowest_mesh": [
+          -0.00567264,
+          0.36037773,
+          0.02494133
+        ]
+      }
+    },
+    "foot_weighted_calibration": {
+      "FootFore.L": {
+        "vertices": 182,
+        "median_local": [
+          -0.0003,
+          0.0789,
+          0.0535
+        ],
+        "lowest_local": [
+          0.01377413,
+          0.11468853,
+          0.0680475
+        ],
+        "lowest_mesh": [
+          0.13377413,
+          0.00088389,
+          -0.38921833
+        ]
+      },
+      "FootFore.R": {
+        "vertices": 190,
+        "median_local": [
+          0.0,
+          0.0789,
+          0.0543
+        ],
+        "lowest_local": [
+          -0.00035686,
+          0.10510154,
+          0.01953311
+        ],
+        "lowest_mesh": [
+          -0.12035686,
+          0.00077025,
+          -0.33976591
+        ]
+      },
+      "FootHind.L": {
+        "vertices": 215,
+        "median_local": [
+          -0.0,
+          0.1091,
+          0.051
+        ],
+        "lowest_local": [
+          0.02191128,
+          0.14254673,
+          0.04988667
+        ],
+        "lowest_mesh": [
+          0.15191127,
+          0.00054388,
+          0.26759613
+        ]
+      },
+      "FootHind.R": {
+        "vertices": 199,
+        "median_local": [
+          0.0,
+          0.1092,
+          0.051
+        ],
+        "lowest_local": [
+          -0.0107919,
+          0.14221955,
+          0.05021242
+        ],
+        "lowest_mesh": [
+          -0.14079189,
+          0.00095728,
+          0.26739055
+        ]
+      }
+    }
+  },
+  "sunbough_forest/amphicyon": {
+    "legacy": {
+      "sha256": "49b673623d4110af7c5a3c352133b50bbe976e5aaca77759ee22cbba3808995d",
+      "triangles": 1144,
+      "joints": 21,
+      "clips": [
+        "Idle-loop",
+        "Walk-loop",
+        "Run-loop",
+        "Bite",
+        "Hit",
+        "Death"
+      ],
+      "markers": {
+        "HitZone_Head": [
+          "Head",
+          {
+            "translation": [
+              0,
+              0.23566241562366486,
+              0.04098494350910187
+            ],
+            "rotation": [
+              0.7652912735939026,
+              0,
+              0,
+              0.6436841487884521
+            ],
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FL": [
+          "Fore.L",
+          {
+            "translation": [
+              -0.02380012348294258,
+              0.4550277292728424,
+              0.042202845215797424
+            ],
+            "rotation": [
+              -0.9982836246490479,
+              -0.024883270263671875,
+              -0.02488325908780098,
+              0.04681256040930748
+            ],
+            "scale": [
+              1,
+              1.000000238418579,
+              1.0000003576278687
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FR": [
+          "Fore.R",
+          {
+            "translation": [
+              0.02380012348294258,
+              0.4550277292728424,
+              0.042202845215797424
+            ],
+            "rotation": [
+              -0.9982836246490479,
+              0.024883270263671875,
+              0.02488325908780098,
+              0.04681256040930748
+            ],
+            "scale": [
+              1,
+              1.000000238418579,
+              1.0000003576278687
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HL": [
+          "Hind.L",
+          {
+            "translation": [
+              -0.014029580168426037,
+              0.41476795077323914,
+              -0.16660873591899872
+            ],
+            "rotation": [
+              0.9815022945404053,
+              0.019802803173661232,
+              0.019802799448370934,
+              0.18939101696014404
+            ],
+            "scale": [
+              1.0000001192092896,
+              1.000000238418579,
+              1.0000003576278687
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HR": [
+          "Hind.R",
+          {
+            "translation": [
+              0.014029580168426037,
+              0.41476795077323914,
+              -0.16660873591899872
+            ],
+            "rotation": [
+              0.9815022945404053,
+              -0.019802803173661232,
+              -0.019802799448370934,
+              0.18939101696014404
+            ],
+            "scale": [
+              1.0000001192092896,
+              1.000000238418579,
+              1.0000003576278687
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Body": [
+          "Body",
+          {
+            "translation": [
+              0,
+              0.4193280041217804,
+              0
+            ],
+            "rotation": [
+              0.7071067690849304,
+              0,
+              0,
+              0.7071067690849304
+            ],
+            "scale": null,
+            "matrix": null
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "sha256": "4e8df8935c768c50a517ccd26ccfa8052f4c66563993eb16b8225f5ef7898f21",
+      "triangles": 4466,
+      "joints": 21,
+      "clips": [
+        "Idle-loop",
+        "Walk-loop",
+        "Run-loop",
+        "Bite",
+        "Hit",
+        "Death",
+        "Walk_Grounded-loop",
+        "Jump",
+        "Pounce",
+        "Bite_Grounded",
+        "Threat"
+      ],
+      "markers": {
+        "HitZone_Head": [
+          "Head",
+          {
+            "translation": [
+              0,
+              0.23566241562366486,
+              0.04098494350910187
+            ],
+            "rotation": [
+              0.7652912735939026,
+              0,
+              0,
+              0.6436841487884521
+            ],
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FL": [
+          "Fore.L",
+          {
+            "translation": [
+              -0.02380012348294258,
+              0.4550277292728424,
+              0.042202845215797424
+            ],
+            "rotation": [
+              -0.9982836246490479,
+              -0.024883270263671875,
+              -0.02488325908780098,
+              0.04681256040930748
+            ],
+            "scale": [
+              1,
+              1.000000238418579,
+              1.0000003576278687
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FR": [
+          "Fore.R",
+          {
+            "translation": [
+              0.02380012348294258,
+              0.4550277292728424,
+              0.042202845215797424
+            ],
+            "rotation": [
+              -0.9982836246490479,
+              0.024883270263671875,
+              0.02488325908780098,
+              0.04681256040930748
+            ],
+            "scale": [
+              1,
+              1.000000238418579,
+              1.0000003576278687
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HL": [
+          "Hind.L",
+          {
+            "translation": [
+              -0.014029580168426037,
+              0.41476795077323914,
+              -0.16660873591899872
+            ],
+            "rotation": [
+              0.9815022945404053,
+              0.019802803173661232,
+              0.019802799448370934,
+              0.18939101696014404
+            ],
+            "scale": [
+              1.0000001192092896,
+              1.000000238418579,
+              1.0000003576278687
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HR": [
+          "Hind.R",
+          {
+            "translation": [
+              0.014029580168426037,
+              0.41476795077323914,
+              -0.16660873591899872
+            ],
+            "rotation": [
+              0.9815022945404053,
+              -0.019802803173661232,
+              -0.019802799448370934,
+              0.18939101696014404
+            ],
+            "scale": [
+              1.0000001192092896,
+              1.000000238418579,
+              1.0000003576278687
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Body": [
+          "Body",
+          {
+            "translation": [
+              0,
+              0.4193280041217804,
+              0
+            ],
+            "rotation": [
+              0.7071067690849304,
+              0,
+              0,
+              0.7071067690849304
+            ],
+            "scale": null,
+            "matrix": null
+          }
+        ]
+      }
+    },
+    "rig_exact": true,
+    "bind_exact": true,
+    "marker_nodes_exact": true,
+    "source_tracks_exact": {
+      "Idle-loop": true,
+      "Walk-loop": true,
+      "Run-loop": true,
+      "Bite": true,
+      "Hit": true,
+      "Death": true
+    },
+    "marker_weighted_calibration": {
+      "HitZone_Head": {
+        "vertices": 666,
+        "median_local": [
+          -0.0134,
+          0.2163,
+          0.0799
+        ],
+        "lowest_local": [
+          0.07544979,
+          0.09446031,
+          -0.25931643
+        ],
+        "lowest_mesh": [
+          0.07544979,
+          0.85153353,
+          -0.9638319
+        ]
+      },
+      "HitZone_Legs_FL": {
+        "vertices": 120,
+        "median_local": [
+          0.0738,
+          0.2232,
+          0.0259
+        ],
+        "lowest_local": [
+          -0.0640237,
+          0.42389439,
+          0.07645826
+        ],
+        "lowest_mesh": [
+          0.23058352,
+          0.48330706,
+          -0.53811604
+        ]
+      },
+      "HitZone_Legs_FR": {
+        "vertices": 113,
+        "median_local": [
+          -0.0394,
+          0.244,
+          0.0122
+        ],
+        "lowest_local": [
+          0.05196131,
+          0.44051764,
+          -0.08599254
+        ],
+        "lowest_mesh": [
+          -0.23495397,
+          0.4823868,
+          -0.37443301
+        ]
+      },
+      "HitZone_Legs_HL": {
+        "vertices": 203,
+        "median_local": [
+          0.0358,
+          0.2377,
+          0.0354
+        ],
+        "lowest_local": [
+          0.00371039,
+          0.48460271,
+          0.0902265
+        ],
+        "lowest_mesh": [
+          0.29940811,
+          0.47867298,
+          0.31910577
+        ]
+      },
+      "HitZone_Legs_HR": {
+        "vertices": 199,
+        "median_local": [
+          -0.0387,
+          0.2002,
+          0.0349
+        ],
+        "lowest_local": [
+          -0.05267632,
+          0.48427303,
+          0.07791816
+        ],
+        "lowest_mesh": [
+          -0.3478958,
+          0.47592932,
+          0.33291453
+        ]
+      },
+      "HitZone_Body": {
+        "vertices": 368,
+        "median_local": [
+          -0.0333,
+          -0.2857,
+          -0.0143
+        ],
+        "lowest_local": [
+          0.05461118,
+          -0.05526969,
+          -0.32509255
+        ],
+        "lowest_mesh": [
+          0.05461118,
+          0.56930745,
+          0.47459769
+        ]
+      }
+    },
+    "foot_weighted_calibration": {
+      "FootFore.L": {
+        "vertices": 231,
+        "median_local": [
+          -0.0,
+          0.1896,
+          0.0874
+        ],
+        "lowest_local": [
+          0.02003428,
+          0.23342717,
+          0.11204458
+        ],
+        "lowest_mesh": [
+          0.3112343,
+          0.00118325,
+          -0.67931098
+        ]
+      },
+      "FootFore.R": {
+        "vertices": 220,
+        "median_local": [
+          0.0037,
+          0.1929,
+          0.0858
+        ],
+        "lowest_local": [
+          -0.05449316,
+          0.23435108,
+          0.11278661
+        ],
+        "lowest_mesh": [
+          -0.34569317,
+          0.0005414,
+          -0.68030709
+        ]
+      },
+      "FootHind.L": {
+        "vertices": 237,
+        "median_local": [
+          0.0,
+          0.2225,
+          0.0815
+        ],
+        "lowest_local": [
+          -0.02603611,
+          0.22676822,
+          0.02584482
+        ],
+        "lowest_mesh": [
+          0.2651639,
+          0.00152027,
+          0.51207924
+        ]
+      },
+      "FootHind.R": {
+        "vertices": 205,
+        "median_local": [
+          0.0005,
+          0.2179,
+          0.0823
+        ],
+        "lowest_local": [
+          -0.0364565,
+          0.20934175,
+          -0.00516364
+        ],
+        "lowest_mesh": [
+          -0.32765651,
+          0.00169471,
+          0.54764855
+        ]
+      }
+    }
+  },
+  "crown_peaks/cave_lion": {
+    "legacy": {
+      "sha256": "34c4927d20b848d3654050b885c05d66dbe27a4b2aa11bfb6ef9e1f098b928ce",
+      "triangles": 1064,
+      "joints": 21,
+      "clips": [
+        "Idle-loop",
+        "Walk-loop",
+        "Run-loop",
+        "Bite",
+        "Snarl",
+        "Hit",
+        "Death"
+      ],
+      "markers": {
+        "HitZone_Head": [
+          "Head",
+          {
+            "translation": [
+              0,
+              0.1346132457256317,
+              0.03846123814582825
+            ],
+            "rotation": [
+              0.798348605632782,
+              0,
+              0,
+              0.6021955609321594
+            ],
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FL": [
+          "Fore.L",
+          {
+            "translation": [
+              -0.011017302051186562,
+              0.41934531927108765,
+              0.02069178968667984
+            ],
+            "rotation": [
+              -0.9995282292366028,
+              -0.01280422043055296,
+              -0.012804216705262661,
+              0.024808794260025024
+            ],
+            "scale": [
+              1.0000001192092896,
+              1.0000001192092896,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FR": [
+          "Fore.R",
+          {
+            "translation": [
+              0.011017302051186562,
+              0.41934531927108765,
+              0.02069178968667984
+            ],
+            "rotation": [
+              -0.9995282292366028,
+              0.01280422043055296,
+              0.012804216705262661,
+              0.024808794260025024
+            ],
+            "scale": [
+              1.0000001192092896,
+              1.0000001192092896,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HL": [
+          "Hind.L",
+          {
+            "translation": [
+              -0.007571941241621971,
+              0.4127454459667206,
+              -0.15226326882839203
+            ],
+            "rotation": [
+              0.9843350052833557,
+              0.01064040046185255,
+              0.010640395805239677,
+              0.1756649911403656
+            ],
+            "scale": [
+              1,
+              1,
+              0.9999998807907104
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HR": [
+          "Hind.R",
+          {
+            "translation": [
+              0.007571941241621971,
+              0.4127454459667206,
+              -0.15226326882839203
+            ],
+            "rotation": [
+              0.9843350052833557,
+              -0.01064040046185255,
+              -0.010640395805239677,
+              0.1756649911403656
+            ],
+            "scale": [
+              1,
+              1,
+              0.9999998807907104
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Body": [
+          "Body",
+          {
+            "translation": [
+              0,
+              0.46080002188682556,
+              -5.960464477539063e-08
+            ],
+            "rotation": [
+              0.7071067690849304,
+              0,
+              0,
+              0.7071067690849304
+            ],
+            "scale": [
+              1,
+              1,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "sha256": "61d83f86dc8925d28c49cde951dc5bf614faea741471d7bd87eb8383c4948a61",
+      "triangles": 4414,
+      "joints": 21,
+      "clips": [
+        "Idle-loop",
+        "Walk-loop",
+        "Run-loop",
+        "Bite",
+        "Snarl",
+        "Hit",
+        "Death",
+        "Jump",
+        "Pounce",
+        "JumpAttack",
+        "Bite_Grounded",
+        "Stalk-loop"
+      ],
+      "markers": {
+        "HitZone_Head": [
+          "Head",
+          {
+            "translation": [
+              0,
+              0.1346132457256317,
+              0.03846123814582825
+            ],
+            "rotation": [
+              0.798348605632782,
+              0,
+              0,
+              0.6021955609321594
+            ],
+            "scale": null,
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FL": [
+          "Fore.L",
+          {
+            "translation": [
+              -0.011017302051186562,
+              0.41934531927108765,
+              0.02069178968667984
+            ],
+            "rotation": [
+              -0.9995282292366028,
+              -0.01280422043055296,
+              -0.012804216705262661,
+              0.024808794260025024
+            ],
+            "scale": [
+              1.0000001192092896,
+              1.0000001192092896,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_FR": [
+          "Fore.R",
+          {
+            "translation": [
+              0.011017302051186562,
+              0.41934531927108765,
+              0.02069178968667984
+            ],
+            "rotation": [
+              -0.9995282292366028,
+              0.01280422043055296,
+              0.012804216705262661,
+              0.024808794260025024
+            ],
+            "scale": [
+              1.0000001192092896,
+              1.0000001192092896,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HL": [
+          "Hind.L",
+          {
+            "translation": [
+              -0.007571941241621971,
+              0.4127454459667206,
+              -0.15226326882839203
+            ],
+            "rotation": [
+              0.9843350052833557,
+              0.01064040046185255,
+              0.010640395805239677,
+              0.1756649911403656
+            ],
+            "scale": [
+              1,
+              1,
+              0.9999998807907104
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Legs_HR": [
+          "Hind.R",
+          {
+            "translation": [
+              0.007571941241621971,
+              0.4127454459667206,
+              -0.15226326882839203
+            ],
+            "rotation": [
+              0.9843350052833557,
+              -0.01064040046185255,
+              -0.010640395805239677,
+              0.1756649911403656
+            ],
+            "scale": [
+              1,
+              1,
+              0.9999998807907104
+            ],
+            "matrix": null
+          }
+        ],
+        "HitZone_Body": [
+          "Body",
+          {
+            "translation": [
+              0,
+              0.46080002188682556,
+              -5.960464477539063e-08
+            ],
+            "rotation": [
+              0.7071067690849304,
+              0,
+              0,
+              0.7071067690849304
+            ],
+            "scale": [
+              1,
+              1,
+              1.0000001192092896
+            ],
+            "matrix": null
+          }
+        ]
+      }
+    },
+    "rig_exact": true,
+    "bind_exact": true,
+    "marker_nodes_exact": true,
+    "source_tracks_exact": {
+      "Idle-loop": true,
+      "Walk-loop": true,
+      "Run-loop": true,
+      "Bite": true,
+      "Snarl": true,
+      "Hit": true,
+      "Death": true
+    },
+    "marker_weighted_calibration": {
+      "HitZone_Head": {
+        "vertices": 678,
+        "median_local": [
+          -0.0077,
+          0.112,
+          0.0385
+        ],
+        "lowest_local": [
+          -0.00505721,
+          -0.03313542,
+          -0.29408366
+        ],
+        "lowest_mesh": [
+          -0.00505721,
+          0.7863344,
+          -1.00734842
+        ]
+      },
+      "HitZone_Legs_FL": {
+        "vertices": 132,
+        "median_local": [
+          0.0435,
+          0.1111,
+          0.0153
+        ],
+        "lowest_local": [
+          0.03152435,
+          0.4032117,
+          -0.07948341
+        ],
+        "lowest_mesh": [
+          0.27948326,
+          0.44215962,
+          -0.47972447
+        ]
+      },
+      "HitZone_Legs_FR": {
+        "vertices": 133,
+        "median_local": [
+          -0.0329,
+          0.1665,
+          0.0214
+        ],
+        "lowest_local": [
+          0.08819856,
+          0.3972504,
+          -0.02361
+        ],
+        "lowest_mesh": [
+          -0.16115572,
+          0.44221842,
+          -0.53879678
+        ]
+      },
+      "HitZone_Legs_HL": {
+        "vertices": 197,
+        "median_local": [
+          -0.0021,
+          0.14,
+          0.0348
+        ],
+        "lowest_local": [
+          -0.02685629,
+          0.4354243,
+          0.07943642
+        ],
+        "lowest_mesh": [
+          0.22527164,
+          0.4985742,
+          0.41433859
+        ]
+      },
+      "HitZone_Legs_HR": {
+        "vertices": 203,
+        "median_local": [
+          -0.0345,
+          0.1386,
+          0.0141
+        ],
+        "lowest_local": [
+          0.05754839,
+          0.43034606,
+          0.06384721
+        ],
+        "lowest_mesh": [
+          -0.1941998,
+          0.49741501,
+          0.42995954
+        ]
+      },
+      "HitZone_Body": {
+        "vertices": 471,
+        "median_local": [
+          0.0471,
+          -0.2362,
+          0.057
+        ],
+        "lowest_local": [
+          -0.01305826,
+          0.57002263,
+          -0.31065512
+        ],
+        "lowest_mesh": [
+          -0.01305826,
+          0.6093449,
+          -0.10922259
+        ]
+      }
+    },
+    "foot_weighted_calibration": {
+      "FootFore.L": {
+        "vertices": 200,
+        "median_local": [
+          0.0,
+          0.1674,
+          0.0799
+        ],
+        "lowest_local": [
+          0.01960808,
+          0.2032866,
+          0.09474689
+        ],
+        "lowest_mesh": [
+          0.26960808,
+          0.00210771,
+          -0.73658973
+        ]
+      },
+      "FootFore.R": {
+        "vertices": 202,
+        "median_local": [
+          -0.0,
+          0.1674,
+          0.0817
+        ],
+        "lowest_local": [
+          0.00536004,
+          0.19327693,
+          0.04568421
+        ],
+        "lowest_mesh": [
+          -0.24463996,
+          0.00123584,
+          -0.68652397
+        ]
+      },
+      "FootHind.L": {
+        "vertices": 197,
+        "median_local": [
+          0.0,
+          0.1989,
+          0.0779
+        ],
+        "lowest_local": [
+          0.03512266,
+          0.23705788,
+          0.09764259
+        ],
+        "lowest_mesh": [
+          0.28512266,
+          0.00099713,
+          0.49835736
+        ]
+      },
+      "FootHind.R": {
+        "vertices": 205,
+        "median_local": [
+          0.0,
+          0.1988,
+          0.0779
+        ],
+        "lowest_local": [
+          -0.01008323,
+          0.23578435,
+          0.09463876
+        ],
+        "lowest_mesh": [
+          -0.26008323,
+          0.0013538,
+          0.50160044
+        ]
+      }
+    }
+  }
+}

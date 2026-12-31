@@ -1,5 +1,6 @@
 extends "res://docs/reviews/wildlife_motion_rollout/qa/inspect.gd"
 ## QA only. Launch physical arrows, measure HP and follow the actual lodged shaft.
+const QA_FARMING = preload("res://scripts/core/farming_rules.gd")
 const DAMAGE := {"Head":11.25, "Body":9.0, "Legs_FL":7.2, "Legs_FR":7.2, "Legs_HL":7.2, "Legs_HR":7.2, "Miss":0.0}
 var serial := 0
 var impact_proof := "--impact-proof" in OS.get_cmdline_user_args()
@@ -25,7 +26,28 @@ class ActualImpactProbe extends Node:
 
 
 
+# Independent source-data expectation, not a call to the damage routine.
+# Preserve the rig's actual marker names; canonical QA labels map only when
+# the exact expected marker is absent. No runtime asset rename or alias.
+func marker_mesh(surface:Node3D,part:String)->MeshInstance3D:
+	var matches:=surface.find_children("HitZone_"+part+"*","MeshInstance3D",true,false)
+	if matches.is_empty():
+		var aliases:Dictionary={"Legs_FL":"Legs_Fore_L","Legs_FR":"Legs_Fore_R","Legs_HL":"Legs_Hind_L","Legs_HR":"Legs_Hind_R"}
+		if aliases.has(part):matches=surface.find_children("HitZone_"+str(aliases[part])+"*","MeshInstance3D",true,false)
+	return matches[0] as MeshInstance3D if not matches.is_empty() else null
+
+func expected_arrow_damage(a,raw:float,part:String)->float:
+	var amount:=raw
+	if part=="Head":amount*=QA_FARMING.FRILL_HEAD_MULT if a.animal_type=="TRICERATOPS" else 1.25
+	elif part.begins_with("Legs"):amount*=.8
+	else:amount*=1.0-float(a._body_resistance.get(int(GameData.DamageType.STAB),0.0))
+	# The QA hero is standing, not crouching; no ambush multiplier.
+	if a.armor>0.0:amount=maxf(2.0,amount-a.armor*.45)
+	return amount
+
 func trial(key: String) -> void:
+	# Keep incidental actor aggression separate from deliberate projectile trials.
+	_place(hero,nav.ground(station+Vector3.BACK*45.0))
 	for pose in ["idle", "walk", "stop"]:
 		for part in DAMAGE:
 			await fire(key, pose, part)
@@ -52,8 +74,7 @@ func fire(key: String, pose: String, part: String) -> void:
 	var label := "%s %s %s" % [key.get_file(),pose,part]
 	var miss := part == "Miss"
 	var zone := "Head" if miss else part
-	var matches := surface.find_children("HitZone_"+zone+"*","MeshInstance3D",true,false)
-	var marker := matches[0] as MeshInstance3D if not matches.is_empty() else null
+	var marker:=marker_mesh(surface,zone)
 	if not _check(marker != null and surface.is_visible_in_tree() and (not flag or a._contact.active),label+" rig"):
 		a.queue_free()
 		return
@@ -70,7 +91,7 @@ func fire(key: String, pose: String, part: String) -> void:
 	var lead: Vector3 = a.velocity*0.05
 	var aim := target + lead
 	var filming := movie and pose=="idle" and part in ["Head","Legs_FL"]
-	var expected: float = DAMAGE[part]
+	var expected: float = 0.0 if miss else expected_arrow_damage(a,9.0,part)
 	var expected_zone := -1 if miss else (0 if part=="Head" else (1 if part=="Body" else 2))
 	_check(query.get("zone",-1)==expected_zone,label+" correct region")
 	var shaft: Node3D

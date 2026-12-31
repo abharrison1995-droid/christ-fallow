@@ -1,0 +1,38 @@
+[
+  {
+    "key": "splitstone_canyon/cave_hyena",
+    "marker": "HitZone_Head",
+    "previous": null,
+    "fitted": [
+      0.0,
+      -0.0665825381875038,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0665825381875038
+  },
+  {
+    "key": "splitstone_canyon/golden_jackal",
+    "marker": "HitZone_Legs_FL",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.0536399930715561,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0536399930715561
+  },
+  {
+    "key": "crown_peaks/cave_lion",
+    "marker": "HitZone_Legs_FR",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.0866233855485916,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0866233855485916
+  }
+]
