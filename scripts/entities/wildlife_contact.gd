@@ -1,5 +1,6 @@
 extends RefCounted
-## Opt-in Earthroot poses. The actor still owns travel, attack timing and damage.
+## Qualified contact poses with isolated review gates and an explicit legacy rollback.
+## The actor still owns travel, attack timing and damage.
 const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const Builder = preload("res://scripts/core/world_mesh_builder.gd")
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
@@ -15,6 +16,30 @@ const ROLLOUT_BATCHES := {
 	"--wildlife-rollout-b01-hold-saiga": {"earthroot_highlands/saiga": "DEER"},
 	"--wildlife-rollout-b01": {"earthroot_highlands/irish_elk": "DEER", "splitstone_canyon/desert_bighorn_sheep": "DEER", "crown_peaks/harrington_goat": "DEER"}
 }
+# Only exact main-PC qualified routes. Held and later submitted species stay legacy.
+const DEFAULT_TYPES := {
+	"earthroot_highlands/corsac_fox": "WOLF",
+	"earthroot_highlands/steppe_bison": "BOAR",
+	"earthroot_highlands/european_mouflon": "DEER",
+	"earthroot_highlands/wild_yak": "BOAR",
+	"splitstone_canyon/desert_bighorn_sheep": "DEER",
+	"crown_peaks/harrington_goat": "DEER",
+	"crown_peaks/broad_fronted_moose": "DEER",
+	"earthroot_highlands/plains_zebra": "DEER",
+	"splitstone_canyon/cave_hyena": "WOLF",
+	"splitstone_canyon/golden_jackal": "WOLF",
+	"sunbough_forest/amphicyon": "WOLF",
+	"crown_peaks/cave_lion": "SABERTOOTH",
+	"earthroot_highlands/homotherium": "SABERTOOTH",
+	"splitstone_canyon/cougar": "SABERTOOTH",
+	"sunbough_forest/eurasian_lynx": "SABERTOOTH",
+	"splitstone_canyon/arctodus": "CAVE_BEAR",
+	"splitstone_canyon/daeodon": "SLATEBACK_BOAR",
+	"sunbough_forest/brown_bear": "CAVE_BEAR",
+	"crown_peaks/bootherium": "SLATEBACK_BOAR",
+	"earthroot_highlands/titanohyrax": "SLATEBACK_BOAR",
+}
+const LEGACY_FLAG := "--legacy-wildlife-contact"
 const RANGE_SQ := 32.0 * 32.0
 static var profiles: Dictionary
 static var frame := -1
@@ -42,13 +67,19 @@ var hit_remaining := 0.0
 
 static func enabled(actor) -> bool:
 	var args := OS.get_cmdline_user_args()
+	if LEGACY_FLAG in args:
+		return false
+	# Explicit pilot flags retain isolated, opt-in-only review semantics.
+	var isolated: bool = "--wildlife-contact" in args or "--wildlife-contact-pilot2" in args
 	if (TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact" in args) \
-		or (PILOT2_TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact-pilot2" in args):
+			or (PILOT2_TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact-pilot2" in args):
 		return true
 	for flag in ROLLOUT_BATCHES:
-		if flag in args and ROLLOUT_BATCHES[flag].get(actor.regional_species, "") == actor.animal_type:
-			return true
-	return false
+		if flag in args:
+			isolated = true
+			if ROLLOUT_BATCHES[flag].get(actor.regional_species, "") == actor.animal_type:
+				return true
+	return not isolated and DEFAULT_TYPES.get(actor.regional_species, "") == actor.animal_type
 
 
 func _vector(a: Array) -> Vector3:
