@@ -57,6 +57,10 @@ const DEFAULT_TYPES := {
 	"splitstone_canyon/kentrosaurus": "SLATEBACK_BOAR",
 	"sunbough_forest/american_mastodon": "MAMMOTH",
 	"sunbough_forest/brachiosaurus_fernback": "MAMMOTH",
+	"sunbough_forest/gigantopithecus": "CAVE_BEAR",
+	"sunbough_forest/stegosaurus_mossplate": "SLATEBACK_BOAR",
+	"crown_peaks/giant_pika": "DEER",
+	"splitstone_canyon/leptictidium": "DEER",
 }
 const LEGACY_FLAG := "--legacy-wildlife-contact"
 const RANGE_SQ := 32.0 * 32.0
