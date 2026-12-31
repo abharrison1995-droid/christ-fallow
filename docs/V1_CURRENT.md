@@ -1,6 +1,6 @@
 # Christ Fallow — current Solo V1 sequence (31 December 2026)
 Supersedes the dated P1–P8 "current work" headings, not their historical records. Work in an isolated candidate; actual published overhaul remains 00523c156bde232e680bf77183fc5a41e8b3348e until Alex directs promotion. Never reapply older patches based on archived queues. Use the exact branch HEAD and verify overhaul-o0 ancestry before doing work.
-[Owner-decision checklist](V1_OWNER_DECISIONS.md) records the conversation audit and deferred details.
+[Phased execution plan](V1_PHASED_EXECUTION.md) is the ordered Big Steve sequence and exit gates. [Owner-decision checklist](V1_OWNER_DECISIONS.md) records the conversation audit and deferred details.
 
 ## Current candidate gates
 1. Approved art activation (bf01ee2), Ash Horn phase-locked combat motion (10d374a), weapon/character fit (d83a8d6 / 2756075), mount visual fit (b626f53 / 3139b0f) qualified with rollback; see scoped receipts. No visual claim for unqualified routes or performance beyond measured case.
