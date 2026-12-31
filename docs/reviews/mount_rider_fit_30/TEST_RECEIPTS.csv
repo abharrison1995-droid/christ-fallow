@@ -1,0 +1,18 @@
+case,run_id,exit,pass_lines,fail_lines,script_errors,summary
+baseline-id,mount-baseline-1798675580,0,57,0,0,MOUNT RIDER FIT VERIFICATION PASSED (57/57 checks)
+corrected-mounted-baseline-id,mount-corrected-mounted-baseline-1798677363,1,212,4,0,
+corrected-mounted-pilot-id,mount-corrected-mounted-pilot-1798677449,1,203,10,0,
+corrected-pov-baseline-id,mount-corrected-pov-baseline-1798677265,1,85,4,0,
+corrected-pov-pilot-id,mount-corrected-pov-pilot-1798677314,1,85,4,0,
+exact-tack-flight-id,mount-exact-tack-flight-1798678439,0,186,0,0,FLIGHT VERIFICATION PASSED (186 checks)
+exact-tack-mounted-id,mount-exact-tack-mounted-1798678520,1,212,4,0,
+final-fit-default-id,mount-final-fit-default-1798678933,0,74,0,0,MOUNT RIDER FIT VERIFICATION PASSED (74/74 checks)
+final-fit-rollback-id,mount-final-fit-rollback-1798679458,0,57,0,0,MOUNT RIDER FIT VERIFICATION PASSED (57/57 checks)
+final-flight-default-id,mount-final-flight-default-1798679501,0,186,0,0,FLIGHT VERIFICATION PASSED (186 checks)
+final-flight-rollback-id,mount-final-flight-rollback-1798679581,0,186,0,0,FLIGHT VERIFICATION PASSED (186 checks)
+flight-baseline-id,mount-flight-baseline-1798675723,0,186,0,0,FLIGHT VERIFICATION PASSED (186 checks)
+flight-pilot-id,mount-flight-pilot-1798676042,incomplete,27,0,0,
+flight-pilot-retry-id,mount-flight-pilot-retry-1798677181,1,179,7,0,
+flight-pov-baseline-id,mount-flight-pov-baseline-1798675624,1,85,4,0,
+flight-pov-pilot-id,mount-flight-pov-pilot-1798675673,1,85,4,0,
+pilot-id,mount-live-pilot-1798675486,0,74,0,0,MOUNT RIDER FIT VERIFICATION PASSED (74/74 checks)
