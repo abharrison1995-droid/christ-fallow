@@ -459,12 +459,24 @@ func _hunter_has_capelet_and_weapon(unit: Node, check_hand_mesh: bool = true) ->
 	var weapon := skeleton.get_node_or_null("Weapon") as Node3D
 	var chest_item := chest.get_child(0) if chest != null and chest.get_child_count() > 0 else null
 	if unit.get_equipped_weapon_id() != "STONE_SPEAR" or chest_item == null \
-			or not chest_item.scene_file_path.ends_with("/seasonal/pelt_capelet_t2.glb"):
+			or not _saved_gear_matches(chest_item, "res://assets/models/gear/seasonal/pelt_capelet_t2.glb", "wearables30"):
 		return false
 	if not check_hand_mesh:
 		return true
 	var spear := weapon.get_child(0) if weapon != null and weapon.get_child_count() > 0 else null
-	return spear != null and spear.scene_file_path == GameData.WEAPON_DEFS["STONE_SPEAR"]["glb_path"]
+	return spear != null and _saved_gear_matches(spear, GameData.WEAPON_DEFS["STONE_SPEAR"]["glb_path"], "weapons30")
+
+
+func _saved_gear_matches(item: Node, original: String, group: String) -> bool:
+	# Verify the saved role/weapon resolves to the exact approved source table,
+	# including explicit rollback. Do not accept any arbitrary mounted mesh.
+	if "--legacy-" + group in OS.get_cmdline_user_args():
+		return item.scene_file_path == original
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://scripts/entities/" + group + ".json"))
+	var approved: Dictionary = table.get(original, {})
+	if approved.is_empty():
+		return false
+	return item.scene_file_path == approved.path and FileAccess.get_sha256(approved.path) == approved.sha256
 
 
 func _verify_hunter_restore(how: String) -> void:
