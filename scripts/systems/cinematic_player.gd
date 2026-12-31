@@ -33,19 +33,23 @@ var _skip: Button
 
 
 func play(actor: Node3D, shots: Array, hide_items: Array = []) -> bool:
-	if not is_inside_tree() or filming or shots.is_empty() or not is_instance_valid(actor):
+	if not is_inside_tree() or filming or shots.is_empty() or not is_instance_valid(actor) or actor.is_queued_for_deletion() or not actor.is_inside_tree():
 		return false
-	for shot: Dictionary in shots:
-		if not is_instance_valid(shot.get("target")) or not shot.target.is_inside_tree() or shot.get("seconds", 0.0) <= 0.0:
+	for spec: Variant in shots:
+		if not spec is Dictionary or not _valid_shot(spec):
 			return false
+	# Legacy arena/festival/parley owners have their own camera lifetimes.
+	if is_instance_valid(GameState.arena_intro) or is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene):
+		return false
 	chief = actor
 	if not _lock_camera():
 		return false
 	for item in hide_items:
-		if is_instance_valid(item) and item.visible:
+		if (item is CanvasItem or item is Node3D) and is_instance_valid(item) and item.visible:
 			hidden.append(item)
 			item.hide()
-	_shots = shots
+	# Own a private copy: the caller may reuse or amend its authoring array.
+	_shots = shots.duplicate(true)
 	_index = -1
 	_start = 0.0
 	elapsed = 0.0
@@ -54,12 +58,79 @@ func play(actor: Node3D, shots: Array, hide_items: Array = []) -> bool:
 	SoundManager.process_mode = PROCESS_MODE_ALWAYS
 	_skip.theme = Caption.Iron.shared()
 	_skip.theme_type_variation = &"SecondaryButton"
-	_skip.text = "Skip scene   [Esc / B]"
-	_skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_skip.position += Vector2(-32, 24)
+	Preferences.changed.connect(_refresh_skip_hint)
+	_refresh_skip_hint()
 	_skip.grab_focus()
 	_tick(0.0)
 	return true
+
+
+## Reject invalid authoring before acquiring pause/camera ownership. The
+## framing path must have a horizontal component throughout its interpolation.
+func _valid_shot(shot: Dictionary) -> bool:
+	var target: Variant = shot.get("target")
+	var seconds: Variant = shot.get("seconds", 0.0)
+	if not target is Node3D or not is_instance_valid(target) or not target.is_inside_tree() or target.is_queued_for_deletion():
+		return false
+	if not (seconds is float or seconds is int) or not is_finite(float(seconds)) or seconds <= 0.0:
+		return false
+	var offset: Variant = shot.get("offset", Vector3.BACK * 2.0)
+	var end: Variant = shot.get("end_offset", offset)
+	if not offset is Vector3 or not end is Vector3 or not offset.is_finite() or not end.is_finite():
+		return false
+	var a := Vector2(offset.x, offset.z)
+	var b := Vector2(end.x, end.z)
+	var nearest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, a, b) if a != b else a
+	if nearest.length_squared() < 0.01:
+		return false
+	for key in ["fov", "end_fov"]:
+		var value: Variant = shot.get(key, 48.0)
+		if not (value is float or value is int) or not is_finite(float(value)) or value < 1.0 or value > 179.0:
+			return false
+	for key in ["height", "shake", "fade_in", "fade_out", "db"]:
+		if shot.has(key):
+			var value: Variant = shot[key]
+			if not (value is float or value is int) or not is_finite(float(value)):
+				return false
+			if key in ["fade_in", "fade_out"] and value <= 0.0:
+				return false
+	if shot.has("tint") and not shot.tint is Color:
+		return false
+	if shot.has("action") and not target.has_method("update_action"):
+		return false
+	return true
+
+
+func _shot_targets_alive() -> bool:
+	if not is_instance_valid(chief) or chief.is_queued_for_deletion() or not chief.is_inside_tree() \
+			or not is_instance_valid(camera) or camera.is_queued_for_deletion() or not camera.current:
+		return false
+	for shot: Dictionary in _shots:
+		var target: Variant = shot.get("target")
+		if not is_instance_valid(target) or target.is_queued_for_deletion() or not target.is_inside_tree():
+			return false
+	return true
+
+
+func _refresh_skip_hint() -> void:
+	if not filming or _shots.is_empty() or not is_instance_valid(_skip):
+		return
+	calm = Preferences.get_value("reduced_motion") == true
+	var pause_text := Preferences.keybind_text("pause")
+	_skip.text = "Skip scene   [Esc / B]" if pause_text in ["Esc", "Escape", ""] else "Skip scene   [Esc / %s / B]" % pause_text
+	_skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_skip.position += Vector2(-32, 24)
+
+
+## Both pointer and shortcut Skip must recheck ownership immediately.
+## In a legacy scene (_shots is empty) preserve the owner-specific action.
+func _request_skip() -> void:
+	if not filming:
+		return
+	if not _shots.is_empty() and not _shot_targets_alive():
+		restore()
+		return
+	_advance()
 
 
 func _process(delta: float) -> void:
@@ -68,7 +139,7 @@ func _process(delta: float) -> void:
 
 
 func _tick(delta: float) -> void:
-	if not is_instance_valid(chief) or not is_instance_valid(camera) or not camera.current:
+	if not _shot_targets_alive():
 		restore()
 		return
 	elapsed += delta
@@ -147,7 +218,7 @@ func _release_audio() -> void:
 
 
 func _lock_camera() -> bool:
-	if not is_instance_valid(chief) or not is_instance_valid(chief._skinned_trial) or not is_instance_valid(GameState.hud_controller):
+	if not is_instance_valid(chief) or not is_instance_valid(chief.get("_skinned_trial")) or not is_instance_valid(GameState.hud_controller) or not is_instance_valid(GameState.player_controller):
 		return false
 	if filming or get_tree().get_first_node_in_group("campaign_camera_owner") != null:
 		return false
@@ -204,7 +275,7 @@ func _overlay() -> void:
 	layer.add_child(_skip)
 	_skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_skip.position += Vector2(-32, 24)
-	_skip.pressed.connect(_advance)
+	_skip.pressed.connect(_request_skip)
 
 
 func _input(event: InputEvent) -> void:
@@ -213,7 +284,7 @@ func _input(event: InputEvent) -> void:
 	var pause_key: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == Preferences.get_keybind("pause")
 	if event.is_action_pressed("ui_cancel") or pause_key or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B):
 		get_viewport().set_input_as_handled()
-		_advance()
+		_request_skip()
 
 
 func _advance() -> void:
@@ -229,6 +300,8 @@ func restore() -> void:
 	remove_from_group("campaign_camera_owner")
 	if not _shots.is_empty():
 		_shots = []
+		if Preferences.changed.is_connected(_refresh_skip_hint):
+			Preferences.changed.disconnect(_refresh_skip_hint)
 		_release_audio()
 	if is_instance_valid(chief) and is_instance_valid(chief._skinned_trial):
 		chief._skinned_trial.transform = original_pose
