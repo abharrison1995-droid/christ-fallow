@@ -2,6 +2,8 @@ extends "res://docs/reviews/visual_wildlife_activation_31/verify_visual_pilot.gd
 ## Read-only calibration of the visible replacement's existing semantic markers.
 ## Do not change marker sizes, bone mapping, attack timings, or damage.
 const PROBE := {
+	"awakening_valley/elk_wapiti":["Legs_HL"],
+	"awakening_valley/western_horse":["Head","Legs_HL"],
 	"awakening_valley/stockoceros":["Legs_HL"],
 	"awakening_valley/orodromeus":["Head","Legs_FL","Legs_FR","Legs_HR"],
 	"awakening_valley/dryosaurus":["Head","Legs_FL","Legs_FR","Legs_HL","Legs_HR"],
