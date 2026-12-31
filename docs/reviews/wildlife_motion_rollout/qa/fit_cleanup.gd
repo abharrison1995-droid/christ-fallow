@@ -58,10 +58,24 @@ func trial(key: String) -> void:
 	var kept: Array = a._embedded_projectiles._visuals.duplicate()
 	var final_aim:Vector3=a.projectile_hit_center()
 	var final_side:Vector3=a.global_basis.x*1.75
-	_check(Shot.spawn(hero,0,final_aim+final_side,final_aim,a.hp*3.+50.,35,"ARROW")!=null,key+" real final shot")
+	var final_probe:ActualImpactProbe
+	var final_hp:float=a.hp
+	if "--cleanup-impact-proof" in OS.get_cmdline_user_args():
+		final_probe=ActualImpactProbe.new()
+		final_probe.animal=a
+		final_probe.skin=Callable(self,"skin_ray")
+		final_probe.reach=clampf(h*.5,.45,1.25)
+		game.projectiles_container.add_child(final_probe)
+	var final_shot = Shot.spawn(hero,0,final_aim+final_side,final_aim,a.hp*3.+50.,35,"ARROW")
+	if final_probe!=null:final_probe.shot=final_shot
+	_check(final_shot!=null,key+" real final shot")
 	for j in 45:
 		await physics_frame
 		if not is_instance_valid(a) or a.is_dead:break
+	if final_probe!=null:
+		var q:Dictionary=final_probe.contact
+		print("CLEANUP_IMPACT ",key," final HP_before=",final_hp," HP_after=",a.hp if is_instance_valid(a) else 0.0," actual=",str(q.marker.name) if not q.is_empty() and is_instance_valid(q.marker) else "none"," exact=",q.get("exact",0)," ahead=",q.get("ahead",0))
+		final_probe.queue_free()
 	_check(not is_instance_valid(a) or a.is_dead,key+" death")
 	await _frames(3)
 	var all_removed:=true

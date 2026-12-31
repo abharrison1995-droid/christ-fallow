@@ -301,7 +301,20 @@ func obstacles() -> void:
 		var home: Vector3 = a.global_position
 		_place_wild(a,nav.ground(home+Vector3.LEFT*3))
 		await _frames(6)
-		_check(not flag or (a._contact.active and a._contact.legs.all(func(leg): return leg.target.distance_to(a.global_position)<h)), "Near teleport "+key)
+		if flag and "--long-body-teleport-proof" in OS.get_cmdline_user_args():
+			# The original height bound cannot contain the Chuckwalla's natural stance radius.
+			# Recheck each actual target against its own transformed rest sole / IK reach,
+			# and verify that it is not still anchored near the previous root.
+			var replanted:bool=a._contact.active
+			for leg in a._contact.legs:
+				var ideal:Vector3=nav.ground(a._contact.model.to_global(leg.rest))
+				var err:float=Vector3(leg.target).distance_to(ideal)
+				var old_distance:float=Vector3(leg.target).distance_to(home)
+				print("TELEPORT_PROOF ",key," root_radius=",leg.target.distance_to(a.global_position)," height=",h," ideal_error=",err," leg_length=",leg.length," old_distance=",old_distance)
+				replanted=replanted and err<maxf(.02,leg.length*.65) and old_distance>1.5
+			_check(replanted,"Anatomical near teleport "+key)
+		else:
+			_check(not flag or (a._contact.active and a._contact.legs.all(func(leg): return leg.target.distance_to(a.global_position)<h)), "Near teleport "+key)
 		_place_wild(a,home)
 		await _frames(6)
 		a._roam_target = rock.global_position + Vector3.FORWARD*5

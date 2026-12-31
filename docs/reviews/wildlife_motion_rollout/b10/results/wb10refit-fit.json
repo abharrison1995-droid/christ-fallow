@@ -1,0 +1,78 @@
+[
+  {
+    "key": "crown_peaks/himalayan_marmot",
+    "marker": "HitZone_Legs_FR",
+    "previous": null,
+    "fitted": [
+      0.0161886010318995,
+      0.0,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0161886010318995
+  },
+  {
+    "key": "earthroot_highlands/european_ground_squirrel",
+    "marker": "HitZone_Legs_FR",
+    "previous": null,
+    "fitted": [
+      0.0116545110940933,
+      0.0,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0116545110940933
+  },
+  {
+    "key": "splitstone_canyon/chuckwalla",
+    "marker": "HitZone_Legs_FL",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.0124218091368675,
+      0.0186327155679464
+    ],
+    "score": 3,
+    "grid_distance": 0.022393736988306
+  },
+  {
+    "key": "splitstone_canyon/chuckwalla",
+    "marker": "HitZone_Legs_FR",
+    "previous": null,
+    "fitted": [
+      -0.00828120671212673,
+      0.024843618273735,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0261874739080668
+  },
+  {
+    "key": "splitstone_canyon/chuckwalla",
+    "marker": "HitZone_Legs_HR",
+    "previous": null,
+    "fitted": [
+      -0.00828120671212673,
+      0.0124218091368675,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0149291567504406
+  },
+  {
+    "key": "splitstone_canyon/leptictidium",
+    "marker": "HitZone_Legs_FL",
+    "previous": [
+      0.00380000006407499,
+      0.0244999993592501,
+      -0.0188899971544743
+    ],
+    "fitted": [
+      -0.0154799958691001,
+      0.0244999993592501,
+      -0.0188899971544743
+    ],
+    "score": 3,
+    "grid_distance": 0.0192799959331751
+  }
+]

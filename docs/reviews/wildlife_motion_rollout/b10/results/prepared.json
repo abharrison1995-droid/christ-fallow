@@ -1,0 +1,12 @@
+{
+  "batch": "10",
+  "keys": [
+    "crown_peaks/himalayan_marmot",
+    "earthroot_highlands/european_ground_squirrel",
+    "splitstone_canyon/chuckwalla",
+    "splitstone_canyon/leptictidium"
+  ],
+  "flag": "--wildlife-rollout-b10",
+  "copied_approved_review_assets": [],
+  "initial_calibration": []
+}

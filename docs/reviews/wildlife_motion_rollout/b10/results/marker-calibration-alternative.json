@@ -1,0 +1,17 @@
+[
+  {
+    "key": "earthroot_highlands/european_ground_squirrel",
+    "marker": "HitZone_Legs_FR",
+    "old": [
+      0.0116545110940933,
+      0.0,
+      0.0
+    ],
+    "fitted": [
+      -0.0071,
+      0.0277,
+      0.003
+    ],
+    "weighted_vertices": 104
+  }
+]
