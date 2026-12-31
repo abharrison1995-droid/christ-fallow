@@ -203,3 +203,8 @@ default46-mixed-id,ls-qual-default46-mixed-1798702642,0,130,0,0,DEFAULT CONTACT 
 rollback-46-id,ls-qual-rollback-46-1798702519,0,263,0,0,DEFAULT CONTACT checks=263 failures=0
 rollback46-mixed-id,ls-qual-rollback46-mixed-1798702707,0,130,0,0,DEFAULT CONTACT checks=130 failures=0
 selection-b15-id,ls-qual-selection-b15-1798702767,0,0,0,0,SELECTION POLICY checks=7068 failures=0
+default-46-b16-id,ls-qual-default-46-b16-1798704170,0,363,0,0,DEFAULT CONTACT checks=363 failures=0
+default46-b16-mixed-id,ls-qual-default46-b16-mixed-1798704431,0,134,0,0,DEFAULT CONTACT checks=134 failures=0
+rollback-46-b16-id,ls-qual-rollback-46-b16-1798704305,0,271,0,0,DEFAULT CONTACT checks=271 failures=0
+rollback46-b16-mixed-id,ls-qual-rollback46-b16-mixed-1798704496,0,134,0,0,DEFAULT CONTACT checks=134 failures=0
+selection-b16-id,ls-qual-selection-b16-1798704557,0,0,0,0,SELECTION POLICY checks=8844 failures=0
