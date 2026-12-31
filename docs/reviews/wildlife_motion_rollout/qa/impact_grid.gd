@@ -54,7 +54,7 @@ func trial(key:String)->void:
 						var target:=marker.to_global(center)
 						var uid:String=str(part)+":"+str(count);count+=1
 						if not rank.has(uid):rank[uid]={"position":[pos.x,pos.y,pos.z],"score":0,"distance":pos.distance_to(base)}
-						var expected_zone:=0 if part=="Head" else 2
+						var expected_zone:=0 if part=="Head" else (1 if part=="Body" else 2)
 						var hit:Dictionary=a.projectile_contact(target+side,target-side)
 						if hit.get("marker",null)!=marker or not has_skin(meshes,target+side,target-side):continue
 						var aim:Vector3=target+a.velocity*.05

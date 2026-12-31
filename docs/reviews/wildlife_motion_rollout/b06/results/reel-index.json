@@ -1,0 +1,106 @@
+{
+  "seconds": 44.13333333333333,
+  "frames": 1324,
+  "sections": [
+    {
+      "species": "earthroot_highlands/toxodon",
+      "stage": "matched route",
+      "start_s": 0.0
+    },
+    {
+      "species": "sunbough_forest/sivatherium",
+      "stage": "matched route",
+      "start_s": 6.0
+    },
+    {
+      "species": "crown_peaks/edmontosaurus",
+      "stage": "matched route",
+      "start_s": 12.0
+    },
+    {
+      "species": "earthroot_highlands/ankylosaurus",
+      "stage": "matched route",
+      "start_s": 18.0
+    },
+    {
+      "species": "earthroot_highlands/toxodon",
+      "stage": "actual arrow head contact",
+      "start_s": 24.0
+    },
+    {
+      "species": "sunbough_forest/sivatherium",
+      "stage": "actual arrow head contact",
+      "start_s": 24.8
+    },
+    {
+      "species": "crown_peaks/edmontosaurus",
+      "stage": "actual arrow head contact",
+      "start_s": 25.6
+    },
+    {
+      "species": "earthroot_highlands/ankylosaurus",
+      "stage": "actual arrow head contact",
+      "start_s": 26.4
+    },
+    {
+      "species": "earthroot_highlands/toxodon",
+      "stage": "controlled chase and attack",
+      "start_s": 27.2
+    },
+    {
+      "species": "sunbough_forest/sivatherium",
+      "stage": "controlled chase and attack",
+      "start_s": 30.366666666666667
+    },
+    {
+      "species": "crown_peaks/edmontosaurus",
+      "stage": "controlled chase and attack",
+      "start_s": 33.53333333333333
+    },
+    {
+      "species": "earthroot_highlands/ankylosaurus",
+      "stage": "controlled chase and attack",
+      "start_s": 36.7
+    },
+    {
+      "species": "earthroot_highlands/toxodon",
+      "stage": "Hit named asset clip",
+      "start_s": 39.86666666666667
+    },
+    {
+      "species": "earthroot_highlands/toxodon",
+      "stage": "Death named asset clip",
+      "start_s": 40.4
+    },
+    {
+      "species": "sunbough_forest/sivatherium",
+      "stage": "Hit named asset clip",
+      "start_s": 40.93333333333333
+    },
+    {
+      "species": "sunbough_forest/sivatherium",
+      "stage": "Death named asset clip",
+      "start_s": 41.46666666666667
+    },
+    {
+      "species": "crown_peaks/edmontosaurus",
+      "stage": "Hit named asset clip",
+      "start_s": 42.0
+    },
+    {
+      "species": "crown_peaks/edmontosaurus",
+      "stage": "Death named asset clip",
+      "start_s": 42.53333333333333
+    },
+    {
+      "species": "earthroot_highlands/ankylosaurus",
+      "stage": "Hit named asset clip",
+      "start_s": 43.06666666666667
+    },
+    {
+      "species": "earthroot_highlands/ankylosaurus",
+      "stage": "Death named asset clip",
+      "start_s": 43.6
+    }
+  ]
+}

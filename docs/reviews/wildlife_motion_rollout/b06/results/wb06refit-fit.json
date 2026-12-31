@@ -1,0 +1,50 @@
+[
+  {
+    "key": "sunbough_forest/sivatherium",
+    "marker": "HitZone_Legs_FL",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.497240245342255,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.497240245342255
+  },
+  {
+    "key": "crown_peaks/edmontosaurus",
+    "marker": "HitZone_Legs_HR",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.0,
+      -0.0887875109910965
+    ],
+    "score": 3,
+    "grid_distance": 0.0887875109910965
+  },
+  {
+    "key": "crown_peaks/edmontosaurus",
+    "marker": "HitZone_Legs_FL",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.236766681075096,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.236766681075096
+  },
+  {
+    "key": "earthroot_highlands/ankylosaurus",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      -0.149511530995369,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.149511530995369
+  }
+]
