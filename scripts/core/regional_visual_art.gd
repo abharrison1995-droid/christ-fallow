@@ -29,6 +29,11 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"awakening_valley/elk_wapiti",
+	"awakening_valley/western_horse",
+	"crown_peaks/scolosaurus",
+	"crown_peaks/pachyrhinosaurus",
+	"crown_peaks/woolly_rhinoceros",
 	"reedwater_shore/oryctodromeus",
 	"reedwater_shore/anzu",
 	"reedwater_shore/parasaurolophus_reedbank",

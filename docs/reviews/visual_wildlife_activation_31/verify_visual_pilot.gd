@@ -2,7 +2,19 @@ extends "res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd"
 const Art = preload("res://scripts/core/regional_visual_art.gd")
 const EDEN_NEXT := ["awakening_valley/stockoceros","awakening_valley/dryosaurus","awakening_valley/hypsilophodon","awakening_valley/orodromeus","awakening_valley/psittacosaurus"]
 const PEAKS_NEXT := ["crown_peaks/siberian_ibex", "crown_peaks/himalayan_tahr", "crown_peaks/leaellynasaura", "crown_peaks/woolly_rhinoceros", "crown_peaks/pachyrhinosaurus", "crown_peaks/scolosaurus"]
+const NEW_DEFAULTS := [
+	"awakening_valley/elk_wapiti",
+	"awakening_valley/western_horse",
+	"crown_peaks/scolosaurus",
+	"crown_peaks/pachyrhinosaurus",
+	"crown_peaks/woolly_rhinoceros",
+]
 const EXPECTED_DEFAULTS := [
+	"awakening_valley/elk_wapiti",
+	"awakening_valley/western_horse",
+	"crown_peaks/scolosaurus",
+	"crown_peaks/pachyrhinosaurus",
+	"crown_peaks/woolly_rhinoceros",
 	"awakening_valley/stockoceros",
 	"awakening_valley/orodromeus",
 	"awakening_valley/hypsilophodon",
@@ -67,6 +79,8 @@ func _run() -> void:
 		if "--visual-eden" in OS.get_cmdline_user_args() and not key.begins_with("awakening_valley/"):
 			continue
 		if "--visual-glyptotherium" in args and key != "awakening_valley/glyptotherium":
+			continue
+		if "--visual-new-defaults" in args and key not in NEW_DEFAULTS:
 			continue
 		if "--visual-peaks-next" in args and key not in PEAKS_NEXT:
 			continue

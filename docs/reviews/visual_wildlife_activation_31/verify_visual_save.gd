@@ -5,6 +5,11 @@ const NEW := "res://assets/models/review_or8/eden/glyptotherium.glb"
 const OLD := "res://assets/models/wildlife/regional/awakening_valley/glyptotherium.glb"
 const FIXTURE_HP := 17.25
 const PATHS := {
+	"awakening_valley/elk_wapiti":"res://assets/models/wildlife/review30/elk_wapiti.scn",
+	"awakening_valley/western_horse":"res://assets/models/wildlife/review30/western_horse.scn",
+	"crown_peaks/scolosaurus":"res://assets/models/geometry62/crown_peaks/scolosaurus.glb",
+	"crown_peaks/pachyrhinosaurus":"res://assets/models/geometry62/crown_peaks/pachyrhinosaurus.glb",
+	"crown_peaks/woolly_rhinoceros":"res://assets/models/geometry62/crown_peaks/woolly_rhinoceros.glb",
 	"awakening_valley/stockoceros":"res://assets/models/wildlife/review30/stockoceros.scn",
 	"awakening_valley/orodromeus":"res://assets/models/wildlife/review30/orodromeus.scn",
 	"awakening_valley/hypsilophodon":"res://assets/models/wildlife/review30/hypsilophodon.scn",
