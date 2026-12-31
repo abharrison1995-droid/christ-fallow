@@ -1,0 +1,64 @@
+extends "res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd"
+const Art = preload("res://scripts/core/regional_visual_art.gd")
+
+func _run() -> void:
+	if not Harness.isolated_user_data() or FileAccess.file_exists("user://christ_fallow_save.json"):
+		quit(1)
+		return
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out-dir="): out_dir=arg.trim_prefix("--out-dir=")
+	Spawns=load("res://scripts/systems/world_spawners.gd")
+	Shot=load("res://scripts/entities/projectile_3d.gd")
+	Sweep=load("res://scripts/entities/player_combat_sweep.gd")
+	game=root.get_node("GameState")
+	prefs=root.get_node("Preferences")
+	game._placement_seed_rng.seed=3719
+	seed(3719)
+	title=load("res://scenes/ui/title_screen.tscn").instantiate()
+	root.add_child(title)
+	await process_frame
+	if not await _new_game("Awaken in the Valley"):
+		quit(1)
+		return
+	nav=game.get_overhaul_navigation()
+	hero=game.get_faction_leader(0)
+	station=_open_ground(hero.global_position)
+	profiles={"embercrest_badlands/pronghorn":{"body_height_ref":1.3}, "siltfen_marsh/capybara":{"body_height_ref":0.9}}
+	cam=Camera3D.new()
+	game.world_node.add_child(cam)
+	cam.make_current()
+	game.hud_controller.hide()
+	var enabled=Art.ENABLE in OS.get_cmdline_user_args() and Art.LEGACY not in OS.get_cmdline_user_args()
+	for key: String in Art.PILOT:
+		var a=spawn(key,station)
+		_place(hero,nav.ground(station+Vector3.BACK*45.0))
+		await _frames(18)
+		var path: String=a._animal_pivot.get_child(0).scene_file_path
+		_check(path==(Art.PILOT[key] if enabled else Catalog.glb_path_for(key)), key+" actual visual route")
+		_check(a._contact==null,key+" no contact overlay")
+		for name in a._bite_player.get_animation_list():
+			_check(not str(name).begins_with("BS_"),key+" no visual-study dispatch "+str(name))
+		var expected: Node3D = load(Catalog.glb_path_for(key)).instantiate()
+		var ep:=expected.find_child("AnimationPlayer",true,false) as AnimationPlayer
+		_check(a._bite_player.get_animation_list()==ep.get_animation_list(),key+" exact source clip names")
+		for name in ep.get_animation_list():
+			if a._bite_player.has_animation(name):
+				_check(is_equal_approx(a._bite_player.get_animation(name).length,ep.get_animation(name).length),key+" clip duration "+str(name))
+		expected.free()
+		eye(a,profiles[key].body_height_ref)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg(out_dir.path_join(key.get_file()+"-actual.jpg"),0.94)
+		a.queue_free()
+		await _frames(3)
+		for pose in ["idle","walk","stop"]:
+			for part in DAMAGE:
+				await fire(key,pose,part)
+		for part in ["Head","Body","Legs_FL","Legs_HR","Miss"]:
+			await melee(key,part)
+		await attacks(key)
+	print("VISUAL ART checks=",checks," failures=",failures)
+	quit(0 if failures==0 else 1)
+
+func sample(a,key: String,stage: String,i: int) -> bool:
+	# Contact overlay not in scope; attack timing/HP remains logged by inherited test.
+	return false

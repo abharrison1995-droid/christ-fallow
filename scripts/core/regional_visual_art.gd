@@ -1,0 +1,31 @@
+extends RefCounted
+## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
+const PILOT := {
+	"embercrest_badlands/pronghorn": "res://assets/models/geometry62/embercrest_badlands/pronghorn.glb",
+	"siltfen_marsh/capybara": "res://assets/models/geometry62/siltfen_marsh/capybara.glb",
+}
+const LEGACY := "--legacy-regional-visual-art"
+const ENABLE := "--regional-visual-art-pilot"
+
+static func candidate_for(key: String, args: PackedStringArray) -> String:
+	if LEGACY in args or ENABLE not in args:
+		return ""
+	return PILOT.get(key, "")
+
+## Import adds BS_ visual-study clips. Keep the original names and resource
+## timing so the existing alphabetical attack selector cannot select a study.
+## Never remove animations from a shared imported library.
+static func preserve_source_motion(model: Node3D) -> bool:
+	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if player == null or not player.has_animation_library(&""):
+		return false
+	var original := player.get_animation_library(&"")
+	var filtered := AnimationLibrary.new()
+	for clip: StringName in original.get_animation_list():
+		if not String(clip).begins_with("BS_"):
+			filtered.add_animation(clip, original.get_animation(clip))
+	if not filtered.has_animation(&"Idle") or not filtered.has_animation(&"Hit") or not filtered.has_animation(&"Death"):
+		return false
+	player.remove_animation_library(&"")
+	player.add_animation_library(&"", filtered)
+	return true

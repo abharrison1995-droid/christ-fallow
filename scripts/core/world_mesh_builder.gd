@@ -1228,7 +1228,16 @@ static func build_wildlife_mesh(mf: Node, animal_type: String, region: String = 
 	if not regional_species.is_empty():
 		var reg_path := RegionalWildlife.glb_path_for(regional_species)
 		if not reg_path.is_empty():
-			var reg_model := _instantiate_model(reg_path)
+			var visual := preload("res://scripts/core/regional_visual_art.gd")
+			var candidate: String = visual.candidate_for(regional_species, OS.get_cmdline_user_args())
+			var reg_model: Node3D = null
+			if not candidate.is_empty():
+				reg_model = _instantiate_model(candidate)
+				if reg_model != null and not visual.preserve_source_motion(reg_model):
+					reg_model.free()
+					reg_model = null
+			if reg_model == null:
+				reg_model = _instantiate_model(reg_path)
 			if reg_model != null:
 				var reg_player := reg_model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 				if reg_player != null:
