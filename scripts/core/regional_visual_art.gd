@@ -68,6 +68,28 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"awakening_valley/stockoceros": {
+		"HitZone_Legs_HL": Vector3(0, 0, -0.072),
+	},
+	"awakening_valley/orodromeus": {
+		"HitZone_Head": Vector3(0, -0.054, 0),
+		"HitZone_Legs_FL": Vector3(0, -0.054, 0),
+		"HitZone_Legs_FR": Vector3(0, -0.054, 0),
+		"HitZone_Legs_HR": Vector3(0, -0.054, 0),
+	},
+	"awakening_valley/hypsilophodon": {
+		"HitZone_Legs_FL": Vector3(0, 0, 0.06),
+		"HitZone_Legs_FR": Vector3(0, 0, 0.06),
+		"HitZone_Legs_HL": Vector3(0, 0, -0.06),
+		"HitZone_Legs_HR": Vector3(0, 0, -0.06),
+	},
+	"awakening_valley/dryosaurus": {
+		"HitZone_Head": Vector3(0, -0.078, 0),
+		"HitZone_Legs_FL": Vector3(0, -0.078, 0),
+		"HitZone_Legs_FR": Vector3(0, -0.078, 0),
+		"HitZone_Legs_HL": Vector3(0, 0, -0.078),
+		"HitZone_Legs_HR": Vector3(0, 0, -0.078),
+	},
 	"awakening_valley/jefferson_ground_sloth": {
 		"HitZone_Legs_Fore_L": Vector3(0, 0, 0.138),
 		"HitZone_Legs_Fore_R": Vector3(0, 0, 0.138),
