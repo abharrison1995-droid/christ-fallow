@@ -1,6 +1,11 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"awakening_valley/psittacosaurus": "res://assets/models/review_or8/eden/psittacosaurus.glb",
+	"awakening_valley/orodromeus": "res://assets/models/wildlife/review30/orodromeus.scn",
+	"awakening_valley/hypsilophodon": "res://assets/models/wildlife/review30/hypsilophodon.scn",
+	"awakening_valley/dryosaurus": "res://assets/models/wildlife/review30/dryosaurus.scn",
+	"awakening_valley/stockoceros": "res://assets/models/wildlife/review30/stockoceros.scn",
 	"awakening_valley/jefferson_ground_sloth": "res://assets/models/review_or8/eden/jefferson_ground_sloth.glb",
 	"awakening_valley/maiasaura": "res://assets/models/review_or8/eden/maiasaura.glb",
 	"awakening_valley/glyptotherium": "res://assets/models/review_or8/eden/glyptotherium.glb",
@@ -11,6 +16,7 @@ const PILOT := {
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
 	"awakening_valley/glyptotherium",
+	"awakening_valley/maiasaura",
 	"awakening_valley/jefferson_ground_sloth",
 	"awakening_valley/struthiomimus",
 	"embercrest_badlands/pronghorn",
@@ -27,15 +33,30 @@ static func candidate_for(key: String, args: PackedStringArray) -> String:
 ## Import adds BS_ visual-study clips. Keep the original names and resource
 ## timing so the existing alphabetical attack selector cannot select a study.
 ## Never remove animations from a shared imported library.
-static func preserve_source_motion(model: Node3D) -> bool:
+static var _source_contracts: Dictionary
+
+static func preserve_source_motion(model: Node3D, key: String) -> bool:
 	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if player == null or not player.has_animation_library(&""):
 		return false
 	var original := player.get_animation_library(&"")
+	if _source_contracts.is_empty():
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://scripts/core/regional_visual_contracts.json"))
+		if not data is Dictionary:
+			return false
+		_source_contracts = data
+	var contract: Dictionary = _source_contracts.get(key, {})
+	if contract.get("scene", "") != model.scene_file_path:
+		return false
+	var expected: Dictionary = contract.get("clips", {})
 	var filtered := AnimationLibrary.new()
-	for clip: StringName in original.get_animation_list():
-		if not String(clip).begins_with("BS_"):
-			filtered.add_animation(clip, original.get_animation(clip))
+	for clip: String in expected:
+		if not original.has_animation(clip):
+			return false
+		var anim := original.get_animation(clip)
+		if not is_equal_approx(anim.length, float(expected[clip])):
+			return false
+		filtered.add_animation(clip, anim)
 	if not filtered.has_animation(&"Idle") or not filtered.has_animation(&"Hit") or not filtered.has_animation(&"Death"):
 		return false
 	player.remove_animation_library(&"")

@@ -1,0 +1,1756 @@
+{
+  "awakening_valley/barn_owl": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/review_or8/eden/barn_owl.glb"
+  },
+  "awakening_valley/dryosaurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/wildlife/review30/dryosaurus.scn"
+  },
+  "awakening_valley/elk_wapiti": {
+    "clips": {
+      "Charge": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/wildlife/review30/elk_wapiti.scn"
+  },
+  "awakening_valley/european_grass_snake": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Slither": 1.10000002384186,
+      "Strike": 0.833333313465118
+    },
+    "scene": "res://assets/models/review_or8/eden/european_grass_snake.glb"
+  },
+  "awakening_valley/european_hare": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Hop": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/eden/european_hare.glb"
+  },
+  "awakening_valley/european_hedgehog": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/eden/european_hedgehog.glb"
+  },
+  "awakening_valley/glyptotherium": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/eden/glyptotherium.glb"
+  },
+  "awakening_valley/grey_partridge": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/review_or8/eden/grey_partridge.glb"
+  },
+  "awakening_valley/harvest_mouse": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/eden/harvest_mouse.glb"
+  },
+  "awakening_valley/hypsilophodon": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/wildlife/review30/hypsilophodon.scn"
+  },
+  "awakening_valley/jefferson_ground_sloth": {
+    "clips": {
+      "Browse": 2.14000010490417,
+      "ClawArc": 1.30999994277954,
+      "Death": 1.78999996185303,
+      "Forage": 1.63999998569489,
+      "Hit": 0.610000014305115,
+      "Idle": 2.29999995231628,
+      "Maul": 1.28999996185303,
+      "Rear": 2.00999999046326,
+      "Run": 1.02999997138977,
+      "Threat": 1.52999997138977,
+      "Walk": 1.67999994754791
+    },
+    "scene": "res://assets/models/review_or8/eden/jefferson_ground_sloth.glb"
+  },
+  "awakening_valley/maiasaura": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/eden/maiasaura.glb"
+  },
+  "awakening_valley/nuralagus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Hop": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/eden/nuralagus.glb"
+  },
+  "awakening_valley/orodromeus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/wildlife/review30/orodromeus.scn"
+  },
+  "awakening_valley/paenemarmota": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/eden/paenemarmota.glb"
+  },
+  "awakening_valley/psittacosaurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/review_or8/eden/psittacosaurus.glb"
+  },
+  "awakening_valley/red_fox": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/eden/red_fox.glb"
+  },
+  "awakening_valley/stockoceros": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/wildlife/review30/stockoceros.scn"
+  },
+  "awakening_valley/struthiomimus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/review_or8/eden/struthiomimus.glb"
+  },
+  "awakening_valley/western_horse": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/wildlife/review30/western_horse.scn"
+  },
+  "crown_peaks/alpine_chough": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Glide": 0.899999976158142,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/alpine_chough.glb"
+  },
+  "crown_peaks/bootherium": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "HornCharge": 0.899999976158142,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/bootherium.glb"
+  },
+  "crown_peaks/broad_fronted_moose": {
+    "clips": {
+      "AntlerGore": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/broad_fronted_moose.glb"
+  },
+  "crown_peaks/cave_lion": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Snarl": 0.899999976158142,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/cave_lion.glb"
+  },
+  "crown_peaks/cryolophosaurus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/cryolophosaurus.glb"
+  },
+  "crown_peaks/edmontosaurus": {
+    "clips": {
+      "Attack": 0.966666638851166,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/edmontosaurus.glb"
+  },
+  "crown_peaks/giant_pika": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/giant_pika.glb"
+  },
+  "crown_peaks/golden_eagle": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Soar": 1.03333330154419,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/golden_eagle.glb"
+  },
+  "crown_peaks/harrington_goat": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/harrington_goat.glb"
+  },
+  "crown_peaks/himalayan_marmot": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/crown_peaks/himalayan_marmot.glb"
+  },
+  "crown_peaks/himalayan_tahr": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/himalayan_tahr.glb"
+  },
+  "crown_peaks/leaellynasaura": {
+    "clips": {
+      "Attack": 0.766666650772095,
+      "Death": 1.03333330154419,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Run": 0.566666662693024,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/leaellynasaura.glb"
+  },
+  "crown_peaks/nanuqsaurus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/nanuqsaurus.glb"
+  },
+  "crown_peaks/pachyrhinosaurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "HornCharge": 0.966666638851166,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/pachyrhinosaurus.glb"
+  },
+  "crown_peaks/rock_ptarmigan": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Forage": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/rock_ptarmigan.glb"
+  },
+  "crown_peaks/scolosaurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.899999976158142,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "TailSweep": 0.966666638851166,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/scolosaurus.glb"
+  },
+  "crown_peaks/siberian_ibex": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/siberian_ibex.glb"
+  },
+  "crown_peaks/snow_leopard": {
+    "clips": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Snarl": 0.899999976158142,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/snow_leopard.glb"
+  },
+  "crown_peaks/wolverine": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/wolverine.glb"
+  },
+  "crown_peaks/woolly_rhinoceros": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "HornCharge": 0.966666638851166,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/crown_peaks/woolly_rhinoceros.glb"
+  },
+  "earthroot_highlands/albertosaurus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/albertosaurus.glb"
+  },
+  "earthroot_highlands/ankylosaurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.899999976158142,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "TailSweep": 0.966666638851166,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/ankylosaurus.glb"
+  },
+  "earthroot_highlands/common_kestrel": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Hover": 0.833333313465118,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/common_kestrel.glb"
+  },
+  "earthroot_highlands/corsac_fox": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/corsac_fox.glb"
+  },
+  "earthroot_highlands/diplodocus": {
+    "clips": {
+      "Attack": 1.10000002384186,
+      "Browse": 1.23333334922791,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/diplodocus.glb"
+  },
+  "earthroot_highlands/european_ground_squirrel": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/european_ground_squirrel.glb"
+  },
+  "earthroot_highlands/european_mouflon": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.766666650772095,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/european_mouflon.glb"
+  },
+  "earthroot_highlands/great_bustard": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Display": 1.03333330154419,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/great_bustard.glb"
+  },
+  "earthroot_highlands/homotherium": {
+    "clips": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Snarl": 0.833333313465118,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/homotherium.glb"
+  },
+  "earthroot_highlands/iguanodon": {
+    "clips": {
+      "Attack": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/iguanodon.glb"
+  },
+  "earthroot_highlands/irish_elk": {
+    "clips": {
+      "AntlerGore": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "HeadDisplay": 1.03333330154419,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/irish_elk.glb"
+  },
+  "earthroot_highlands/pachycephalosaurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.833333313465118,
+      "HeadDisplay": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/pachycephalosaurus.glb"
+  },
+  "earthroot_highlands/paraceratherium": {
+    "clips": {
+      "Attack": 1.10000002384186,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/paraceratherium.glb"
+  },
+  "earthroot_highlands/plains_zebra": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/plains_zebra.glb"
+  },
+  "earthroot_highlands/saiga": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/saiga.glb"
+  },
+  "earthroot_highlands/steppe_bison": {
+    "clips": {
+      "Attack": 0.966666638851166,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Stampede": 0.766666650772095,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/steppe_bison.glb"
+  },
+  "earthroot_highlands/styracosaurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "HornCharge": 0.966666638851166,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/styracosaurus.glb"
+  },
+  "earthroot_highlands/titanohyrax": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/titanohyrax.glb"
+  },
+  "earthroot_highlands/toxodon": {
+    "clips": {
+      "Attack": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/toxodon.glb"
+  },
+  "earthroot_highlands/wild_yak": {
+    "clips": {
+      "Attack": 0.966666638851166,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/earthroot_highlands/wild_yak.glb"
+  },
+  "embercrest_badlands/blackcrown": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Glide": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/blackcrown.glb"
+  },
+  "embercrest_badlands/camelops": {
+    "clips": {
+      "Attack": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/camelops.glb"
+  },
+  "embercrest_badlands/carnotaurus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/carnotaurus.glb"
+  },
+  "embercrest_badlands/ceratosaurus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/ceratosaurus.glb"
+  },
+  "embercrest_badlands/collared_peccary": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.766666650772095,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/collared_peccary.glb"
+  },
+  "embercrest_badlands/coyote": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/coyote.glb"
+  },
+  "embercrest_badlands/doedicurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.899999976158142,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "TailSweep": 0.966666638851166,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/doedicurus.glb"
+  },
+  "embercrest_badlands/fasolasuchus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/fasolasuchus.glb"
+  },
+  "embercrest_badlands/gila_monster": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/gila_monster.glb"
+  },
+  "embercrest_badlands/greater_roadrunner": {
+    "clips": {
+      "Dash": 0.699999988079071,
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/greater_roadrunner.glb"
+  },
+  "embercrest_badlands/hyaenodon": {
+    "clips": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Snarl": 0.899999976158142,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/hyaenodon.glb"
+  },
+  "embercrest_badlands/inostrancevia": {
+    "clips": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Snarl": 0.899999976158142,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/inostrancevia.glb"
+  },
+  "embercrest_badlands/mojave_desert_tortoise": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/mojave_desert_tortoise.glb"
+  },
+  "embercrest_badlands/oviraptor": {
+    "clips": {
+      "BeakStrike": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/oviraptor.glb"
+  },
+  "embercrest_badlands/pronghorn": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.766666650772095,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/pronghorn.glb"
+  },
+  "embercrest_badlands/protoceratops": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/protoceratops.glb"
+  },
+  "embercrest_badlands/sidewinder": {
+    "clips": {
+      "Death": 0.833333313465118,
+      "Hit": 0.5,
+      "Idle": 1.63333332538605,
+      "Slither": 0.899999976158142,
+      "Strike": 0.699999988079071
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/sidewinder.glb"
+  },
+  "embercrest_badlands/texas_horned_lizard": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/texas_horned_lizard.glb"
+  },
+  "embercrest_badlands/uintatherium": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "HornCharge": 0.966666638851166,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/uintatherium.glb"
+  },
+  "embercrest_badlands/utahraptor": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/embercrest_badlands/utahraptor.glb"
+  },
+  "reedwater_shore/anzu": {
+    "clips": {
+      "BeakStrike": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Display": 1.03333330154419,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/review_or8/reedwater/anzu.glb"
+  },
+  "reedwater_shore/archaeopteryx": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Glide": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/final_four/shore/archaeopteryx.glb"
+  },
+  "reedwater_shore/baryonyx": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FishStrike": 0.899999976158142,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/review_or8/reedwater/baryonyx.glb"
+  },
+  "reedwater_shore/champsosaurus": {
+    "clips": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Swim": 1.10000002384186,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/reedwater/champsosaurus.glb"
+  },
+  "reedwater_shore/common_kingfisher": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Dive": 0.766666650772095,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/review_or8/reedwater/common_kingfisher.glb"
+  },
+  "reedwater_shore/common_loon": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/review_or8/reedwater/common_loon.glb"
+  },
+  "reedwater_shore/giant_beaver": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Swim": 1.10000002384186,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/reedwater/giant_beaver.glb"
+  },
+  "reedwater_shore/great_crested_grebe": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/final_four/shore/great_crested_grebe.glb"
+  },
+  "reedwater_shore/knightia": {
+    "clips": {
+      "Death": 0.899999976158142,
+      "Hit": 0.566666662693024,
+      "Idle": 1.63333332538605,
+      "Swim": 0.833333313465118
+    },
+    "scene": "res://assets/models/final_four/shore/knightia.glb"
+  },
+  "reedwater_shore/lake_sturgeon": {
+    "clips": {
+      "Death": 0.899999976158142,
+      "Hit": 0.566666662693024,
+      "Idle": 1.63333332538605,
+      "Swim": 0.833333313465118
+    },
+    "scene": "res://assets/models/final_four/shore/lake_sturgeon.glb"
+  },
+  "reedwater_shore/north_american_river_otter": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Swim": 1.10000002384186,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/reedwater/north_american_river_otter.glb"
+  },
+  "reedwater_shore/northern_pike": {
+    "clips": {
+      "Death": 0.899999976158142,
+      "Hit": 0.566666662693024,
+      "Idle": 1.63333332538605,
+      "Swim": 0.833333313465118
+    },
+    "scene": "res://assets/models/final_four/shore/northern_pike.glb"
+  },
+  "reedwater_shore/oryctodromeus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/review_or8/reedwater/oryctodromeus.glb"
+  },
+  "reedwater_shore/osprey": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Dive": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/final_four/shore/osprey.glb"
+  },
+  "reedwater_shore/painted_turtle": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Swim": 1.10000002384186,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/reedwater/painted_turtle.glb"
+  },
+  "reedwater_shore/parasaurolophus_reedbank": {
+    "clips": {
+      "Attack": 0.966666638851166,
+      "Call": 1.10000002384186,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/reedwater/parasaurolophus_reedbank.glb"
+  },
+  "reedwater_shore/pterodaustro": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Filter": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/final_four/shore/pterodaustro.glb"
+  },
+  "reedwater_shore/rhamphorhynchus": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Skim": 0.833333313465118,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/final_four/shore/rhamphorhynchus.glb"
+  },
+  "reedwater_shore/scelidosaurus": {
+    "clips": {
+      "Attack": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Swim": 1.10000002384186,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/reedwater/scelidosaurus.glb"
+  },
+  "reedwater_shore/stupendemys": {
+    "clips": {
+      "Attack": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Swim": 1.10000002384186,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/review_or8/reedwater/stupendemys.glb"
+  },
+  "siltfen_marsh/alligator_gar": {
+    "clips": {
+      "Death": 0.899999976158142,
+      "Hit": 0.5,
+      "Idle": 1.63333332538605,
+      "Swim": 0.833333313465118
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/alligator_gar.glb"
+  },
+  "siltfen_marsh/alligator_snapping_turtle": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/alligator_snapping_turtle.glb"
+  },
+  "siltfen_marsh/austroraptor": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/austroraptor.glb"
+  },
+  "siltfen_marsh/beelzebufo": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/beelzebufo.glb"
+  },
+  "siltfen_marsh/capybara": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/capybara.glb"
+  },
+  "siltfen_marsh/corythosaurus": {
+    "clips": {
+      "Attack": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/corythosaurus.glb"
+  },
+  "siltfen_marsh/cottonmouth": {
+    "clips": {
+      "Death": 0.833333313465118,
+      "Hit": 0.5,
+      "Idle": 1.63333332538605,
+      "Slither": 0.899999976158142,
+      "Strike": 0.699999988079071
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/cottonmouth.glb"
+  },
+  "siltfen_marsh/deinosuchus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/deinosuchus.glb"
+  },
+  "siltfen_marsh/diprotodon": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.899999976158142,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/diprotodon.glb"
+  },
+  "siltfen_marsh/fishing_cat": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Snarl": 0.833333313465118,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/fishing_cat.glb"
+  },
+  "siltfen_marsh/great_blue_heron": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "FishStab": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/great_blue_heron.glb"
+  },
+  "siltfen_marsh/koolasuchus": {
+    "clips": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/koolasuchus.glb"
+  },
+  "siltfen_marsh/moeritherium": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.833333313465118,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/moeritherium.glb"
+  },
+  "siltfen_marsh/nigersaurus": {
+    "clips": {
+      "Attack": 0.966666638851166,
+      "Browse": 1.16666662693024,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/nigersaurus.glb"
+  },
+  "siltfen_marsh/ouranosaurus": {
+    "clips": {
+      "Attack": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/ouranosaurus.glb"
+  },
+  "siltfen_marsh/roseate_spoonbill": {
+    "clips": {
+      "BillSweep": 0.966666638851166,
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/roseate_spoonbill.glb"
+  },
+  "siltfen_marsh/shoebill": {
+    "clips": {
+      "BillClatter": 0.833333313465118,
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/shoebill.glb"
+  },
+  "siltfen_marsh/spinosaurus": {
+    "clips": {
+      "Death": 1.78999996185303,
+      "FishStrike": 1.37999999523163,
+      "Hit": 0.610000014305115,
+      "Idle": 2.40000009536743,
+      "Rake": 1.24000000953674,
+      "Run": 0.769999980926514,
+      "Swim": 1.60000002384186,
+      "Threat": 1.58000004291534,
+      "Wade": 1.71000003814697,
+      "Walk": 1.36000001430511
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/spinosaurus.glb"
+  },
+  "siltfen_marsh/suchomimus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FishStrike": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/suchomimus.glb"
+  },
+  "siltfen_marsh/titanoboa": {
+    "clips": {
+      "Death": 0.833333313465118,
+      "Hit": 0.5,
+      "Idle": 1.63333332538605,
+      "Slither": 0.899999976158142,
+      "Strike": 0.699999988079071
+    },
+    "scene": "res://assets/models/geometry62/siltfen_marsh/titanoboa.glb"
+  },
+  "splitstone_canyon/acrocanthosaurus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb"
+  },
+  "splitstone_canyon/amargasaurus": {
+    "clips": {
+      "Attack": 1.03333330154419,
+      "Browse": 1.23333334922791,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/amargasaurus.glb"
+  },
+  "splitstone_canyon/arctodus": {
+    "clips": {
+      "ClawSwipe": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/arctodus.glb"
+  },
+  "splitstone_canyon/bearded_vulture": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Soar": 1.03333330154419,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb"
+  },
+  "splitstone_canyon/canyon_wren": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Sing": 0.833333313465118,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb"
+  },
+  "splitstone_canyon/cave_hyena": {
+    "clips": {
+      "Bite": 0.930000007152557,
+      "Circle": 1.63999998569489,
+      "Death": 1.78999996185303,
+      "Hit": 0.610000014305115,
+      "Idle": 2.29999995231628,
+      "Laugh": 2.14000010490417,
+      "Run": 0.569999992847443,
+      "Scavenge": 2.23000001907349,
+      "Snap": 1.28999996185303,
+      "Snarl": 2.00999999046326,
+      "Threat": 1.52999997138977,
+      "Walk": 1.0
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb"
+  },
+  "splitstone_canyon/chuckwalla": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb"
+  },
+  "splitstone_canyon/coelophysis": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/coelophysis.glb"
+  },
+  "splitstone_canyon/cougar": {
+    "clips": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Snarl": 0.899999976158142,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/cougar.glb"
+  },
+  "splitstone_canyon/daeodon": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/daeodon.glb"
+  },
+  "splitstone_canyon/desert_bighorn_sheep": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb"
+  },
+  "splitstone_canyon/dilophosaurus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb"
+  },
+  "splitstone_canyon/golden_jackal": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb"
+  },
+  "splitstone_canyon/kentrosaurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.899999976158142,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "TailSweep": 0.966666638851166,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/kentrosaurus.glb"
+  },
+  "splitstone_canyon/leptictidium": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/leptictidium.glb"
+  },
+  "splitstone_canyon/macrauchenia": {
+    "clips": {
+      "Attack": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb"
+  },
+  "splitstone_canyon/megalania": {
+    "clips": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/megalania.glb"
+  },
+  "splitstone_canyon/ringtail": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/ringtail.glb"
+  },
+  "splitstone_canyon/rock_hyrax": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/rock_hyrax.glb"
+  },
+  "splitstone_canyon/therizinosaurus": {
+    "clips": {
+      "ClawSwipe": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/regional_review/splitstone_canyon/therizinosaurus.glb"
+  },
+  "sunbough_forest/allosaurus": {
+    "clips": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/allosaurus.glb"
+  },
+  "sunbough_forest/american_mastodon": {
+    "clips": {
+      "Attack": 1.03333330154419,
+      "Browse": 1.23333334922791,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.29999995231628,
+      "Run": 0.899999976158142,
+      "Walk": 1.36666667461395
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/american_mastodon.glb"
+  },
+  "sunbough_forest/amphicyon": {
+    "clips": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/amphicyon.glb"
+  },
+  "sunbough_forest/brachiosaurus_fernback": {
+    "clips": {
+      "Browse": 1.23333334922791,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/brachiosaurus_fernback.glb"
+  },
+  "sunbough_forest/brown_bear": {
+    "clips": {
+      "ClawSwipe": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Rear": 0.966666638851166,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/brown_bear.glb"
+  },
+  "sunbough_forest/chalicotherium": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/chalicotherium.glb"
+  },
+  "sunbough_forest/eurasian_lynx": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/eurasian_lynx.glb"
+  },
+  "sunbough_forest/european_badger": {
+    "clips": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/european_badger.glb"
+  },
+  "sunbough_forest/gigantopithecus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "GroundSlam": 0.966666638851166,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/gigantopithecus.glb"
+  },
+  "sunbough_forest/heterodontosaurus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/heterodontosaurus.glb"
+  },
+  "sunbough_forest/mesopithecus": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/mesopithecus.glb"
+  },
+  "sunbough_forest/microraptor": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Glide": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/microraptor.glb"
+  },
+  "sunbough_forest/pine_marten": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/pine_marten.glb"
+  },
+  "sunbough_forest/red_squirrel": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/red_squirrel.glb"
+  },
+  "sunbough_forest/roe_deer": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/roe_deer.glb"
+  },
+  "sunbough_forest/sinosauropteryx": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/sinosauropteryx.glb"
+  },
+  "sunbough_forest/sivatherium": {
+    "clips": {
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/sivatherium.glb"
+  },
+  "sunbough_forest/stegosaurus_mossplate": {
+    "clips": {
+      "Death": 1.78999996185303,
+      "Display": 2.03999996185303,
+      "FrontRam": 1.27999997138977,
+      "Graze": 2.38000011444092,
+      "Hit": 0.610000014305115,
+      "Idle": 2.40000009536743,
+      "Run": 0.839999973773956,
+      "TailSweep": 1.69000005722046,
+      "Threat": 1.58000004291534,
+      "Walk": 1.28999996185303
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/stegosaurus_mossplate.glb"
+  },
+  "sunbough_forest/tawny_owl": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/tawny_owl.glb"
+  },
+  "sunbough_forest/wild_turkey": {
+    "clips": {
+      "Death": 0.966666638851166,
+      "Display": 1.03333330154419,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "scene": "res://assets/models/regional_review/sunbough_forest/wild_turkey.glb"
+  }
+}

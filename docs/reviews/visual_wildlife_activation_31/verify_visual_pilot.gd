@@ -1,7 +1,9 @@
 extends "res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd"
 const Art = preload("res://scripts/core/regional_visual_art.gd")
+const EDEN_NEXT := ["awakening_valley/stockoceros","awakening_valley/dryosaurus","awakening_valley/hypsilophodon","awakening_valley/orodromeus","awakening_valley/psittacosaurus"]
 const EXPECTED_DEFAULTS := [
 	"awakening_valley/glyptotherium",
+	"awakening_valley/maiasaura",
 	"awakening_valley/jefferson_ground_sloth",
 	"awakening_valley/struthiomimus",
 	"embercrest_badlands/pronghorn",
@@ -37,6 +39,11 @@ func _run() -> void:
 		"awakening_valley/glyptotherium":{"body_height_ref":1.3},
 		"awakening_valley/maiasaura":{"body_height_ref":3.0},
 		"awakening_valley/jefferson_ground_sloth":{"body_height_ref":2.3},
+		"awakening_valley/stockoceros":{"body_height_ref":1.2},
+		"awakening_valley/dryosaurus":{"body_height_ref":1.3},
+		"awakening_valley/hypsilophodon":{"body_height_ref":1.0},
+		"awakening_valley/orodromeus":{"body_height_ref":0.9},
+		"awakening_valley/psittacosaurus":{"body_height_ref":1.2},
 	}
 	cam=Camera3D.new()
 	game.world_node.add_child(cam)
@@ -47,6 +54,8 @@ func _run() -> void:
 		if "--visual-eden" in OS.get_cmdline_user_args() and not key.begins_with("awakening_valley/"):
 			continue
 		if "--visual-glyptotherium" in args and key != "awakening_valley/glyptotherium":
+			continue
+		if "--visual-eden-next" in args and key not in EDEN_NEXT:
 			continue
 		if "--visual-qualified" in args and key not in EXPECTED_DEFAULTS:
 			continue
