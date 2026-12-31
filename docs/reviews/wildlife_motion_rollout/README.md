@@ -9,3 +9,4 @@ Use `qa/inspect.gd`, `qa/fit_boneframe.gd`, `qa/live_combat.gd`, `qa/fit_cleanup
 - [Batch 03: cave hyena, canyon jackal, bear-dog and cave lion](b03/REVIEW.md)
 - [Batch 04: Homotherium, cougar, Eurasian lynx and Arctodus](b04/REVIEW.md)
 - [Batch 05: Daeodon, forest brown bear, Bootherium and Titanohyrax](b05/REVIEW.md)
+- [Batch 06: Toxodon, Sivatherium, Edmontosaurus and Ankylosaurus](b06/REVIEW.md)

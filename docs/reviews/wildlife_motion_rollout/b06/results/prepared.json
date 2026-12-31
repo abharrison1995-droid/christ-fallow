@@ -1,0 +1,14 @@
+{
+  "batch": "06",
+  "keys": [
+    "earthroot_highlands/toxodon",
+    "sunbough_forest/sivatherium",
+    "crown_peaks/edmontosaurus",
+    "earthroot_highlands/ankylosaurus"
+  ],
+  "flag": "--wildlife-rollout-b06",
+  "copied_approved_review_assets": [
+    "assets\\models\\regional_review\\sunbough_forest\\sivatherium.glb"
+  ],
+  "initial_calibration": []
+}

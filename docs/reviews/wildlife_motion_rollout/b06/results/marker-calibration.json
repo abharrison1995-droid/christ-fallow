@@ -1,0 +1,47 @@
+[
+  {
+    "key": "sunbough_forest/sivatherium",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.009589905850589275,
+      0.6205925941467285,
+      -0.21606676280498505
+    ],
+    "fitted": [
+      0.0424,
+      0.3049,
+      0.0066
+    ],
+    "weighted_vertices": 200
+  },
+  {
+    "key": "sunbough_forest/sivatherium",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.009589905850589275,
+      0.6205925941467285,
+      -0.21606676280498505
+    ],
+    "fitted": [
+      -0.058,
+      0.283,
+      -0.0073
+    ],
+    "weighted_vertices": 184
+  },
+  {
+    "key": "crown_peaks/edmontosaurus",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.014485626481473446,
+      0.5953521132469177,
+      -0.23440569639205933
+    ],
+    "fitted": [
+      0.1246,
+      0.2137,
+      0.0681
+    ],
+    "weighted_vertices": 174
+  }
+]

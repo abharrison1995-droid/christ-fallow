@@ -54,5 +54,15 @@
     ],
     "flag": "--wildlife-rollout-b05",
     "family": "quad"
+  },
+  "06": {
+    "species": [
+      "earthroot_highlands/toxodon",
+      "sunbough_forest/sivatherium",
+      "crown_peaks/edmontosaurus",
+      "earthroot_highlands/ankylosaurus"
+    ],
+    "flag": "--wildlife-rollout-b06",
+    "family": "quad"
   }
 }
