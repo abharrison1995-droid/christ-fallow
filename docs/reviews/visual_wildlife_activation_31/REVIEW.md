@@ -1,0 +1,7 @@
+# Regional visual-only activation pilot
+
+Current art audit REGIONAL_ROUTES.csv: 160 registered species, 46 qualified contact overlays (still need base models for certain states/cap/rollback), 24 held overlay routes, 50 independently staged higher-detail geometry62 regional variants not used by normal model loader, 40 without exact reviewed paths in those two directories. Separate visual and motion/AI concerns. Do not delete originals while used by ordinary model load/fallback; preserve safe visual/attack behaviour and rollback.
+
+Opt-in --regional-visual-art-pilot supports pronghorn and capybara, source fallback --legacy-regional-visual-art wins. Geometry 1,144→5,090 and 1,028→4,698 triangles. Source animation names and durations independently identical, no BS_ authored study clips exposed to existing attack selection; staged chase damage ticks [81,156], hero HP 267.470518717276 both species in both variants; pronghorn actual HeadButt, capybara procedural Bite unchanged. No contact overlay forced.
+
+Initial qualification on main PC: legacy 325/332, candidate 324/332, exit1 each; seven identical inherited pronghorn hind skin-ray discrepancies, one new capybara stop left-hind skin-ray discrepancy. No default switch for either yet. Preserve original failure evidence; target model marker calibration must be verified against posed skin and actual damage, no multiplier or collider shape changes. A new skin cannot merely be deemed safe from identical attack names/timing.
