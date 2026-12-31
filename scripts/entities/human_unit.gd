@@ -1927,6 +1927,8 @@ func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return
 	if is_dead:
+		if has_meta("capital_guard_duty"):get_meta("capital_guard_duty").release()
+		if has_meta("capital_ground_duty"):get_meta("capital_ground_duty").release(self)
 		if _rigid_wound_visuals != null and _rigid_wound_visuals.count > 0:
 			_rigid_wound_visuals.expire(GameState.wound_visual_time)
 		_process_dead_corpse(delta)
@@ -2245,6 +2247,8 @@ func _physics_process(delta: float) -> void:
 			_update_procedural_animation(sim_dt)
 		return
 
+	if has_meta("capital_guard_duty") and get_meta("capital_guard_duty").elevated(self,sim_dt):
+		return
 	if UnitCombatAI.advance_mobility(self, delta):
 		return
 
@@ -2264,6 +2268,10 @@ func _physics_process(delta: float) -> void:
 	if is_staggered() or _npc_melee_swing != null or _npc_guard_remaining > 0.0:
 		velocity.x = 0.0
 		velocity.z = 0.0
+	elif has_meta("capital_guard_duty") and get_meta("capital_guard_duty").think(self,sim_dt):
+		pass
+	elif has_meta("capital_ground_duty") and get_meta("capital_ground_duty").think(self,sim_dt):
+		pass
 	elif arena_recovery_remaining > 0.0:
 		if global_position.distance_to(recovery_goal) > 3.2:
 			_steer_toward(recovery_goal, move_speed * 0.85)

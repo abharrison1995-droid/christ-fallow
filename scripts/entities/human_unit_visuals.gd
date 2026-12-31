@@ -844,7 +844,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	elif unit.is_crouching and not unit._mounted:
 		anim_state = "STALK_CROUCH_WALK" if horiz_speed > 0.25 else "STALK_CROUCH"
 	elif horiz_speed > 0.25 and not unit._mounted:
-		if float(unit._carry_amount) > 0.0:
+		if float(unit._carry_amount) > 0.0 or unit.has_meta("capital_review_food_carry"):
 			anim_state = "CARRY_HEAVY"
 		else:
 			anim_state = "KITE" if unit._kiting_this_frame else "WALK"
@@ -873,9 +873,11 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			if not cave_animation.is_empty():
 				anim_state = cave_animation
 	# Job 34: cargo shows in the villager's arms until it is set down at the drop-off.
-	var check_cargo: bool = unit._carry_amount > 0.0 or unit.village_emote_seconds > 0.0 or unit.has_node(CarryLoad.NODE)
+	var check_cargo: bool = unit._carry_amount > 0.0 or unit.village_emote_seconds > 0.0 or unit.has_node(CarryLoad.NODE) or unit.has_meta("capital_review_food_carry")
 	if check_cargo:
 		var cargo: Array = CarryLoad.shown_cargo(unit)
+		if unit.has_meta("capital_review_food_carry"):
+			cargo=["food",1.0]
 		CarryLoad.sync(unit, str(cargo[0]), float(cargo[1]),
 			not unit._mounted and not unit.is_dead and not unit.is_wounded and not unit._first_person_hidden and unit.visible
 				and str(unit.relax_activity) != "RELAX_SLEEP",

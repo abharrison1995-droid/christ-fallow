@@ -1,0 +1,312 @@
+{
+  "base": "42c4f0d6dbf4b61d1f6519172b4efff9747fc56b",
+  "scope": "isolated opt-in review",
+  "selected": {
+    "home": {
+      "run": "capitalpolish_home_final01",
+      "exit": "0",
+      "checks": 99,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "889c40d134873b1cad65cb4006a7cb5f501ed5b3f5ffca286f45c9fd493da685"
+    },
+    "forest": {
+      "run": "capitalpolish_regional_forest_02",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "df7e2eac41d9e0606c80b6b20241ac795b0159424b8ab7d49ee5a9ec742e7df7"
+    },
+    "shore": {
+      "run": "capitalpolish_regional_shore_03",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "5cd1ed98896e47a66b84e9b5eb51ddf234a8aa7f3b2b51597f31a401892880ec"
+    },
+    "ridge": {
+      "run": "capitalpolish_regional_ridge_02",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "baa3115a647e1fe75bd2bda62c7e6ea49aa6d378279454251802cf6f2b11c35b"
+    },
+    "badlands": {
+      "run": "capitalpolish_regional_badlands_02",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "78f364e47f1a28f652c5e380851cdf05fd2395247795f13b619499fb22eb51f7"
+    },
+    "canyon": {
+      "run": "capitalpolish_regional_canyon_04",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "8c4b557303413f61c96f0ac92cee2af1b1958b32deadf4ebb74965399f95ddd8"
+    },
+    "peaks": {
+      "run": "capitalpolish_regional_peaks_03",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "eb363bea67fcbc31f1939f190f9befa2e357e67f45bbb860dc181a26028f6df6"
+    },
+    "marsh": {
+      "run": "capitalpolish_regional_marsh_03",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "ceed1db8bbc82084176b678220d03853a2186f806b49a6f575f9a7322d6fd132"
+    }
+  },
+  "attempts": [
+    {
+      "run": "capitalpolish_regional_badlands_01",
+      "exit": "1",
+      "checks": 53,
+      "failures": 1,
+      "errors": [
+        "physical tower cover intercepted incoming arrow"
+      ],
+      "runtime_error": false,
+      "sha256": "000a3ab4b8b8c3232c75103e010d4960849d2d2d7ccd316e358bbae73f75a266"
+    },
+    {
+      "run": "capitalpolish_regional_badlands_02",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "78f364e47f1a28f652c5e380851cdf05fd2395247795f13b619499fb22eb51f7"
+    },
+    {
+      "run": "capitalpolish_regional_canyon_01",
+      "exit": "1",
+      "checks": 53,
+      "failures": 2,
+      "errors": [
+        "Native gate spans traverse",
+        "Connected native-checked paving approaches: [\"gate_1_outside\"]"
+      ],
+      "runtime_error": false,
+      "sha256": "48ac7707c760603be15e0f46aa9e99a35a3634d3d0b44f8502f3ee877d47ecf6"
+    },
+    {
+      "run": "capitalpolish_regional_canyon_02",
+      "exit": "1",
+      "checks": 53,
+      "failures": 2,
+      "errors": [
+        "Terrain-fitted closed wall perimeter",
+        "Native perimeter seams block traversal: [{ \"point\": (1088.497, 282.5618, 1432.0), \"gap_m\": 3.0093994140625 }, { \"point\": (1097.334, 282.1962, 1432.0), \"gap_m\": 3.0093994140625 }]"
+      ],
+      "runtime_error": false,
+      "sha256": "2877e4a2e9c18c95fe52c2f14ea1b6e384082b6879e65e7d21b0944fd22ceeaa"
+    },
+    {
+      "run": "capitalpolish_regional_canyon_03",
+      "exit": "1",
+      "checks": 53,
+      "failures": 1,
+      "errors": [
+        "Native perimeter seams block traversal: [{ \"point\": (1089.742, 282.472, 1432.303), \"gap_m\": 0.79824960231781 }, { \"point\": (1089.742, 282.472, 1432.303), \"gap_m\": 0.79824960231781 }, { \"point\": (1091.163, 282.3079, 1429.297), \"gap_m\": 1.04013311862946 }, { \"point\": (1090.176, 282.4113, 1431.503), \"gap_m\": 1.05378222465515 }, { \"point\": (1091.597, 282.2473, 1428.497), \"gap_m\": 0.82712739706039 }, { \"point\": (1091.597, 282.2473, 1428.497), \"gap_m\": 0.82712739706039 }, { \"point\": (1094.234, 282.194, 1428.497), \"gap_m\": 0.82721048593521 }, { \"point\": (1094.234, 282.194, 1428.497), \"gap_m\": 0.82721048593521 }, { \"point\": (1095.655, 282.2203, 1431.503), \"gap_m\": 1.0538227558136 }, { \"point\": (1094.669, 282.2269, 1429.297), \"gap_m\": 1.04013311862946 }, { \"point\": (1096.09, 282.2533, 1432.303), \"gap_m\": 0.79824960231781 }, { \"point\": (1096.09, 282.2533, 1432.303), \"gap_m\": 0.79824960231781 }]"
+      ],
+      "runtime_error": false,
+      "sha256": "950fba403d65a055bbe7d6877f25420b68107c1b53f804bdbb2a84a11076c755"
+    },
+    {
+      "run": "capitalpolish_regional_canyon_04",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "8c4b557303413f61c96f0ac92cee2af1b1958b32deadf4ebb74965399f95ddd8"
+    },
+    {
+      "run": "capitalpolish_regional_forest_01",
+      "exit": "1",
+      "checks": 53,
+      "failures": 3,
+      "errors": [
+        "Connected native-checked paving approaches: [\"lookout\"]",
+        "deliberate above-deck miss",
+        "adult civilians moved to native hut shelter sites"
+      ],
+      "runtime_error": false,
+      "sha256": "9873408663687444cc8424fce672094d424a0bfdf30efb70ea00ef136804aeb3"
+    },
+    {
+      "run": "capitalpolish_regional_forest_02",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "df7e2eac41d9e0606c80b6b20241ac795b0159424b8ab7d49ee5a9ec742e7df7"
+    },
+    {
+      "run": "capitalpolish_regional_marsh_01",
+      "exit": "1",
+      "checks": 53,
+      "failures": 2,
+      "errors": [
+        "Native gate spans traverse",
+        "Connected native-checked paving approaches: [\"gate_0_outside\"]"
+      ],
+      "runtime_error": false,
+      "sha256": "f738e754003467c1452ccd56e08ab5a85f681f128a964f8b8f40d267be414698"
+    },
+    {
+      "run": "capitalpolish_regional_marsh_02",
+      "exit": "1",
+      "checks": 53,
+      "failures": 2,
+      "errors": [
+        "Native gate spans traverse",
+        "Connected native-checked paving approaches: [\"gate_0_outside\"]"
+      ],
+      "runtime_error": false,
+      "sha256": "4e4b5693745c83c9e43a3ef3770ee20280809d0ef0496d220c692531f03ed217"
+    },
+    {
+      "run": "capitalpolish_regional_marsh_03",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "ceed1db8bbc82084176b678220d03853a2186f806b49a6f575f9a7322d6fd132"
+    },
+    {
+      "run": "capitalpolish_regional_peaks_01",
+      "exit": "1",
+      "checks": 29,
+      "failures": 1,
+      "errors": [
+        "Two native gates and two tower posts"
+      ],
+      "runtime_error": false,
+      "sha256": "c9f9cc0d947d2298ebfafbabf2d9df004a884b00187340fae1d21cde32cd19c9"
+    },
+    {
+      "run": "capitalpolish_regional_peaks_02",
+      "exit": "1",
+      "checks": 53,
+      "failures": 2,
+      "errors": [
+        "Terrain-fitted closed wall perimeter",
+        "Native perimeter seams block traversal: [{ \"point\": (-1176.77, 527.6959, -1399.702), \"gap_m\": 3.165771484375 }, { \"point\": (-1165.707, 528.0333, -1399.702), \"gap_m\": 18.9605712890625 }, { \"point\": (-1164.107, 528.0333, -1399.702), \"gap_m\": 22.1605224609375 }, { \"point\": (-1130.883, 524.9283, -1385.302), \"gap_m\": 3.199951171875 }]"
+      ],
+      "runtime_error": false,
+      "sha256": "644d7a25c990299834367de5ffc7a16d667aa320fc3bf8e931a5344221368855"
+    },
+    {
+      "run": "capitalpolish_regional_peaks_03",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "eb363bea67fcbc31f1939f190f9befa2e357e67f45bbb860dc181a26028f6df6"
+    },
+    {
+      "run": "capitalpolish_regional_ridge_01",
+      "exit": "1",
+      "checks": 53,
+      "failures": 2,
+      "errors": [
+        "Native gate spans traverse",
+        "physical tower cover intercepted incoming arrow"
+      ],
+      "runtime_error": false,
+      "sha256": "70553f0ca204a12d13ea95f0d43a07650b7522ae89236f59977e08f9fca448d7"
+    },
+    {
+      "run": "capitalpolish_regional_ridge_02",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "baa3115a647e1fe75bd2bda62c7e6ea49aa6d378279454251802cf6f2b11c35b"
+    },
+    {
+      "run": "capitalpolish_regional_shore_01",
+      "exit": "1",
+      "checks": 53,
+      "failures": 1,
+      "errors": [
+        "adult civilians moved to native hut shelter sites"
+      ],
+      "runtime_error": false,
+      "sha256": "84b2fd5f12019b480acb23cfd6ffe553841ceada78dd111f9cc68d43c10c8354"
+    },
+    {
+      "run": "capitalpolish_regional_shore_02",
+      "exit": "1",
+      "checks": 53,
+      "failures": 1,
+      "errors": [
+        "adult civilians moved to native hut shelter sites"
+      ],
+      "runtime_error": false,
+      "sha256": "a31e8ca90b59d7a7a08397d2d307b4af5446dab87a2f56db75e26bad85717e29"
+    },
+    {
+      "run": "capitalpolish_regional_shore_03",
+      "exit": "0",
+      "checks": 53,
+      "failures": 0,
+      "errors": [],
+      "runtime_error": false,
+      "sha256": "5cd1ed98896e47a66b84e9b5eb51ddf234a8aa7f3b2b51597f31a401892880ec"
+    }
+  ],
+  "default_regression": [
+    {
+      "run": "capitalpolish_default_k1i",
+      "checks": 77,
+      "passed": 77,
+      "log_sha256": "484088f9fb9b90e3e0e2679fcdde841986d3367a9de9d35ae7eb821a9b4c0dba"
+    },
+    {
+      "run": "capitalpolish_default_k1j",
+      "checks": 26,
+      "passed": 26,
+      "log_sha256": "de861e83e8edb9db601364389db91e448c660c7003cc98b3601d71d1235dfbf2"
+    }
+  ],
+  "source_lf_sha256": {
+    "scripts/entities/building_entity.gd": "db7dc5171a066aca577e88bfdb8523d220166c4d01530b59ef43c30e65440981",
+    "scripts/entities/human_unit.gd": "72f24fa056a58f2c3ec37e4eeece959e62092e96fdda6d9e3caac23e2d3c5bf3",
+    "scripts/entities/human_unit_visuals.gd": "81c710b210447018beed074ef06ebcb81008f78182a174550a277d3484bec08c",
+    "scripts/entities/projectile_3d.gd": "f3ddbe619bc94e504b571c8ac6da9937e56198d7df4de5abcb5062d03bb43a49",
+    "scripts/tools/regional_capital_layout.gd": "25eaf145d5c7de847418b5c1667f3ec253c137fa9f5b1f8186e61dc9192179a1",
+    "scripts/tools/regional_capital_preview.gd": "2a1384861e5769b224a006bcb9fe3fdb3934577ab6716ea9d30eade7fbe1caac",
+    "scripts/tools/capital_civic_probe.gd": "f18c7269e2d110ded008170edca176537069a8c704f305783948b1f2c920f0a4",
+    "scripts/tools/capital_connected_paving.gd": "8b49b117b40ae2ddc18815b32db0a4f4f8c34ba697b3348d37582269ad5578e4",
+    "scripts/tools/capital_fortification_review.gd": "c56dc484fde1f555810c61b8f5422386ea79f17e3173150f83bd8ae659eec1b0",
+    "scripts/tools/capital_ground_duties.gd": "cdd3aa9c93900daa2a04f499d98a0f367fffd671f59c7a5f7639fd1ae7b74d75",
+    "scripts/tools/capital_guard_duty.gd": "3d1559a595cabb8faad039fcc66ffa92f0e67b5e35a12ad1876737fd57c889b3",
+    "scripts/tools/capital_paving_surface.gdshader": "ffd2aa0b0e12b949ab4771c87f16546de6294ddf64965b06a07a6282b74282c3",
+    "scripts/tools/capital_watchtower_probe.gd": "71a07a438b3e69a94049a00d3a33d3bacfc92d75ce6e5f1059716d361d41c98a"
+  }
+}

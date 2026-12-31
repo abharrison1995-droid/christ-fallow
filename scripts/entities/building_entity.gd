@@ -689,6 +689,7 @@ func _destroy(attacker_faction: int) -> void:
 	if is_destroyed:
 		return
 	is_destroyed = true
+	if has_meta("capital_review_tier"):set_meta("capital_collapse_attacker",attacker_faction)
 	_clear_crop_reservation()
 	_clear_fishing_reservation()
 	if building_type == "SHAMAN_SHACK" and faction_id == 0:
@@ -857,7 +858,7 @@ func _physics_process(delta: float) -> void:
 			_try_reproduce()
 
 	# Watchtower defensive arrow fire
-	if building_type == "WATCHTOWER" and damage_stage < 3:
+	if building_type == "WATCHTOWER" and damage_stage < 3 and not has_meta("capital_review_tier"):
 		_watchtower_cd = maxf(0.0, _watchtower_cd - delta)
 		_scan_cd -= delta
 		if _watchtower_cd <= 0.0 and _scan_cd <= 0.0:

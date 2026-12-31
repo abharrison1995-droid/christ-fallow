@@ -81,7 +81,40 @@ static func rot(offset:Vector2,yaw:float)->Vector3:
 ## Test anchors are selected from the real region only; no permanent map point.
 ## Require dry terrain at the centre, distance to authored camps and landmarks,
 ## then score every intended footprint against actual ground.
-static func anchor(state:Node,id:String,scenic_shore:bool=false)->Dictionary:
+static func _defence_anchor_gaps(state:Node,id:String,centre:Vector3)->int:
+	# Provisional capital selection only: favour a real dry terrace capable
+	# of supporting a closed wall rather than force a ring across a cliff.
+	var nav:RefCounted=state.valley_nav
+	var source:Resource=state.valley_layout.source
+	var best:=9999
+	for radius in [40.0,44.0,48.0,52.0]:
+		var gaps:=0
+		var steps:=ceili(radius*2.0/3.2)
+		for side in [-1.0,1.0]:
+			for i in steps:
+				var tangent:float=-radius+(float(i)+.5)*(radius*2.0/steps)
+				for spec in [[Vector2(tangent,side*radius),Vector3.RIGHT],[Vector2(side*radius,tangent),Vector3.BACK]]:
+					var p:Vector3=nav.ground(centre+Vector3(spec[0].x,0,spec[0].y))
+					if not p.is_finite() or source.region_at(Capital.xy(p))!=id or not Placement.is_dry(nav,p) or not state.world_node.footprint_obstruction(p,.65).is_empty():
+						gaps+=1
+						continue
+					var a:Vector3=nav.ground(p-spec[1]*1.6)
+					var b:Vector3=nav.ground(p+spec[1]*1.6)
+					if not a.is_finite() or not b.is_finite() or not Placement.is_dry(nav,a) or not Placement.is_dry(nav,b) or maxf(absf(a.y-p.y),absf(b.y-p.y))>.7:
+						gaps+=1
+		var gate_sides:=0
+		for side in [-1.0,1.0]:
+			for x in [0.0,-8.0,8.0,-16.0,16.0,-24.0,24.0]:
+				var a:Vector3=nav.ground(centre+Vector3(x,0,side*radius-3.0))
+				var b:Vector3=nav.ground(centre+Vector3(x,0,side*radius+3.0))
+				if a.is_finite() and b.is_finite() and Placement.is_dry(nav,a) and Placement.is_dry(nav,b) and nav.can_traverse(a,b):
+					gate_sides+=1
+					break
+		best=mini(best,gaps+(2-gate_sides)*18)
+		if best==0:break
+	return best
+
+static func anchor(state:Node,id:String,scenic_shore:bool=false,defensible:bool=false)->Dictionary:
 	var source:Resource=state.valley_layout.source
 	var region:Dictionary=source.regions.filter(func(x):return x.id==id)[0]
 	var origin:=Vector3(region.at.x,0,region.at.y)
@@ -89,6 +122,7 @@ static func anchor(state:Node,id:String,scenic_shore:bool=false)->Dictionary:
 	var best:=Vector3.INF
 	var best_score:float=-INF
 	var best_yaw:=0.0
+	var best_ring_gaps:=-1
 	var candidates:=0
 	var rows:=plan(id,scenic_shore)
 	var lake_shore:=PackedVector2Array()
@@ -124,12 +158,18 @@ static func anchor(state:Node,id:String,scenic_shore:bool=false)->Dictionary:
 					bank_distance=minf(bank_distance,near.distance_to(Capital.xy(p)))
 				# Bias toward real dry bank with enough space for the concept footprint.
 				score+=maxf(0.0,14.0-absf(bank_distance-85.0)*.10)
+			var ring_gaps:=-1
+			if defensible:
+				if score<42.0:continue
+				ring_gaps=_defence_anchor_gaps(state,id,p)
+				score-=float(ring_gaps)*4.0
 			candidates+=1
 			if score>best_score:
 				best_score=score
 				best=p
 				best_yaw=yaw
-	return {"centre":best,"yaw":best_yaw,"candidates":candidates,"score":best_score}
+				best_ring_gaps=ring_gaps
+	return {"centre":best,"yaw":best_yaw,"candidates":candidates,"score":best_score,"defence_anchor_estimated_gaps":best_ring_gaps,"defensible":defensible}
 
 
 static func build(state:Node,id:String,centre:Vector3,yaw:float,scenic_shore:bool=false)->Dictionary:

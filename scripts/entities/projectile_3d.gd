@@ -233,6 +233,40 @@ func _physics_process(delta: float) -> void:
 				first_surface = exact
 				impact = contact
 				contact_distance = distance
+	# Capital tower review only. Visible staged mesh is the cover; normal
+	# projectile rules are untouched unless a review tower has been tagged.
+	if physical and not is_arena_shot and GameState.has_meta("capital_review_cover_enabled"):
+		var cover_tower: Node3D
+		var cover_pos := Vector3.ZERO
+		var cover_dist := contact_distance
+		for b in bld_candidates:
+			if not is_instance_valid(b) or b.is_destroyed or not b.has_meta("capital_review_tier") or b.building_type!="WATCHTOWER":
+				continue
+			if not GameState.is_hostile(faction_id,b.faction_id):
+				continue
+			var stage:Node3D=b._get_active_stage_node()
+			var shell:MeshInstance3D=stage.find_child("Base_Structure*",true,false) if stage!=null else null
+			if shell==null or shell.mesh==null:
+				continue
+			var from_local:=shell.to_local(prev_pos)
+			var to_local:=shell.to_local(next_pos)
+			var faces:=shell.mesh.get_faces()
+			for i in range(0,faces.size(),3):
+				var hit:Variant=Geometry3D.segment_intersects_triangle(from_local,to_local,faces[i],faces[i+1],faces[i+2])
+				if hit!=null:
+					var world_hit:=shell.to_global(hit)
+					var dist:=prev_pos.distance_squared_to(world_hit)
+					if dist<cover_dist:
+						cover_dist=dist
+						cover_tower=b
+						cover_pos=world_hit
+		if cover_tower!=null:
+			global_position=cover_pos
+			cover_tower.set_meta("capital_review_cover_hits",int(cover_tower.get_meta("capital_review_cover_hits",0))+1)
+			cover_tower.take_damage(damage,faction_id)
+			_play_impact_sfx()
+			_finish()
+			return
 	if unit_hit != null:
 		if boss_shot:
 			BossMechanics.apply_hit(attacker, unit_hit, damage, _weapon, velocity.normalized())
