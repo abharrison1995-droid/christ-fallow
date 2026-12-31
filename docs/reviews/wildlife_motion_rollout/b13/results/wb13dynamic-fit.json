@@ -1,0 +1,130 @@
+[
+  {
+    "key": "crown_peaks/cryolophosaurus",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0606,
+      0.2084,
+      -0.0169
+    ],
+    "fitted": [
+      0.0606000013649464,
+      0.208399996161461,
+      -0.0168999992311001
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "crown_peaks/cryolophosaurus",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0678,
+      0.2367,
+      0.0105
+    ],
+    "fitted": [
+      -0.0678000003099442,
+      0.236699998378754,
+      0.010499999858439
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "earthroot_highlands/albertosaurus",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0994,
+      0.2876,
+      -0.0048
+    ],
+    "fitted": [
+      -0.0993999987840652,
+      0.287600010633469,
+      -0.00480000022798777
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "earthroot_highlands/albertosaurus",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0756,
+      0.3083,
+      0.0402
+    ],
+    "fitted": [
+      0.0755999982357025,
+      0.308299988508224,
+      0.0401999987661839
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "earthroot_highlands/pachycephalosaurus",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0642,
+      0.2037,
+      -0.0069
+    ],
+    "fitted": [
+      0.0641999989748001,
+      0.203700006008148,
+      -0.00689999992027879
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "earthroot_highlands/pachycephalosaurus",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0644,
+      0.2023,
+      0.0163
+    ],
+    "fitted": [
+      -0.0644000023603439,
+      0.202299997210503,
+      0.0163000002503395
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "splitstone_canyon/acrocanthosaurus",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0757,
+      0.3179,
+      0.0072
+    ],
+    "fitted": [
+      0.0756999999284744,
+      0.317900002002716,
+      0.00719999987632036
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "splitstone_canyon/acrocanthosaurus",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0733,
+      0.3176,
+      -0.0112
+    ],
+    "fitted": [
+      -0.0732999965548515,
+      0.317600011825562,
+      -0.0111999996006489
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  }
+]

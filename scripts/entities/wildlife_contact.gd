@@ -8,6 +8,7 @@ const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
 const PILOT2_TYPES := {"earthroot_highlands/european_mouflon": "DEER", "earthroot_highlands/wild_yak": "BOAR"}
 const ROLLOUT_BATCHES := {
+	"--wildlife-rollout-b13": {"crown_peaks/cryolophosaurus": "SABERTOOTH", "earthroot_highlands/albertosaurus": "SABERTOOTH", "earthroot_highlands/pachycephalosaurus": "SLATEBACK_BOAR", "splitstone_canyon/acrocanthosaurus": "SABERTOOTH"},
 	"--wildlife-rollout-b12-hold-mesopithecus": {"sunbough_forest/mesopithecus": "DEER"},
 	"--wildlife-rollout-b12": {"sunbough_forest/pine_marten": "DEER", "sunbough_forest/red_squirrel": "DEER"},
 	"--wildlife-rollout-b11-hold-ringtail": {"splitstone_canyon/ringtail": "DEER"},
@@ -67,6 +68,8 @@ const DEFAULT_TYPES := {
 	"splitstone_canyon/leptictidium": "DEER",
 	"splitstone_canyon/rock_hyrax": "DEER",
 	"sunbough_forest/european_badger": "BOAR",
+	"splitstone_canyon/megalania": "REEDJAW",
+	"sunbough_forest/red_squirrel": "DEER",
 }
 const LEGACY_FLAG := "--legacy-wildlife-contact"
 const RANGE_SQ := 32.0 * 32.0
@@ -86,6 +89,7 @@ var floor_gap := INF
 var facing := Vector3.ZERO
 var phase := 0.0
 var offset := 0.0
+var lateral_offset := 0.0
 var previous := Vector3.INF
 var active := false
 var invalid := false
@@ -164,7 +168,8 @@ func _bind(actor) -> bool:
 			"foot":rig.get_bone_global_rest(f).basis, "rest":_vector(spec.rest_sole) * Vector3(1,0,1),
 			"a":spec.lengths[0], "b":spec.lengths[1], "length":spec.lengths[0]+spec.lengths[1],
 			"target":Vector3.ZERO, "stance":true, "time":0.0, "reach":0.0})
-	if legs.size() != 4 or not _bind_zones(actor._hit_zones):
+	var expected_legs := 2 if profile.get("rig_family","quad") == "biped" else 4
+	if legs.size() != expected_legs or not _bind_zones(actor._hit_zones):
 		return false
 	if actor.regional_species == "earthroot_highlands/corsac_fox" and profile.sha256 == "df3a137f8497a553ff7e7caa6b876d503fdc290581db16fcc1d48f5b2d316beb":
 		# The preserved original hind markers are centred behind the new
@@ -291,6 +296,7 @@ func reset() -> void:
 	offset = 0.0
 	recovering = false
 	hit_remaining = 0.0
+	lateral_offset = 0.0
 
 
 func _curve(speed: float, points: Array) -> float:
@@ -452,7 +458,8 @@ func _targets(nav, velocity: Vector3, speed: float, dt: float, cadence: float, d
 			leg.time = 0.0
 			continue
 		leg.time += dt
-		var shift := j*0.25 if profile.body_height_ref > 1.0 else lerpf(j*0.25, [0.5,0.0,0.62,0.12][j], gallop)
+		# Two hind feet alternate half a stride apart; keep the quadruped gait intact.
+		var shift := j*0.5 if legs.size()==2 else (j*0.25 if profile.body_height_ref > 1.0 else lerpf(j*0.25, [0.5,0.0,0.62,0.12][j], gallop))
 		var gap := ((rest - Vector3(leg.target))*Vector3(1,0,1)).length()
 		var step := fposmod(phase+shift,1.0)
 		var release: bool = moving and (step >= duty or gap > length*0.52)
@@ -485,7 +492,14 @@ func _pose(speed: float, dt: float) -> void:
 	var basis := rig.get_bone_global_pose(parent).basis if parent >= 0 else Basis.IDENTITY
 	var rest := rig.get_bone_rest(body).origin
 	var up := basis.inverse()*rig.global_basis.inverse()*Vector3.UP
-	rig.set_bone_pose_position(body,rest+up*offset)
+	# Modest ab/adduction towards the actual stance foot for a biped.
+	var balance := Vector3.ZERO
+	if legs.size()==2:
+		var planted := legs.filter(func(leg):return leg.stance)
+		var lateral_goal:float=float(planted[0].rest.x)*0.16 if planted.size()==1 else 0.0
+		lateral_offset=move_toward(lateral_offset,lateral_goal,dt*h*1.25)
+		balance=basis.inverse()*Vector3.RIGHT*lateral_offset
+	rig.set_bone_pose_position(body,rest+up*offset+balance)
 	var extra := 0.0
 	for leg in legs:
 		if leg.stance:
@@ -494,7 +508,7 @@ func _pose(speed: float, dt: float) -> void:
 			var space: float = pow(leg.length*0.997,2)-diff.x*diff.x-diff.z*diff.z
 			if space > 0:
 				extra = minf(extra,diff.y+sqrt(space))
-	rig.set_bone_pose_position(body,rest+up*(offset+maxf(extra,-h*0.09)))
+	rig.set_bone_pose_position(body,rest+up*(offset+maxf(extra,-h*0.09))+balance)
 	var rotation := rig.get_bone_global_pose(body).basis*rig.get_bone_global_rest(body).basis.inverse()
 	for leg in legs:
 		_solve(leg,rotation)

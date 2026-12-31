@@ -1,0 +1,12 @@
+{
+  "batch": "13",
+  "keys": [
+    "crown_peaks/cryolophosaurus",
+    "earthroot_highlands/albertosaurus",
+    "earthroot_highlands/pachycephalosaurus",
+    "splitstone_canyon/acrocanthosaurus"
+  ],
+  "flag": "--wildlife-rollout-b13",
+  "copied_approved_review_assets": [],
+  "initial_calibration": []
+}

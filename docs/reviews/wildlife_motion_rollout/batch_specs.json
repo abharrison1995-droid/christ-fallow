@@ -135,5 +135,15 @@
     "held_species": {
       "sunbough_forest/mesopithecus": "--wildlife-rollout-b12-hold-mesopithecus"
     }
+  },
+  "13": {
+    "species": [
+      "crown_peaks/cryolophosaurus",
+      "earthroot_highlands/albertosaurus",
+      "earthroot_highlands/pachycephalosaurus",
+      "splitstone_canyon/acrocanthosaurus"
+    ],
+    "flag": "--wildlife-rollout-b13",
+    "family": "biped"
   }
 }

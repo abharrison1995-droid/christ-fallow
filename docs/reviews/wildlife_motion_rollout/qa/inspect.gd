@@ -172,7 +172,7 @@ func sample(a,key: String,stage: String,i: int) -> bool:
 	var diff: Array=[]
 	for name in ["Head","Body"]:
 		diff.append(old.to_global(old.get_bone_global_pose(old.find_bone(name)).origin).distance_to(sk.to_global(sk.get_bone_global_pose(sk.find_bone(name)).origin)))
-	for j in 4:
+	for j in profiles[key].legs.size():
 		var spec: Dictionary=profiles[key].legs[j]
 		var xyz: Array=spec.sole_local
 		var bone:=sk.find_bone(spec.foot)
