@@ -1,0 +1,65 @@
+[
+  {
+    "exit": 0,
+    "checks": 61,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed": null,
+    "failures": 0,
+    "console_sha256": "4999bda46844430e630e84c910f326f3d199399635874f64dc75b68548d4756d",
+    "case": "b4q_base_controls"
+  },
+  {
+    "exit": 0,
+    "checks": 194,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed": null,
+    "failures": 0,
+    "console_sha256": "cd84e7303ada5baaa29a2e53b2ade425509e61d5d73a9769b85614d7f9d3d39e",
+    "case": "b4q_base_pilots"
+  },
+  {
+    "exit": 0,
+    "checks": 88,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed": null,
+    "failures": 0,
+    "console_sha256": "41253dd8cb1ff8d7308ce0cb75bbdecae682a5251494bae7e7dc198d9623de35",
+    "case": "b4q_candidate_controls_r2"
+  },
+  {
+    "exit": 0,
+    "checks": 194,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed": null,
+    "failures": 0,
+    "console_sha256": "5333d8bd86b2c6b77bc5a9b5e4f9fd53da968b72e70f05dd23643de18ce18a8f",
+    "case": "b4q_candidate_pilots"
+  },
+  {
+    "exit": 0,
+    "checks": 202,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed": null,
+    "failures": 0,
+    "console_sha256": "882401627ad33fea86ef9f8ce85d6f37b1c08a404fe1a39d9b18dfda59a16e3b",
+    "case": "b4q_candidate_normal"
+  },
+  {
+    "exit": 0,
+    "checks": 194,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed": 1286644817,
+    "failures": 0,
+    "console_sha256": "b08a7e83d2657d9cdb0cc450e6ae8c9a27369da9f442dfccd46d80af05959d3f",
+    "case": "b4q_seeded_base"
+  },
+  {
+    "exit": 0,
+    "checks": 194,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed": 1286644817,
+    "failures": 0,
+    "console_sha256": "02207414753386a625c5cdba58c002e45acd19e291337bb56aae39b75b11e611",
+    "case": "b4q_seeded_candidate"
+  }
+]

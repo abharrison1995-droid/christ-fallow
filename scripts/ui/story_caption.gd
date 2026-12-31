@@ -66,4 +66,4 @@ func _process(delta: float) -> void:
 		_line.text = text.substr(split+1)
 		_size_plate()
 		_panel.modulate.a = 1.0 if Preferences.get_value("reduced_motion") == true else 0.4
-	_panel.modulate.a = minf(1.0, _panel.modulate.a + delta * 6.0)
+	_panel.modulate.a = 1.0 if Preferences.get_value("reduced_motion") == true else minf(1.0, _panel.modulate.a + delta * 6.0)

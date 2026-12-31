@@ -10,6 +10,7 @@ var replay: Button
 var _bindings: Dictionary = {}
 var _dismissed := false
 var _owns_pause := false
+var _demo_reduced_motion := false
 
 
 ## Only the next action is shown. The old movement and settlement panels retain their bindings.
@@ -134,6 +135,7 @@ func open(spec: Dictionary) -> void:
 	resume = Look.button("Continue   [Enter]", _resume, &"PrimaryButton")
 	footer.add_child(resume)
 	resume.grab_focus()
+	_demo_reduced_motion = Preferences.get_value("reduced_motion") == true
 	Preferences.changed.connect(_refresh_bindings)
 	if replay != null:
 		var buttons := [resume, toggle, replay]
@@ -148,9 +150,21 @@ func open(spec: Dictionary) -> void:
 func _refresh_bindings() -> void:
 	for cap: Label in _bindings:
 		cap.text = _binding(_bindings[cap])
+	var reduced: bool = Preferences.get_value("reduced_motion") == true
+	if reduced and not _demo_reduced_motion and is_instance_valid(video):
+		# A live preference change stops automatic motion. The user can
+		# explicitly start it again using Play or Replay.
+		video.stop()
+		video.hide()
+		if is_instance_valid(toggle):
+			toggle.text = "Play"
+	_demo_reduced_motion = reduced
 
 
 func _demo(parent: HBoxContainer, id: String) -> void:
+	var path := "res://assets/tutorial/" + id
+	if not ResourceLoader.exists(path + ".webp") and not ResourceLoader.exists(path + ".ogv"):
+		return
 	var column := VBoxContainer.new()
 	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	parent.add_child(column)
@@ -164,7 +178,6 @@ func _demo(parent: HBoxContainer, id: String) -> void:
 	still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	viewport.add_child(still)
 	still.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var path := "res://assets/tutorial/" + id
 	if ResourceLoader.exists(path + ".webp"):
 		still.texture = load(path + ".webp")
 	if not ResourceLoader.exists(path + ".ogv"):
