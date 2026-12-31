@@ -1,0 +1,62 @@
+[
+  {
+    "key": "sunbough_forest/chalicotherium",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0353,
+      0.1239,
+      0.0069
+    ],
+    "fitted": [
+      0.0397210121154785,
+      0.12389999628067,
+      0.00689999992027879
+    ],
+    "score": 3,
+    "grid_distance": 0.0750210136175156
+  },
+  {
+    "key": "sunbough_forest/gigantopithecus",
+    "marker": "HitZone_Legs_FL",
+    "previous": [
+      0.0283,
+      0.1918,
+      0.0064
+    ],
+    "fitted": [
+      0.0283000003546476,
+      0.191799998283386,
+      0.0063999998383224
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "sunbough_forest/gigantopithecus",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "crown_peaks/giant_pika",
+    "marker": "HitZone_Legs_FR",
+    "previous": [
+      -0.0159,
+      0.0399,
+      0.0166
+    ],
+    "fitted": [
+      -0.0159000009298325,
+      0.0399000011384487,
+      0.0165999997407198
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  }
+]

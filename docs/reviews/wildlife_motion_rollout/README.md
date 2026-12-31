@@ -12,3 +12,4 @@ Use `qa/inspect.gd`, `qa/fit_boneframe.gd`, `qa/live_combat.gd`, `qa/fit_cleanup
 - [Batch 06: Toxodon, Sivatherium, Edmontosaurus and Ankylosaurus](b06/REVIEW.md)
 - [Batch 07: Diplodocus, Iguanodon, Paraceratherium and Styracosaurus](b07/REVIEW.md)
 - [Batch 08: Amargasaurus, Kentrosaurus, American mastodon and fernback Brachiosaurus](b08/REVIEW.md)
+- [Batch 09: Chalicotherium (held), Gigantopithecus, mossplate Stegosaurus and giant pika](b09/REVIEW.md)

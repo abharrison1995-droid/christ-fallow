@@ -1,0 +1,74 @@
+{
+  "batch": "09",
+  "keys": [
+    "sunbough_forest/chalicotherium",
+    "sunbough_forest/gigantopithecus",
+    "sunbough_forest/stegosaurus_mossplate",
+    "crown_peaks/giant_pika"
+  ],
+  "flag": "--wildlife-rollout-b09",
+  "copied_approved_review_assets": [
+    "assets\\models\\regional_review\\sunbough_forest\\chalicotherium.glb",
+    "assets\\models\\regional_review\\sunbough_forest\\gigantopithecus.glb",
+    "assets\\models\\regional_review\\sunbough_forest\\stegosaurus_mossplate.glb"
+  ],
+  "initial_calibration": [
+    {
+      "key": "sunbough_forest/chalicotherium",
+      "foot": "FootFore.L",
+      "before": [
+        0.3210419283327695,
+        0.01633406393970108,
+        -0.7744569080348253
+      ],
+      "after": [
+        0.34936033356454405,
+        0.0013068722968574637,
+        -0.7602665939108009
+      ],
+      "local": [
+        0.029360318031380006,
+        0.2800548493872076,
+        0.11906672458322198
+      ]
+    },
+    {
+      "key": "sunbough_forest/chalicotherium",
+      "foot": "FootFore.R",
+      "before": [
+        -0.3189581499509995,
+        0.019643448735235512,
+        -0.7761147514190868
+      ],
+      "after": [
+        -0.3920462895420079,
+        0.001335619707580853,
+        -0.7085308397618415
+      ],
+      "local": [
+        -0.07204628397136809,
+        0.27215964233937084,
+        0.06793692494880521
+      ]
+    },
+    {
+      "key": "sunbough_forest/gigantopithecus",
+      "foot": "FootHind.L",
+      "before": [
+        0.3504562701272128,
+        0.011292420879487616,
+        0.35714009605187275
+      ],
+      "after": [
+        0.3963842417396334,
+        0.0008289277527614204,
+        0.3466281003100092
+      ],
+      "local": [
+        0.03638421253969787,
+        0.242264479623046,
+        0.10393731852380644
+      ]
+    }
+  ]
+}
