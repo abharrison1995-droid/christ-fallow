@@ -84,5 +84,18 @@
     ],
     "flag": "--wildlife-rollout-b08",
     "family": "quad"
+  },
+  "09": {
+    "species": [
+      "sunbough_forest/chalicotherium",
+      "sunbough_forest/gigantopithecus",
+      "sunbough_forest/stegosaurus_mossplate",
+      "crown_peaks/giant_pika"
+    ],
+    "flag": "--wildlife-rollout-b09",
+    "family": "quad",
+    "held_species": {
+      "sunbough_forest/chalicotherium": "--wildlife-rollout-b09-hold-chalicotherium"
+    }
   }
 }

@@ -1,0 +1,47 @@
+[
+  {
+    "key": "sunbough_forest/chalicotherium",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.114742025732994,
+      0.12389999628067,
+      0.00689999992027879
+    ],
+    "fitted": [
+      -0.0353,
+      0.1239,
+      0.0069
+    ],
+    "weighted_vertices": 175
+  },
+  {
+    "key": "crown_peaks/giant_pika",
+    "marker": "HitZone_Legs_FR",
+    "old": [
+      0.0131999989971519,
+      0.0,
+      0.0
+    ],
+    "fitted": [
+      -0.0159,
+      0.0399,
+      0.0166
+    ],
+    "weighted_vertices": 72
+  },
+  {
+    "key": "sunbough_forest/gigantopithecus",
+    "marker": "HitZone_Legs_FL",
+    "old": [
+      0.0,
+      0.106017678976059,
+      0.0795132666826248
+    ],
+    "fitted": [
+      0.0283,
+      0.1918,
+      0.0064
+    ],
+    "weighted_vertices": 182
+  }
+]

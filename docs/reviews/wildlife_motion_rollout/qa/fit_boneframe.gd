@@ -110,6 +110,8 @@ func fire(key: String, pose: String, part: String) -> void:
 	var fit_marker: MeshInstance3D = marker
 	var observed_impact: ActualImpactProbe
 	var max_ticks := 360 if pose == "walk" and not miss else 40
+	# Independent follow-up for a fast fleeing animal. Original 40-tick receipt remains unchanged.
+	if pose == "stop" and ("--extended-recovery="+key) in OS.get_cmdline_user_args() and not miss: max_ticks = 360
 	for tick in range(-8 if filming else 0,max_ticks):
 		if tick == 0:
 			if impact_proof:

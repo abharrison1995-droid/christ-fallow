@@ -1,0 +1,43 @@
+[
+  {
+    "key": "sunbough_forest/chalicotherium",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.014432624913752079,
+      0.39362436532974243,
+      -0.14577922224998474
+    ],
+    "fitted": [
+      -0.0353,
+      0.1239,
+      0.0069
+    ],
+    "weighted_vertices": 175
+  },
+  {
+    "key": "sunbough_forest/chalicotherium",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.014432624913752079,
+      0.39362436532974243,
+      -0.14577922224998474
+    ],
+    "fitted": [
+      0.0342,
+      0.155,
+      0.0262
+    ],
+    "weighted_vertices": 177
+  },
+  {
+    "key": "sunbough_forest/stegosaurus_mossplate",
+    "marker": "HitZone_Legs_Hind_L",
+    "old": null,
+    "fitted": [
+      0.0808,
+      -0.1943,
+      -0.0677
+    ],
+    "weighted_vertices": 137
+  }
+]

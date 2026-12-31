@@ -15,7 +15,16 @@ func trial(key: String) -> void:
 		var aim:Vector3=a.projectile_hit_center()
 		var side:Vector3=a.global_basis.x*1.75
 		_check(a.projectile_contact(aim+side,aim-side).get("zone",-1)==1,key+" repeated body zone")
-		_check(Shot.spawn(hero,0,aim+side,aim,1.0,35,"ARROW")!=null,key+" real weak shot "+str(i+1))
+		var probe: ActualImpactProbe
+		if "--cleanup-impact-proof" in OS.get_cmdline_user_args():
+			probe=ActualImpactProbe.new()
+			probe.animal=a
+			probe.skin=Callable(self,"skin_ray")
+			probe.reach=clampf(h*.5,.45,1.25)
+			game.projectiles_container.add_child(probe)
+		var shot = Shot.spawn(hero,0,aim+side,aim,1.0,35,"ARROW")
+		if probe!=null:probe.shot=shot
+		_check(shot!=null,key+" real weak shot "+str(i+1))
 		var reacted:=false
 		var attached:=true
 		var observed:=0
@@ -36,6 +45,10 @@ func trial(key: String) -> void:
 						attached=attached and shaft.is_visible_in_tree() and parent!=null and parent.get_parent()==rig
 				if tick>=39 and (not flag or pilot) and a._hit_flash_timer<=0.:
 					break
+		if probe!=null:
+			var q:Dictionary=probe.contact
+			print("CLEANUP_IMPACT ",key," shot=",i+1," HP=",before-a.hp," expected=",expected_arrow_damage(a,1.0,"Body")," actual=",str(q.marker.name) if not q.is_empty() else "none"," exact=",q.get("exact",0)," ahead=",q.get("ahead",0)," reacted=",reacted)
+			probe.queue_free()
 		_check(is_equal_approx(before-a.hp,expected_arrow_damage(a,1.0,"Body")) and reacted,key+" real weak damage")
 		_check(attached and observed>=24 and (not flag or a._contact.active),key+" cap and all shafts on visible rig "+str(i+1))
 		if a.is_dead:

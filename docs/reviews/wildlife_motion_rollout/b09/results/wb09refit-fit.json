@@ -1,0 +1,102 @@
+[
+  {
+    "key": "sunbough_forest/chalicotherium",
+    "marker": "HitZone_Legs_FL",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.225063040852547,
+      0.0843986421823502
+    ],
+    "score": 3,
+    "grid_distance": 0.2403674274683
+  },
+  {
+    "key": "sunbough_forest/chalicotherium",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      0.0397210121154785,
+      0.12389999628067,
+      0.00689999992027879
+    ],
+    "fitted": [
+      0.114742025732994,
+      0.12389999628067,
+      0.00689999992027879
+    ],
+    "score": 3,
+    "grid_distance": 0.0750210136175156
+  },
+  {
+    "key": "sunbough_forest/gigantopithecus",
+    "marker": "HitZone_Legs_FL",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.106017678976059,
+      0.0795132666826248
+    ],
+    "score": 3,
+    "grid_distance": 0.132522106170654
+  },
+  {
+    "key": "sunbough_forest/stegosaurus_mossplate",
+    "marker": "HitZone_Head",
+    "previous": null,
+    "fitted": [
+      0.0,
+      -0.115335591137409,
+      0.0865017026662827
+    ],
+    "score": 3,
+    "grid_distance": 0.144169494509697
+  },
+  {
+    "key": "sunbough_forest/stegosaurus_mossplate",
+    "marker": "HitZone_Legs_Fore_L",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.0,
+      0.0865017026662827
+    ],
+    "score": 3,
+    "grid_distance": 0.0865017026662827
+  },
+  {
+    "key": "sunbough_forest/stegosaurus_mossplate",
+    "marker": "HitZone_Legs_Fore_R",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.0,
+      0.0865017026662827
+    ],
+    "score": 3,
+    "grid_distance": 0.0865017026662827
+  },
+  {
+    "key": "sunbough_forest/stegosaurus_mossplate",
+    "marker": "HitZone_Legs_Hind_R",
+    "previous": null,
+    "fitted": [
+      0.0,
+      -0.115335591137409,
+      -0.0865017026662827
+    ],
+    "score": 3,
+    "grid_distance": 0.144169494509697
+  },
+  {
+    "key": "crown_peaks/giant_pika",
+    "marker": "HitZone_Legs_FR",
+    "previous": null,
+    "fitted": [
+      0.0131999989971519,
+      0.0,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0131999989971519
+  }
+]
