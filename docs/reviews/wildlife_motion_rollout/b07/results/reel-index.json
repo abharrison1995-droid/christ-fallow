@@ -1,0 +1,106 @@
+{
+  "seconds": 44.13333333333333,
+  "frames": 1324,
+  "sections": [
+    {
+      "species": "earthroot_highlands/diplodocus",
+      "stage": "matched route",
+      "start_s": 0.0
+    },
+    {
+      "species": "earthroot_highlands/iguanodon",
+      "stage": "matched route",
+      "start_s": 6.0
+    },
+    {
+      "species": "earthroot_highlands/paraceratherium",
+      "stage": "matched route",
+      "start_s": 12.0
+    },
+    {
+      "species": "earthroot_highlands/styracosaurus",
+      "stage": "matched route",
+      "start_s": 18.0
+    },
+    {
+      "species": "earthroot_highlands/diplodocus",
+      "stage": "actual arrow head contact",
+      "start_s": 24.0
+    },
+    {
+      "species": "earthroot_highlands/iguanodon",
+      "stage": "actual arrow head contact",
+      "start_s": 24.8
+    },
+    {
+      "species": "earthroot_highlands/paraceratherium",
+      "stage": "actual arrow head contact",
+      "start_s": 25.6
+    },
+    {
+      "species": "earthroot_highlands/styracosaurus",
+      "stage": "actual arrow head contact",
+      "start_s": 26.4
+    },
+    {
+      "species": "earthroot_highlands/diplodocus",
+      "stage": "controlled chase and attack",
+      "start_s": 27.2
+    },
+    {
+      "species": "earthroot_highlands/iguanodon",
+      "stage": "controlled chase and attack",
+      "start_s": 30.366666666666667
+    },
+    {
+      "species": "earthroot_highlands/paraceratherium",
+      "stage": "controlled chase and attack",
+      "start_s": 33.53333333333333
+    },
+    {
+      "species": "earthroot_highlands/styracosaurus",
+      "stage": "controlled chase and attack",
+      "start_s": 36.7
+    },
+    {
+      "species": "earthroot_highlands/diplodocus",
+      "stage": "Hit named asset clip",
+      "start_s": 39.86666666666667
+    },
+    {
+      "species": "earthroot_highlands/diplodocus",
+      "stage": "Death named asset clip",
+      "start_s": 40.4
+    },
+    {
+      "species": "earthroot_highlands/iguanodon",
+      "stage": "Hit named asset clip",
+      "start_s": 40.93333333333333
+    },
+    {
+      "species": "earthroot_highlands/iguanodon",
+      "stage": "Death named asset clip",
+      "start_s": 41.46666666666667
+    },
+    {
+      "species": "earthroot_highlands/paraceratherium",
+      "stage": "Hit named asset clip",
+      "start_s": 42.0
+    },
+    {
+      "species": "earthroot_highlands/paraceratherium",
+      "stage": "Death named asset clip",
+      "start_s": 42.53333333333333
+    },
+    {
+      "species": "earthroot_highlands/styracosaurus",
+      "stage": "Hit named asset clip",
+      "start_s": 43.06666666666667
+    },
+    {
+      "species": "earthroot_highlands/styracosaurus",
+      "stage": "Death named asset clip",
+      "start_s": 43.6
+    }
+  ]
+}

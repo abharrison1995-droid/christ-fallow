@@ -1,0 +1,32 @@
+[
+  {
+    "key": "earthroot_highlands/iguanodon",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.013602020218968391,
+      0.5213801264762878,
+      -0.22995136678218842
+    ],
+    "fitted": [
+      0.1035,
+      0.259,
+      0.0157
+    ],
+    "weighted_vertices": 163
+  },
+  {
+    "key": "earthroot_highlands/iguanodon",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.013602020218968391,
+      0.5213801264762878,
+      -0.22995136678218842
+    ],
+    "fitted": [
+      -0.1236,
+      0.2107,
+      0.0131
+    ],
+    "weighted_vertices": 196
+  }
+]

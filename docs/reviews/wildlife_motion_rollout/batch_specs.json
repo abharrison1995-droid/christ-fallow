@@ -64,5 +64,15 @@
     ],
     "flag": "--wildlife-rollout-b06",
     "family": "quad"
+  },
+  "07": {
+    "species": [
+      "earthroot_highlands/diplodocus",
+      "earthroot_highlands/iguanodon",
+      "earthroot_highlands/paraceratherium",
+      "earthroot_highlands/styracosaurus"
+    ],
+    "flag": "--wildlife-rollout-b07",
+    "family": "quad"
   }
 }

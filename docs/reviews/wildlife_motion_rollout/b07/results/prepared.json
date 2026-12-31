@@ -1,0 +1,12 @@
+{
+  "batch": "07",
+  "keys": [
+    "earthroot_highlands/diplodocus",
+    "earthroot_highlands/iguanodon",
+    "earthroot_highlands/paraceratherium",
+    "earthroot_highlands/styracosaurus"
+  ],
+  "flag": "--wildlife-rollout-b07",
+  "copied_approved_review_assets": [],
+  "initial_calibration": []
+}

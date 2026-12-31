@@ -7,6 +7,7 @@ const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
 const PILOT2_TYPES := {"earthroot_highlands/european_mouflon": "DEER", "earthroot_highlands/wild_yak": "BOAR"}
 const ROLLOUT_BATCHES := {
+	"--wildlife-rollout-b07": {"earthroot_highlands/diplodocus": "MAMMOTH", "earthroot_highlands/iguanodon": "BOAR", "earthroot_highlands/paraceratherium": "MAMMOTH", "earthroot_highlands/styracosaurus": "SLATEBACK_BOAR"},
 	"--wildlife-rollout-b06": {"earthroot_highlands/toxodon": "SLATEBACK_BOAR", "sunbough_forest/sivatherium": "BOAR", "crown_peaks/edmontosaurus": "BOAR", "earthroot_highlands/ankylosaurus": "SLATEBACK_BOAR"},
 	"--wildlife-rollout-b05": {"splitstone_canyon/daeodon": "SLATEBACK_BOAR", "sunbough_forest/brown_bear": "CAVE_BEAR", "crown_peaks/bootherium": "SLATEBACK_BOAR", "earthroot_highlands/titanohyrax": "SLATEBACK_BOAR"},
 	"--wildlife-rollout-b04": {"earthroot_highlands/homotherium": "SABERTOOTH", "splitstone_canyon/cougar": "SABERTOOTH", "sunbough_forest/eurasian_lynx": "SABERTOOTH", "splitstone_canyon/arctodus": "CAVE_BEAR"},
