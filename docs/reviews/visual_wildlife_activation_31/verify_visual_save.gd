@@ -5,6 +5,12 @@ const NEW := "res://assets/models/review_or8/eden/glyptotherium.glb"
 const OLD := "res://assets/models/wildlife/regional/awakening_valley/glyptotherium.glb"
 const FIXTURE_HP := 17.25
 const PATHS := {
+	"embercrest_badlands/protoceratops":"res://assets/models/geometry62/embercrest_badlands/protoceratops.glb",
+	"embercrest_badlands/doedicurus":"res://assets/models/geometry62/embercrest_badlands/doedicurus.glb",
+	"embercrest_badlands/uintatherium":"res://assets/models/geometry62/embercrest_badlands/uintatherium.glb",
+	"siltfen_marsh/moeritherium":"res://assets/models/geometry62/siltfen_marsh/moeritherium.glb",
+	"siltfen_marsh/diprotodon":"res://assets/models/geometry62/siltfen_marsh/diprotodon.glb",
+	"siltfen_marsh/nigersaurus":"res://assets/models/geometry62/siltfen_marsh/nigersaurus.glb",
 	"crown_peaks/siberian_ibex":"res://assets/models/geometry62/crown_peaks/siberian_ibex.glb",
 	"crown_peaks/himalayan_tahr":"res://assets/models/geometry62/crown_peaks/himalayan_tahr.glb",
 	"crown_peaks/leaellynasaura":"res://assets/models/geometry62/crown_peaks/leaellynasaura.glb",

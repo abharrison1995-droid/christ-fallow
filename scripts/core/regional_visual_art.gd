@@ -43,6 +43,12 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"embercrest_badlands/protoceratops",
+	"embercrest_badlands/doedicurus",
+	"embercrest_badlands/uintatherium",
+	"siltfen_marsh/moeritherium",
+	"siltfen_marsh/diprotodon",
+	"siltfen_marsh/nigersaurus",
 	"crown_peaks/siberian_ibex",
 	"crown_peaks/himalayan_tahr",
 	"crown_peaks/leaellynasaura",

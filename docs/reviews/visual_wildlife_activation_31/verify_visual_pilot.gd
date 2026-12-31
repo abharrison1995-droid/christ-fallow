@@ -22,7 +22,21 @@ const MARSH_BADLANDS_NEXT := [
 	"siltfen_marsh/diprotodon",
 	"siltfen_marsh/nigersaurus",
 ]
+const MARSH_BADLANDS_CLEARED := [
+	"embercrest_badlands/protoceratops",
+	"embercrest_badlands/doedicurus",
+	"embercrest_badlands/uintatherium",
+	"siltfen_marsh/moeritherium",
+	"siltfen_marsh/diprotodon",
+	"siltfen_marsh/nigersaurus",
+]
 const EXPECTED_DEFAULTS := [
+	"embercrest_badlands/protoceratops",
+	"embercrest_badlands/doedicurus",
+	"embercrest_badlands/uintatherium",
+	"siltfen_marsh/moeritherium",
+	"siltfen_marsh/diprotodon",
+	"siltfen_marsh/nigersaurus",
 	"crown_peaks/siberian_ibex",
 	"crown_peaks/himalayan_tahr",
 	"crown_peaks/leaellynasaura",
@@ -108,6 +122,8 @@ func _run() -> void:
 		if "--visual-glyptotherium" in args and key != "awakening_valley/glyptotherium":
 			continue
 		if "--visual-new-defaults" in args and key not in NEW_DEFAULTS:
+			continue
+		if "--visual-marsh-badlands-cleared" in args and key not in MARSH_BADLANDS_CLEARED:
 			continue
 		if "--visual-marsh-badlands" in args and key not in MARSH_BADLANDS_NEXT:
 			continue
