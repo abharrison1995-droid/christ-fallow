@@ -87,6 +87,8 @@ func spawn(key: String, where: Vector3):
 	a._roam_wait=10.0
 	# Controlled trial only; prevent incidental hero proximity from changing path.
 	a._spook_scan_cd=60.0
+	# Controlled neutral route/contact staging; dedicated chase tests set a real target.
+	a._prey_scan_cd=60.0
 	return a
 
 func eye(a, h: float) -> void:

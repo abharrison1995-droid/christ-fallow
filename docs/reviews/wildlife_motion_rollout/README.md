@@ -6,3 +6,4 @@ Use `qa/inspect.gd`, `qa/fit_boneframe.gd`, `qa/live_combat.gd`, `qa/fit_cleanup
 
 - [Batch 01: Irish elk, saiga, desert bighorn sheep and Harrington goat](b01/REVIEW.md)
 - [Batch 02: broad-fronted moose, plains zebra, macrauchenia and roe deer](b02/REVIEW.md)
+- [Batch 03: cave hyena, canyon jackal, bear-dog and cave lion](b03/REVIEW.md)

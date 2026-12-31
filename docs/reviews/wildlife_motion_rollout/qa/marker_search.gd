@@ -29,7 +29,7 @@ func trial(key: String) -> void:
 			if mesh.skin!=null and mesh.is_visible_in_tree():
 				meshes.append({"mesh":mesh,"points":mesh.bake_mesh_from_current_skeleton_pose().get_faces()})
 		for part in parts:
-			var marker: MeshInstance3D=surface.find_children("HitZone_"+part+"*","MeshInstance3D",true,false)[0]
+			var marker:MeshInstance3D=marker_mesh(surface,part)
 			var original:=marker.position
 			var center:=marker.get_aabb().get_center()
 			print("MARKER ",key," ",pose," ",part," name=",marker.name," local=",original," aabb_center=",center," authored=",profiles[key].get("marker_centres",{}).get(str(marker.name),[]))

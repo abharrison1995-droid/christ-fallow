@@ -3,6 +3,8 @@ extends "res://docs/reviews/wildlife_motion_rollout/qa/marker_search.gd"
 ## projectile flight equation (35 m/s, gravity 16, fixed 60 Hz). No damage.
 ## Actual shot tests must separately confirm every selected fit.
 const TARGETS := {"earthroot_highlands/plains_zebra":["Legs_HL","Legs_HR"],"splitstone_canyon/macrauchenia":["Head","Legs_FL"],"sunbough_forest/roe_deer":["Legs_FL"]}
+const TARGETS_03 := {"splitstone_canyon/cave_hyena":["Legs_FL","Legs_FR","Legs_HL","Legs_HR"],"splitstone_canyon/golden_jackal":["Legs_HL","Legs_HR"],"sunbough_forest/amphicyon":["Legs_HL","Legs_HR"],"crown_peaks/cave_lion":["Legs_HL","Legs_HR"]}
+const REFIT_03 := {"splitstone_canyon/cave_hyena":["Head"],"splitstone_canyon/golden_jackal":["Legs_FL"],"crown_peaks/cave_lion":["Legs_FR"]}
 const DT:=1.0/60.0
 func pose_meshes(surface:Node3D)->Array:
 	var out:Array=[]
@@ -11,7 +13,8 @@ func pose_meshes(surface:Node3D)->Array:
 	return out
 
 func trial(key:String)->void:
-	if not TARGETS.has(key):return
+	var targets:Dictionary=(REFIT_03 if "--refit" in OS.get_cmdline_user_args() else TARGETS_03) if batch=="03" else TARGETS
+	if not targets.has(key):return
 	var h:float=profiles[key].body_height_ref
 	var rank:Dictionary={}
 	for pose in ["idle","walk","stop"]:
@@ -26,9 +29,8 @@ func trial(key:String)->void:
 		var meshes:=pose_meshes(surface)
 		var candidates:Array=[]
 		var originals:Dictionary={}
-		for part in TARGETS[key]:
-			var found:=surface.find_children("HitZone_"+str(part)+"*","MeshInstance3D",true,false)
-			var marker:MeshInstance3D=found[0] as MeshInstance3D if not found.is_empty() else null
+		for part in targets[key]:
+			var marker:MeshInstance3D=marker_mesh(surface,str(part))
 			if marker==null:continue
 			var base:=marker.position;originals[marker]=base
 			var center:=marker.get_aabb().get_center()
@@ -85,7 +87,7 @@ func trial(key:String)->void:
 		for row:Dictionary in candidates:
 			if row.done and row.good and row.miss_ok:rank[row.id].score+=1
 		a.queue_free();await _frames(3)
-	for part in TARGETS[key]:
+	for part in targets[key]:
 		var ranked:Array=[]
 		for uid in rank:
 			if uid.begins_with(part+":"):ranked.append(rank[uid])

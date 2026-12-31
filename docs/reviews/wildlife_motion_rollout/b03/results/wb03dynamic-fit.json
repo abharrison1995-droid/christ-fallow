@@ -1,0 +1,162 @@
+[
+  {
+    "key": "splitstone_canyon/cave_hyena",
+    "marker": "HitZone_Legs_Fore_L",
+    "previous": [
+      0.0524,
+      -0.1293,
+      0.0297
+    ],
+    "fitted": [
+      0.0524000003933907,
+      -0.129299998283386,
+      0.0796369090676308
+    ],
+    "score": 3,
+    "grid_distance": 0.0499369092285633
+  },
+  {
+    "key": "splitstone_canyon/cave_hyena",
+    "marker": "HitZone_Legs_Fore_R",
+    "previous": [
+      -0.048,
+      -0.1987,
+      0.0483
+    ],
+    "fitted": [
+      -0.0480000004172325,
+      -0.132117450237274,
+      0.148173823952675
+    ],
+    "score": 3,
+    "grid_distance": 0.120033398270607
+  },
+  {
+    "key": "splitstone_canyon/cave_hyena",
+    "marker": "HitZone_Legs_Hind_L",
+    "previous": [
+      0.0233,
+      -0.1308,
+      -0.0633
+    ],
+    "fitted": [
+      0.0232999995350838,
+      -0.0642174556851387,
+      -0.113236904144287
+    ],
+    "score": 3,
+    "grid_distance": 0.0832281708717346
+  },
+  {
+    "key": "splitstone_canyon/cave_hyena",
+    "marker": "HitZone_Legs_Hind_R",
+    "previous": [
+      -0.0296,
+      -0.1077,
+      -0.0546
+    ],
+    "fitted": [
+      -0.0739883631467819,
+      -0.107699997723103,
+      -0.0546000003814697
+    ],
+    "score": 3,
+    "grid_distance": 0.0443883612751961
+  },
+  {
+    "key": "splitstone_canyon/golden_jackal",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0065,
+      0.0902,
+      0.0038
+    ],
+    "fitted": [
+      0.00650000013411045,
+      0.143839985132217,
+      0.00380000006407499
+    ],
+    "score": 3,
+    "grid_distance": 0.0536399856209755
+  },
+  {
+    "key": "splitstone_canyon/golden_jackal",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0122,
+      0.0884,
+      0.0118
+    ],
+    "fitted": [
+      -0.0121999997645617,
+      0.0883999988436699,
+      -0.0284299943596125
+    ],
+    "score": 3,
+    "grid_distance": 0.0402299948036671
+  },
+  {
+    "key": "sunbough_forest/amphicyon",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0358,
+      0.2377,
+      0.0354
+    ],
+    "fitted": [
+      0.0357999987900257,
+      0.237700000405312,
+      0.0353999994695187
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "sunbough_forest/amphicyon",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0387,
+      0.2002,
+      0.0349
+    ],
+    "fitted": [
+      -0.0386999994516373,
+      0.200200006365776,
+      0.0348999984562397
+    ],
+    "score": 3,
+    "grid_distance": 0.0
+  },
+  {
+    "key": "crown_peaks/cave_lion",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      -0.0021,
+      0.14,
+      0.0348
+    ],
+    "fitted": [
+      -0.00209999992512167,
+      0.140000000596046,
+      -0.0301675423979759
+    ],
+    "score": 3,
+    "grid_distance": 0.064967542886734
+  },
+  {
+    "key": "crown_peaks/cave_lion",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0345,
+      0.1386,
+      0.0141
+    ],
+    "fitted": [
+      -0.0344999991357327,
+      0.138600006699562,
+      -0.0508675426244736
+    ],
+    "score": 3,
+    "grid_distance": 0.064967542886734
+  }
+]
