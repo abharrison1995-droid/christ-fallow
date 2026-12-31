@@ -1,0 +1,18 @@
+[
+  {
+    "key": "splitstone_canyon/daeodon",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0393,
+      0.1634,
+      0.0283
+    ],
+    "fitted": [
+      0.0392999984323978,
+      0.163399994373322,
+      -0.0569139868021011
+    ],
+    "score": 3,
+    "grid_distance": 0.0852139890193939
+  }
+]

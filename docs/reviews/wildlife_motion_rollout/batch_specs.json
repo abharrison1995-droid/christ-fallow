@@ -44,5 +44,15 @@
     ],
     "flag": "--wildlife-rollout-b04",
     "family": "quad"
+  },
+  "05": {
+    "species": [
+      "splitstone_canyon/daeodon",
+      "sunbough_forest/brown_bear",
+      "crown_peaks/bootherium",
+      "earthroot_highlands/titanohyrax"
+    ],
+    "flag": "--wildlife-rollout-b05",
+    "family": "quad"
   }
 }
