@@ -63,6 +63,9 @@ func melee(key: String, part: String) -> void:
 	await _frames(3)
 
 func attacks(key: String) -> void:
+	# Independent disposable encounter start; no HP changes during the chase.
+	if not _check(not hero.is_dead,key+" live staged target"):return
+	hero.hp=hero.max_hp
 	var a = spawn(key,station)
 	var h: float = profiles[key].body_height_ref
 	_place(hero,nav.ground(station+Vector3.BACK*2.0))

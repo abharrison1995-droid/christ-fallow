@@ -1,0 +1,151 @@
+{
+  "seconds": 48.93333333333333,
+  "frames": 1468,
+  "sections": [
+    {
+      "species": "earthroot_highlands/homotherium",
+      "stage": "matched route",
+      "start_s": 0.0
+    },
+    {
+      "species": "splitstone_canyon/cougar",
+      "stage": "matched route",
+      "start_s": 6.0
+    },
+    {
+      "species": "sunbough_forest/eurasian_lynx",
+      "stage": "matched route",
+      "start_s": 12.0
+    },
+    {
+      "species": "splitstone_canyon/arctodus",
+      "stage": "matched route",
+      "start_s": 18.0
+    },
+    {
+      "species": "earthroot_highlands/homotherium",
+      "stage": "actual arrow head contact",
+      "start_s": 24.0
+    },
+    {
+      "species": "splitstone_canyon/cougar",
+      "stage": "actual arrow head contact",
+      "start_s": 24.8
+    },
+    {
+      "species": "sunbough_forest/eurasian_lynx",
+      "stage": "actual arrow head contact",
+      "start_s": 25.6
+    },
+    {
+      "species": "splitstone_canyon/arctodus",
+      "stage": "actual arrow head contact",
+      "start_s": 26.4
+    },
+    {
+      "species": "earthroot_highlands/homotherium",
+      "stage": "controlled chase and attack",
+      "start_s": 27.2
+    },
+    {
+      "species": "splitstone_canyon/cougar",
+      "stage": "controlled chase and attack",
+      "start_s": 30.366666666666667
+    },
+    {
+      "species": "sunbough_forest/eurasian_lynx",
+      "stage": "controlled chase and attack",
+      "start_s": 33.53333333333333
+    },
+    {
+      "species": "splitstone_canyon/arctodus",
+      "stage": "controlled chase and attack",
+      "start_s": 36.7
+    },
+    {
+      "species": "earthroot_highlands/homotherium",
+      "stage": "Hit named asset clip",
+      "start_s": 39.86666666666667
+    },
+    {
+      "species": "earthroot_highlands/homotherium",
+      "stage": "Death named asset clip",
+      "start_s": 40.4
+    },
+    {
+      "species": "earthroot_highlands/homotherium",
+      "stage": "Jump named asset clip",
+      "start_s": 40.93333333333333
+    },
+    {
+      "species": "earthroot_highlands/homotherium",
+      "stage": "Pounce named asset clip",
+      "start_s": 41.46666666666667
+    },
+    {
+      "species": "earthroot_highlands/homotherium",
+      "stage": "JumpAttack named asset clip",
+      "start_s": 42.0
+    },
+    {
+      "species": "splitstone_canyon/cougar",
+      "stage": "Hit named asset clip",
+      "start_s": 42.53333333333333
+    },
+    {
+      "species": "splitstone_canyon/cougar",
+      "stage": "Death named asset clip",
+      "start_s": 43.06666666666667
+    },
+    {
+      "species": "splitstone_canyon/cougar",
+      "stage": "Jump named asset clip",
+      "start_s": 43.6
+    },
+    {
+      "species": "splitstone_canyon/cougar",
+      "stage": "Pounce named asset clip",
+      "start_s": 44.13333333333333
+    },
+    {
+      "species": "splitstone_canyon/cougar",
+      "stage": "JumpAttack named asset clip",
+      "start_s": 44.666666666666664
+    },
+    {
+      "species": "sunbough_forest/eurasian_lynx",
+      "stage": "Hit named asset clip",
+      "start_s": 45.2
+    },
+    {
+      "species": "sunbough_forest/eurasian_lynx",
+      "stage": "Death named asset clip",
+      "start_s": 45.733333333333334
+    },
+    {
+      "species": "sunbough_forest/eurasian_lynx",
+      "stage": "Jump named asset clip",
+      "start_s": 46.266666666666666
+    },
+    {
+      "species": "sunbough_forest/eurasian_lynx",
+      "stage": "Pounce named asset clip",
+      "start_s": 46.8
+    },
+    {
+      "species": "sunbough_forest/eurasian_lynx",
+      "stage": "JumpAttack named asset clip",
+      "start_s": 47.333333333333336
+    },
+    {
+      "species": "splitstone_canyon/arctodus",
+      "stage": "Hit named asset clip",
+      "start_s": 47.86666666666667
+    },
+    {
+      "species": "splitstone_canyon/arctodus",
+      "stage": "Death named asset clip",
+      "start_s": 48.4
+    }
+  ]
+}
