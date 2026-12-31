@@ -1,0 +1,77 @@
+{
+  "route_source": {
+    "passed": 936,
+    "checked": 936,
+    "batches": 18
+  },
+  "route_candidate": {
+    "passed": 1068,
+    "checked": 1068,
+    "batches": 18
+  },
+  "terrain_source": {
+    "passed": 1206,
+    "checked": 1206,
+    "batches": 18
+  },
+  "terrain_candidate": {
+    "passed": 1204,
+    "checked": 1206,
+    "batches": 18
+  },
+  "perf_source": {
+    "passed": 936,
+    "checked": 936,
+    "batches": 18
+  },
+  "perf_candidate": {
+    "passed": 936,
+    "checked": 936,
+    "batches": 18
+  },
+  "fit_source": {
+    "passed": 8565,
+    "checked": 9054,
+    "batches": 18
+  },
+  "fit_candidate": {
+    "passed": 10041,
+    "checked": 10356,
+    "batches": 18
+  },
+  "combat_source": {
+    "passed": 2744,
+    "checked": 2806,
+    "batches": 18
+  },
+  "combat_candidate": {
+    "passed": 2788,
+    "checked": 2807,
+    "batches": 18
+  },
+  "cleanup_candidate": {
+    "passed": 3200,
+    "checked": 3378,
+    "batches": 18
+  },
+  "continue_source": {
+    "passed": 192,
+    "checked": 192,
+    "batches": 18
+  },
+  "continue_candidate": {
+    "passed": 192,
+    "checked": 192,
+    "batches": 18
+  },
+  "primary_gate": {
+    "passed": 627,
+    "checked": 627,
+    "batches": 11
+  },
+  "cleanup_source": {
+    "passed": 1191,
+    "checked": 1343,
+    "batches": 7
+  }
+}
