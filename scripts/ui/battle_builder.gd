@@ -1,6 +1,6 @@
 extends PanelContainer
 ## Both columns edit the same army format used by BattleFill and the field.
-## Job 36 (side job A7): the builder wears the Ochre & Bone limestone slab like the Build drawer, with the tally and
+## Job 36 (side job A7): the builder wears the Ochre & Bone limestone slab like the Build drawer, with the brass motif and
 ## Barlow title, borderless unit rows that take the sand wash once picked, soot secondary buttons and a red ochre Start.
 
 signal sandbox_requested
@@ -71,7 +71,7 @@ func _ready() -> void:
 	start.grab_focus()
 
 
-## The tally and title, the cap and mode controls on the right, then the subtitle and the charcoal rule.
+## The brass motif and title, the cap and mode controls on the right, then the subtitle and the charcoal rule.
 func _make_header(stack: VBoxContainer) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)

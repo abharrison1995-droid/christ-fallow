@@ -187,7 +187,7 @@ func _show_banner(winner: int) -> void:
 	var center := CenterContainer.new()
 	_banner.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# Job 36 (A7): the results card is a limestone slab with the tally, a Barlow verdict and tabular figures.
+	# Job 36 (A7): the results card is a limestone slab with the brass motif, a Barlow verdict and tabular figures.
 	var card := PanelContainer.new()
 	card.theme = Look.create_bone_ledger()
 	card.add_theme_stylebox_override("panel", BuildSkin.slab_style())

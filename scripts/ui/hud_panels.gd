@@ -577,13 +577,13 @@ static func build_top_bar(hud: Control) -> void:
 	var objectives := HBoxContainer.new()
 	objectives.add_theme_constant_override("separation", 10)
 	hud._objective_panel.add_child(objectives)
-	var tally := TextureRect.new()
-	tally.texture = BuildSkin.CHEVRON
-	tally.custom_minimum_size = Vector2(22, 20)
-	tally.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tally.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tally.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	objectives.add_child(tally)
+	var motif := TextureRect.new()
+	motif.texture = BuildSkin.CHEVRON
+	motif.custom_minimum_size = Vector2(22, 20)
+	motif.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	motif.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	motif.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	objectives.add_child(motif)
 	hud._objective_label = OchreHud.ink_label("", 15, Look.body_bold_font())
 	hud._objective_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hud._objective_label.custom_minimum_size.x = OBJECTIVE_MIN_WIDTH
@@ -1355,7 +1355,7 @@ static func build_drawer_panel(hud: Control) -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 14)
 	stack.add_child(header)
-	# Build shows the tally mark and a subtitle under its title (build_skin.gd); other drawers keep the title alone.
+	# Build shows the brass motif and a subtitle under its title (build_skin.gd); other drawers keep the title alone.
 	hud._drawer_mark = TextureRect.new()
 	hud._drawer_mark.texture = BuildSkin.CHEVRON
 	hud._drawer_mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

@@ -11,7 +11,6 @@ const SOOT_BUTTON_ALT = preload("res://assets/ui/iron_oxblood/buttons_and_contro
 const OCHRE_BUTTON = preload("res://assets/ui/iron_oxblood/buttons_and_controls/btn_primary_oxblood_default.png")
 const OCHRE_BUTTON_HOVER = preload("res://assets/ui/iron_oxblood/buttons_and_controls/btn_primary_oxblood_hover.png")
 const OCHRE_BUTTON_PRESSED = preload("res://assets/ui/iron_oxblood/buttons_and_controls/btn_primary_oxblood_pressed.png")
-const TALLY = preload("res://assets/ui/iron_oxblood/icons_and_motifs/motif_tally_five_bone.png")
 const CHEVRON = preload("res://assets/ui/iron_oxblood/icons_and_motifs/motif_diamond_brass.png")
 const DIVIDER = preload("res://assets/ui/iron_oxblood/icons_and_motifs/accent_divider_brass_diamond.png")
 

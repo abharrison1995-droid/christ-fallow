@@ -46,7 +46,7 @@ func setup(title: String, bounds: Vector2, shade: Color = Color(0.03, 0.028, 0.0
 	stack.add_child(head)
 
 	var mark := TextureRect.new()
-	mark.texture = IronTheme.texture("motif_tally_five_bone")
+	mark.texture = IronTheme.texture("motif_diamond_brass")
 	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mark.custom_minimum_size = Vector2(36, 30)
