@@ -1,0 +1,320 @@
+{
+  "duration": 46.5,
+  "sections": [
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "Death",
+      "start_s": 0.0,
+      "source_seconds": 0.96666663885117,
+      "candidate_seconds": 0.96666663885117
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "Glide",
+      "start_s": 1.0333333333333334,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "Hit",
+      "start_s": 2.066666666666667,
+      "source_seconds": 0.56666666269302,
+      "candidate_seconds": 0.56666666269302
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "Idle",
+      "start_s": 3.1,
+      "source_seconds": 1.76666665077209,
+      "candidate_seconds": 1.76666665077209
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "Takeoff",
+      "start_s": 4.133333333333334,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "Walk",
+      "start_s": 5.166666666666667,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "FlightLoop",
+      "start_s": 6.2,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.81999999284744
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "ForagePeck",
+      "start_s": 7.233333333333333,
+      "source_seconds": -1.0,
+      "candidate_seconds": 2.09999990463257
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "Hop",
+      "start_s": 8.266666666666667,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.81999999284744
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "Land",
+      "start_s": 9.3,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.94999998807907
+    },
+    {
+      "species": "crown_peaks/alpine_chough",
+      "clip": "Walk_Grounded",
+      "start_s": 10.333333333333334,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.87999999523163
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "Death",
+      "start_s": 11.366666666666667,
+      "source_seconds": 0.96666663885117,
+      "candidate_seconds": 0.96666663885117
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "Hit",
+      "start_s": 12.4,
+      "source_seconds": 0.56666666269302,
+      "candidate_seconds": 0.56666666269302
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "Idle",
+      "start_s": 13.433333333333334,
+      "source_seconds": 1.76666665077209,
+      "candidate_seconds": 1.76666665077209
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "Soar",
+      "start_s": 14.466666666666667,
+      "source_seconds": 1.03333330154419,
+      "candidate_seconds": 1.03333330154419
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "Takeoff",
+      "start_s": 15.5,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "Walk",
+      "start_s": 16.533333333333335,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "FlightLoop",
+      "start_s": 17.566666666666666,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.27999997138977
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "ForagePeck",
+      "start_s": 18.6,
+      "source_seconds": -1.0,
+      "candidate_seconds": 2.09999990463257
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "Land",
+      "start_s": 19.633333333333333,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.33000004291534
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "TalonStrike",
+      "start_s": 20.666666666666668,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.12000000476837
+    },
+    {
+      "species": "crown_peaks/golden_eagle",
+      "clip": "Walk_Grounded",
+      "start_s": 21.7,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.87999999523163
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "Death",
+      "start_s": 22.733333333333334,
+      "source_seconds": 0.96666663885117,
+      "candidate_seconds": 0.96666663885117
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "Hit",
+      "start_s": 23.766666666666666,
+      "source_seconds": 0.56666666269302,
+      "candidate_seconds": 0.56666666269302
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "Hover",
+      "start_s": 24.8,
+      "source_seconds": 0.83333331346512,
+      "candidate_seconds": 0.83333331346512
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "Idle",
+      "start_s": 25.833333333333332,
+      "source_seconds": 1.76666665077209,
+      "candidate_seconds": 1.76666665077209
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "Takeoff",
+      "start_s": 26.866666666666667,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "Walk",
+      "start_s": 27.9,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "FlightLoop",
+      "start_s": 28.933333333333334,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.27999997138977
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "ForagePeck",
+      "start_s": 29.966666666666665,
+      "source_seconds": -1.0,
+      "candidate_seconds": 2.09999990463257
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "Land",
+      "start_s": 31.0,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.33000004291534
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "TalonStrike",
+      "start_s": 32.03333333333333,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.12000000476837
+    },
+    {
+      "species": "earthroot_highlands/common_kestrel",
+      "clip": "Walk_Grounded",
+      "start_s": 33.06666666666667,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.87999999523163
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Death",
+      "start_s": 34.1,
+      "source_seconds": 0.96666663885117,
+      "candidate_seconds": 0.96666663885117
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Display",
+      "start_s": 35.13333333333333,
+      "source_seconds": 1.03333330154419,
+      "candidate_seconds": 1.03333330154419
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Hit",
+      "start_s": 36.166666666666664,
+      "source_seconds": 0.56666666269302,
+      "candidate_seconds": 0.56666666269302
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Idle",
+      "start_s": 37.2,
+      "source_seconds": 1.76666665077209,
+      "candidate_seconds": 1.76666665077209
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Takeoff",
+      "start_s": 38.233333333333334,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Walk",
+      "start_s": 39.266666666666666,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "FlightLoop",
+      "start_s": 40.3,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.27999997138977
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "ForagePeck",
+      "start_s": 41.333333333333336,
+      "source_seconds": -1.0,
+      "candidate_seconds": 2.09999990463257
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Hop",
+      "start_s": 42.36666666666667,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.81999999284744
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Land",
+      "start_s": 43.4,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.33000004291534
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Run",
+      "start_s": 44.43333333333333,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.54000002145767
+    },
+    {
+      "species": "earthroot_highlands/great_bustard",
+      "clip": "Walk_Grounded",
+      "start_s": 45.46666666666667,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.87999999523163
+    }
+  ]
+}

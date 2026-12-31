@@ -1,0 +1,12 @@
+{
+  "batch": "16",
+  "keys": [
+    "crown_peaks/alpine_chough",
+    "crown_peaks/golden_eagle",
+    "earthroot_highlands/common_kestrel",
+    "earthroot_highlands/great_bustard"
+  ],
+  "flag": "--wildlife-rollout-b16",
+  "copied_approved_review_assets": [],
+  "initial_calibration": []
+}

@@ -117,11 +117,12 @@ func clips(key: String) -> void:
 	game.world_node.add_child(model)
 	model.global_position=nav.ground(station)
 	var player := model.find_child("AnimationPlayer",true,false) as AnimationPlayer
-	var required := ["Idle",profiles[key].walk_clip,profiles[key].run_clip,"Hit","Death"]
+	var required := ["Idle",profiles[key].walk_clip,"Hit","Death"]
+	if not profiles[key].run_clip in required:required.append(profiles[key].run_clip)
 	if not str(attacks_by_key[key]).is_empty():required.append(attacks_by_key[key])
 	else:print("HELD ",key," no source authored attack; existing procedural fallback only")
-	for optional in ["Jump","Pounce","JumpAttack","FlightLoop","Glide","Takeoff","Land"]:
-		if player.has_animation(optional):required.append(optional)
+	for optional in ["Jump","Pounce","JumpAttack","FlightLoop","Glide","Takeoff","Land","Soar","Hover","GlideLoop","GlideLand","Hop","TalonStrike","ForagePeck","ScavengePeck","Display","Sing"]:
+		if player.has_animation(optional) and not optional in required:required.append(optional)
 	for name in required:
 		if not _check(player.has_animation(name),key+" imported "+name):continue
 		var anim:=player.get_animation(name)
