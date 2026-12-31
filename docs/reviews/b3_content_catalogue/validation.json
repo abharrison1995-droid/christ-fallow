@@ -1,0 +1,748 @@
+{
+  "base": "b48597257dd5cca72a25246fa881dd50c6c9dad8",
+  "counts_by_kind": {
+    "arena boss": 5,
+    "arena encounter": 15,
+    "arena enemy": 4,
+    "boss wildlife": 13,
+    "cave": 5,
+    "cave boss": 3,
+    "cave enemy": 10,
+    "cave fauna": 1,
+    "core wildlife": 10,
+    "debug encounter": 1,
+    "enemy archetype": 11,
+    "interior shrine": 2,
+    "neutral cave resident": 3,
+    "planned design": 6,
+    "regional wildlife": 160,
+    "rival faction": 6,
+    "settlement encounter": 1,
+    "shrine candidate": 32,
+    "shrine event": 5
+  },
+  "checks": [
+    {
+      "check": "all eight regions",
+      "passed": true
+    },
+    {
+      "check": "one-to-one region folder mapping",
+      "passed": true
+    },
+    {
+      "check": "twenty authored regional entries per region",
+      "passed": true
+    },
+    {
+      "check": "160 distinct regional IDs",
+      "passed": true
+    },
+    {
+      "check": "all regional base types exist",
+      "passed": true
+    },
+    {
+      "check": "eight mapped apex entries resolve",
+      "passed": true
+    },
+    {
+      "check": "four exterior cave landmarks",
+      "passed": true
+    },
+    {
+      "check": "32 unique shrine candidate IDs",
+      "passed": true
+    },
+    {
+      "check": "two shrine site styles",
+      "passed": true
+    },
+    {
+      "check": "regional selection priority recorded awakening_valley",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/elk_wapiti",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/western_horse",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/stockoceros",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/dryosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/hypsilophodon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/orodromeus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/struthiomimus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/maiasaura",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/jefferson_ground_sloth",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/glyptotherium",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/psittacosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/red_fox",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/barn_owl",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/grey_partridge",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/european_hare",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/nuralagus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/paenemarmota",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/european_hedgehog",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/harvest_mouse",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists awakening_valley/european_grass_snake",
+      "passed": true
+    },
+    {
+      "check": "regional selection priority recorded sunbough_forest",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/roe_deer",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/heterodontosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/sinosauropteryx",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/sivatherium",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/chalicotherium",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/american_mastodon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/brachiosaurus_fernback",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/stegosaurus_mossplate",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/gigantopithecus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/brown_bear",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/eurasian_lynx",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/amphicyon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/allosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/european_badger",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/pine_marten",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/red_squirrel",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/mesopithecus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/microraptor",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/tawny_owl",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists sunbough_forest/wild_turkey",
+      "passed": true
+    },
+    {
+      "check": "regional selection priority recorded reedwater_shore",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/oryctodromeus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/anzu",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/parasaurolophus_reedbank",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/scelidosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/giant_beaver",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/stupendemys",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/baryonyx",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/champsosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/north_american_river_otter",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/painted_turtle",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/common_kingfisher",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/common_loon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/great_crested_grebe",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/osprey",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/archaeopteryx",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/pterodaustro",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/rhamphorhynchus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/lake_sturgeon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/northern_pike",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists reedwater_shore/knightia",
+      "passed": true
+    },
+    {
+      "check": "regional selection priority recorded earthroot_highlands",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/irish_elk",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/saiga",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/plains_zebra",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/european_mouflon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/steppe_bison",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/wild_yak",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/toxodon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/titanohyrax",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/iguanodon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/pachycephalosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/ankylosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/styracosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/paraceratherium",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/diplodocus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/homotherium",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/albertosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/corsac_fox",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/common_kestrel",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/great_bustard",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists earthroot_highlands/european_ground_squirrel",
+      "passed": true
+    },
+    {
+      "check": "regional selection priority recorded splitstone_canyon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/desert_bighorn_sheep",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/macrauchenia",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/coelophysis",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/kentrosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/therizinosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/amargasaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/cougar",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/cave_hyena",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/golden_jackal",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/daeodon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/arctodus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/dilophosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/acrocanthosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/megalania",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/bearded_vulture",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/canyon_wren",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/ringtail",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/rock_hyrax",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/leptictidium",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists splitstone_canyon/chuckwalla",
+      "passed": true
+    },
+    {
+      "check": "regional selection priority recorded crown_peaks",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/siberian_ibex",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/himalayan_tahr",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/harrington_goat",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/broad_fronted_moose",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/leaellynasaura",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/bootherium",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/woolly_rhinoceros",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/edmontosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/pachyrhinosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/scolosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/snow_leopard",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/cave_lion",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/wolverine",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/cryolophosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/nanuqsaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/golden_eagle",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/alpine_chough",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/rock_ptarmigan",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/giant_pika",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists crown_peaks/himalayan_marmot",
+      "passed": true
+    },
+    {
+      "check": "regional selection priority recorded embercrest_badlands",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/pronghorn",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/camelops",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/oviraptor",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/collared_peccary",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/protoceratops",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/doedicurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/uintatherium",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/coyote",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/hyaenodon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/inostrancevia",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/fasolasuchus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/utahraptor",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/ceratosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/carnotaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/blackcrown",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/greater_roadrunner",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/mojave_desert_tortoise",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/gila_monster",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/sidewinder",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists embercrest_badlands/texas_horned_lizard",
+      "passed": true
+    },
+    {
+      "check": "regional selection priority recorded siltfen_marsh",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/capybara",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/corythosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/ouranosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/moeritherium",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/diprotodon",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/nigersaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/fishing_cat",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/austroraptor",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/suchomimus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/spinosaurus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/deinosuchus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/titanoboa",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/koolasuchus",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/beelzebufo",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/alligator_snapping_turtle",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/cottonmouth",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/alligator_gar",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/great_blue_heron",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/roseate_spoonbill",
+      "passed": true
+    },
+    {
+      "check": "registered GLB exists siltfen_marsh/shoebill",
+      "passed": true
+    },
+    {
+      "check": "unique catalogue record IDs",
+      "passed": true
+    },
+    {
+      "check": "all 160 regional records present",
+      "passed": true
+    },
+    {
+      "check": "all source citations resolve",
+      "passed": true
+    }
+  ],
+  "total_checks": 180,
+  "passed": 180
+}

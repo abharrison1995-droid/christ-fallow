@@ -1,0 +1,1060 @@
+{
+  "boss_moves": {
+    "slam": {
+      "label": "Ground slam",
+      "shape": "ring",
+      "windup": 1.0,
+      "travel": 0.0,
+      "reach": 3.5,
+      "width": 3.2,
+      "damage": 1.1
+    },
+    "shockwave": {
+      "label": "Shockwave",
+      "shape": "ring",
+      "windup": 1.15,
+      "travel": 0.0,
+      "reach": 4.4,
+      "width": 4.2,
+      "damage": 1.15
+    },
+    "leap": {
+      "label": "Leap slam",
+      "shape": "ring",
+      "windup": 1.05,
+      "travel": 0.52,
+      "reach": 6.0,
+      "width": 2.1,
+      "damage": 1.15
+    },
+    "charge": {
+      "label": "Charge",
+      "shape": "lane",
+      "windup": 0.95,
+      "travel": 0.44,
+      "reach": 6.0,
+      "width": 1.05,
+      "damage": 1.05
+    },
+    "rock": {
+      "label": "Rock throw",
+      "shape": "lane",
+      "windup": 0.95,
+      "travel": 0.0,
+      "reach": 10.0,
+      "width": 0.65,
+      "damage": 0.75
+    },
+    "spine": {
+      "label": "Spine volley",
+      "shape": "lane",
+      "windup": 1.05,
+      "travel": 0.0,
+      "reach": 10.0,
+      "width": 1.25,
+      "damage": 0.4
+    },
+    "spear": {
+      "label": "Spear throw",
+      "shape": "lane",
+      "windup": 1.05,
+      "travel": 0.0,
+      "reach": 7.0,
+      "width": 0.65,
+      "damage": 0.85
+    }
+  },
+  "boss_profiles": {
+    "HEAVY": [
+      [
+        "charge"
+      ],
+      [
+        "slam",
+        "charge"
+      ],
+      [
+        "shockwave",
+        "charge",
+        "slam"
+      ]
+    ],
+    "STAG": [
+      [
+        "charge"
+      ],
+      [
+        "slam",
+        "charge"
+      ],
+      [
+        "leap",
+        "slam",
+        "charge"
+      ]
+    ],
+    "POUNCER": [
+      [
+        "leap"
+      ],
+      [
+        "leap",
+        "charge"
+      ],
+      [
+        "leap",
+        "charge",
+        "slam"
+      ]
+    ],
+    "HURLER": [
+      [
+        "charge"
+      ],
+      [
+        "rock",
+        "charge"
+      ],
+      [
+        "rock",
+        "slam",
+        "charge"
+      ]
+    ],
+    "SPITTER": [
+      [
+        "charge"
+      ],
+      [
+        "spine",
+        "charge"
+      ],
+      [
+        "spine",
+        "slam",
+        "charge"
+      ]
+    ],
+    "BEAR": [
+      [
+        "slam"
+      ],
+      [
+        "leap",
+        "slam"
+      ],
+      [
+        "leap",
+        "charge",
+        "slam"
+      ]
+    ],
+    "CHAMPION": [
+      [
+        "charge"
+      ],
+      [
+        "slam",
+        "charge"
+      ],
+      [
+        "spear",
+        "slam",
+        "leap"
+      ]
+    ],
+    "ASH_HORN": [
+      [],
+      [
+        "spear"
+      ],
+      [
+        "spear",
+        "leap"
+      ]
+    ]
+  },
+  "boss_phase_thresholds": [
+    0.65,
+    0.3
+  ],
+  "boss_recovery_s": 1.15,
+  "boss_phase_cooldowns_s": [
+    3.1,
+    2.4,
+    1.7
+  ],
+  "ring_scales": {
+    "home": 1.0,
+    "middle": 1.15,
+    "outer": 1.35
+  },
+  "arena_tiers": {
+    "1": {
+      "id": 1,
+      "name": "Beasts of the Scrub",
+      "summary": "2x Tusked Boar, 1x Dire Wolf",
+      "min_fighters": 1,
+      "max_fighters": 3,
+      "opponents": [
+        {
+          "kind": "wildlife",
+          "animal_type": "BOAR",
+          "count": 2
+        },
+        {
+          "kind": "wildlife",
+          "animal_type": "WOLF",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "resources": {
+          "food": 25,
+          "hide": 12,
+          "bone": 8
+        },
+        "xp": 45,
+        "train_xp": 20,
+        "gear": [],
+        "champion": false
+      }
+    },
+    "2": {
+      "id": 2,
+      "name": "Bone-Cave Raiders",
+      "summary": "2x Cave Brute (T1), 2x Flintmask Scout",
+      "min_fighters": 1,
+      "max_fighters": 4,
+      "opponents": [
+        {
+          "kind": "human",
+          "count": 2,
+          "lineage": "GameData.Lineage.CAVEMAN",
+          "is_caveman": true,
+          "warrior_class": "GameData.WarriorClass.BRUTE",
+          "weapon_tier": 1,
+          "archetype": "",
+          "weapon_id": "",
+          "armor_id": "",
+          "melee_rank": 0,
+          "ranged_rank": 0,
+          "is_arena_champion": false,
+          "unit_name": "Bone-Cave Brute"
+        },
+        {
+          "kind": "human",
+          "count": 2,
+          "lineage": "GameData.Lineage.CAVEMAN",
+          "is_caveman": true,
+          "warrior_class": "GameData.WarriorClass.JAVELINEER",
+          "weapon_tier": 1,
+          "archetype": "GameData.FLINTMASK_SCOUT",
+          "weapon_id": "",
+          "armor_id": "",
+          "melee_rank": 0,
+          "ranged_rank": 0,
+          "is_arena_champion": false,
+          "unit_name": "Flintmask Scout"
+        }
+      ],
+      "rewards": {
+        "resources": {
+          "flint": 18,
+          "stone": 15
+        },
+        "xp": 55,
+        "train_xp": 30,
+        "gear": [
+          "armor",
+          "knives"
+        ],
+        "champion": false
+      }
+    },
+    "3": {
+      "id": 3,
+      "name": "Apex Megafauna",
+      "summary": "1x Sabertooth Tiger, 1x Slateback Boar, 1x Reedjaw",
+      "min_fighters": 1,
+      "max_fighters": 4,
+      "opponents": [
+        {
+          "kind": "wildlife",
+          "animal_type": "SABERTOOTH",
+          "count": 1
+        },
+        {
+          "kind": "wildlife",
+          "animal_type": "SLATEBACK_BOAR",
+          "count": 1
+        },
+        {
+          "kind": "wildlife",
+          "animal_type": "REEDJAW",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "resources": {
+          "food": 40,
+          "hide": 24,
+          "bone": 20
+        },
+        "xp": 80,
+        "train_xp": 45,
+        "gear": [
+          "pelt_mantle"
+        ],
+        "champion": true
+      }
+    },
+    "4": {
+      "id": 4,
+      "name": "Rival Grand Champions",
+      "summary": "1x Goliath Champion (T3), 2x Stalker & Ash-Walker Elites (T2)",
+      "min_fighters": 1,
+      "max_fighters": 4,
+      "opponents": [
+        {
+          "kind": "human",
+          "count": 1,
+          "lineage": "GameData.Lineage.GOLIATH",
+          "is_caveman": false,
+          "warrior_class": "GameData.WarriorClass.BRUTE",
+          "weapon_tier": 3,
+          "archetype": "",
+          "weapon_id": "WAR_CLUB",
+          "armor_id": "BONE_GUARD",
+          "melee_rank": 3,
+          "ranged_rank": 0,
+          "is_arena_champion": true,
+          "unit_name": "Goliath Grand Champion"
+        },
+        {
+          "kind": "human",
+          "count": 1,
+          "lineage": "GameData.Lineage.STALKER",
+          "is_caveman": false,
+          "warrior_class": "GameData.WarriorClass.ARCHER",
+          "weapon_tier": 2,
+          "archetype": "",
+          "weapon_id": "HUNTING_BOW",
+          "armor_id": "HIDE_TUNIC",
+          "melee_rank": 1,
+          "ranged_rank": 2,
+          "is_arena_champion": false,
+          "unit_name": "Sun-Stalker Elite"
+        },
+        {
+          "kind": "human",
+          "count": 1,
+          "lineage": "GameData.Lineage.ASH_WALKER",
+          "is_caveman": false,
+          "warrior_class": "GameData.WarriorClass.KNIFE_RAIDER",
+          "weapon_tier": 2,
+          "archetype": "",
+          "weapon_id": "FLINT_DIRK",
+          "armor_id": "PELT_MANTLE",
+          "melee_rank": 2,
+          "ranged_rank": 1,
+          "is_arena_champion": false,
+          "unit_name": "Ash-Walker Elite"
+        }
+      ],
+      "rewards": {
+        "resources": {
+          "faith": 25
+        },
+        "xp": 110,
+        "train_xp": 60,
+        "gear": [
+          "obsidian_cleavers"
+        ],
+        "champion": true
+      }
+    },
+    "5": {
+      "id": 5,
+      "name": "Titan of the Valley",
+      "summary": "1x Sandjaw Tyrannosaurus",
+      "min_fighters": 1,
+      "max_fighters": 4,
+      "opponents": [
+        {
+          "kind": "wildlife",
+          "animal_type": "SANDJAW_TYRANNOSAURUS",
+          "count": 1,
+          "spawn_distance": 1.55
+        }
+      ],
+      "rewards": {
+        "resources": {
+          "food": 90,
+          "hide": 30,
+          "bone": 35
+        },
+        "xp": 150,
+        "train_xp": 85,
+        "gear": [
+          "obsidian_plate",
+          "great_spears"
+        ],
+        "champion": true
+      }
+    }
+  },
+  "apex_lairs": {
+    "home": [
+      "CROWNED_STAG",
+      [
+        740,
+        355
+      ],
+      65.0
+    ],
+    "forest": [
+      "SHADOW_STALKER",
+      [
+        -1830,
+        -1070
+      ],
+      72.0
+    ],
+    "shore": [
+      "MIRE_LEVIATHAN",
+      [
+        1700,
+        -570
+      ],
+      56.0
+    ],
+    "ridge": [
+      "IRON_AUROCHS",
+      [
+        530,
+        -2330
+      ],
+      68.0
+    ],
+    "badlands": [
+      "EMBERCREST_RAPTOR",
+      [
+        -333,
+        2813
+      ],
+      63.0
+    ],
+    "canyon": [
+      "OCHRE_TERRORBIRD",
+      [
+        615,
+        1810
+      ],
+      78.0
+    ],
+    "peaks": [
+      "FROST_MEGACEROPS",
+      [
+        -1350,
+        -1510
+      ],
+      62.0
+    ],
+    "marsh": [
+      "BOG_SNAPPER",
+      [
+        1488,
+        1060
+      ],
+      47.0
+    ]
+  },
+  "habitats": {
+    "home": [
+      "BOAR",
+      "WOLF"
+    ],
+    "forest": [
+      "WOLF",
+      "SABERTOOTH"
+    ],
+    "shore": [
+      "REEDJAW",
+      "BOAR"
+    ],
+    "ridge": [
+      "WOLF",
+      "SLATEBACK_BOAR"
+    ],
+    "badlands": [
+      "SLATEBACK_BOAR",
+      "WOLF"
+    ],
+    "canyon": [
+      "SABERTOOTH",
+      "WOLF"
+    ],
+    "peaks": [
+      "WOLF",
+      "SLATEBACK_BOAR"
+    ],
+    "marsh": [
+      "REEDJAW",
+      "BOAR"
+    ]
+  },
+  "glassfin_strikes": {
+    "TAIL_SWEEP": {
+      "window": [
+        0.691667,
+        1.004167
+      ],
+      "damage": 1.0,
+      "boxes": [
+        [
+          "Tail5",
+          [
+            0.0,
+            0.15,
+            0.095
+          ],
+          [
+            1.3,
+            0.58,
+            0.92
+          ]
+        ]
+      ]
+    },
+    "STOMP": {
+      "window": [
+        0.733333,
+        0.804167
+      ],
+      "damage": 1.35,
+      "boxes": [
+        [
+          "FootFore.L",
+          [
+            0.0,
+            -0.035,
+            -0.085
+          ],
+          [
+            0.43,
+            0.26,
+            0.56
+          ]
+        ],
+        [
+          "FootFore.R",
+          [
+            0.0,
+            -0.035,
+            -0.085
+          ],
+          [
+            0.43,
+            0.26,
+            0.56
+          ]
+        ]
+      ]
+    }
+  },
+  "flintmask_stats": {
+    "hp": 100.0,
+    "speed": 7.4,
+    "damage": 13.0,
+    "cooldown": 0.85,
+    "reach": 1.9,
+    "armor": 4.0
+  },
+  "human_class_definitions": {
+    "LEADER": {
+      "name": "Tribal Warchief",
+      "category": "Leader",
+      "weapon": "GREAT_SPEAR",
+      "offhand": "BUCKLER_SHIELD",
+      "headgear": "LEADER_CROWN",
+      "back_gear": "JAVELIN_BUNDLE",
+      "has_cape": true,
+      "attack_anim": "LEADER_CLEAVE",
+      "secondary_anim": "JAVELIN_THROW",
+      "idle_stance": "COMMAND",
+      "summary": "Horned sun-crown, split war-cape, chieftain great-spear, javelin pack & heavy bone pauldrons."
+    },
+    "SPEARMAN": {
+      "name": "Spearman",
+      "category": "Warrior",
+      "weapon": "SPEAR",
+      "offhand": "BUCKLER_SHIELD",
+      "headgear": "BONE_CREST",
+      "back_gear": "NONE",
+      "has_cape": false,
+      "attack_anim": "SPEAR_THRUST",
+      "idle_stance": "SHIELD_GUARD",
+      "summary": "Long war spear with feather tassel, round hide buckler shield, banded kilt & bone brow crest."
+    },
+    "KNIFE_RAIDER": {
+      "name": "Knife-Raider",
+      "category": "Warrior",
+      "weapon": "KNIFE",
+      "offhand": "OFFHAND_DIRK",
+      "headgear": "PELT_COWL",
+      "back_gear": "DUAL_SHEATH",
+      "has_cape": false,
+      "attack_anim": "DUAL_SLASH",
+      "idle_stance": "CROUCH_DUAL",
+      "summary": "Dual curved flint/obsidian daggers, wolf-pelt neck cowl, warpaint straps & crouched flanker stance."
+    },
+    "ARCHER": {
+      "name": "Archer",
+      "category": "Warrior",
+      "weapon": "ARROW_HAND",
+      "offhand": "BOW",
+      "headgear": "FEATHER_HOOD",
+      "back_gear": "ARROW_QUIVER",
+      "has_cape": false,
+      "attack_anim": "BOW_SHOT",
+      "idle_stance": "BOW_READY",
+      "summary": "Curved recurve bow in left hand, drawn arrow, feathered back quiver & scout headband."
+    },
+    "BRUTE": {
+      "name": "Club Brute",
+      "category": "Warrior",
+      "weapon": "WAR_CLUB",
+      "offhand": "NONE",
+      "headgear": "SKULL_CAP",
+      "back_gear": "TROPHY_RACK",
+      "has_cape": false,
+      "attack_anim": "HEAVY_SMASH",
+      "idle_stance": "HEAVY_STANCE",
+      "summary": "Massive stone-studded jawbone war-maul, beast-skull pauldron, heavy fur harness & bone helm."
+    },
+    "JAVELINEER": {
+      "name": "Javelineer",
+      "category": "Warrior",
+      "weapon": "JAVELIN",
+      "offhand": "TARGET_SHIELD",
+      "headgear": "PLUME_BAND",
+      "back_gear": "JAVELIN_BUNDLE",
+      "has_cape": false,
+      "attack_anim": "JAVELIN_THROW",
+      "idle_stance": "SKIRMISHER",
+      "summary": "Barbed throwing javelin, 3-javelin back bundle, light hide target shield & plumed runner band."
+    },
+    "SLINGER": {
+      "name": "Slinger",
+      "category": "Warrior",
+      "weapon": "SLING",
+      "offhand": "NONE",
+      "headgear": "PLUME_BAND",
+      "back_gear": "NONE",
+      "has_cape": false,
+      "attack_anim": "SLING_THROW",
+      "idle_stance": "SKIRMISHER",
+      "summary": "Braided rawhide sling and hip stone pouch launching fast blunt river stones with stun chance."
+    },
+    "SHAMAN": {
+      "name": "Shaman",
+      "category": "Specialist",
+      "weapon": "SHAMAN_STAFF",
+      "offhand": "FETISH_CHARM",
+      "headgear": "SKULL_ANTLER_MASK",
+      "back_gear": "TOTEM_POUCH",
+      "has_cape": true,
+      "attack_anim": "SHAMAN_CAST",
+      "work_anim": "WORK_PRAY",
+      "idle_stance": "MYSTIC",
+      "summary": "Horned stag-skull mask, glowing spirit-totem staff, feathered shawl & medicine fetishes."
+    },
+    "HUNTER": {
+      "name": "Hunter",
+      "category": "Specialist",
+      "weapon": "ARROW_HAND",
+      "offhand": "SHORT_BOW",
+      "headgear": "PELT_HOOD",
+      "back_gear": "ARROW_QUIVER",
+      "has_cape": true,
+      "attack_anim": "BOW_SHOT",
+      "work_anim": "BOW_SHOT",
+      "idle_stance": "BOW_READY",
+      "summary": "Pelt tracker hood & capelet, short hunting bow, fur quiver & bone trophy necklace."
+    },
+    "FORAGER": {
+      "name": "Forager",
+      "category": "Civilian",
+      "weapon": "SICKLE_TOOL",
+      "offhand": "HERB_BUNDLE",
+      "headgear": "LEAF_BAND",
+      "back_gear": "FORAGER_BASKET",
+      "has_cape": false,
+      "attack_anim": "TOOL_SWING",
+      "work_anim": "WORK_FORAGE",
+      "idle_stance": "RELAXED",
+      "summary": "Woven reed back-basket filled with berries, flint sickle, leafy browband & herb apron."
+    },
+    "LUMBERJACK": {
+      "name": "Woodcutter",
+      "category": "Civilian",
+      "weapon": "FELLING_AXE",
+      "offhand": "NONE",
+      "headgear": "WORK_BAND",
+      "back_gear": "TIMBER_PACK",
+      "has_cape": false,
+      "attack_anim": "HEAVY_SMASH",
+      "work_anim": "WORK_CHOP",
+      "idle_stance": "RELAXED",
+      "summary": "Heavy hafted stone felling axe, timber-rope back harness, leather apron & knotted headband."
+    },
+    "STONEKNAPPER": {
+      "name": "Stoneknapper",
+      "category": "Civilian",
+      "weapon": "MINING_PICK",
+      "offhand": "NONE",
+      "headgear": "MINER_WRAP",
+      "back_gear": "ORE_SATCHEL",
+      "has_cape": false,
+      "attack_anim": "TOOL_SWING",
+      "work_anim": "WORK_MINE",
+      "idle_stance": "RELAXED",
+      "summary": "Twin-pointed stone pick-maul, heavy flint satchel, protective brow-wrap & leather shoulder guard."
+    },
+    "BUILDER_CRAFTER": {
+      "name": "Builder / Crafter",
+      "category": "Civilian",
+      "weapon": "BUILD_MALLET",
+      "offhand": "FLINT_ADZE",
+      "headgear": "CRAFT_VISOR",
+      "back_gear": "BUILDER_PACK",
+      "has_cape": false,
+      "attack_anim": "TOOL_SWING",
+      "work_anim": "WORK_BUILD",
+      "idle_stance": "RELAXED",
+      "summary": "Stone builder mallet & flint adze, rolled hide/stake pack, craftsman apron & wrist guards."
+    },
+    "TRAINEE": {
+      "name": "Barracks Trainee",
+      "category": "Specialist",
+      "weapon": "SPARRING_SPEAR",
+      "offhand": "TARGET_SHIELD",
+      "headgear": "TRAINING_BAND",
+      "back_gear": "NONE",
+      "has_cape": false,
+      "attack_anim": "SPEAR_THRUST",
+      "work_anim": "WORK_SPAR",
+      "idle_stance": "SHIELD_GUARD",
+      "summary": "Blunted wooden sparring spear, light hide training shield, padded chest-wrap & tied headband."
+    },
+    "CAVEMAN": {
+      "name": "Feral Caveman",
+      "category": "Feral",
+      "weapon": "BONE_CLUB",
+      "offhand": "NONE",
+      "headgear": "NONE",
+      "back_gear": "FUR_PELT",
+      "has_cape": false,
+      "attack_anim": "HEAVY_SMASH",
+      "idle_stance": "HEAVY_STANCE",
+      "summary": "Gnarled mammoth-bone club, shaggy shoulder fur pelt, tusk belt & hunched primal silhouette."
+    },
+    "FLINTMASK_SCOUT": {
+      "name": "Flintmask Scout",
+      "category": "Feral",
+      "weapon": "BONE_CLUB",
+      "offhand": "NONE",
+      "headgear": "NONE",
+      "back_gear": "FUR_PELT",
+      "has_cape": false,
+      "attack_anim": "HEAVY_SMASH",
+      "idle_stance": "HEAVY_STANCE",
+      "summary": "A light cave scout with a carved flint mask and hooked club."
+    }
+  },
+  "sandbox_types": [
+    "HUMAN",
+    "BOAR",
+    "DEER",
+    "TRICERATOPS",
+    "MAMMOTH",
+    "TERATORN",
+    "AZHDARCHID",
+    "WOLF",
+    "SABERTOOTH",
+    "CAVE_BEAR",
+    "EMBERCREST_RAPTOR",
+    "SANDJAW_TYRANNOSAURUS"
+  ],
+  "colony_anchors": [
+    {
+      "at": [
+        110,
+        -90
+      ],
+      "faction": 0,
+      "id": "home",
+      "name": "Awakening Camp",
+      "region": "home",
+      "ring": "home"
+    },
+    {
+      "at": [
+        -1610,
+        -590
+      ],
+      "faction": 2,
+      "id": "forest",
+      "name": "Sun-Stalkers",
+      "region": "forest",
+      "ring": "middle"
+    },
+    {
+      "at": [
+        1840,
+        280
+      ],
+      "faction": 3,
+      "id": "shore",
+      "name": "Swift-Fang Clan",
+      "region": "shore",
+      "ring": "middle"
+    },
+    {
+      "at": [
+        320,
+        -2730
+      ],
+      "faction": 4,
+      "id": "ridge",
+      "name": "Earth-Root Tribe",
+      "region": "ridge",
+      "ring": "outer"
+    },
+    {
+      "at": [
+        -610,
+        2510
+      ],
+      "faction": 1,
+      "id": "badlands",
+      "name": "Crag-Goliaths",
+      "region": "badlands",
+      "ring": "outer"
+    }
+  ],
+  "regions": [
+    {
+      "at": [
+        110,
+        -90
+      ],
+      "biome": "valley",
+      "id": "home",
+      "name": "Awakening Valley",
+      "outline": [
+        1278.78,
+        -1325.38,
+        887.595,
+        503.675,
+        -370.296,
+        1176.69,
+        -1129.76,
+        966.374,
+        -651.632,
+        -678.385,
+        218.699,
+        -1409.71
+      ],
+      "resource": "river clay"
+    },
+    {
+      "at": [
+        -1610,
+        -590
+      ],
+      "biome": "forest",
+      "id": "forest",
+      "name": "Sunbough Forest",
+      "outline": [
+        -651.632,
+        -678.385,
+        -1129.76,
+        966.374,
+        -3000,
+        1569.68,
+        -3000,
+        -1952.5
+      ],
+      "resource": "heartwood"
+    },
+    {
+      "at": [
+        1840,
+        280
+      ],
+      "biome": "shore",
+      "id": "shore",
+      "name": "Reedwater Shore",
+      "outline": [
+        3000,
+        -2194.57,
+        3000,
+        820.964,
+        1116.81,
+        673.675,
+        887.596,
+        503.675,
+        1278.78,
+        -1325.38
+      ],
+      "resource": "fish and reeds"
+    },
+    {
+      "at": [
+        320,
+        -2730
+      ],
+      "biome": "highlands",
+      "id": "ridge",
+      "name": "Earthroot Highlands",
+      "outline": [
+        -1125.21,
+        -3000,
+        3000,
+        -3000,
+        3000,
+        -2194.57,
+        1278.78,
+        -1325.38,
+        218.699,
+        -1409.71
+      ],
+      "resource": "flint and stone"
+    },
+    {
+      "at": [
+        -610,
+        2510
+      ],
+      "biome": "volcanic",
+      "id": "badlands",
+      "name": "Embercrest Badlands",
+      "outline": [
+        833.558,
+        3000,
+        -3000,
+        3000,
+        -3000,
+        1569.68,
+        -1129.76,
+        966.374,
+        -370.296,
+        1176.69
+      ],
+      "resource": "obsidian"
+    },
+    {
+      "at": [
+        950,
+        1480
+      ],
+      "biome": "canyon",
+      "id": "canyon",
+      "name": "Splitstone Canyon",
+      "outline": [
+        1982.09,
+        3000,
+        833.558,
+        3000,
+        -370.296,
+        1176.69,
+        887.596,
+        503.675,
+        1116.81,
+        673.675
+      ],
+      "resource": "red ochre"
+    },
+    {
+      "at": [
+        -1100,
+        -1530
+      ],
+      "biome": "mountain",
+      "id": "peaks",
+      "name": "Crown Peaks",
+      "outline": [
+        -3000,
+        -3000,
+        -1125.21,
+        -3000,
+        218.699,
+        -1409.71,
+        -651.632,
+        -678.385,
+        -3000,
+        -1952.5
+      ],
+      "resource": "chert"
+    },
+    {
+      "at": [
+        1770,
+        1175
+      ],
+      "biome": "marsh",
+      "id": "marsh",
+      "name": "Siltfen Marsh",
+      "outline": [
+        3000,
+        820.964,
+        3000,
+        3000,
+        1982.09,
+        3000,
+        1116.81,
+        673.675
+      ],
+      "resource": "bog iron"
+    }
+  ],
+  "source_sha256": {
+    "data/world/crown_ridges.tres": "590c645fbe1040a9e4f9d3229e2dceeea30951c20a80f2493442b1b6e58fa214",
+    "docs/design/worldbuilding/WORLDBUILDING_PLAN.md": "ce51010c1c5af06cd08da42a7e05f7f9f3faf9970d214f29a175fa2d8daf9181",
+    "scripts/core/animal_raid_director.gd": "7aa5ed9da57181209cf2b76d146138cda2b949daeccf321e58b8bfd50a5529d5",
+    "scripts/core/arena_finish.gd": "365aea2751b553e759e1d27474234935c5dd463b10fc496033b3a0f1b1099313",
+    "scripts/core/arena_rules.gd": "ed4cd9d33ad72b02b0d551cedeaca33f770e014c9637b6f3a123ee6fafec6315",
+    "scripts/core/boss_mechanics.gd": "6cd8a9acc24ae6c49a45dc1cef35a12e469953df01ef944c6d6535755ad2cb69",
+    "scripts/core/combat_sandbox.gd": "63df05aaba7ce7daf8352a5e620c54209a5a87cf065e668e98c15feb5bb78146",
+    "scripts/core/distance_ring_rules.gd": "7e0fa2c448133182fa61a006266b0ede7ad8ffadad7d495edf5206155f72b6d1",
+    "scripts/core/faction_registry.gd": "f2dc988297484eb5a6b3a3b6980b5edd5167f760d56723fb0e1df7d7fd795a8e",
+    "scripts/core/feral_recruitment.gd": "9b23ce20e277369a2f0d690cf498594cc7d88a5ffaac7d9da4c0b2cb636097a7",
+    "scripts/core/first_liberation.gd": "85ddc0832c7a30e981f22d789690fc2cad6caa2958360986aa5be778c53d25a4",
+    "scripts/core/game_data.gd": "61ab0bd5c68a7f6e8a730e3bb716b24b38ba507d635d21f69c23655e73645f36",
+    "scripts/core/grand_bouts.gd": "79326e9842307c7eae3f9247b6ba4e85013dd89d59e99bae6b5bab2a785b1957",
+    "scripts/core/infestation.gd": "cda2929b8a8d61749067686996b8c8b51e20ac7e47b8ea850cd7d4f8e5eecac4",
+    "scripts/core/nomadic_raid_director.gd": "dd16df81f141e3a164bdcda109c8905ff9474d2f6f60ecbc7c3950de25f6efb6",
+    "scripts/core/regional_liberation.gd": "bbe8af2684ab9d427be905bf492eaa4348631ed2fccc04e8e25c9cd6f4defdd7",
+    "scripts/core/regional_wildlife_catalog.gd": "4809c4c41c258591d85212d3ecb57269d93beafd5e8a5fa20752cb768cd25e73",
+    "scripts/core/shrine_rules.gd": "c8fbc27bd92e926417d163bee92b78981dd79fdb8e63fd68e9b8355cc3eb8137",
+    "scripts/core/wild_bands.gd": "3e292f6af09116af56da39144cd68bdf8a59cae23ca3f0f691eaa9391994b3cf",
+    "scripts/core/world_layout.gd": "f0e2a62452a2291f8721a46fb9501886534e3f391994e64d3d64238f600260c5",
+    "scripts/core/world_placement.gd": "0a313e3f60f9ea7887e517a69b852e8e586054e950c254dc0afafecf6b41d794",
+    "scripts/entities/glassfin_strikes.gd": "33a19f11b8152cf4c1e61c5d518fe0ed163cfd68dfa3a972944ad696901df4c6",
+    "scripts/entities/human_unit.gd": "fe5f0f6bde6f4aa817fb2164fbc9ad38f355fb9f6d19deaffe4dad2416c379f4",
+    "scripts/entities/unit_stats.gd": "617dd5ea6de61368fd1b76b64ad6124e8948b495a0f2ded34169b938119c387d",
+    "scripts/entities/wildlife_entity.gd": "14716ac3d86f783967f7695a8e583ca8f74c7a4e1b9f1a9001654e43b4be55fc",
+    "scripts/systems/cave_expedition.gd": "cb0db55b7c2b11994368d2a4ba405b264a7569f3d37ed91883a10b9289ac85c8",
+    "scripts/systems/hollow_jaw_bear.gd": "110d8cca5b1131881ce32f04739e62be917e0871ccd0c04fb6793d9a8fe499c2",
+    "scripts/systems/hollow_jaw_fauna.gd": "88476400145bb1548dc6d1e5586e6db84268496e7fc61666025fe8d6e3ba96a6",
+    "scripts/systems/hollow_jaw_layout.gd": "afa3dc155af9360147c5f6cb6d72b6bb747b770c5940a2e9dcb8c658337cc406",
+    "scripts/systems/opening_cavern.gd": "cb3e03c215abad20216f4d665a1b75af58f6a233472b350a581b08b210f8acdd",
+    "scripts/systems/opening_cavern_boss.gd": "8650dad6e29c4598d929fe19d0af22b7470946e60f1234054f47b003404479d5",
+    "scripts/systems/opening_cavern_foes.gd": "f072c814c054d60eb6fce86addadba1fb0217d968c4c55c4f98b8b20a65ae663",
+    "scripts/systems/opening_cavern_layout.gd": "98baabda40ec43d5ba36bb06bd0fe112064371b75672ad2fe77fb39f72f86768",
+    "scripts/systems/seasonal_surface.gd": "1c86c3cb1e2c7e8da63037e4bb4fbd1eadee581e2c38282e33aba4407ca8850f",
+    "scripts/systems/world_spawners.gd": "a22bb9a2eb29137b25bbca353f223981a6f51c5641b0c0dcd19799621b4fb827"
+  }
+}
