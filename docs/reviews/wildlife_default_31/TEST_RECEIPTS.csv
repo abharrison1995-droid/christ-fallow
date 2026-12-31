@@ -213,3 +213,29 @@ default46-b17-mixed-id,ls-qual-default46-b17-mixed-1798706199,0,138,0,0,DEFAULT 
 rollback-46-b17-id,ls-qual-rollback-46-b17-1798706073,0,279,0,0,DEFAULT CONTACT checks=279 failures=0
 rollback46-b17-mixed-id,ls-qual-rollback46-b17-mixed-1798706265,0,138,0,0,DEFAULT CONTACT checks=138 failures=0
 selection-b17-id,ls-qual-selection-b17-1798706326,0,0,0,0,SELECTION POLICY checks=10780 failures=0
+default-46-b18-id,ls-qual-default-46-b18-1798707766,0,373,0,0,DEFAULT CONTACT checks=373 failures=0
+rollback-46-b18-id,ls-qual-rollback-46-b18-1798707903,0,281,0,0,DEFAULT CONTACT checks=281 failures=0
+default46-b18-mixed-id,ls-qual-default46-b18-mixed-1798708028,0,139,0,0,DEFAULT CONTACT checks=139 failures=0
+rollback46-b18-mixed-id,ls-qual-rollback46-b18-mixed-1798708093,0,139,0,0,DEFAULT CONTACT checks=139 failures=0
+selection-b18-id,ls-qual-selection-b18-1798708154,0,0,0,0,SELECTION POLICY checks=11502 failures=0
+b3-content-probe-id,ls-qual-b3-content-probe-1798708160,0,466,0,0,B3 engine data checks=466 failures=0
+b4-qualification-id,ls-qual-b4-qualification-1798709544,0,88,0,0,OPENING CAVERN VERIFICATION PASSED (88 checks)
+b4-pilots-id,ls-qual-b4-pilots-1798709586,0,196,0,0,OPENING CAVERN VERIFICATION PASSED (196 checks)
+b4-pilots-normal-id,ls-qual-b4-pilots-normal-1798709704,0,203,0,0,OPENING CAVERN VERIFICATION PASSED (203 checks)
+b4-seeded-pilots-id,ls-qual-b4-seeded-pilots-1798709823,0,196,0,0,OPENING CAVERN VERIFICATION PASSED (196 checks)
+b4-ash-regression-id,ls-qual-b4-ash-regression-1798709953,0,64,0,0,ASH HORN MOTION VERIFICATION PASSED (64 checks; 0 failed)
+b4-opening-regression-id,ls-qual-b4-opening-regression-1798710003,0,61,0,0,OPENING CAVERN VERIFICATION PASSED (61 checks)
+b4-save-regression-id,ls-qual-b4-save-regression-1798710064,0,0,0,0,CAMPAIGN SAVE VERIFICATION PASSED (430 checks)
+capital-cycle30-id,ls-qual-capital-cycle30-1798710318,0,20,0,0,CAPITAL VERIFICATION checks=20 failures=0
+capital-bench30-id,ls-qual-capital-bench30-1798710155,0,15,0,0,CAPITAL VERIFICATION checks=15 failures=0
+capital-bench45-id,ls-qual-capital-bench45-1798710208,0,15,0,0,CAPITAL VERIFICATION checks=15 failures=0
+capital-bench60-id,ls-qual-capital-bench60-1798710262,0,15,0,0,CAPITAL VERIFICATION checks=15 failures=0
+capital-preview30-id,ls-qual-capital-preview30-1798710465,0,13,0,0,CAPITAL VERIFICATION checks=13 failures=0
+regional-capital-home-id,ls-qual-regional-capital-home-1798711342,0,23,0,0,REGIONAL CAPITAL home checks=23 failures=0
+regional-capital-forest-id,ls-qual-regional-capital-forest-1798711404,0,23,0,0,REGIONAL CAPITAL forest checks=23 failures=0
+regional-capital-shore-id,ls-qual-regional-capital-shore-1798711771,0,23,0,0,REGIONAL CAPITAL shore checks=23 failures=0
+regional-capital-ridge-id,ls-qual-regional-capital-ridge-1798711466,0,23,0,0,REGIONAL CAPITAL ridge checks=23 failures=0
+regional-capital-badlands-id,ls-qual-regional-capital-badlands-1798711529,0,23,0,0,REGIONAL CAPITAL badlands checks=23 failures=0
+regional-capital-canyon-id,ls-qual-regional-capital-canyon-1798711591,0,23,0,0,REGIONAL CAPITAL canyon checks=23 failures=0
+regional-capital-peaks-id,ls-qual-regional-capital-peaks-1798711652,0,23,0,0,REGIONAL CAPITAL peaks checks=23 failures=0
+regional-capital-marsh-id,ls-qual-regional-capital-marsh-1798711712,0,23,0,0,REGIONAL CAPITAL marsh checks=23 failures=0
