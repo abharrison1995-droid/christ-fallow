@@ -1,0 +1,14 @@
+{
+  "batch": "11",
+  "keys": [
+    "splitstone_canyon/megalania",
+    "splitstone_canyon/ringtail",
+    "splitstone_canyon/rock_hyrax",
+    "sunbough_forest/european_badger"
+  ],
+  "flag": "--wildlife-rollout-b11",
+  "copied_approved_review_assets": [
+    "assets\\models\\regional_review\\sunbough_forest\\european_badger.glb"
+  ],
+  "initial_calibration": []
+}

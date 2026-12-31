@@ -110,5 +110,18 @@
     "held_species": {
       "splitstone_canyon/chuckwalla": "--wildlife-rollout-b10-hold-chuckwalla"
     }
+  },
+  "11": {
+    "species": [
+      "splitstone_canyon/megalania",
+      "splitstone_canyon/ringtail",
+      "splitstone_canyon/rock_hyrax",
+      "sunbough_forest/european_badger"
+    ],
+    "flag": "--wildlife-rollout-b11",
+    "family": "quad",
+    "held_species": {
+      "splitstone_canyon/ringtail": "--wildlife-rollout-b11-hold-ringtail"
+    }
   }
 }

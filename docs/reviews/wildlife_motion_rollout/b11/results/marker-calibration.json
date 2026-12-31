@@ -1,0 +1,32 @@
+[
+  {
+    "key": "splitstone_canyon/ringtail",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -2.2351741790771484e-08,
+      0.0983869805932045,
+      -0.04919349029660225
+    ],
+    "fitted": [
+      0.0127,
+      0.0385,
+      0.0059
+    ],
+    "weighted_vertices": 180
+  },
+  {
+    "key": "splitstone_canyon/ringtail",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      2.2351741790771484e-08,
+      0.0983869805932045,
+      -0.04919349029660225
+    ],
+    "fitted": [
+      -0.0109,
+      0.0513,
+      0.0026
+    ],
+    "weighted_vertices": 175
+  }
+]

@@ -93,7 +93,8 @@ func spawn(key: String, where: Vector3):
 
 func eye(a, h: float) -> void:
 	var aim: Vector3=a.global_position+Vector3.UP*h*0.52
-	cam.global_position=aim+Vector3(1.82,0.44,-0.56)*h
+	var framing:float=profiles.get(a.regional_species,{}).get("review_camera_extent",h)
+	cam.global_position=aim+Vector3(1.82,0.44,-0.56)*framing
 	cam.look_at(aim)
 	cam.make_current()
 

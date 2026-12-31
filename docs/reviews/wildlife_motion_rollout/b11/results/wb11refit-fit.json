@@ -1,0 +1,26 @@
+[
+  {
+    "key": "splitstone_canyon/ringtail",
+    "marker": "HitZone_Legs_FR",
+    "previous": null,
+    "fitted": [
+      0.018120002001524,
+      0.0,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.018120002001524
+  },
+  {
+    "key": "sunbough_forest/european_badger",
+    "marker": "HitZone_Legs_HL",
+    "previous": null,
+    "fitted": [
+      0.0212783999741077,
+      0.0,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0212783999741077
+  }
+]
