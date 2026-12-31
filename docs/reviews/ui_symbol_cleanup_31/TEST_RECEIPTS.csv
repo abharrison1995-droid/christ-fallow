@@ -1,0 +1,7 @@
+case,run_id,exit,pass_lines,fail_lines,script_errors,summary
+ui-audio-id,mount-ui-audio-1798681683,0,434,0,0,AUDIO SYSTEM VERIFICATION PASSED (434 checks)
+ui-battle-id,mount-ui-battle-1798681726,0,182,0,0,VERIFICATION PASSED (182 checks)
+ui-campaign-before-id,mount-ui-campaign-before-1798682527,1,174,4,0,CAMPAIGN UI VERIFICATION FAILED
+ui-campaign-id,mount-ui-campaign-1798680904,1,174,4,0,CAMPAIGN UI VERIFICATION FAILED
+ui-controls-id,mount-ui-controls-1798680763,0,128,0,0,CONTROLS AND MENU SAFETY VERIFICATION PASSED (128 checks)
+ui-map-id,mount-ui-map-1798681832,0,123,0,0,MAP FOG VERIFICATION PASSED (123 checks)

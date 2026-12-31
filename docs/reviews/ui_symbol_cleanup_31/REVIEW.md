@@ -1,0 +1,6 @@
+# UI title and decorative symbol cleanup
+Owner request: remove the crossed tally mark and "STONE AGE TRIBAL CHRONICLE" subtitle, keep CHRIST FALLOW title and existing art/music. The isolated change 4415038 removes the title row and changes five other decorative occurrences to the existing brass diamond. No game inputs, labels, campaign behavior, save layout or audio assets altered; no motif asset deletion. Actual 1600×900 title screenshots before/after were reviewed; original fresco and start control retained, title centered more cleanly and requested row absent.
+## Main-PC verification
+- Controls/menu safety 128/128, custom battle 182/182, map fog 123/123, audio 434/434, exit 0 and zero script/parse/assertion failures, including original title music.
+- Campaign UI before and after: identical four inherited character creator/old preview path expectation failures (Peaksmen broad, Goliath braided female preview, live selected body/voice assertion, F10 restore assertion). Actual creator was separately verified in prior fit pass 565/565. Do not claim the campaign UI suite passed; the four failures are explicitly retained. Source receipts listed in TEST_RECEIPTS.csv. Title, menu, map, HUD captures are preserved outside the repository.
+- No production promotion. Scope is presentation only, not title art redesign. Wider human playthrough remains pending.
