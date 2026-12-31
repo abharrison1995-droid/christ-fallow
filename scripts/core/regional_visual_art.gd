@@ -1,6 +1,12 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"crown_peaks/scolosaurus": "res://assets/models/geometry62/crown_peaks/scolosaurus.glb",
+	"crown_peaks/pachyrhinosaurus": "res://assets/models/geometry62/crown_peaks/pachyrhinosaurus.glb",
+	"crown_peaks/woolly_rhinoceros": "res://assets/models/geometry62/crown_peaks/woolly_rhinoceros.glb",
+	"crown_peaks/leaellynasaura": "res://assets/models/geometry62/crown_peaks/leaellynasaura.glb",
+	"crown_peaks/himalayan_tahr": "res://assets/models/geometry62/crown_peaks/himalayan_tahr.glb",
+	"crown_peaks/siberian_ibex": "res://assets/models/geometry62/crown_peaks/siberian_ibex.glb",
 	"reedwater_shore/oryctodromeus": "res://assets/models/review_or8/reedwater/oryctodromeus.glb",
 	"reedwater_shore/anzu": "res://assets/models/review_or8/reedwater/anzu.glb",
 	"reedwater_shore/parasaurolophus_reedbank": "res://assets/models/review_or8/reedwater/parasaurolophus_reedbank.glb",
@@ -88,6 +94,13 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"awakening_valley/elk_wapiti": {
+		"HitZone_Legs_HL": Vector3(0, 0, -0.12),
+	},
+	"awakening_valley/western_horse": {
+		"HitZone_Head": Vector3(0, 0, 0.102),
+		"HitZone_Legs_HL": Vector3(0, 0, -0.102),
+	},
 	"reedwater_shore/oryctodromeus": {
 		"HitZone_Head": Vector3(0, -0.06, 0),
 		"HitZone_Legs_FL": Vector3(0.04, 0, -0.06),

@@ -1,6 +1,7 @@
 extends "res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd"
 const Art = preload("res://scripts/core/regional_visual_art.gd")
 const EDEN_NEXT := ["awakening_valley/stockoceros","awakening_valley/dryosaurus","awakening_valley/hypsilophodon","awakening_valley/orodromeus","awakening_valley/psittacosaurus"]
+const PEAKS_NEXT := ["crown_peaks/siberian_ibex", "crown_peaks/himalayan_tahr", "crown_peaks/leaellynasaura", "crown_peaks/woolly_rhinoceros", "crown_peaks/pachyrhinosaurus", "crown_peaks/scolosaurus"]
 const EXPECTED_DEFAULTS := [
 	"awakening_valley/stockoceros",
 	"awakening_valley/orodromeus",
@@ -50,6 +51,12 @@ func _run() -> void:
 		"awakening_valley/psittacosaurus":{"body_height_ref":1.2},
 		"awakening_valley/elk_wapiti":{"body_height_ref":2.0},
 		"awakening_valley/western_horse":{"body_height_ref":1.7},
+		"crown_peaks/siberian_ibex":{"body_height_ref":1.5},
+		"crown_peaks/himalayan_tahr":{"body_height_ref":1.4},
+		"crown_peaks/leaellynasaura":{"body_height_ref":1.1},
+		"crown_peaks/woolly_rhinoceros":{"body_height_ref":2.2},
+		"crown_peaks/pachyrhinosaurus":{"body_height_ref":2.5},
+		"crown_peaks/scolosaurus":{"body_height_ref":1.7},
 	}
 	cam=Camera3D.new()
 	game.world_node.add_child(cam)
@@ -60,6 +67,8 @@ func _run() -> void:
 		if "--visual-eden" in OS.get_cmdline_user_args() and not key.begins_with("awakening_valley/"):
 			continue
 		if "--visual-glyptotherium" in args and key != "awakening_valley/glyptotherium":
+			continue
+		if "--visual-peaks-next" in args and key not in PEAKS_NEXT:
 			continue
 		if "--visual-eden-timing" in args and key not in ["awakening_valley/elk_wapiti","awakening_valley/western_horse"]:
 			continue
