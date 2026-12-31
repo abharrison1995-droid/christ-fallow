@@ -78,9 +78,9 @@ func _verify_species(species: String) -> void:
 				await physics_frame
 			_check(not _player.is_first_person, "Takeoff keeps the third-person view")
 			_aloft(animal, 30.0)
-		_key(KEY_Z)
+		_key(_prefs.get_keybind("pov_toggle"))
 		await _settle()
-		_check(_player.is_first_person and is_equal_approx(_player.camera.fov, 72.0), "Z enters first person on a %s %s" % [species, where])
+		_check(_player.is_first_person and is_equal_approx(_player.camera.fov, 72.0), "Bound POV key enters first person on a %s %s" % [species, where])
 		_click(_hud._pov_btn.get_global_rect().get_center())
 		await _settle()
 		_check(not _player.is_first_person, "The POV button leaves it %s" % where)
@@ -96,7 +96,7 @@ func _verify_species(species: String) -> void:
 		_check(_player.is_first_person, "Scrolling in enters it %s" % where)
 		if where == "on the ground":
 			_check(_hud._fp_reticle.visible and _weapon_shown(vm), "The reticle and weapon show on the ground")
-			_key(KEY_Z)
+			_key(_prefs.get_keybind("pov_toggle"))
 			await _settle()
 	_check(not _hud._fp_reticle.visible and not _weapon_shown(vm), "The reticle, weapon and javelin hide in the air")
 	_check(vm.visible and vm._right_pivot.visible and vm._left_pivot.visible, "Both forearms hold the strap")

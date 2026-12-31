@@ -142,7 +142,7 @@ func _verify_bond_and_drill() -> void:
 	_check(not _state.assign_player_rider(animal, rider), "A Level 11 tribe cannot bond Triceratops")
 	_state.factions[0]["level"] = 12
 	_check(not _state.assign_player_rider(animal, beginner), "A Rank II Javelineer cannot bond Triceratops")
-	_key(KEY_C)
+	_key(root.get_node("Preferences").get_keybind("command_drawer"))
 	await process_frame
 	var hud: Node = _state.hud_controller
 	var drawer: Control = hud._drawer_views["COLONY"]
@@ -155,7 +155,7 @@ func _verify_bond_and_drill() -> void:
 	_check(animal.bonded_rider_id == uid and rider.bonded_mount_id == id and not animal.can_mount(0),
 		"Assign Rider creates a reciprocal bond and reserves the animal")
 	_check("Mount rations" in drawer._farm_label.text, "Fields & Herds includes midnight mount upkeep")
-	_key(KEY_C)
+	_key(root.get_node("Preferences").get_keybind("command_drawer"))
 	await process_frame
 	rider.squad_order = GameData.SquadOrder.FOLLOW
 	rider._process_player_warrior(1.0, null)
@@ -216,7 +216,7 @@ func _verify_bond_and_drill() -> void:
 		"At dusk Retreat returns the animal to the pen and dismounts with the bond intact")
 	_verify_saddle(animal, "saddle_triceratops")
 	hud = _state.hud_controller
-	var colony_button: Button = hud._drawer_links["COLONY"]
+	var colony_button: Button = hud._drawer_links["TRIBE"]
 	colony_button.pressed.emit()
 	await process_frame
 	drawer = hud._drawer_views["COLONY"]
@@ -291,7 +291,7 @@ func _verify_riders() -> void:
 	var hud: Node = _state.hud_controller
 	var leader: CharacterBody3D = _state.get_faction_leader(0)
 	if hud.blocks_world_input():
-		_key(KEY_C)
+		_key(root.get_node("Preferences").get_keybind("command_drawer"))
 		await process_frame
 	_check(not hud.blocks_world_input(), "The campaign accepts squad keys")
 	_state.time_of_day = 10.0
@@ -983,13 +983,13 @@ func _verify_player_mount_recovery(player: Node, leader: CharacterBody3D, animal
 		and "Recovering" in hud._mount_stamina_label.text, "Normal riding moves and refills the gallop pool")
 
 	var pool: float = animal.mount_stamina
-	var colony_button: Button = hud._drawer_links["COLONY"]
+	var colony_button: Button = hud._drawer_links["TRIBE"]
 	colony_button.pressed.emit()
 	for i in range(24):
 		await physics_frame
 	_check(hud._drawer_panel.visible and hud.blocks_world_input() and animal.mount_stamina > pool + 0.01,
 		"Opening the Colony drawer with its button keeps mounted recovery active")
-	_key(KEY_C)
+	_key(root.get_node("Preferences").get_keybind("command_drawer"))
 	await process_frame
 	pool = animal.mount_stamina
 	_key(KEY_M)
