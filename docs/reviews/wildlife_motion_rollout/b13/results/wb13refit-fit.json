@@ -1,0 +1,62 @@
+[
+  {
+    "key": "crown_peaks/cryolophosaurus",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.111976608633995,
+      0.167964920401573
+    ],
+    "score": 3,
+    "grid_distance": 0.201868698000908
+  },
+  {
+    "key": "earthroot_highlands/albertosaurus",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.370615541934967,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.370615541934967
+  },
+  {
+    "key": "earthroot_highlands/albertosaurus",
+    "marker": "HitZone_Head",
+    "previous": null,
+    "fitted": [
+      0.0,
+      -0.123538509011269,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.123538509011269
+  },
+  {
+    "key": "earthroot_highlands/pachycephalosaurus",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.197178676724434,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.197178676724434
+  },
+  {
+    "key": "splitstone_canyon/acrocanthosaurus",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.397379666566849,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.397379666566849
+  }
+]
