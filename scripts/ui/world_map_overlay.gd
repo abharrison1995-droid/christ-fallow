@@ -28,7 +28,7 @@ const RALLY_TEAL := Color("86e2cb")
 const ROUTE_LINE_COLOR := Color("3b7a80")
 const ROUTE_BORDER_COLOR := Color("f1e9d8")
 const UNKNOWN_LINE_COLOR := Color("7d3a24")
-const MAP_CONTROLS := "Drag RMB to pan  ·  Scroll/+/-/Q/E to zoom  ·  Click to set waypoint  ·  R: rally  ·  F: scout  ·  1-7: squad  ·  Space: recentre"
+const MAP_CONTROLS := "Drag RMB to pan  ·  Scroll/+/-/Q/E to zoom  ·  Click to set waypoint  ·  R: rally  ·  F: scout  ·  1-7: squad  ·  Space: recentre  ·  C: settlements"
 
 const BUILDING_PICTOGRAMS := {
 	"GRAND_ARENA": "arena",
@@ -128,12 +128,16 @@ var _alert_banner_box: VBoxContainer
 var _route_pill: PanelContainer
 var _route_label: Label
 var _camp_card: PanelContainer
+var _camp_card_style: StyleBoxFlat
 var _camp_title_label: Label
 var _camp_state_label: Label
 var _camp_seen_label: Label
 var _camp_strength_label: Label
 var _camp_chief_label: Label
 var _camp_population_label: Label
+var _camp_level_label: Label
+var _camp_wealth_note: Label
+var _camp_hint_label: Label
 var _camp_wealth_label: Label
 var _camp_dismiss: Button
 var _camp_diplomacy_btn: Button
@@ -329,49 +333,117 @@ func _build_camp_card() -> void:
 	_camp_card = PanelContainer.new()
 	_camp_card.visible = false
 	_camp_card.mouse_filter = MOUSE_FILTER_STOP
-	_camp_card.custom_minimum_size = Vector2(284.0, 0.0)
-	var camp_style := Look.card_style(true, 12)
-	camp_style.bg_color = Look.CARD_SAND
-	_camp_card.add_theme_stylebox_override("panel", camp_style)
+	_camp_card.custom_minimum_size = Vector2(324.0, 0.0)
+	_camp_card_style = Look.card_style(true, 12)
+	_camp_card_style.bg_color = Look.CARD_SAND
+	_camp_card_style.border_width_top = 1
+	_camp_card_style.border_width_right = 1
+	_camp_card_style.border_width_bottom = 1
+	_camp_card.add_theme_stylebox_override("panel", _camp_card_style)
 	_map_area.add_child(_camp_card)
 
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 5)
+	vb.mouse_filter = MOUSE_FILTER_IGNORE
+	vb.add_theme_constant_override("separation", 7)
 	_camp_card.add_child(vb)
 
 	var hdr := HBoxContainer.new()
+	hdr.mouse_filter = MOUSE_FILTER_IGNORE
+	hdr.add_theme_constant_override("separation", 8)
 	vb.add_child(hdr)
-	_camp_title_label = Look.label("", &"SectionTitle", 18)
-	_camp_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var heading := VBoxContainer.new()
+	heading.mouse_filter = MOUSE_FILTER_IGNORE
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_theme_constant_override("separation", 2)
+	hdr.add_child(heading)
+	_camp_title_label = Look.label("", &"SectionTitle", 19)
+	_camp_title_label.add_theme_font_override("font", Look.display_semibold_font())
 	_camp_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hdr.add_child(_camp_title_label)
-	_camp_dismiss = Look.button("x", func():
-		_pinned_camp_fid = -1
-		_hovered_camp_fid = -1
-		_camp_card.hide()
-	)
+	_camp_title_label.add_theme_color_override("font_color", Look.BONE_INK)
+	_camp_title_label.mouse_filter = MOUSE_FILTER_IGNORE
+	heading.add_child(_camp_title_label)
+	_camp_seen_label = Look.label("", &"QuietLabel", 12)
+	_camp_seen_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_camp_seen_label.mouse_filter = MOUSE_FILTER_IGNORE
+	heading.add_child(_camp_seen_label)
+
+	_camp_dismiss = Look.button("x", func(): _clear_camp_card())
 	_camp_dismiss.tooltip_text = "Close settlement card"
+	_camp_dismiss.custom_minimum_size = Vector2(32, 32)
+	_camp_dismiss.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	hdr.add_child(_camp_dismiss)
 
-	_camp_state_label = Look.label("", &"", 14)
-	vb.add_child(_camp_state_label)
-	_camp_seen_label = Look.label("", &"QuietLabel", 14)
-	vb.add_child(_camp_seen_label)
-	_camp_strength_label = Look.label("", &"QuietLabel", 14)
-	vb.add_child(_camp_strength_label)
 	_camp_chief_label = Look.label("", &"", 15)
 	_camp_chief_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_camp_chief_label.mouse_filter = MOUSE_FILTER_IGNORE
 	vb.add_child(_camp_chief_label)
-	_camp_population_label = Look.label("", &"", 15)
-	vb.add_child(_camp_population_label)
-	_camp_wealth_label = Look.label("", &"", 14)
-	vb.add_child(_camp_wealth_label)
-	_camp_wealth_label.tooltip_text = "Sum of raw faction resource units; not currency or site wealth. Excludes Faith and finished goods."
-	_camp_diplomacy_btn = Look.button("Open in Diplomacy", _on_open_diplomacy_pressed, &"PrimaryButton")
+
+	# One outlined metric surface, not three competing cards. Numeric values
+	# carry hierarchy; explicit captions keep the scope legible at a glance.
+	var stats := PanelContainer.new()
+	stats.mouse_filter = MOUSE_FILTER_IGNORE
+	var stat_style := Look.card_style(false, 8)
+	stat_style.bg_color = Look.INK
+	stats.add_theme_stylebox_override("panel", stat_style)
+	vb.add_child(stats)
+	var columns := HBoxContainer.new()
+	columns.mouse_filter = MOUSE_FILTER_IGNORE
+	columns.add_theme_constant_override("separation", 8)
+	stats.add_child(columns)
+	_camp_population_label = _camp_stat_column(columns, "TRIBE POP.", 20)
+	_camp_metric_separator(columns)
+	_camp_level_label = _camp_stat_column(columns, "TRIBE LEVEL", 20)
+	_camp_metric_separator(columns)
+	_camp_wealth_label = _camp_stat_column(columns, "WEALTH", 20)
+	_camp_wealth_note = Look.label("Wealth = raw faction stores (units)", &"QuietLabel", 12)
+	_camp_wealth_note.mouse_filter = MOUSE_FILTER_IGNORE
+	_camp_wealth_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(_camp_wealth_note)
+
+	var context := HBoxContainer.new()
+	context.mouse_filter = MOUSE_FILTER_IGNORE
+	context.add_theme_constant_override("separation", 8)
+	vb.add_child(context)
+	_camp_state_label = Look.label("", &"", 12)
+	_camp_state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_camp_state_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_camp_state_label.mouse_filter = MOUSE_FILTER_IGNORE
+	context.add_child(_camp_state_label)
+	_camp_strength_label = Look.label("", &"QuietLabel", 12)
+	_camp_strength_label.mouse_filter = MOUSE_FILTER_IGNORE
+	context.add_child(_camp_strength_label)
+
+	_camp_hint_label = Look.label("Click to pin  ·  C to cycle", &"QuietLabel", 12)
+	_camp_hint_label.mouse_filter = MOUSE_FILTER_IGNORE
+	vb.add_child(_camp_hint_label)
+	_camp_diplomacy_btn = Look.button("Open in Diplomacy", _on_open_diplomacy_pressed)
 	vb.add_child(_camp_diplomacy_btn)
-	# Hover is passive: only the pinned card consumes clicks.
-	for c in [vb, hdr, _camp_title_label, _camp_state_label, _camp_seen_label, _camp_strength_label, _camp_chief_label, _camp_population_label, _camp_wealth_label]:
-		c.mouse_filter = MOUSE_FILTER_IGNORE
+
+
+func _camp_stat_column(parent: HBoxContainer, caption: String, value_size: int) -> Label:
+	var column := VBoxContainer.new()
+	column.mouse_filter = MOUSE_FILTER_IGNORE
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 3)
+	parent.add_child(column)
+	var name := Look.label(caption, &"QuietLabel", 11)
+	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name.mouse_filter = MOUSE_FILTER_IGNORE
+	column.add_child(name)
+	var value := Look.label("", &"", value_size)
+	value.add_theme_color_override("font_color", Look.BONE_INK)
+	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	value.mouse_filter = MOUSE_FILTER_IGNORE
+	column.add_child(value)
+	return value
+
+
+func _camp_metric_separator(parent: HBoxContainer) -> void:
+	var rule := ColorRect.new()
+	rule.color = Look.CARD_RULE
+	rule.custom_minimum_size = Vector2(1, 0)
+	rule.mouse_filter = MOUSE_FILTER_IGNORE
+	parent.add_child(rule)
 
 
 func _build_legend_panel(parent: Control) -> void:
@@ -1021,9 +1093,11 @@ func _refresh_camp_card(fid: int) -> void:
 	var live: bool = mark.live
 	var intel := SettlementIntel.details(GameState, fid, mark)
 	var pinned := _pinned_camp_fid == fid
-	var col: Color = GameState.faction_color(fid) if live else Look.GOLD
 	_camp_title_label.text = str(mark.name)
-	_camp_title_label.add_theme_color_override("font_color", Look.ink(col))
+	# Pin emphasis uses the established gold token, not faction red (which
+	# would incorrectly read as hostility on a neutral diplomatic card).
+	_camp_card_style.border_color = Look.GOLD_INK if pinned else Look.CARD_RULE
+	_camp_seen_label.add_theme_color_override("font_color", Look.MOSS_INK if live else Look.GOLD_INK)
 	_camp_state_label.text = "Your settlement" if fid == 0 else "Relation: See diplomacy"
 	if live and fid != 0:
 		var state_text := _diplomacy_state_label(GameState.get_diplomatic_state(0, fid))
@@ -1032,23 +1106,28 @@ func _refresh_camp_card(fid: int) -> void:
 		_camp_state_label.text = "Relation: %s" % state_text
 	var last_known := _get_last_known_camp(fid)
 	_camp_seen_label.text = "Live sight" if live else "Last seen: Day %d" % int(mark.day)
+	if live and bool(intel.get("approximate", false)):
+		_camp_seen_label.text += " · estimated"
 	if not live and not intel.is_empty() and int(intel.day) != int(mark.day):
 		_camp_seen_label.text += " | Intel: Day %d" % int(intel.day)
 	_camp_strength_label.text = "Strength: %s" % (_live_strength_band(fid) if live else str(last_known.get("strength_band", "Unknown")))
 	var chief := str(intel.get("chief", ""))
 	_camp_chief_label.text = "Chieftain: %s" % (chief if not chief.is_empty() else "Unknown")
 	if intel.is_empty():
-		_camp_population_label.text = "Population: ?   |   Level: ?"
-		_camp_wealth_label.text = "Wealth (raw stores): Unknown"
+		_camp_population_label.text = "Unknown"
+		_camp_level_label.text = "Unknown"
+		_camp_wealth_label.text = "Unknown"
 	else:
 		var approximate := bool(intel.get("approximate", false))
 		var population := "%d-%d" % [int(intel.pop), int(intel.pop) + 4] if approximate else str(int(intel.pop))
 		var stores := "%d-%d" % [int(intel.stores), int(intel.stores) + 24] if approximate else str(int(intel.stores))
-		_camp_population_label.text = "Tribe pop: %s   |   Level: %d" % [population, int(intel.level)]
-		_camp_wealth_label.text = "Wealth (raw stores): %s units" % stores
+		_camp_population_label.text = population
+		_camp_level_label.text = str(int(intel.level))
+		_camp_wealth_label.text = stores
 	_camp_diplomacy_btn.set_meta("target_fid", fid)
 	_camp_diplomacy_btn.visible = pinned and fid > 0
 	_camp_dismiss.visible = pinned
+	_camp_hint_label.visible = not pinned
 	_camp_card.mouse_filter = MOUSE_FILTER_STOP if pinned else MOUSE_FILTER_IGNORE
 	_camp_card.show()
 	_camp_card.reset_size()

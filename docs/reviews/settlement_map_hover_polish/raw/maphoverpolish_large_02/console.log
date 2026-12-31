@@ -1,0 +1,70 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Use an isolated empty campaign slot
+PASS Use a writable capture directory
+PASS Legend starts expanded and Radar defaults to 150 m
+PASS Use Start
+PASS Use Settings
+PASS New campaign fog defaults to On
+PASS Title Settings updates the new-campaign default
+PASS Capture fog-title-settings
+PASS Use Done
+PASS Done persists the default
+PASS Use New Game
+PASS Awakening inherits the title default
+PASS Awakening can override the choice for one campaign
+PASS Capture fog-awakening
+PASS Use Awaken in the Valley
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2706 ms
+PASS Awakening launches Crown Ridges with fog enabled
+PASS Unfounded home has no settlement marker
+PASS Founded home has a settlement marker
+PASS Unscouted rival is not disclosed
+PASS Wild bands are not settlements
+PASS Home card identifies actual chieftain
+PASS Home card shows population and level
+PASS Home wealth explicitly raw resource units
+PASS Home marker has a hit target
+PASS Capture map-hover-home-pinned
+PASS Hover card is passive, no interactive button
+PASS Capture map-hover-home-passive
+PASS Click pins home without losing waypoint placement
+PASS Keyboard C pins disclosed home marker
+PASS Direct scouting writes typed intel and known identity
+PASS Snapshot contains bounded values and separate intel day
+PASS Rival census and stores use coarse estimates
+PASS Scouted centre displays current estimates
+PASS Live rival shows a population range
+PASS Capture map-hover-rival-live
+PASS Return home removes live rival centre sight
+PASS Stale details use only snapshot
+PASS Unobserved name, wealth, level and defeat do not leak
+PASS Stale card displays original estimate, labelled last seen
+PASS Pinned rival retains diplomacy access
+PASS Pinned card is clamped inside map
+PASS Capture map-hover-rival-stale
+PASS Keyboard cycles to another disclosed settlement
+PASS Armed rally suppresses the card
+PASS Armed scout suppresses the card
+PASS Fog off shows current faction information
+PASS Capture map-hover-unshrouded
+PASS Separated level metric uses actual faction level
+PASS Metric label fits native card at current UI scale
+PASS Metric label fits native card at current UI scale
+PASS Metric label fits native card at current UI scale
+PASS Metric label fits native card at current UI scale
+PASS Keyboard cycle is discoverable in the map controls
+PASS v5 map decode preserves intel exactly
+PASS Malformed optional intel is discarded without destroying valid map save
+PASS Older v5 observation remains valid without new fields
+PASS Native F9 saves map intel
+PASS Use Return to Title
+PASS Use Return to Title
+PASS Title clears previous intel
+PASS Use Continue
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2605 ms
+PASS Native title Continue restores exact stale intel
+PASS Continued campaign renders stale card
+PASS Capture map-hover-continue
+MAP FOG VERIFICATION PASSED (64 checks)

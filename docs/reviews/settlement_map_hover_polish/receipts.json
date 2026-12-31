@@ -1,0 +1,94 @@
+[
+  {
+    "summary": "MAP FOG VERIFICATION PASSED (64 checks)",
+    "files": [
+      {
+        "file": "command.txt",
+        "sha256": "d111c492d08774b06dde957ce3058fce4bb312f01cfe99c8158474e6090fe9ac"
+      },
+      {
+        "file": "console.log",
+        "sha256": "e9baa316d9012952c6608efa261e3e05141f35568793b3b1f395076200927391"
+      },
+      {
+        "file": "stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ],
+    "exit": 0,
+    "case": "maphoverpolish_normal_02"
+  },
+  {
+    "summary": "MAP FOG VERIFICATION PASSED (64 checks)",
+    "files": [
+      {
+        "file": "command.txt",
+        "sha256": "e09bb5614af4d94786a49eae6f7030558e4afd759478ef14feb3c1d6c88593d3"
+      },
+      {
+        "file": "console.log",
+        "sha256": "b4b39ef0599242ea7fc4695786191aff7454392366d33fc24970e848c5def591"
+      },
+      {
+        "file": "stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ],
+    "exit": 0,
+    "case": "maphoverpolish_large_02"
+  },
+  {
+    "summary": "MAP FOG VERIFICATION PASSED (64 checks)",
+    "files": [
+      {
+        "file": "command.txt",
+        "sha256": "2fdcb6758ac1992eda6477fe612df086aab9733b15524eb3fed87f05d53fd6bb"
+      },
+      {
+        "file": "console.log",
+        "sha256": "ac47914a3968774649388cc39a3dfad1598b5c27f64a60320203474c86ac2404"
+      },
+      {
+        "file": "stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ],
+    "exit": 0,
+    "case": "maphoverpolish_compact_02"
+  },
+  {
+    "summary": "MAP FOG VERIFICATION PASSED (123 checks)",
+    "files": [
+      {
+        "file": "command.txt",
+        "sha256": "9e006bed127744b620425b1dd53b9a563669edf19da916bedab8b0ae208a16db"
+      },
+      {
+        "file": "console.log",
+        "sha256": "b311e3a1572cc92f069afb078462e224a68f734c5b6d4309d0f127b93c81c7de"
+      },
+      {
+        "file": "stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ],
+    "exit": 0,
+    "case": "maphoverpolish_fog_02"
+  }
+]
