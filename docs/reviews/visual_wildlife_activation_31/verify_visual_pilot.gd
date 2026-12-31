@@ -2,6 +2,7 @@ extends "res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd"
 const Art = preload("res://scripts/core/regional_visual_art.gd")
 const EDEN_NEXT := ["awakening_valley/stockoceros","awakening_valley/dryosaurus","awakening_valley/hypsilophodon","awakening_valley/orodromeus","awakening_valley/psittacosaurus"]
 const EXPECTED_DEFAULTS := [
+	"awakening_valley/psittacosaurus",
 	"awakening_valley/glyptotherium",
 	"awakening_valley/maiasaura",
 	"awakening_valley/jefferson_ground_sloth",

@@ -2,6 +2,10 @@ extends "res://docs/reviews/visual_wildlife_activation_31/verify_visual_pilot.gd
 ## Read-only calibration of the visible replacement's existing semantic markers.
 ## Do not change marker sizes, bone mapping, attack timings, or damage.
 const PROBE := {
+	"awakening_valley/stockoceros":["Legs_HL"],
+	"awakening_valley/orodromeus":["Head","Legs_FL","Legs_FR","Legs_HR"],
+	"awakening_valley/dryosaurus":["Head","Legs_FL","Legs_FR","Legs_HL","Legs_HR"],
+	"awakening_valley/hypsilophodon":["Legs_FL","Legs_FR","Legs_HL","Legs_HR"],
 	"awakening_valley/jefferson_ground_sloth":["Legs_FL","Legs_FR"],
 	"awakening_valley/maiasaura":["Legs_HL","Legs_HR"],
 	"awakening_valley/struthiomimus":["Body","Legs_FL","Legs_FR","Legs_HL","Legs_HR"],
@@ -30,9 +34,13 @@ func visual_trial(key: String, enabled: bool) -> void:
 			a.queue_free()
 			continue
 		var meshes:Array=[]
+		var top := -INF
 		for mesh:MeshInstance3D in surface.find_children("*","MeshInstance3D",true,false):
 			if mesh.skin!=null and mesh.is_visible_in_tree():
-				meshes.append({"mesh":mesh,"points":mesh.bake_mesh_from_current_skeleton_pose().get_faces()})
+				var points := mesh.bake_mesh_from_current_skeleton_pose().get_faces()
+				meshes.append({"mesh":mesh,"points":points})
+				for pt in points:
+					top = maxf(top,mesh.to_global(pt).y)
 		for part: String in PROBE[key]:
 			var marker:MeshInstance3D=marker_mesh(surface,part)
 			if not _check(marker!=null,key+" "+part+" marker"):
@@ -54,8 +62,11 @@ func visual_trial(key: String, enabled: bool) -> void:
 						var target:=marker.to_global(center)
 						var side:=axis*1.75
 						var query:Dictionary=a.projectile_contact(target+side,target-side)
-						var want := 1 if part=="Body" else 2
+						var want := 0 if part=="Head" else (1 if part=="Body" else 2)
 						var good:bool=query.get("zone",-1)==want and query.get("marker",null)==marker and has_skin(meshes,target+side,target-side)
+						if part=="Head":
+							var above:=Vector3(target.x,top+0.05,target.z)
+							good = good and a.projectile_contact(above+side,above-side).is_empty()
 						if not scores.has(part+":"+pos_id):
 							scores[part+":"+pos_id]={"name":str(marker.name),"offset":[offset.x,offset.y,offset.z],"score":0,"distance":offset.length()}
 						if good:scores[part+":"+pos_id].score+=1

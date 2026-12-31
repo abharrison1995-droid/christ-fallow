@@ -5,6 +5,8 @@ const NEW := "res://assets/models/review_or8/eden/glyptotherium.glb"
 const OLD := "res://assets/models/wildlife/regional/awakening_valley/glyptotherium.glb"
 const FIXTURE_HP := 17.25
 const PATHS := {
+	"awakening_valley/psittacosaurus":"res://assets/models/review_or8/eden/psittacosaurus.glb",
+	"awakening_valley/maiasaura":"res://assets/models/review_or8/eden/maiasaura.glb",
 	"awakening_valley/glyptotherium":"res://assets/models/review_or8/eden/glyptotherium.glb",
 	"awakening_valley/jefferson_ground_sloth":"res://assets/models/review_or8/eden/jefferson_ground_sloth.glb",
 	"awakening_valley/struthiomimus":"res://assets/models/review_or8/eden/struthiomimus.glb",
