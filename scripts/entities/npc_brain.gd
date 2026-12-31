@@ -218,7 +218,9 @@ static func run_festival_leisure(state: Node, unit: Node, delta: float) -> void:
 static func run_sleep_routine(state: Node, unit: Node, _delta: float) -> void:
 	HousingSystem.assign_bed(state, unit)
 	var bed_pos: Vector3 = HousingSystem.bed_world_position(state, unit)
-	if unit.global_position.distance_to(bed_pos) > 2.2:
+	var precise := HousingSystem.review_enabled(state,int(unit.faction_id)) and not HousingSystem.is_homeless(state,unit)
+	var distance: float = Vector2(unit.global_position.x-bed_pos.x,unit.global_position.z-bed_pos.z).length() if precise else unit.global_position.distance_to(bed_pos)
+	if distance > (HousingSystem.REST_REACH if precise else 2.2):
 		unit.relax_activity = ""
 		unit._steer_toward(bed_pos, float(unit.move_speed) * 0.85)
 		return

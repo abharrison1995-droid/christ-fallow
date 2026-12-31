@@ -16,6 +16,7 @@ const PLATE_RIM := Iron.BRASS
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const PlayerInteraction = preload("res://scripts/entities/player_interaction.gd")
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
+const HomePeek = preload("res://scripts/ui/household_peek.gd")
 
 ## Tiered nameplate visibility ranges (metres from active camera / leader).
 const RANGE_LEADER := 44.0
@@ -36,6 +37,7 @@ const APPROACH_PAD := 4.5
 
 var _hud: Control = null
 var _canvas: Control = null
+var _home_peek: PanelContainer
 var _custom_anchors: Dictionary = {}
 
 ## Computed each frame for drawing and verifier inspection.
@@ -64,6 +66,8 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_canvas)
 	add_child(_canvas)
+	_home_peek=HomePeek.new()
+	_canvas.add_child(_home_peek)
 	if Preferences != null and Preferences.has_signal("changed") and not Preferences.changed.is_connected(refresh_now):
 		Preferences.changed.connect(refresh_now)
 
@@ -131,15 +135,18 @@ func _rebuild_entries() -> void:
 	_overlay_active = false
 
 	if not _should_display():
+		if is_instance_valid(_home_peek):_home_peek.reset()
 		visible = false
 		return
 
 	var viewport: Viewport = get_viewport()
 	if viewport == null:
+		if is_instance_valid(_home_peek):_home_peek.reset()
 		visible = false
 		return
 	var camera: Camera3D = viewport.get_camera_3d()
 	if not is_instance_valid(camera):
+		if is_instance_valid(_home_peek):_home_peek.reset()
 		visible = false
 		return
 
@@ -204,6 +211,12 @@ func _rebuild_entries() -> void:
 				}
 				_active_keycap = kc
 				_drawn_keycaps.append(kc)
+
+	if is_instance_valid(_home_peek):
+		if _active_keycap.get("kind","")=="home":
+			_home_peek.sync_target(active_target.get("target") as Node3D,interact_key,_active_keycap.screen_pos,vp_size)
+		else:
+			_home_peek.reset()
 
 	# Sort nameplates back-to-front so closer plates draw on top
 	_drawn_nameplates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -763,7 +776,7 @@ func _draw_canvas() -> void:
 			_draw_approach_keycap(kc, font_bold)
 
 	# 3. Draw the single active glowing keycap on top
-	if not _active_keycap.is_empty():
+	if not _active_keycap.is_empty() and not (is_instance_valid(_home_peek) and _home_peek.visible and _active_keycap.get("kind","")=="home"):
 		_draw_active_keycap(_active_keycap, font_bold)
 
 

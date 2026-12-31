@@ -25,6 +25,9 @@ var _section := "Roster"
 var _weapon_bench: Node3D
 var _bench_recipe := "crude_spears"
 var _selected_profile_unit_id: int = -1
+var _focused_home: Node3D
+var _home_focus_active := false
+var _home_signature := ""
 var _queue_label: Label
 var _farm_label: Label
 var _mount_rows: VBoxContainer
@@ -64,9 +67,16 @@ func reset_campaign_state() -> void:
 	_weapon_bench = null
 	_bench_recipe = "crude_spears"
 	_selected_profile_unit_id = -1
+	_focused_home=null
+	_home_focus_active=false
 
 
-func select_section(sec: String, weapon_bench: Node3D = null) -> void:
+func select_section(sec: String, weapon_bench: Node3D = null, home: Node3D = null) -> void:
+	_home_focus_active=is_instance_valid(home)
+	_focused_home=home
+	_home_signature=""
+	if _home_focus_active:
+		_selected_profile_unit_id=-1
 	_section = sec
 	_weapon_bench = weapon_bench
 	refresh()
@@ -74,6 +84,8 @@ func select_section(sec: String, weapon_bench: Node3D = null) -> void:
 
 func clear_weapon_bench_focus() -> void:
 	_weapon_bench = null
+	_focused_home = null
+	_home_focus_active = false
 
 
 func build_content() -> void:
@@ -120,7 +132,11 @@ func build_content() -> void:
 
 	match _section:
 		"Roster": _populate_colony_roster(units)
-		"Households": Households.populate(self, units)
+		"Households":
+			if _home_focus_active:
+				Households.populate_home(self,_focused_home,units)
+			else:
+				Households.populate(self, units)
 		"Workforce": _populate_colony_alloc_card(units)
 		"Crafting": _populate_colony_craft_card(GameState.factions[0])
 		"Fields & Herds": _populate_farms()
@@ -710,6 +726,11 @@ func add_gear_batch(parent: Control, units: Array) -> void:
 
 
 func update_live_values() -> void:
+	if _home_focus_active and _section=="Households":
+		var sig:=Households.home_signature(_focused_home)
+		if sig!=_home_signature:
+			_home_signature=sig
+			refresh()
 	var batch := get_node_or_null("UpgradeAllEligible") as Button
 	if batch != null:
 		GearControls.sync_batch(batch, GameState.get_faction_units(0))

@@ -131,6 +131,34 @@ static func _fallen_spear(p) -> Node3D:
 	return GameState.ammo.nearest(GameState, p.leader_unit)
 
 
+## Low-priority explicit gaze target, never a proximity-wide popup.
+static func _home_target(p) -> Dictionary:
+	var housing = preload("res://scripts/core/housing_system.gd")
+	if not housing.review_enabled(GameState) or p!=GameState.player_controller or not p._has_live_leader() or p.is_build_mode or p.is_spectating_arena or p.is_mounted() or p.is_airborne() or GameState.is_paused or GameState.is_custom_battle():
+		return {}
+	if not is_instance_valid(GameState.hud_controller) or GameState.hud_controller.blocks_world_input() or p.target_lock.engaged():
+		return {}
+	if p._chieftain_combat.windup or p._chieftain_combat.active() or p._chieftain_combat.guarding or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		return {}
+	var leader: Node3D=p.leader_unit
+	for other in GameState.spatial_index.query_units_in_radius(leader.global_position,8.0):
+		if not other.is_dead and GameState.is_hostile(0,int(other.faction_id)):
+			return {}
+	var camera: Camera3D=p.get_viewport().get_camera_3d()
+	if not is_instance_valid(camera):
+		return {}
+	var view: Viewport=p.get_viewport()
+	var aim: Vector2=view.get_visible_rect().get_center() if p.is_mouse_look_active() or p.is_first_person else view.get_mouse_position()
+	var origin:=camera.project_ray_origin(aim)
+	var direction:=camera.project_ray_normal(aim)
+	var ray:=PhysicsRayQueryParameters3D.create(origin,origin+direction*24.0,0xffffffff,[leader.get_rid()])
+	var hit:=camera.get_world_3d().direct_space_state.intersect_ray(ray)
+	var hut: Node3D=hit.get("collider") as Node3D
+	if not is_instance_valid(hut) or hut.get("building_type")!="SLEEPING_HUT" or hut.get("faction_id")!=0 or hut.get("is_constructed")!=true or hut.get("is_destroyed")==true or leader.global_position.distance_to(hut.global_position)>5.5:
+		return {}
+	return {"id":"home:%d"%hut.get_instance_id(),"target":hut,"kind":"home","position":hut.global_position+Vector3.UP*2.1,"verb":"View household","label":"Home"}
+
+
 static func get_active_interact_target(p) -> Dictionary:
 	if p == null or not p._has_live_leader():
 		return {}
@@ -412,7 +440,7 @@ static func get_active_interact_target(p) -> Dictionary:
 					"kind": "sleep",
 				}
 
-	return {}
+	return _home_target(p)
 
 
 static func try_interact_or_harvest(p) -> void:
@@ -644,6 +672,11 @@ static func try_interact_or_harvest(p) -> void:
 					p._play_ui_sfx("ui_click", 0.04)
 			elif float(GameState.time_of_day) >= 17.0:
 				GameState.push_log(sleep_err, "info")
+			if sleep_err.is_empty():
+				return
+	var home := _home_target(p)
+	if local and not home.is_empty():
+		GameState.hud_controller.open_household_home(home.target)
 
 
 ## Picks up a loose stick, stone or flint pile through GameState.harvest_player_node(). Only a granted yield counts

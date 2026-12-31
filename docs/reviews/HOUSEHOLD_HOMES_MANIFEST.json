@@ -1,0 +1,2288 @@
+{
+  "base_sha": "6347e5e449a1c6c1dacf99bb12266545eb18eab4",
+  "branch": "little-steve/household-homes",
+  "opt_in": "--household-homes",
+  "qualification": {
+    "first": {
+      "run": "household_native_30_01",
+      "checks": 18,
+      "failed": 0,
+      "passed": 18,
+      "exit": "0",
+      "failing_assertions": [],
+      "console_sha256": "7c218e4e03beee9d5d46d0a23a0c37c0cb87762e9f2114ead76afe34c3d5524e",
+      "command_sha256": "2ed17037f9a97428f8ac5f453c965497645d2a87920516e68b80a4c10c779911"
+    },
+    "p30": {
+      "run": "household_native_30_02",
+      "checks": 35,
+      "failed": 1,
+      "passed": 34,
+      "exit": "1",
+      "failing_assertions": [
+        "FAIL Large interface scale keeps card on-screen"
+      ],
+      "console_sha256": "f849292b24f6103fa9d3e6756a9e63b8849bdee0f502c0a24fdc05d27222c17d",
+      "command_sha256": "84e7343af5dae0687969a73cc4243d81f15ce728abed6420c39749559dd84782"
+    },
+    "p45": {
+      "run": "household_native_45_01",
+      "checks": 18,
+      "failed": 0,
+      "passed": 18,
+      "exit": "0",
+      "failing_assertions": [],
+      "console_sha256": "b528356efeac03ee24391fedd1e9156b4ccc5f0273ff6ffd75b747f6717de5b0",
+      "command_sha256": "1f7c531b25f4b6caa5574dc358e6f32468c89618a38e45bf9d538635855a3d99"
+    },
+    "p60": {
+      "run": "household_native_60_01",
+      "checks": 18,
+      "failed": 0,
+      "passed": 18,
+      "exit": "0",
+      "failing_assertions": [],
+      "console_sha256": "971d0356bf103aec2266aceb407687b2159ec7a9e6f73d2ae26b322469dbf492",
+      "command_sha256": "02b67d7644b1571e8c01e7eca5a0eb4591200f920970faae889771aec3b01ca3"
+    },
+    "cold": {
+      "run": "household_cold_continue_01",
+      "checks": 20,
+      "failed": 0,
+      "passed": 20,
+      "exit": "0",
+      "failing_assertions": [],
+      "console_sha256": "f262282bb06af3e5204395855b4fa62d8e5222e4d2f74139d228ff44ff17e9fa",
+      "command_sha256": "442c491c273566692046695dcb75c790b0767276d66a5cc7416d17bb84e264ff"
+    },
+    "regional": {
+      "run": "household_regional_home_01",
+      "checks": 36,
+      "failed": 0,
+      "passed": 36,
+      "exit": "0",
+      "failing_assertions": [],
+      "console_sha256": "85f1fd011167ae2cc074e34e655c62758962d364593dedc815fc43dfc0a7b89f",
+      "command_sha256": "d029ca99f891fc00da1750f2339a28155990632eca673baba8c4e1378ca6fd26"
+    },
+    "k1i": {
+      "run": "household_default_k1i",
+      "checks": 77,
+      "failed": 0,
+      "passed": 77,
+      "exit": "0",
+      "failing_assertions": [],
+      "console_sha256": "b1015808d44ddab96114a98772ce102bf130a0e7d60ffb0f807311f3b60bbc17",
+      "command_sha256": "fd5141a1fa0865e6783839b11c2150b5b39db116212d6b3e88e78cebabf4e41d"
+    },
+    "k1j": {
+      "run": "household_default_k1j",
+      "checks": 26,
+      "failed": 0,
+      "passed": 26,
+      "exit": "0",
+      "failing_assertions": [],
+      "console_sha256": "65200e107168b633dbd01757709b390e1dedcfdad6ec28a8a2cb5957a5348597",
+      "command_sha256": "25abdb9c6d29814f921875740fb1ed789d6270e54e8c6b9a9cdfb8c4b8fbb0bf"
+    },
+    "lifecycle": {
+      "run": "household_lifecycle_01",
+      "checks": 16,
+      "failed": 0,
+      "passed": 16,
+      "exit": "0",
+      "failing_assertions": [],
+      "console_sha256": "b9e766c139d5509b2d59c8249cd4ec4ba14d67128d04878a3dee005581033813",
+      "command_sha256": "4f418a52c23f81edbef4cb9d355ccb116ce49e2874fe196548c72b2e59f3dcae"
+    }
+  },
+  "source_hashes": {
+    "AGENTS.md": "9acb0c792caef4a63f29f35cca8194db02de6c48c18f41e5406188ccaaf07e99",
+    "docs/VERIFICATION.md": "caf8bbb02595f4cfe823e2309d51e5ced7f300c8aea38a26fe794af6a68ec7eb",
+    "scripts/core/generations_system.gd": "f4916dcd68bb21dc19b540b4d3f2f98a934da0f326cee0bd26d7cb2e08f1138f",
+    "scripts/core/housing_system.gd": "186ba699434ca14b525ec2651b87e58be4810bebcbd1b69611804ef4080e3a8f",
+    "scripts/entities/npc_brain.gd": "9e92c4d4297c08c3592a56e73854ec85e434791c633002a3d7d60753905d17fe",
+    "scripts/entities/player_interaction.gd": "25660743cad680b4f43a41feeba4bf3276239d818c565280108b6c34edb1efcf",
+    "scripts/tools/regional_capital_preview.gd": "b734f4bb9485396524f9c3fbb2dce3979ed139547e80668d2730e5c00b44fd14",
+    "scripts/ui/drawers/colony_drawer.gd": "5a2df084a4119932bffef28d757fd8d34f152e5e095bc783ce1865521da806af",
+    "scripts/ui/drawers/colony_drawer_households.gd": "2cc3f66eb1ae3116d26dedc9a024036e7e670d02f64190ae84b6f1a0662e8f3f",
+    "scripts/ui/hud_controller.gd": "8994fe23414d714d11f506d944404cd26ae813efbfe6e5da164a8ba917767e3a",
+    "scripts/ui/world_prompts_overlay.gd": "92be9db768c22f4f9ed67a247e8dd305a1aa7589a466aadf2f2b23ec670a7fb3",
+    "scripts/tools/regional_home_district.gd": "ecacbda4e76cdf97779809be78e9d13e9f1ed0db7fe665b0d224f4a7a3fd097d",
+    "scripts/tools/verify_household_continue.gd": "cf8d004196ca0614bed33de3f9a91249a9092acabacd0b6b610df46241ad5463",
+    "scripts/tools/verify_household_homes.gd": "bdb9b13b374031df78e833f0bc4d7492d8d7540a19e538cd1cfcc45148de6234",
+    "scripts/ui/household_peek.gd": "ca77b8fccf337c772bc56d6e58072d634adef1770df71ea4c3a42cec6c083c98"
+  },
+  "pops": [
+    {
+      "population": 30,
+      "actual_assignments": 31,
+      "nights": [
+        {
+          "arrived": 26,
+          "eligible": 26,
+          "final": [
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -99.48127)",
+              "distance": 0.442343086004257,
+              "id": 214,
+              "name": "Abel",
+              "position": "(113.697, 140.6027, -99.05154)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -97.40786)",
+              "distance": 0.479893296957016,
+              "id": 215,
+              "name": "Sela",
+              "position": "(108.3543, 140.6027, -96.94508)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -107.9949)",
+              "distance": 0.46416449546814,
+              "id": 216,
+              "name": "Varn",
+              "position": "(89.48345, 140.6027, -107.5518)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(84.48127, 140.6027, -106.4079)",
+              "distance": 0.343643873929977,
+              "id": 217,
+              "name": "Yara",
+              "position": "(84.81065, 140.6027, -106.3099)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6027, -112.0051)",
+              "distance": 0.451785713434219,
+              "id": 219,
+              "name": "Rhea",
+              "position": "(90.5097, 140.6027, -112.4329)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(104.9147, 140.6027, -105.1219)",
+              "distance": 0.394005447626114,
+              "id": 220,
+              "name": "Halen",
+              "position": "(105.2154, 140.6027, -105.3764)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(98.95054, 140.6027, -102.7123)",
+              "distance": 0.328289538621902,
+              "id": 221,
+              "name": "Orla",
+              "position": "(99.21743, 140.6027, -102.5212)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -108.4813)",
+              "distance": 0.342908531427383,
+              "id": 222,
+              "name": "Abel",
+              "position": "(113.6811, 140.6027, -108.1501)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -106.4079)",
+              "distance": 0.391125619411469,
+              "id": 223,
+              "name": "Orla",
+              "position": "(108.8602, 140.6027, -106.3108)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(117.9949, 140.6027, -106.6549)",
+              "distance": 0.475029677152634,
+              "id": 224,
+              "name": "Bram",
+              "position": "(117.9369, 140.6027, -106.1835)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.5187, 140.5935, -113.5921)",
+              "distance": 0.466021984815598,
+              "id": 226,
+              "name": "Oren",
+              "position": "(129.1988, 140.5954, -113.931)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(97.34506, 140.6027, -116.9949)",
+              "distance": 0.360668540000916,
+              "id": 227,
+              "name": "Bryn",
+              "position": "(97.55005, 140.6027, -117.2916)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.3451, 140.6027, -116.9949)",
+              "distance": 0.362849235534668,
+              "id": 228,
+              "name": "Soren",
+              "position": "(113.552, 140.6027, -117.2929)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(91.99487, 140.6027, -115.6549)",
+              "distance": 0.440260916948318,
+              "id": 229,
+              "name": "Sora",
+              "position": "(91.66679, 140.6027, -115.3614)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(105.3451, 140.6027, -116.9949)",
+              "distance": 0.359069168567657,
+              "id": 230,
+              "name": "Oren",
+              "position": "(105.3639, 140.6027, -116.6363)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(107.9949, 140.6027, -115.6549)",
+              "distance": 0.332341015338898,
+              "id": 231,
+              "name": "Kira",
+              "position": "(107.9773, 140.6027, -115.3231)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(106.6549, 140.6027, -121.0051)",
+              "distance": 0.394635051488876,
+              "id": 233,
+              "name": "Orla",
+              "position": "(106.6373, 140.6027, -120.6109)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(98.65494, 140.6027, -121.0051)",
+              "distance": 0.417782187461853,
+              "id": 234,
+              "name": "Bram",
+              "position": "(98.39534, 140.6027, -121.3325)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(111.5187, 140.6027, -122.5921)",
+              "distance": 0.42435497045517,
+              "id": 235,
+              "name": "Rhea",
+              "position": "(111.1216, 140.6027, -122.4426)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(140.8816, 140.5851, -107.9361)",
+              "distance": 0.365538030862808,
+              "id": 236,
+              "name": "Dagan",
+              "position": "(141.0626, 140.584, -107.6185)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(134.4813, 140.5998, -106.4079)",
+              "distance": 0.476363360881805,
+              "id": 237,
+              "name": "Bryn",
+              "position": "(134.1233, 140.602, -106.0936)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5187, 140.5813, -113.5921)",
+              "distance": 0.358459293842316,
+              "id": 238,
+              "name": "Soren",
+              "position": "(137.8049, 140.5795, -113.808)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(103.5187, 140.6027, -122.5921)",
+              "distance": 0.323499411344528,
+              "id": 240,
+              "name": "Tarn",
+              "position": "(103.2188, 140.6027, -122.471)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(115.9949, 140.6027, -115.6549)",
+              "distance": 0.413286209106445,
+              "id": 241,
+              "name": "Bryn",
+              "position": "(115.681, 140.6027, -115.3861)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6149, -121.0051)",
+              "distance": 0.434612512588501,
+              "id": 242,
+              "name": "Varn",
+              "position": "(90.38812, 140.6149, -121.3482)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(106.4079, 140.6027, -102.5187)",
+              "distance": 0.366871505975723,
+              "id": 243,
+              "name": "Mara",
+              "position": "(106.1866, 140.6027, -102.2261)"
+            }
+          ],
+          "night": 1,
+          "seconds": 13
+        },
+        {
+          "arrived": 26,
+          "eligible": 26,
+          "final": [
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -99.48127)",
+              "distance": 0.372586965560913,
+              "id": 214,
+              "name": "Abel",
+              "position": "(113.7158, 140.6027, -99.1298)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -97.40786)",
+              "distance": 0.353265225887299,
+              "id": 215,
+              "name": "Sela",
+              "position": "(108.8131, 140.6027, -97.52916)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -107.9949)",
+              "distance": 0.466723531484604,
+              "id": 216,
+              "name": "Varn",
+              "position": "(89.51314, 140.6027, -107.5595)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(84.48127, 140.6027, -106.4079)",
+              "distance": 0.479158997535706,
+              "id": 217,
+              "name": "Yara",
+              "position": "(84.94109, 140.6027, -106.2731)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6027, -112.0051)",
+              "distance": 0.457669019699097,
+              "id": 219,
+              "name": "Rhea",
+              "position": "(90.7383, 140.6027, -111.5551)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(104.9147, 140.6027, -105.1219)",
+              "distance": 0.471452444791794,
+              "id": 220,
+              "name": "Halen",
+              "position": "(105.386, 140.6027, -105.1337)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(98.95054, 140.6027, -102.7123)",
+              "distance": 0.436107605695724,
+              "id": 221,
+              "name": "Orla",
+              "position": "(98.60275, 140.6027, -102.4492)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -108.4813)",
+              "distance": 0.468947142362595,
+              "id": 222,
+              "name": "Abel",
+              "position": "(114.01, 140.6027, -108.2684)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -106.4079)",
+              "distance": 0.375706434249878,
+              "id": 223,
+              "name": "Orla",
+              "position": "(108.845, 140.6027, -106.3138)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(117.9949, 140.6027, -106.6549)",
+              "distance": 0.374517738819122,
+              "id": 224,
+              "name": "Bram",
+              "position": "(117.9832, 140.6027, -106.2806)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.5187, 140.5935, -113.5921)",
+              "distance": 0.466306835412979,
+              "id": 226,
+              "name": "Oren",
+              "position": "(129.1951, 140.5954, -113.9278)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(97.34506, 140.6027, -116.9949)",
+              "distance": 0.359296202659607,
+              "id": 227,
+              "name": "Bryn",
+              "position": "(97.5507, 140.6027, -117.2895)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.3451, 140.6027, -116.9949)",
+              "distance": 0.369111001491547,
+              "id": 228,
+              "name": "Soren",
+              "position": "(113.5298, 140.6027, -117.3144)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(91.99487, 140.6027, -115.6549)",
+              "distance": 0.455266714096069,
+              "id": 229,
+              "name": "Sora",
+              "position": "(92.4052, 140.6027, -115.4577)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(105.3451, 140.6027, -116.9949)",
+              "distance": 0.363469034433365,
+              "id": 230,
+              "name": "Oren",
+              "position": "(105.5522, 140.6027, -117.2936)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(107.9949, 140.6027, -115.6549)",
+              "distance": 0.399029612541199,
+              "id": 231,
+              "name": "Kira",
+              "position": "(107.6897, 140.6027, -115.3979)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(106.6549, 140.6027, -121.0051)",
+              "distance": 0.382373154163361,
+              "id": 233,
+              "name": "Orla",
+              "position": "(106.4412, 140.6027, -121.3222)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(98.65494, 140.6027, -121.0051)",
+              "distance": 0.441968232393265,
+              "id": 234,
+              "name": "Bram",
+              "position": "(98.38869, 140.6027, -121.3579)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(111.5187, 140.6027, -122.5921)",
+              "distance": 0.420252591371536,
+              "id": 235,
+              "name": "Rhea",
+              "position": "(111.1254, 140.6027, -122.4441)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(140.8816, 140.5851, -107.9361)",
+              "distance": 0.401531338691711,
+              "id": 236,
+              "name": "Dagan",
+              "position": "(140.6868, 140.5863, -107.585)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(134.4813, 140.5998, -106.4079)",
+              "distance": 0.446014553308487,
+              "id": 237,
+              "name": "Bryn",
+              "position": "(134.2155, 140.6014, -106.0496)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5187, 140.5813, -113.5921)",
+              "distance": 0.459457963705063,
+              "id": 238,
+              "name": "Soren",
+              "position": "(137.2579, 140.5828, -113.9704)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(103.5187, 140.6027, -122.5921)",
+              "distance": 0.470357984304428,
+              "id": 240,
+              "name": "Tarn",
+              "position": "(103.0832, 140.6027, -122.4145)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(115.9949, 140.6027, -115.6549)",
+              "distance": 0.458600223064423,
+              "id": 241,
+              "name": "Bryn",
+              "position": "(116.4209, 140.6027, -115.4853)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6149, -121.0051)",
+              "distance": 0.441676765680313,
+              "id": 242,
+              "name": "Varn",
+              "position": "(90.37814, 140.6149, -121.3493)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(106.4079, 140.6027, -102.5187)",
+              "distance": 0.384640246629715,
+              "id": 243,
+              "name": "Mara",
+              "position": "(106.3557, 140.6027, -102.8998)"
+            }
+          ],
+          "night": 2,
+          "seconds": 16
+        }
+      ],
+      "min_separation": 2.45679712295532
+    },
+    {
+      "population": 45,
+      "actual_assignments": 45,
+      "nights": [
+        {
+          "arrived": 38,
+          "eligible": 38,
+          "final": [
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -99.48127)",
+              "distance": 0.438355088233948,
+              "id": 214,
+              "name": "Abel",
+              "position": "(113.2297, 140.6027, -99.23476)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -97.40786)",
+              "distance": 0.429954588413239,
+              "id": 215,
+              "name": "Sela",
+              "position": "(108.8744, 140.6027, -97.58196)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -107.9949)",
+              "distance": 0.37230458855629,
+              "id": 216,
+              "name": "Varn",
+              "position": "(89.41007, 140.6027, -107.6283)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(84.48127, 140.6027, -106.4079)",
+              "distance": 0.439681529998779,
+              "id": 217,
+              "name": "Yara",
+              "position": "(84.6963, 140.6027, -106.0243)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6027, -112.0051)",
+              "distance": 0.451971262693405,
+              "id": 219,
+              "name": "Rhea",
+              "position": "(90.53918, 140.6027, -112.442)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(104.9147, 140.6027, -105.1219)",
+              "distance": 0.359500110149384,
+              "id": 220,
+              "name": "Halen",
+              "position": "(105.2114, 140.6027, -105.3249)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(98.95054, 140.6027, -102.7123)",
+              "distance": 0.463145971298218,
+              "id": 221,
+              "name": "Orla",
+              "position": "(99.32719, 140.6027, -102.4428)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -108.4813)",
+              "distance": 0.446812719106674,
+              "id": 222,
+              "name": "Abel",
+              "position": "(113.7524, 140.6027, -108.0642)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -106.4079)",
+              "distance": 0.397523462772369,
+              "id": 223,
+              "name": "Orla",
+              "position": "(108.8664, 140.6027, -106.3094)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(117.9949, 140.6027, -106.6549)",
+              "distance": 0.326563835144043,
+              "id": 224,
+              "name": "Bram",
+              "position": "(117.9531, 140.6027, -106.3311)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.5187, 140.5935, -113.5921)",
+              "distance": 0.433221817016602,
+              "id": 226,
+              "name": "Oren",
+              "position": "(129.2104, 140.5953, -113.8965)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(97.34506, 140.6027, -116.9949)",
+              "distance": 0.360668540000916,
+              "id": 227,
+              "name": "Bryn",
+              "position": "(97.55005, 140.6027, -117.2916)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(105.3451, 140.6027, -116.9949)",
+              "distance": 0.346815884113312,
+              "id": 228,
+              "name": "Soren",
+              "position": "(105.3641, 140.6027, -116.6486)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(140.8816, 140.5851, -107.9361)",
+              "distance": 0.444463551044464,
+              "id": 229,
+              "name": "Sora",
+              "position": "(141.0842, 140.5839, -107.5405)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(99.99487, 140.6027, -115.6549)",
+              "distance": 0.479431688785553,
+              "id": 230,
+              "name": "Oren",
+              "position": "(99.64557, 140.6027, -115.3265)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(134.4813, 140.5998, -106.4079)",
+              "distance": 0.441570222377777,
+              "id": 231,
+              "name": "Kira",
+              "position": "(134.1332, 140.6019, -106.1362)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.3451, 140.6027, -116.9949)",
+              "distance": 0.465924501419067,
+              "id": 233,
+              "name": "Orla",
+              "position": "(113.6251, 140.6027, -117.3672)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(103.5187, 140.6027, -122.5921)",
+              "distance": 0.472728133201599,
+              "id": 234,
+              "name": "Bram",
+              "position": "(103.0808, 140.6027, -122.4141)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(107.9949, 140.6027, -115.6549)",
+              "distance": 0.465651750564575,
+              "id": 235,
+              "name": "Rhea",
+              "position": "(107.6495, 140.6027, -115.3426)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5187, 140.5813, -113.5921)",
+              "distance": 0.357748091220856,
+              "id": 236,
+              "name": "Dagan",
+              "position": "(137.8044, 140.5795, -113.8075)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.3451, 140.5905, -116.9949)",
+              "distance": 0.456118196249008,
+              "id": 237,
+              "name": "Bryn",
+              "position": "(129.2172, 140.5905, -116.557)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(125.4172, 140.6027, -115.1438)",
+              "distance": 0.469620585441589,
+              "id": 238,
+              "name": "Soren",
+              "position": "(125.576, 140.6027, -114.7018)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(111.5187, 140.6027, -122.5921)",
+              "distance": 0.421578466892242,
+              "id": 240,
+              "name": "Tarn",
+              "position": "(111.1243, 140.6027, -122.4432)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(121.3451, 140.6027, -116.9949)",
+              "distance": 0.392718225717545,
+              "id": 241,
+              "name": "Bryn",
+              "position": "(121.1823, 140.6027, -116.6375)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(91.99487, 140.6027, -115.6549)",
+              "distance": 0.437622755765915,
+              "id": 242,
+              "name": "Varn",
+              "position": "(91.66338, 140.6027, -115.3692)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6149, -121.0051)",
+              "distance": 0.348018139600754,
+              "id": 243,
+              "name": "Daria",
+              "position": "(90.5614, 140.6149, -121.3403)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(95.51873, 140.6027, -122.5921)",
+              "distance": 0.468412339687347,
+              "id": 244,
+              "name": "Halen",
+              "position": "(95.08513, 140.6027, -122.4149)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -116.9949)",
+              "distance": 0.442300319671631,
+              "id": 245,
+              "name": "Rhea",
+              "position": "(89.6127, 140.6027, -117.347)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(115.9949, 140.6027, -115.6549)",
+              "distance": 0.402920782566071,
+              "id": 246,
+              "name": "Dagan",
+              "position": "(116.122, 140.6027, -115.2726)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(119.5187, 140.5991, -122.5921)",
+              "distance": 0.419826775789261,
+              "id": 248,
+              "name": "Varn",
+              "position": "(119.1258, 140.6, -122.4442)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(122.6549, 140.5966, -121.0051)",
+              "distance": 0.468502581119537,
+              "id": 249,
+              "name": "Mara",
+              "position": "(122.4359, 140.5991, -120.591)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(127.5187, 140.5905, -122.5921)",
+              "distance": 0.438849866390228,
+              "id": 250,
+              "name": "Caleb",
+              "position": "(127.1075, 140.5905, -122.4389)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5921, 140.5693, -117.4813)",
+              "distance": 0.338444977998734,
+              "id": 251,
+              "name": "Daria",
+              "position": "(137.8298, 140.5678, -117.7222)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(131.9949, 140.5905, -115.6549)",
+              "distance": 0.444154232740402,
+              "id": 252,
+              "name": "Lukas",
+              "position": "(131.5758, 140.5905, -115.5077)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(83.99487, 140.6149, -115.6549)",
+              "distance": 0.431157678365707,
+              "id": 253,
+              "name": "Orla",
+              "position": "(83.66911, 140.6149, -115.3725)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(87.51873, 140.6215, -122.5921)",
+              "distance": 0.37195035815239,
+              "id": 255,
+              "name": "Kira",
+              "position": "(87.17869, 140.6227, -122.4414)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(130.6549, 140.5865, -121.0051)",
+              "distance": 0.479766041040421,
+              "id": 256,
+              "name": "Milo",
+              "position": "(130.3498, 140.5884, -121.3753)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(135.5187, 140.569, -122.5921)",
+              "distance": 0.372426420450211,
+              "id": 257,
+              "name": "Talia",
+              "position": "(135.1668, 140.5712, -122.4702)"
+            }
+          ],
+          "night": 1,
+          "seconds": 30
+        },
+        {
+          "arrived": 38,
+          "eligible": 38,
+          "final": [
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -99.48127)",
+              "distance": 0.372994512319565,
+              "id": 214,
+              "name": "Abel",
+              "position": "(113.7159, 140.6027, -99.12941)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -97.40786)",
+              "distance": 0.476259738206863,
+              "id": 215,
+              "name": "Sela",
+              "position": "(108.9239, 140.6027, -97.23218)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -107.9949)",
+              "distance": 0.441176354885101,
+              "id": 216,
+              "name": "Varn",
+              "position": "(89.49897, 140.6027, -107.5814)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(84.48127, 140.6027, -106.4079)",
+              "distance": 0.330093592405319,
+              "id": 217,
+              "name": "Yara",
+              "position": "(84.79881, 140.6027, -106.3177)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6027, -112.0051)",
+              "distance": 0.444050639867783,
+              "id": 219,
+              "name": "Rhea",
+              "position": "(90.51118, 140.6027, -112.4253)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(104.9147, 140.6027, -105.1219)",
+              "distance": 0.426010936498642,
+              "id": 220,
+              "name": "Halen",
+              "position": "(105.1743, 140.6027, -105.4597)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(98.95054, 140.6027, -102.7123)",
+              "distance": 0.438401490449905,
+              "id": 221,
+              "name": "Orla",
+              "position": "(98.60098, 140.6027, -102.4478)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -108.4813)",
+              "distance": 0.469527691602707,
+              "id": 222,
+              "name": "Abel",
+              "position": "(113.9865, 140.6027, -108.2264)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -106.4079)",
+              "distance": 0.352631747722626,
+              "id": 223,
+              "name": "Orla",
+              "position": "(108.8224, 140.6027, -106.3186)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(117.9949, 140.6027, -106.6549)",
+              "distance": 0.475851565599442,
+              "id": 224,
+              "name": "Bram",
+              "position": "(117.9383, 140.6027, -106.1825)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.5187, 140.5935, -113.5921)",
+              "distance": 0.478400975465775,
+              "id": 226,
+              "name": "Oren",
+              "position": "(129.1797, 140.5955, -113.9297)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(97.34506, 140.6027, -116.9949)",
+              "distance": 0.461793959140778,
+              "id": 227,
+              "name": "Bryn",
+              "position": "(97.62386, 140.6027, -117.363)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(105.3451, 140.6027, -116.9949)",
+              "distance": 0.468831688165665,
+              "id": 228,
+              "name": "Soren",
+              "position": "(105.5853, 140.6027, -117.3975)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(140.8816, 140.5851, -107.9361)",
+              "distance": 0.476313263177872,
+              "id": 229,
+              "name": "Sora",
+              "position": "(140.41, 140.588, -108.003)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(99.99487, 140.6027, -115.6549)",
+              "distance": 0.439281165599823,
+              "id": 230,
+              "name": "Oren",
+              "position": "(99.66747, 140.6027, -115.3621)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(134.4813, 140.5998, -106.4079)",
+              "distance": 0.455941021442413,
+              "id": 231,
+              "name": "Kira",
+              "position": "(134.0963, 140.6021, -106.1635)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.3451, 140.6027, -116.9949)",
+              "distance": 0.360694706439972,
+              "id": 233,
+              "name": "Orla",
+              "position": "(113.55, 140.6027, -117.2917)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(103.5187, 140.6027, -122.5921)",
+              "distance": 0.473370015621185,
+              "id": 234,
+              "name": "Bram",
+              "position": "(103.0801, 140.6027, -122.414)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(107.9949, 140.6027, -115.6549)",
+              "distance": 0.41658690571785,
+              "id": 235,
+              "name": "Rhea",
+              "position": "(107.6781, 140.6027, -115.3843)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5187, 140.5813, -113.5921)",
+              "distance": 0.442457377910614,
+              "id": 236,
+              "name": "Dagan",
+              "position": "(137.8601, 140.5792, -113.8737)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.3451, 140.5905, -116.9949)",
+              "distance": 0.378696143627167,
+              "id": 237,
+              "name": "Bryn",
+              "position": "(129.5581, 140.5905, -117.308)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(125.4172, 140.6027, -115.1438)",
+              "distance": 0.465421199798584,
+              "id": 238,
+              "name": "Soren",
+              "position": "(125.5738, 140.6027, -114.7055)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(111.5187, 140.6027, -122.5921)",
+              "distance": 0.424735337495804,
+              "id": 240,
+              "name": "Tarn",
+              "position": "(111.1212, 140.6027, -122.4425)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(121.3451, 140.6027, -116.9949)",
+              "distance": 0.38811257481575,
+              "id": 241,
+              "name": "Bryn",
+              "position": "(121.4943, 140.6027, -117.3531)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(91.99487, 140.6027, -115.6549)",
+              "distance": 0.4124995470047,
+              "id": 242,
+              "name": "Varn",
+              "position": "(91.67979, 140.6027, -115.3887)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6149, -121.0051)",
+              "distance": 0.474651843309402,
+              "id": 243,
+              "name": "Daria",
+              "position": "(90.62456, 140.6144, -120.5314)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(95.51873, 140.6027, -122.5921)",
+              "distance": 0.473040103912354,
+              "id": 244,
+              "name": "Halen",
+              "position": "(95.08035, 140.6027, -122.4144)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -116.9949)",
+              "distance": 0.451703459024429,
+              "id": 245,
+              "name": "Rhea",
+              "position": "(89.77502, 140.6027, -116.8564)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(115.9949, 140.6027, -115.6549)",
+              "distance": 0.432695806026459,
+              "id": 246,
+              "name": "Dagan",
+              "position": "(115.6689, 140.6027, -115.3703)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(119.5187, 140.5991, -122.5921)",
+              "distance": 0.419101655483246,
+              "id": 248,
+              "name": "Varn",
+              "position": "(119.1265, 140.6, -122.4445)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(122.6549, 140.5966, -121.0051)",
+              "distance": 0.466215491294861,
+              "id": 249,
+              "name": "Mara",
+              "position": "(122.3704, 140.5943, -121.3744)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(127.5187, 140.5905, -122.5921)",
+              "distance": 0.345603495836258,
+              "id": 250,
+              "name": "Caleb",
+              "position": "(127.1974, 140.5905, -122.4648)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5921, 140.5693, -117.4813)",
+              "distance": 0.327970057725906,
+              "id": 251,
+              "name": "Daria",
+              "position": "(137.6726, 140.5712, -117.1633)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(131.9949, 140.5905, -115.6549)",
+              "distance": 0.415316581726074,
+              "id": 252,
+              "name": "Lukas",
+              "position": "(131.6871, 140.5905, -115.376)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(83.99487, 140.6149, -115.6549)",
+              "distance": 0.423291027545929,
+              "id": 253,
+              "name": "Orla",
+              "position": "(83.67406, 140.6149, -115.3788)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(87.51873, 140.6215, -122.5921)",
+              "distance": 0.477621257305145,
+              "id": 255,
+              "name": "Kira",
+              "position": "(87.07592, 140.6231, -122.4131)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(130.6549, 140.5865, -121.0051)",
+              "distance": 0.329194843769073,
+              "id": 256,
+              "name": "Milo",
+              "position": "(130.4438, 140.5878, -121.2577)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(135.5187, 140.569, -122.5921)",
+              "distance": 0.392056614160538,
+              "id": 257,
+              "name": "Talia",
+              "position": "(135.8831, 140.5668, -122.7368)"
+            }
+          ],
+          "night": 2,
+          "seconds": 19
+        }
+      ],
+      "min_separation": 2.45679712295532
+    },
+    {
+      "population": 60,
+      "actual_assignments": 60,
+      "nights": [
+        {
+          "arrived": 51,
+          "eligible": 51,
+          "final": [
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -99.48127)",
+              "distance": 0.447603315114975,
+              "id": 214,
+              "name": "Abel",
+              "position": "(113.6925, 140.6027, -99.04505)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -97.40786)",
+              "distance": 0.382168918848038,
+              "id": 215,
+              "name": "Sela",
+              "position": "(108.843, 140.6027, -97.53118)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -107.9949)",
+              "distance": 0.342259675264359,
+              "id": 216,
+              "name": "Varn",
+              "position": "(89.40549, 140.6027, -107.658)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(84.48127, 140.6027, -106.4079)",
+              "distance": 0.439681529998779,
+              "id": 217,
+              "name": "Yara",
+              "position": "(84.6963, 140.6027, -106.0243)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6027, -112.0051)",
+              "distance": 0.322749495506287,
+              "id": 219,
+              "name": "Rhea",
+              "position": "(90.55238, 140.6027, -112.3111)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(104.9147, 140.6027, -105.1219)",
+              "distance": 0.359500110149384,
+              "id": 220,
+              "name": "Halen",
+              "position": "(105.2114, 140.6027, -105.3249)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(98.95054, 140.6027, -102.7123)",
+              "distance": 0.420280307531357,
+              "id": 221,
+              "name": "Orla",
+              "position": "(99.30865, 140.6027, -102.4924)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -108.4813)",
+              "distance": 0.435958862304688,
+              "id": 222,
+              "name": "Abel",
+              "position": "(113.9035, 140.6027, -108.1761)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -106.4079)",
+              "distance": 0.382695227861404,
+              "id": 223,
+              "name": "Orla",
+              "position": "(108.8519, 140.6027, -106.3126)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(117.9949, 140.6027, -106.6549)",
+              "distance": 0.476098954677582,
+              "id": 224,
+              "name": "Bram",
+              "position": "(117.9357, 140.6027, -106.1825)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.5187, 140.5935, -113.5921)",
+              "distance": 0.475851804018021,
+              "id": 226,
+              "name": "Oren",
+              "position": "(129.1809, 140.5955, -113.9273)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(97.34506, 140.6027, -116.9949)",
+              "distance": 0.360668540000916,
+              "id": 227,
+              "name": "Bryn",
+              "position": "(97.55005, 140.6027, -117.2916)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.3451, 140.6027, -116.9949)",
+              "distance": 0.430358648300171,
+              "id": 228,
+              "name": "Soren",
+              "position": "(113.3702, 140.6027, -117.4245)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(105.3451, 140.6027, -116.9949)",
+              "distance": 0.357464343309402,
+              "id": 229,
+              "name": "Sora",
+              "position": "(105.3519, 140.6027, -116.6375)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(99.99487, 140.6027, -115.6549)",
+              "distance": 0.325987607240677,
+              "id": 230,
+              "name": "Oren",
+              "position": "(99.75352, 140.6027, -115.4358)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(107.9949, 140.6027, -115.6549)",
+              "distance": 0.337963342666626,
+              "id": 231,
+              "name": "Kira",
+              "position": "(107.9771, 140.6027, -115.3174)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(106.6549, 140.6027, -121.0051)",
+              "distance": 0.327356666326523,
+              "id": 233,
+              "name": "Orla",
+              "position": "(106.6402, 140.6027, -120.6781)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(103.5187, 140.6027, -122.5921)",
+              "distance": 0.472581893205643,
+              "id": 234,
+              "name": "Bram",
+              "position": "(103.0808, 140.6027, -122.4144)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(111.5187, 140.6027, -122.5921)",
+              "distance": 0.420061737298965,
+              "id": 235,
+              "name": "Rhea",
+              "position": "(111.1256, 140.6027, -122.444)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(140.8816, 140.5851, -107.9361)",
+              "distance": 0.404315590858459,
+              "id": 236,
+              "name": "Dagan",
+              "position": "(141.0783, 140.5839, -107.5828)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(134.4813, 140.5998, -106.4079)",
+              "distance": 0.444936692714691,
+              "id": 237,
+              "name": "Bryn",
+              "position": "(134.146, 140.6018, -106.1154)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5187, 140.5813, -113.5921)",
+              "distance": 0.358410358428955,
+              "id": 238,
+              "name": "Soren",
+              "position": "(137.8049, 140.5795, -113.8079)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(91.99487, 140.6027, -115.6549)",
+              "distance": 0.340455532073975,
+              "id": 240,
+              "name": "Tarn",
+              "position": "(91.74175, 140.6027, -115.4273)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(115.9949, 140.6027, -115.6549)",
+              "distance": 0.325068116188049,
+              "id": 241,
+              "name": "Bryn",
+              "position": "(115.7553, 140.6027, -115.4352)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6149, -121.0051)",
+              "distance": 0.428362607955933,
+              "id": 242,
+              "name": "Varn",
+              "position": "(90.39051, 140.6149, -121.3421)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(95.51873, 140.6027, -122.5921)",
+              "distance": 0.45366033911705,
+              "id": 243,
+              "name": "Daria",
+              "position": "(95.09274, 140.6027, -122.4361)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(114.6549, 140.6027, -121.0051)",
+              "distance": 0.370806127786636,
+              "id": 244,
+              "name": "Halen",
+              "position": "(114.4455, 140.6027, -121.3111)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -116.9949)",
+              "distance": 0.364822447299957,
+              "id": 245,
+              "name": "Rhea",
+              "position": "(89.55698, 140.6027, -117.2918)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(119.5187, 140.5991, -122.5921)",
+              "distance": 0.419387102127075,
+              "id": 246,
+              "name": "Dagan",
+              "position": "(119.1261, 140.6, -122.4446)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.3451, 140.5905, -116.9949)",
+              "distance": 0.365085005760193,
+              "id": 248,
+              "name": "Varn",
+              "position": "(129.5534, 140.5905, -117.2947)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(125.4172, 140.6027, -115.1438)",
+              "distance": 0.465445935726166,
+              "id": 249,
+              "name": "Mara",
+              "position": "(125.5756, 140.6027, -114.7061)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(122.6549, 140.5966, -121.0051)",
+              "distance": 0.417909264564514,
+              "id": 250,
+              "name": "Caleb",
+              "position": "(122.4185, 140.5945, -121.3497)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(127.5187, 140.5905, -122.5921)",
+              "distance": 0.368556529283524,
+              "id": 251,
+              "name": "Daria",
+              "position": "(127.1707, 140.5905, -122.4709)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5921, 140.5693, -117.4813)",
+              "distance": 0.338199019432068,
+              "id": 252,
+              "name": "Lukas",
+              "position": "(137.8325, 140.5678, -117.7192)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(82.40786, 140.6278, -120.5187)",
+              "distance": 0.432411521673203,
+              "id": 253,
+              "name": "Orla",
+              "position": "(82.00712, 140.6293, -120.3563)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(131.9949, 140.5905, -115.6549)",
+              "distance": 0.378260731697083,
+              "id": 255,
+              "name": "Kira",
+              "position": "(131.7005, 140.5905, -115.4174)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(130.6549, 140.5865, -121.0051)",
+              "distance": 0.434452295303345,
+              "id": 256,
+              "name": "Milo",
+              "position": "(130.399, 140.5881, -121.3562)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(135.5187, 140.569, -122.5921)",
+              "distance": 0.455565124750137,
+              "id": 257,
+              "name": "Talia",
+              "position": "(135.0914, 140.5717, -122.4343)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(125.5921, 140.5571, -137.4813)",
+              "distance": 0.393218517303467,
+              "id": 258,
+              "name": "Oren",
+              "position": "(125.369, 140.5591, -137.1575)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.5937, -137.4813)",
+              "distance": 0.421765208244324,
+              "id": 259,
+              "name": "Veya",
+              "position": "(113.5324, 140.5962, -137.0638)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(119.9949, 140.5804, -135.6549)",
+              "distance": 0.442906022071838,
+              "id": 260,
+              "name": "Caleb",
+              "position": "(119.6589, 140.5822, -135.3663)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(118.4079, 140.5758, -140.5187)",
+              "distance": 0.395675987005234,
+              "id": 262,
+              "name": "Varn",
+              "position": "(118.2981, 140.5765, -140.8989)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(106.4079, 140.6149, -140.5187)",
+              "distance": 0.442770600318909,
+              "id": 263,
+              "name": "Talia",
+              "position": "(106.006, 140.6149, -140.3328)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(111.5187, 140.5991, -142.5921)",
+              "distance": 0.474112868309021,
+              "id": 264,
+              "name": "Tarn",
+              "position": "(111.0795, 140.6002, -142.4137)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(101.5921, 140.6272, -137.4813)",
+              "distance": 0.467221349477768,
+              "id": 265,
+              "name": "Bryn",
+              "position": "(101.9077, 140.6272, -137.8258)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(95.99487, 140.6394, -135.6549)",
+              "distance": 0.374047368764877,
+              "id": 266,
+              "name": "Halen",
+              "position": "(95.72326, 140.6394, -135.3978)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(94.40786, 140.6522, -140.5187)",
+              "distance": 0.440849989652634,
+              "id": 267,
+              "name": "Talia",
+              "position": "(94.0143, 140.6534, -140.3201)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.59214, 140.6638, -137.4813)",
+              "distance": 0.47729018330574,
+              "id": 269,
+              "name": "Mara",
+              "position": "(90.0019, 140.6638, -137.2365)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(123.5187, 140.541, -142.5921)",
+              "distance": 0.326105833053589,
+              "id": 270,
+              "name": "Kael",
+              "position": "(123.2122, 140.5436, -142.4808)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5921, 140.4651, -137.4813)",
+              "distance": 0.46021768450737,
+              "id": 271,
+              "name": "Sela",
+              "position": "(137.9767, 140.4658, -137.2285)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(131.9949, 140.5316, -135.6549)",
+              "distance": 0.447317749261856,
+              "id": 272,
+              "name": "Halen",
+              "position": "(131.6451, 140.5355, -135.3761)"
+            }
+          ],
+          "night": 1,
+          "seconds": 18
+        },
+        {
+          "arrived": 51,
+          "eligible": 51,
+          "final": [
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -99.48127)",
+              "distance": 0.426282793283463,
+              "id": 214,
+              "name": "Abel",
+              "position": "(113.7309, 140.6027, -99.07819)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -97.40786)",
+              "distance": 0.433871477842331,
+              "id": 215,
+              "name": "Sela",
+              "position": "(108.8439, 140.6027, -97.64602)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -107.9949)",
+              "distance": 0.478184342384338,
+              "id": 216,
+              "name": "Varn",
+              "position": "(89.22859, 140.6027, -107.5311)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(84.48127, 140.6027, -106.4079)",
+              "distance": 0.475780606269836,
+              "id": 217,
+              "name": "Yara",
+              "position": "(84.93851, 140.6027, -106.2764)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6027, -112.0051)",
+              "distance": 0.43543341755867,
+              "id": 219,
+              "name": "Rhea",
+              "position": "(90.5899, 140.6027, -112.4357)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(104.9147, 140.6027, -105.1219)",
+              "distance": 0.433286607265472,
+              "id": 220,
+              "name": "Halen",
+              "position": "(105.3391, 140.6027, -105.2089)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(98.95054, 140.6027, -102.7123)",
+              "distance": 0.468424320220947,
+              "id": 221,
+              "name": "Orla",
+              "position": "(99.33344, 140.6027, -102.4425)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.6027, -108.4813)",
+              "distance": 0.452162623405457,
+              "id": 222,
+              "name": "Abel",
+              "position": "(114.0265, 140.6027, -108.6068)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(108.4813, 140.6027, -106.4079)",
+              "distance": 0.367613255977631,
+              "id": 223,
+              "name": "Orla",
+              "position": "(108.8372, 140.6027, -106.3157)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(117.9949, 140.6027, -106.6549)",
+              "distance": 0.395789235830307,
+              "id": 224,
+              "name": "Bram",
+              "position": "(117.9742, 140.6027, -106.2597)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.5187, 140.5935, -113.5921)",
+              "distance": 0.407553523778915,
+              "id": 226,
+              "name": "Oren",
+              "position": "(129.2552, 140.5951, -113.903)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(97.34506, 140.6027, -116.9949)",
+              "distance": 0.36060643196106,
+              "id": 227,
+              "name": "Bryn",
+              "position": "(97.55112, 140.6027, -117.2908)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.3451, 140.6027, -116.9949)",
+              "distance": 0.344143480062485,
+              "id": 228,
+              "name": "Soren",
+              "position": "(113.5451, 140.6027, -117.2749)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(105.3451, 140.6027, -116.9949)",
+              "distance": 0.334810554981232,
+              "id": 229,
+              "name": "Sora",
+              "position": "(105.5403, 140.6027, -117.2669)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(99.99487, 140.6027, -115.6549)",
+              "distance": 0.336504727602005,
+              "id": 230,
+              "name": "Oren",
+              "position": "(99.73906, 140.6027, -115.4363)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(107.9949, 140.6027, -115.6549)",
+              "distance": 0.402924567461014,
+              "id": 231,
+              "name": "Kira",
+              "position": "(107.6871, 140.6027, -115.3949)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(106.6549, 140.6027, -121.0051)",
+              "distance": 0.475741654634476,
+              "id": 233,
+              "name": "Orla",
+              "position": "(106.3759, 140.6027, -121.3905)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(103.5187, 140.6027, -122.5921)",
+              "distance": 0.466425538063049,
+              "id": 234,
+              "name": "Bram",
+              "position": "(103.0869, 140.6027, -122.4157)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(111.5187, 140.6027, -122.5921)",
+              "distance": 0.416827231645584,
+              "id": 235,
+              "name": "Rhea",
+              "position": "(111.1288, 140.6027, -122.4449)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(140.8816, 140.5851, -107.9361)",
+              "distance": 0.443623423576355,
+              "id": 236,
+              "name": "Dagan",
+              "position": "(140.6626, 140.5865, -107.5503)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(134.4813, 140.5998, -106.4079)",
+              "distance": 0.395995706319809,
+              "id": 237,
+              "name": "Bryn",
+              "position": "(134.2622, 140.6011, -106.0779)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5187, 140.5813, -113.5921)",
+              "distance": 0.357243567705154,
+              "id": 238,
+              "name": "Soren",
+              "position": "(137.8033, 140.5795, -113.8082)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(91.99487, 140.6027, -115.6549)",
+              "distance": 0.478049159049988,
+              "id": 240,
+              "name": "Tarn",
+              "position": "(92.4407, 140.6027, -115.4824)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(115.9949, 140.6027, -115.6549)",
+              "distance": 0.399169981479645,
+              "id": 241,
+              "name": "Bryn",
+              "position": "(116.3926, 140.6027, -115.6885)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(90.65494, 140.6149, -121.0051)",
+              "distance": 0.351564735174179,
+              "id": 242,
+              "name": "Varn",
+              "position": "(90.44705, 140.6149, -121.2886)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(95.51873, 140.6027, -122.5921)",
+              "distance": 0.465477675199509,
+              "id": 243,
+              "name": "Daria",
+              "position": "(95.08789, 140.6027, -122.4159)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(114.6549, 140.6027, -121.0051)",
+              "distance": 0.356512159109116,
+              "id": 244,
+              "name": "Halen",
+              "position": "(114.4511, 140.6027, -121.2976)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.34506, 140.6027, -116.9949)",
+              "distance": 0.363617062568665,
+              "id": 245,
+              "name": "Rhea",
+              "position": "(89.55215, 140.6027, -117.2938)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(119.5187, 140.5991, -122.5921)",
+              "distance": 0.468761920928955,
+              "id": 246,
+              "name": "Dagan",
+              "position": "(119.0781, 140.6001, -122.4321)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(129.3451, 140.5905, -116.9949)",
+              "distance": 0.347093552350998,
+              "id": 248,
+              "name": "Varn",
+              "position": "(129.5442, 140.5905, -117.2791)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(125.4172, 140.6027, -115.1438)",
+              "distance": 0.465122818946838,
+              "id": 249,
+              "name": "Mara",
+              "position": "(125.5731, 140.6027, -114.7056)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(122.6549, 140.5966, -121.0051)",
+              "distance": 0.3240607380867,
+              "id": 250,
+              "name": "Caleb",
+              "position": "(122.5464, 140.5985, -120.6998)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(127.5187, 140.5905, -122.5921)",
+              "distance": 0.443525195121765,
+              "id": 251,
+              "name": "Daria",
+              "position": "(127.103, 140.5905, -122.4375)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5921, 140.5693, -117.4813)",
+              "distance": 0.474488317966461,
+              "id": 252,
+              "name": "Lukas",
+              "position": "(137.9214, 140.5672, -117.8229)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(82.40786, 140.6278, -120.5187)",
+              "distance": 0.422027707099915,
+              "id": 253,
+              "name": "Orla",
+              "position": "(82.00228, 140.6296, -120.4021)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(131.9949, 140.5905, -115.6549)",
+              "distance": 0.374105215072632,
+              "id": 255,
+              "name": "Kira",
+              "position": "(131.699, 140.5905, -115.426)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(130.6549, 140.5865, -121.0051)",
+              "distance": 0.464305102825165,
+              "id": 256,
+              "name": "Milo",
+              "position": "(130.3664, 140.5883, -121.3689)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(135.5187, 140.569, -122.5921)",
+              "distance": 0.415522545576096,
+              "id": 257,
+              "name": "Talia",
+              "position": "(135.799, 140.5673, -122.2853)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(125.5921, 140.5571, -137.4813)",
+              "distance": 0.427024275064468,
+              "id": 258,
+              "name": "Oren",
+              "position": "(125.3492, 140.5592, -137.1301)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(113.5921, 140.5937, -137.4813)",
+              "distance": 0.45188319683075,
+              "id": 259,
+              "name": "Veya",
+              "position": "(113.9988, 140.5949, -137.2843)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(119.9949, 140.5804, -135.6549)",
+              "distance": 0.356771320104599,
+              "id": 260,
+              "name": "Caleb",
+              "position": "(119.7271, 140.5819, -135.4191)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(118.4079, 140.5758, -140.5187)",
+              "distance": 0.3968645632267,
+              "id": 262,
+              "name": "Varn",
+              "position": "(118.2931, 140.5765, -140.8986)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(106.4079, 140.6149, -140.5187)",
+              "distance": 0.416575074195862,
+              "id": 263,
+              "name": "Talia",
+              "position": "(106.0182, 140.6149, -140.3713)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(111.5187, 140.5991, -142.5921)",
+              "distance": 0.421665608882904,
+              "id": 264,
+              "name": "Tarn",
+              "position": "(111.1242, 140.6, -142.4434)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(101.5921, 140.6272, -137.4813)",
+              "distance": 0.414791584014893,
+              "id": 265,
+              "name": "Bryn",
+              "position": "(101.917, 140.6272, -137.7392)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(95.99487, 140.6394, -135.6549)",
+              "distance": 0.374524056911469,
+              "id": 266,
+              "name": "Halen",
+              "position": "(95.7197, 140.6394, -135.4009)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(94.40786, 140.6522, -140.5187)",
+              "distance": 0.402771294116974,
+              "id": 267,
+              "name": "Talia",
+              "position": "(94.33299, 140.6551, -140.9145)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(89.59214, 140.6638, -137.4813)",
+              "distance": 0.33657905459404,
+              "id": 269,
+              "name": "Mara",
+              "position": "(89.59282, 140.6638, -137.1447)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(123.5187, 140.541, -142.5921)",
+              "distance": 0.472892254590988,
+              "id": 270,
+              "name": "Kael",
+              "position": "(123.0806, 140.5448, -142.4143)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(137.5921, 140.4651, -137.4813)",
+              "distance": 0.443406760692596,
+              "id": 271,
+              "name": "Sela",
+              "position": "(137.9916, 140.465, -137.2889)"
+            },
+            {
+              "activity": "RELAX_SLEEP",
+              "bed": "(131.9949, 140.5316, -135.6549)",
+              "distance": 0.344539791345596,
+              "id": 272,
+              "name": "Halen",
+              "position": "(131.7293, 140.5346, -135.4355)"
+            }
+          ],
+          "night": 2,
+          "seconds": 18
+        }
+      ],
+      "min_separation": 2.45679712295532
+    }
+  ],
+  "cold": {
+    "checks": 20,
+    "failures": 0,
+    "nights": [
+      {
+        "arrived": 26,
+        "eligible": 26,
+        "final": [
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(83.99487, 140.6149, -115.6549)",
+            "distance": 0.399561703205109,
+            "id": 214,
+            "name": "Abel",
+            "position": "(84.38094, 140.6126, -115.552)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(89.34506, 140.6027, -116.9949)",
+            "distance": 0.38574755191803,
+            "id": 215,
+            "name": "Sela",
+            "position": "(89.56188, 140.6027, -117.3139)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(89.34506, 140.6027, -107.9949)",
+            "distance": 0.33530181646347,
+            "id": 216,
+            "name": "Varn",
+            "position": "(89.59698, 140.6027, -107.7736)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(84.48127, 140.6027, -106.4079)",
+            "distance": 0.431280970573425,
+            "id": 217,
+            "name": "Yara",
+            "position": "(84.69868, 140.6027, -106.0354)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(90.65494, 140.6027, -112.0051)",
+            "distance": 0.3303582072258,
+            "id": 219,
+            "name": "Rhea",
+            "position": "(90.51173, 140.6027, -112.3028)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(104.9147, 140.6027, -105.1219)",
+            "distance": 0.341714382171631,
+            "id": 220,
+            "name": "Halen",
+            "position": "(105.2341, 140.6027, -105.0007)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(98.95054, 140.6027, -102.7123)",
+            "distance": 0.384889543056488,
+            "id": 221,
+            "name": "Orla",
+            "position": "(99.33496, 140.6027, -102.7313)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(113.5921, 140.6027, -108.4813)",
+            "distance": 0.388707190752029,
+            "id": 222,
+            "name": "Abel",
+            "position": "(113.6682, 140.6027, -108.8625)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(108.4813, 140.6027, -106.4079)",
+            "distance": 0.330447524785995,
+            "id": 223,
+            "name": "Orla",
+            "position": "(108.4454, 140.6027, -106.0794)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(117.9949, 140.6027, -106.6549)",
+            "distance": 0.445911198854446,
+            "id": 224,
+            "name": "Bram",
+            "position": "(117.9485, 140.6027, -106.2114)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(129.5187, 140.5935, -113.5921)",
+            "distance": 0.465964108705521,
+            "id": 226,
+            "name": "Oren",
+            "position": "(129.1964, 140.5954, -113.9286)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(97.34506, 140.6027, -116.9949)",
+            "distance": 0.362952202558517,
+            "id": 227,
+            "name": "Bryn",
+            "position": "(97.55186, 140.6027, -117.2932)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(113.3451, 140.6027, -116.9949)",
+            "distance": 0.461432307958603,
+            "id": 228,
+            "name": "Soren",
+            "position": "(113.5444, 140.6027, -117.411)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(91.99487, 140.6027, -115.6549)",
+            "distance": 0.333143830299377,
+            "id": 229,
+            "name": "Sora",
+            "position": "(91.74986, 140.6027, -115.4292)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(105.3451, 140.6027, -116.9949)",
+            "distance": 0.365081071853638,
+            "id": 230,
+            "name": "Oren",
+            "position": "(105.553, 140.6027, -117.295)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(107.9949, 140.6027, -115.6549)",
+            "distance": 0.43165585398674,
+            "id": 231,
+            "name": "Kira",
+            "position": "(107.6717, 140.6027, -115.3688)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(106.6549, 140.6027, -121.0051)",
+            "distance": 0.369847655296326,
+            "id": 233,
+            "name": "Orla",
+            "position": "(106.6176, 140.6027, -120.6372)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(98.65494, 140.6027, -121.0051)",
+            "distance": 0.419870913028717,
+            "id": 234,
+            "name": "Bram",
+            "position": "(98.39425, 140.6027, -121.3343)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(111.5187, 140.6027, -122.5921)",
+            "distance": 0.449885904788971,
+            "id": 235,
+            "name": "Rhea",
+            "position": "(111.1032, 140.6027, -122.4197)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(140.8816, 140.5851, -107.9361)",
+            "distance": 0.347805023193359,
+            "id": 236,
+            "name": "Dagan",
+            "position": "(140.719, 140.5861, -107.6286)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(134.4813, 140.5998, -106.4079)",
+            "distance": 0.451215505599976,
+            "id": 237,
+            "name": "Bryn",
+            "position": "(134.1415, 140.6019, -106.1109)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(137.5187, 140.5813, -113.5921)",
+            "distance": 0.394851684570313,
+            "id": 238,
+            "name": "Soren",
+            "position": "(137.1241, 140.5837, -113.5801)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(103.5187, 140.6027, -122.5921)",
+            "distance": 0.42110949754715,
+            "id": 240,
+            "name": "Tarn",
+            "position": "(103.1247, 140.6027, -122.4435)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(115.9949, 140.6027, -115.6549)",
+            "distance": 0.451973050832748,
+            "id": 241,
+            "name": "Bryn",
+            "position": "(115.6316, 140.6027, -115.3861)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(90.65494, 140.6149, -121.0051)",
+            "distance": 0.330698043107986,
+            "id": 242,
+            "name": "Varn",
+            "position": "(90.61519, 140.6149, -120.6768)"
+          },
+          {
+            "activity": "RELAX_SLEEP",
+            "bed": "(82.40786, 140.6278, -120.5187)",
+            "distance": 0.474648237228394,
+            "id": 243,
+            "name": "Mara",
+            "position": "(82.0104, 140.6287, -120.2593)"
+          }
+        ],
+        "night": 3,
+        "seconds": 11
+      }
+    ],
+    "restored": 31,
+    "usable_places": 69,
+    "vacant_homes": 7
+  },
+  "regional_homes": {
+    "actual": 18,
+    "added": 10,
+    "initial": 8,
+    "target": 18,
+    "usable_places": 64
+  },
+  "regional_paving": {
+    "connected_cells": 320
+  },
+  "lifecycle": {
+    "checks": 16,
+    "failures": 0,
+    "prior": 31,
+    "recruit_id": 2,
+    "slot": 3,
+    "usable_places": 69
+  },
+  "git_blob_sha256": {
+    "AGENTS.md": "9acb0c792caef4a63f29f35cca8194db02de6c48c18f41e5406188ccaaf07e99",
+    "docs/VERIFICATION.md": "8517fa404b7db2c7e395aa00173b2f7f0936e58a62105eb29e75eeea6100e3d3",
+    "docs/reviews/HOUSEHOLD_HOMES_REVIEW.md": "474fc9a27cebb2cd5ec45acad64af87395309a56bb09e680149a7fe0d69a5a1b",
+    "scripts/core/generations_system.gd": "f4916dcd68bb21dc19b540b4d3f2f98a934da0f326cee0bd26d7cb2e08f1138f",
+    "scripts/core/housing_system.gd": "186ba699434ca14b525ec2651b87e58be4810bebcbd1b69611804ef4080e3a8f",
+    "scripts/entities/npc_brain.gd": "9e92c4d4297c08c3592a56e73854ec85e434791c633002a3d7d60753905d17fe",
+    "scripts/entities/player_interaction.gd": "25660743cad680b4f43a41feeba4bf3276239d818c565280108b6c34edb1efcf",
+    "scripts/tools/regional_capital_preview.gd": "b734f4bb9485396524f9c3fbb2dce3979ed139547e80668d2730e5c00b44fd14",
+    "scripts/tools/regional_home_district.gd": "2920afa225b1b2723495a4360014ee22cd5d64e6b0b802522aeb1e0c1d8d78ab",
+    "scripts/tools/verify_household_continue.gd": "608ca5e5ea2fb178c25bc741e9abb9c0750d41b9f8939ca67ad31866d2c000cd",
+    "scripts/tools/verify_household_homes.gd": "9321887dd22bb81e5ab85950455ead09cb225779a849c5679e436783df314179",
+    "scripts/ui/drawers/colony_drawer.gd": "0113c30aedded1b3519d5ee9ab567e5d53a22060892831890cf46f8c5292a084",
+    "scripts/ui/drawers/colony_drawer_households.gd": "2cc3f66eb1ae3116d26dedc9a024036e7e670d02f64190ae84b6f1a0662e8f3f",
+    "scripts/ui/household_peek.gd": "e1ee905146146f1de7dbaa5b6ef7c81ae8360f371978a4fe97fd7c36f4f2a566",
+    "scripts/ui/hud_controller.gd": "8994fe23414d714d11f506d944404cd26ae813efbfe6e5da164a8ba917767e3a",
+    "scripts/ui/world_prompts_overlay.gd": "92be9db768c22f4f9ed67a247e8dd305a1aa7589a466aadf2f2b23ec670a7fb3"
+  }
+}

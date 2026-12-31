@@ -101,6 +101,8 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `entities/target_lock.gd` handles on-foot selection and camera tracking. `player_controller.gd` routes V, middle mouse and the wheel. `player_camera_rig.gd` reads the first-person FOV setting. `ui/world_prompts_overlay.gd` draws the brackets. Run `scripts/tools/verify_combat_view.gd --thumb-pilot --k1j` for the interactive sandbox path and captures.
 - `core/arena_finish.gd` holds the non-damaging end of the bout until acknowledgement. `ui/arena_result.gd` draws the live result for both routes. `arena_rules.gd` still resolves rewards and loan return. Only ordinary custom army battles freeze at results.
 
+- `core/housing_system.gd` and `entities/npc_brain.gd` - opt-in `--household-homes` review: exact saved hut/bed ownership, family-aware repairs, native dry exterior rest anchors and sleep arrivals. The current hut collision remains solid. `entities/player_interaction.gd` owns the low-priority aimed home target; `ui/household_peek.gd` and Colony Households render actual residents; no default promotion. `tools/verify_household_homes.gd`, `verify_household_continue.gd` and `regional_home_district.gd` qualify isolated model-city fixtures.
+
 ### UI (`ui/`)
 
 - `hud_controller.gd` · `hud_panels.gd` · `boss_health_bar.gd` · `ui/world_prompts_overlay.gd` — HUD input, consolidated `[Build B]` + `[Tribe Tab]` rail and unified Tribe Hub, guide, encounter health and phase display, world-input blocking, and crisp 2D projected world nameplates + floating Interact keycap (layer 2, above PSX and below `UILayer` layer 3).

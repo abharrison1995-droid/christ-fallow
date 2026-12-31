@@ -4,6 +4,8 @@ const Regional = preload("res://scripts/tools/regional_capital_layout.gd")
 const Style = preload("res://scripts/core/building_dressing.gd")
 const Paving = preload("res://scripts/tools/capital_connected_paving.gd")
 const Defence = preload("res://scripts/tools/capital_fortification_review.gd")
+const District = preload("res://scripts/tools/regional_home_district.gd")
+const Families = preload("res://scripts/core/generations_system.gd")
 var region_id: String
 var profile: Dictionary
 var anchor_data: Dictionary
@@ -85,6 +87,10 @@ func _run() -> void:
 	preview.name="RegionalCapitalReview"
 	root.add_child(preview)
 	city.art=Regional.review_art(state,region_id,centre,yaw,city,preview)
+	var home_review:bool=housing.review_enabled(state)
+	if home_review:
+		city.homes=District.extend_homes(state,city,region_id,centre,yaw,population)
+		_check(city.homes.actual>=city.homes.target,"Native family dwelling extension "+str(city.homes))
 	_spawn_residents()
 	if _arg("--fortify","0")=="1":
 		defence_nodes=Defence.fit_ring(state,region_id,centre,yaw,city,clampi(int(_arg("--defence-tier","2")),1,3))
@@ -104,7 +110,18 @@ func _run() -> void:
 	_check(city.through_lane.validated,"Connected native-checked paving approaches: "+str(city.paving.failed))
 	_check(city.missed.is_empty(),"All regional programme buildings fitted: "+str(city.missed))
 	_check(city.buildings.all(func(b):return state.valley_layout.source.region_at(Design.xy(b.pos))==region_id),"Every building is inside its authored region")
-	_check(state.get_faction_buildings(0,"SLEEPING_HUT",true).size()==8,"Eight sleeping huts / 32 beds")
+	if home_review:
+		await _steps(30)
+		var usable:=District.usable_capacity(state)
+		city.homes["usable_places"]=usable
+		_check(usable>=population+6,"Physically usable beds with six spare growth places: %d"%usable)
+		var people:Array=state.get_faction_units(0,true).filter(func(u):return not u.is_leader and not u.is_child)
+		people.sort_custom(func(a,b):return int(a.unit_id)<int(b.unit_id))
+		for i in range(0,mini(12,people.size()-1),2):
+			Families.bond_partners(state,people[i],people[i+1])
+			_check(people[i].home_hut_pos!=Vector3.ZERO and people[i].home_hut_pos==people[i+1].home_hut_pos,"Pair shares native dwelling")
+	else:
+		_check(state.get_faction_buildings(0,"SLEEPING_HUT",true).size()==8,"Eight sleeping huts / 32 beds")
 	var types:Dictionary={}
 	for node in city.fixtures:types[node.type]=true
 	_check(types.size()==4 and city.fixtures.size()>=6,"Actual food, lumber, stone and flint facilities")

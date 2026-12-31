@@ -10,6 +10,98 @@ const Portraits = preload("res://scripts/ui/villager_portraits.gd")
 
 
 const GearControls = preload("res://scripts/ui/equipment_controls.gd")
+const Housing = preload("res://scripts/core/housing_system.gd")
+
+
+static func home_members(hut: Node3D) -> Array:
+	if not is_instance_valid(hut) or hut.get("is_destroyed")==true:
+		return []
+	var members:=Housing.occupants_of_hut(GameState,0,hut)
+	members.sort_custom(func(a,b): return int(a.bed_slot_index)<int(b.bed_slot_index))
+	return members
+
+
+static func home_signature(hut: Node3D) -> String:
+	if not is_instance_valid(hut) or hut.get("is_destroyed")==true:
+		return "unavailable"
+	var parts: Array=[str(hut.get_instance_id()),str(Housing.beds_per_hut(GameState,0))]
+	for u in home_members(hut):
+		parts.append("%s:%d:%s:%d:%s"%[Portraits.live_portrait_key(u),u.unit_level,_profession_label(u),u.bed_slot_index,str(u.partner_id)])
+	return "|".join(parts)
+
+
+## Progressive disclosure: no unrelated roster actions or forced profile.
+static func populate_home(drawer: Control,hut: Node3D,units: Array) -> void:
+	drawer._home_signature=home_signature(hut)
+	var back:=Button.new()
+	back.text="All households"
+	back.theme_type_variation=&"TabLink"
+	back.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	back.custom_minimum_size=Vector2(150,36)
+	back.pressed.connect(func():drawer.select_section("Households"))
+	drawer.tag(back,"all_households")
+	var nav:=HBoxContainer.new()
+	drawer.add_child(nav)
+	nav.add_child(back)
+	if not is_instance_valid(hut) or hut.get("is_destroyed")==true:
+		drawer.add_child(Look.label("This home is no longer available.",&"QuietLabel",16))
+		return
+	var members:=home_members(hut)
+	var slots:=Housing.rest_slots(GameState,hut,0)
+	var usable:=slots.filter(func(p):return p.is_finite()).size()
+	var head:=HBoxContainer.new()
+	drawer.add_child(head)
+	var title:=Look.label("Household",&"SectionTitle",22)
+	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	head.add_child(Look.label("%d / %d resting places"%( [members.size(),usable]),&"QuietLabel",16))
+	if members.is_empty():
+		drawer.add_child(Look.label("Unoccupied. Residents can claim an available resting place.",&"QuietLabel",15))
+		return
+	var list:=GridContainer.new()
+	list.columns=2
+	list.add_theme_constant_override("h_separation",12)
+	list.add_theme_constant_override("v_separation",12)
+	drawer.add_child(list)
+	for u in members:
+		var row:=_build_member_tile(drawer,u,drawer._selected_profile_unit_id==int(u.unit_id))
+		list.add_child(row)
+		var pic:=row.find_child("ResidentPortrait",true,false) as TextureRect
+		if pic!=null:
+			refresh_individual_portrait(pic,u)
+		var relation: Array[String]=[]
+		for other in members:
+			if other==u:
+				continue
+			if int(u.partner_id)==int(other.unit_id):
+				relation.append("Partner: "+str(other.unit_name))
+			elif int(other.unit_id) in u.parent_ids:
+				relation.append("Parent: "+str(other.unit_name))
+		if not relation.is_empty():
+			var info:=row.find_child("ResidentInfo",true,false) as VBoxContainer
+			if is_instance_valid(info):
+				var rel:=Look.label(" / ".join(relation),&"QuietLabel",14)
+				rel.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+				info.add_child(rel)
+	var selected:=_find_unit(members,drawer._selected_profile_unit_id)
+	if is_instance_valid(selected):
+		_build_profile_card(drawer,selected,units)
+
+
+## Only visible, explicitly inspected residents request an individual live rig.
+## While it renders, the ordinary style-matched stock portrait remains visible.
+static func refresh_individual_portrait(rect: TextureRect,unit: Node) -> void:
+	if not is_instance_valid(rect) or not is_instance_valid(unit):
+		return
+	var key:=Portraits.live_portrait_key(unit)
+	for i in 20:
+		if not is_instance_valid(rect) or not is_instance_valid(unit) or Portraits.live_portrait_key(unit)!=key:
+			return
+		var live:=Portraits.live_portrait(unit)
+		if live!=null:
+			rect.texture=live
+			return
+		await rect.get_tree().create_timer(0.25,true).timeout
 
 
 static func populate(drawer: Control, units: Array) -> void:
@@ -99,13 +191,15 @@ static func _build_member_tile(drawer: Control, unit: Node, is_selected: bool) -
 	tile.add_child(hb)
 
 	var pic := TextureRect.new()
+	pic.name="ResidentPortrait"
 	Portraits.set_portrait(pic, unit)
-	pic.custom_minimum_size = Vector2(48, 48)
+	pic.custom_minimum_size = Vector2(64,64) if drawer._home_focus_active else Vector2(48,48)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hb.add_child(pic)
 
 	var info := VBoxContainer.new()
+	info.name="ResidentInfo"
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 2)
 	hb.add_child(info)
@@ -119,7 +213,7 @@ static func _build_member_tile(drawer: Control, unit: Node, is_selected: bool) -
 	name_btn.text = "%s%s" % [str(unit.get("unit_name")), badge]
 	name_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_btn.flat = true
-	name_btn.add_theme_font_size_override("font_size", 14)
+	name_btn.add_theme_font_size_override("font_size", 18 if drawer._home_focus_active else 14)
 	var name_color: Color = Look.GOLD if is_selected or unit.get("is_leader") == true else Look.BONE
 	name_btn.add_theme_color_override("font_color", Look.ink(name_color))
 	name_btn.add_theme_color_override("font_hover_color", Look.ink(Look.GOLD))
@@ -134,7 +228,7 @@ static func _build_member_tile(drawer: Control, unit: Node, is_selected: bool) -
 
 	var prof: String = _profession_label(unit)
 	var lv: int = int(unit.get("unit_level"))
-	var sub := Look.label("Age %d (%s) · %s · Lv.%d" % [age, stage_lbl, prof, lv], &"QuietLabel", 12)
+	var sub := Look.label("Age %d (%s) · %s · Lv.%d" % [age, stage_lbl, prof, lv], &"QuietLabel", 15 if drawer._home_focus_active else 12)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_child(sub)
 
@@ -160,6 +254,8 @@ static func _build_profile_card(drawer: Control, unit: Node, all_units: Array) -
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	top.add_child(pic)
+	if drawer._home_focus_active:
+		refresh_individual_portrait(pic,unit)
 
 	var head_vb := VBoxContainer.new()
 	head_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL

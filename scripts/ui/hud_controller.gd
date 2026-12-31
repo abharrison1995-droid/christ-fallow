@@ -656,7 +656,12 @@ func open_weapon_bench_drawer(bench: Node3D) -> void:
 	_open_colony_section("Crafting", bench)
 
 
-func _open_colony_section(section_name: String, weapon_bench: Node3D = null) -> void:
+func open_household_home(hut: Node3D) -> void:
+	if is_instance_valid(hut) and not blocks_world_input():
+		_open_colony_section("Households",null,hut)
+
+
+func _open_colony_section(section_name: String, weapon_bench: Node3D = null, home: Node3D = null) -> void:
 	if not GameState.game_active or _overlays.blocks_world_input():
 		return
 	if _world_map.visible:
@@ -670,7 +675,7 @@ func _open_colony_section(section_name: String, weapon_bench: Node3D = null) -> 
 	var drawer := _get_or_create_drawer("COLONY")
 	_drawer_title.text = drawer.title
 	drawer.show()
-	drawer.select_section(section_name, weapon_bench)
+	drawer.select_section(section_name, weapon_bench, home)
 	_drawer_scroll.set_deferred("scroll_vertical", 0)
 	_drawer_close.grab_focus()
 	_play_ui_sfx("ui_click")

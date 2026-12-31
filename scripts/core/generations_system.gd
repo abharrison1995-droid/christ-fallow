@@ -319,6 +319,9 @@ static func bond_partners(state: Node, a: Node, b: Node) -> bool:
 
 
 static func _colocate_family_to_hut(state: Node, anchor: Node, mover: Node) -> void:
+	if HousingSystem.review_enabled(state,int(anchor.faction_id)):
+		HousingSystem.colocate_family(state,anchor,mover)
+		return
 	if anchor.home_hut_pos == Vector3.ZERO:
 		return
 	var fid: int = int(anchor.faction_id)
@@ -433,7 +436,7 @@ static func sync_households(state: Node, faction_id: int) -> void:
 		var b := huts[i] as Node3D
 		if not is_instance_valid(b) or b.get("is_destroyed") == true:
 			continue
-		hut_keys.append({"hid": 100 + i + 1, "pos": b.global_position})
+		hut_keys.append({"hid": 100 + i + 1, "pos": b.global_position, "hut":b})
 
 	# 1. Assign everyone with a valid Sleeping Hut to that hut's household ID
 	for u in units:
@@ -441,9 +444,10 @@ static func sync_households(state: Node, faction_id: int) -> void:
 			continue
 		var matched_hid := 0
 		if u.home_hut_pos != Vector3.ZERO:
+			var exact:=HousingSystem.find_hut_at(state,faction_id,u.home_hut_pos) if HousingSystem.review_enabled(state,faction_id) else null
 			for hk in hut_keys:
 				var hp: Vector3 = hk["pos"]
-				if Vector2(u.home_hut_pos.x - hp.x, u.home_hut_pos.z - hp.z).length_squared() <= HousingSystem.HUT_MATCH_RADIUS_SQ:
+				if (exact==hk["hut"] if HousingSystem.review_enabled(state,faction_id) else Vector2(u.home_hut_pos.x - hp.x, u.home_hut_pos.z - hp.z).length_squared() <= HousingSystem.HUT_MATCH_RADIUS_SQ):
 					matched_hid = int(hk["hid"])
 					break
 		u.household_id = matched_hid
