@@ -65,6 +65,8 @@ const DEFAULT_TYPES := {
 	"sunbough_forest/stegosaurus_mossplate": "SLATEBACK_BOAR",
 	"crown_peaks/giant_pika": "DEER",
 	"splitstone_canyon/leptictidium": "DEER",
+	"splitstone_canyon/rock_hyrax": "DEER",
+	"sunbough_forest/european_badger": "BOAR",
 }
 const LEGACY_FLAG := "--legacy-wildlife-contact"
 const RANGE_SQ := 32.0 * 32.0

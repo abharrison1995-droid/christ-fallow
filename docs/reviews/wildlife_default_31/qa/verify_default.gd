@@ -25,6 +25,8 @@ const QUALIFIED := [
 	"sunbough_forest/stegosaurus_mossplate",
 	"crown_peaks/giant_pika",
 	"splitstone_canyon/leptictidium",
+	"splitstone_canyon/rock_hyrax",
+	"sunbough_forest/european_badger",
 ]
 const HELD := [
 	"earthroot_highlands/irish_elk", "earthroot_highlands/saiga",
@@ -35,8 +37,9 @@ const HELD := [
 	"splitstone_canyon/chuckwalla",
 	"splitstone_canyon/megalania",
 	"splitstone_canyon/ringtail",
-	"splitstone_canyon/rock_hyrax",
-	"sunbough_forest/european_badger",
+	"sunbough_forest/mesopithecus",
+	"sunbough_forest/pine_marten",
+	"sunbough_forest/red_squirrel",
 ]
 
 func _run() -> void:
@@ -105,7 +108,7 @@ func mixed_bench() -> void:
 	root.add_child(last)
 	var log:=FileAccess.open(out_dir.path_join("mixed.csv"),FileAccess.WRITE)
 	log.store_line("count,frame,ms,cpu_ms,physics_ms,active,queries,draws,root_x_sum,root_z_sum")
-	for count in [4,12,20,24,28,32,36]:
+	for count in [4,12,20,24,28,32,36,38]:
 		var actors:Array=[]
 		var origin:=station+Vector3.RIGHT*4
 		cam.global_position=origin+Vector3(0,8,14)
