@@ -8,6 +8,11 @@ const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
 const PILOT2_TYPES := {"earthroot_highlands/european_mouflon": "DEER", "earthroot_highlands/wild_yak": "BOAR"}
 const ROLLOUT_BATCHES := {
+	"--wildlife-rollout-b16-hold-alpine-chough": {"crown_peaks/alpine_chough": "DEER"},
+	"--wildlife-rollout-b16-hold-golden-eagle": {"crown_peaks/golden_eagle": "DEER"},
+	"--wildlife-rollout-b16-hold-common-kestrel": {"earthroot_highlands/common_kestrel": "DEER"},
+	"--wildlife-rollout-b16-hold-great-bustard": {"earthroot_highlands/great_bustard": "DEER"},
+	"--wildlife-rollout-b16": {},
 	"--wildlife-rollout-b15-hold-heterodontosaurus": {"sunbough_forest/heterodontosaurus": "DEER"},
 	"--wildlife-rollout-b15-hold-sinosauropteryx": {"sunbough_forest/sinosauropteryx": "DEER"},
 	"--wildlife-rollout-b15": {},
@@ -154,6 +159,8 @@ func _bind(actor) -> bool:
 	if actor._bite_player.has_animation(actor._attack_clip):
 		clips.append(actor._attack_clip)
 	for clip in clips:
+		if loops.has_animation(clip):
+			continue
 		if not player.has_animation(clip):
 			return false
 		var anim := player.get_animation(clip)
@@ -170,16 +177,19 @@ func _bind(actor) -> bool:
 		var u := rig.find_bone(spec.upper)
 		var l := rig.find_bone(spec.lower)
 		var f := rig.find_bone(spec.foot)
-		if mini(u, mini(l, f)) < 0 or rig.get_bone_parent(l) != u or rig.get_bone_parent(f) != l:
+		var endpoint: bool = bool(spec.get("endpoint_sole", false))
+		if mini(u, mini(l, f)) < 0 or rig.get_bone_parent(l) != u or (f != l if endpoint else rig.get_bone_parent(f) != l):
 			return false
 		var hip := rig.get_bone_global_rest(u).origin
 		var knee := rig.get_bone_global_rest(l).origin - hip
-		var axis := (rig.get_bone_global_rest(f).origin - hip).normalized()
-		legs.append({"u":u, "l":l, "f":f, "bend":knee.slide(axis), "sole":_vector(spec.sole_local),
+		# Birds have no separate foot pivot. A verified lower-bone skin-local sole is the endpoint.
+		var endpoint_rest := rig.get_bone_global_rest(f) * _vector(spec.sole_local) if endpoint else rig.get_bone_global_rest(f).origin
+		var axis := (endpoint_rest - hip).normalized()
+		legs.append({"u":u, "l":l, "f":f, "endpoint_sole":endpoint, "bend":knee.slide(axis), "sole":_vector(spec.sole_local),
 			"foot":rig.get_bone_global_rest(f).basis, "rest":_vector(spec.rest_sole) * Vector3(1,0,1),
 			"a":spec.lengths[0], "b":spec.lengths[1], "length":spec.lengths[0]+spec.lengths[1],
 			"target":Vector3.ZERO, "stance":true, "time":0.0, "reach":0.0})
-	var expected_legs := 2 if profile.get("rig_family","quad") == "biped" else 4
+	var expected_legs := 2 if profile.get("rig_family","quad") in ["biped","bird"] else 4
 	if legs.size() != expected_legs or not _bind_zones(actor._hit_zones):
 		return false
 	if actor.regional_species == "earthroot_highlands/corsac_fox" and profile.sha256 == "df3a137f8497a553ff7e7caa6b876d503fdc290581db16fcc1d48f5b2d316beb":
@@ -515,7 +525,8 @@ func _pose(speed: float, dt: float) -> void:
 	for leg in legs:
 		if leg.stance:
 			var hip := rig.to_global(rig.get_bone_global_pose(leg.u).origin)
-			var diff: Vector3 = leg.target-rig.global_basis*leg.foot*leg.sole-hip
+			var foot_offset:Vector3 = Vector3.ZERO if leg.endpoint_sole else rig.global_basis*leg.foot*leg.sole
+			var diff: Vector3 = leg.target-foot_offset-hip
 			var space: float = pow(leg.length*0.997,2)-diff.x*diff.x-diff.z*diff.z
 			if space > 0:
 				extra = minf(extra,diff.y+sqrt(space))
@@ -534,7 +545,8 @@ func _rotate(index: int, direction: Vector3, target: Vector3) -> void:
 func _solve(leg: Dictionary, rotation: Basis) -> void:
 	var hip := rig.get_bone_global_pose(leg.u).origin
 	var knee := rig.get_bone_global_pose(leg.l).origin
-	var delta: Vector3 = rig.to_local(leg.target)-leg.foot*leg.sole-hip
+	var foot_offset:Vector3 = Vector3.ZERO if leg.endpoint_sole else leg.foot*leg.sole
+	var delta: Vector3 = rig.to_local(leg.target)-foot_offset-hip
 	var distance := delta.length()
 	if distance < 0.00001:
 		return
@@ -548,5 +560,9 @@ func _solve(leg: Dictionary, rotation: Basis) -> void:
 	var desired := axis*projection+bend.normalized()*sqrt(maxf(0,leg.a*leg.a-projection*projection))
 	_rotate(leg.u,knee-hip,desired)
 	knee = rig.get_bone_global_pose(leg.l).origin
-	_rotate(leg.l,rig.get_bone_global_pose(leg.f).origin-knee,hip+axis*d-knee)
-	rig.set_bone_pose_rotation(leg.f,rig.get_bone_global_pose(leg.l).basis.get_rotation_quaternion().inverse()*leg.foot.get_rotation_quaternion())
+	if leg.endpoint_sole:
+		var sole_now:Vector3 = rig.get_bone_global_pose(leg.l)*Vector3(leg.sole)
+		_rotate(leg.l,sole_now-knee,hip+axis*d-knee)
+	else:
+		_rotate(leg.l,rig.get_bone_global_pose(leg.f).origin-knee,hip+axis*d-knee)
+		rig.set_bone_pose_rotation(leg.f,rig.get_bone_global_pose(leg.l).basis.get_rotation_quaternion().inverse()*leg.foot.get_rotation_quaternion())

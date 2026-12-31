@@ -19,3 +19,4 @@ Use `qa/inspect.gd`, `qa/fit_boneframe.gd`, `qa/live_combat.gd`, `qa/fit_cleanup
 - [Batch 13: Cryolophosaurus, Albertosaurus, Pachycephalosaurus and Acrocanthosaurus](b13/REVIEW.md)
 - [Batch 14: Coelophysis (held), Dilophosaurus, Therizinosaurus and Forest Allosaurus](b14/REVIEW.md)
 - [Batch 15: Heterodontosaurus and Sinosauropteryx (both held)](b15/REVIEW.md)
+- [Batch 16: Alpine chough, golden eagle, kestrel, great bustard (flight asset-only, ground held)](b16/REVIEW.md)
