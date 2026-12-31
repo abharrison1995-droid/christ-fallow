@@ -1,6 +1,17 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"embercrest_badlands/camelops": "res://assets/models/geometry62/embercrest_badlands/camelops.glb",
+	"embercrest_badlands/oviraptor": "res://assets/models/geometry62/embercrest_badlands/oviraptor.glb",
+	"embercrest_badlands/collared_peccary": "res://assets/models/geometry62/embercrest_badlands/collared_peccary.glb",
+	"embercrest_badlands/protoceratops": "res://assets/models/geometry62/embercrest_badlands/protoceratops.glb",
+	"embercrest_badlands/doedicurus": "res://assets/models/geometry62/embercrest_badlands/doedicurus.glb",
+	"embercrest_badlands/uintatherium": "res://assets/models/geometry62/embercrest_badlands/uintatherium.glb",
+	"siltfen_marsh/corythosaurus": "res://assets/models/geometry62/siltfen_marsh/corythosaurus.glb",
+	"siltfen_marsh/ouranosaurus": "res://assets/models/geometry62/siltfen_marsh/ouranosaurus.glb",
+	"siltfen_marsh/moeritherium": "res://assets/models/geometry62/siltfen_marsh/moeritherium.glb",
+	"siltfen_marsh/diprotodon": "res://assets/models/geometry62/siltfen_marsh/diprotodon.glb",
+	"siltfen_marsh/nigersaurus": "res://assets/models/geometry62/siltfen_marsh/nigersaurus.glb",
 	"reedwater_shore/archaeopteryx": "res://assets/models/final_four/shore/archaeopteryx.glb",
 	"reedwater_shore/champsosaurus": "res://assets/models/review_or8/reedwater/champsosaurus.glb",
 	"reedwater_shore/baryonyx": "res://assets/models/review_or8/reedwater/baryonyx.glb",
@@ -32,6 +43,9 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"crown_peaks/siberian_ibex",
+	"crown_peaks/himalayan_tahr",
+	"crown_peaks/leaellynasaura",
 	"reedwater_shore/archaeopteryx",
 	"reedwater_shore/baryonyx",
 	"reedwater_shore/champsosaurus",

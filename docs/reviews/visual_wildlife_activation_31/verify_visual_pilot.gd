@@ -9,7 +9,23 @@ const NEW_DEFAULTS := [
 	"crown_peaks/pachyrhinosaurus",
 	"crown_peaks/woolly_rhinoceros",
 ]
+const MARSH_BADLANDS_NEXT := [
+	"embercrest_badlands/camelops",
+	"embercrest_badlands/oviraptor",
+	"embercrest_badlands/collared_peccary",
+	"embercrest_badlands/protoceratops",
+	"embercrest_badlands/doedicurus",
+	"embercrest_badlands/uintatherium",
+	"siltfen_marsh/corythosaurus",
+	"siltfen_marsh/ouranosaurus",
+	"siltfen_marsh/moeritherium",
+	"siltfen_marsh/diprotodon",
+	"siltfen_marsh/nigersaurus",
+]
 const EXPECTED_DEFAULTS := [
+	"crown_peaks/siberian_ibex",
+	"crown_peaks/himalayan_tahr",
+	"crown_peaks/leaellynasaura",
 	"awakening_valley/elk_wapiti",
 	"awakening_valley/western_horse",
 	"crown_peaks/scolosaurus",
@@ -50,6 +66,17 @@ func _run() -> void:
 	hero=game.get_faction_leader(0)
 	station=_open_ground(hero.global_position)
 	profiles={
+		"embercrest_badlands/camelops":{"body_height_ref":2.22},
+		"embercrest_badlands/oviraptor":{"body_height_ref":1.26},
+		"embercrest_badlands/collared_peccary":{"body_height_ref":0.81},
+		"embercrest_badlands/protoceratops":{"body_height_ref":1.04},
+		"embercrest_badlands/doedicurus":{"body_height_ref":1.7},
+		"embercrest_badlands/uintatherium":{"body_height_ref":1.93},
+		"siltfen_marsh/corythosaurus":{"body_height_ref":2.08},
+		"siltfen_marsh/ouranosaurus":{"body_height_ref":2.32},
+		"siltfen_marsh/moeritherium":{"body_height_ref":1.08},
+		"siltfen_marsh/diprotodon":{"body_height_ref":1.89},
+		"siltfen_marsh/nigersaurus":{"body_height_ref":1.82},
 		"embercrest_badlands/pronghorn":{"body_height_ref":1.3},
 		"siltfen_marsh/capybara":{"body_height_ref":0.9},
 		"awakening_valley/struthiomimus":{"body_height_ref":1.8},
@@ -81,6 +108,8 @@ func _run() -> void:
 		if "--visual-glyptotherium" in args and key != "awakening_valley/glyptotherium":
 			continue
 		if "--visual-new-defaults" in args and key not in NEW_DEFAULTS:
+			continue
+		if "--visual-marsh-badlands" in args and key not in MARSH_BADLANDS_NEXT:
 			continue
 		if "--visual-peaks-next" in args and key not in PEAKS_NEXT:
 			continue

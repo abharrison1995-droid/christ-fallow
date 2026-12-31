@@ -53,32 +53,32 @@ reedwater_shore/common_kingfisher,False,False,held,Luna,f5ecfcf/cb97a0d: substan
 reedwater_shore/common_loon,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
 reedwater_shore/great_crested_grebe,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
 reedwater_shore/osprey,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
-reedwater_shore/archaeopteryx,False,False,staged_pending_combined,Luna,"cb97a0d: Luna 190/190, independent pending"
+reedwater_shore/archaeopteryx,False,False,qualified,Luna,15fa909: independent 169/169; cold Continue 15/15 both
 reedwater_shore/pterodaustro,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
 reedwater_shore/rhamphorhynchus,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
-reedwater_shore/lake_sturgeon,False,False,not_qualified,Luna,
-reedwater_shore/northern_pike,False,False,not_qualified,Luna,
-reedwater_shore/knightia,False,False,not_qualified,Luna,
-earthroot_highlands/irish_elk,True,False,not_qualified,Big Steve,
-earthroot_highlands/saiga,True,False,not_qualified,Big Steve,
-earthroot_highlands/plains_zebra,True,True,not_qualified,Big Steve,
-earthroot_highlands/european_mouflon,True,True,not_qualified,Big Steve,
-earthroot_highlands/steppe_bison,True,True,not_qualified,Big Steve,
-earthroot_highlands/wild_yak,True,True,not_qualified,Big Steve,
-earthroot_highlands/toxodon,True,True,not_qualified,Big Steve,
-earthroot_highlands/titanohyrax,True,True,not_qualified,Big Steve,
-earthroot_highlands/iguanodon,True,True,not_qualified,Big Steve,
-earthroot_highlands/pachycephalosaurus,True,True,not_qualified,Big Steve,
-earthroot_highlands/ankylosaurus,True,True,not_qualified,Big Steve,
-earthroot_highlands/styracosaurus,True,True,not_qualified,Big Steve,
-earthroot_highlands/paraceratherium,True,True,not_qualified,Big Steve,
-earthroot_highlands/diplodocus,True,True,not_qualified,Big Steve,
-earthroot_highlands/homotherium,False,True,not_qualified,Big Steve,
-earthroot_highlands/albertosaurus,False,True,not_qualified,Big Steve,
-earthroot_highlands/corsac_fox,False,True,not_qualified,Big Steve,
-earthroot_highlands/common_kestrel,False,False,not_qualified,Big Steve,
-earthroot_highlands/great_bustard,False,False,not_qualified,Big Steve,
-earthroot_highlands/european_ground_squirrel,False,False,not_qualified,Big Steve,
+reedwater_shore/lake_sturgeon,False,False,held,Luna,ae7a349: head fit/live impact mismatch
+reedwater_shore/northern_pike,False,False,held,Luna,ae7a349: head fit/live impact mismatch
+reedwater_shore/knightia,False,False,held,Luna,ae7a349: head fit/live impact mismatch
+earthroot_highlands/irish_elk,True,False,not_qualified,Luna,
+earthroot_highlands/saiga,True,False,not_qualified,Luna,
+earthroot_highlands/plains_zebra,True,True,not_qualified,Luna,
+earthroot_highlands/european_mouflon,True,True,not_qualified,Luna,
+earthroot_highlands/steppe_bison,True,True,not_qualified,Luna,
+earthroot_highlands/wild_yak,True,True,not_qualified,Luna,
+earthroot_highlands/toxodon,True,True,not_qualified,Luna,
+earthroot_highlands/titanohyrax,True,True,not_qualified,Luna,
+earthroot_highlands/iguanodon,True,True,not_qualified,Luna,
+earthroot_highlands/pachycephalosaurus,True,True,not_qualified,Luna,
+earthroot_highlands/ankylosaurus,True,True,not_qualified,Luna,
+earthroot_highlands/styracosaurus,True,True,not_qualified,Luna,
+earthroot_highlands/paraceratherium,True,True,not_qualified,Luna,
+earthroot_highlands/diplodocus,True,True,not_qualified,Luna,
+earthroot_highlands/homotherium,False,True,not_qualified,Luna,
+earthroot_highlands/albertosaurus,False,True,not_qualified,Luna,
+earthroot_highlands/corsac_fox,False,True,not_qualified,Luna,
+earthroot_highlands/common_kestrel,False,False,not_qualified,Luna,
+earthroot_highlands/great_bustard,False,False,not_qualified,Luna,
+earthroot_highlands/european_ground_squirrel,False,False,not_qualified,Luna,
 splitstone_canyon/desert_bighorn_sheep,True,True,not_qualified,Big Steve,
 splitstone_canyon/macrauchenia,True,False,not_qualified,Big Steve,
 splitstone_canyon/coelophysis,True,False,not_qualified,Big Steve,
@@ -99,11 +99,11 @@ splitstone_canyon/ringtail,False,False,not_qualified,Big Steve,
 splitstone_canyon/rock_hyrax,False,True,not_qualified,Big Steve,
 splitstone_canyon/leptictidium,False,True,not_qualified,Big Steve,
 splitstone_canyon/chuckwalla,False,False,not_qualified,Big Steve,
-crown_peaks/siberian_ibex,True,False,held,Big Steve,"marker probe 40/40; measured translations, live retry pending"
-crown_peaks/himalayan_tahr,True,False,held,Big Steve,"marker probe 40/40; measured translations, live retry pending"
+crown_peaks/siberian_ibex,True,False,staged_pending_combined,Big Steve,bfcddd0: opt-in six Peaks 1001/1001; default/save pending
+crown_peaks/himalayan_tahr,True,False,staged_pending_combined,Big Steve,bfcddd0: opt-in six Peaks 1001/1001; default/save pending
 crown_peaks/harrington_goat,True,True,not_qualified,Big Steve,
 crown_peaks/broad_fronted_moose,True,True,not_qualified,Big Steve,
-crown_peaks/leaellynasaura,True,False,held,Big Steve,"marker probe 40/40; measured translations, live retry pending"
+crown_peaks/leaellynasaura,True,False,staged_pending_combined,Big Steve,bfcddd0: opt-in six Peaks 1001/1001; default/save pending
 crown_peaks/bootherium,True,True,not_qualified,Big Steve,
 crown_peaks/woolly_rhinoceros,True,False,qualified,Big Steve,55c2076: 832/832; cold Continue 63/63 both
 crown_peaks/edmontosaurus,True,True,not_qualified,Big Steve,
@@ -120,12 +120,12 @@ crown_peaks/rock_ptarmigan,False,False,not_qualified,Big Steve,
 crown_peaks/giant_pika,False,True,not_qualified,Big Steve,
 crown_peaks/himalayan_marmot,False,False,not_qualified,Big Steve,
 embercrest_badlands/pronghorn,True,False,qualified,Big Steve,prior ten default 1649/1649; cold Continue 43/43 both
-embercrest_badlands/camelops,True,False,not_qualified,Big Steve,
-embercrest_badlands/oviraptor,True,False,not_qualified,Big Steve,
-embercrest_badlands/collared_peccary,True,False,not_qualified,Big Steve,
-embercrest_badlands/protoceratops,True,False,not_qualified,Big Steve,
-embercrest_badlands/doedicurus,True,False,not_qualified,Big Steve,
-embercrest_badlands/uintatherium,True,False,not_qualified,Big Steve,
+embercrest_badlands/camelops,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
+embercrest_badlands/oviraptor,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
+embercrest_badlands/collared_peccary,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
+embercrest_badlands/protoceratops,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
+embercrest_badlands/doedicurus,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
+embercrest_badlands/uintatherium,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
 embercrest_badlands/coyote,False,False,not_qualified,Big Steve,
 embercrest_badlands/hyaenodon,False,False,not_qualified,Big Steve,
 embercrest_badlands/inostrancevia,False,False,not_qualified,Big Steve,
@@ -140,11 +140,11 @@ embercrest_badlands/gila_monster,False,False,not_qualified,Big Steve,
 embercrest_badlands/sidewinder,False,False,not_qualified,Big Steve,
 embercrest_badlands/texas_horned_lizard,False,False,not_qualified,Big Steve,
 siltfen_marsh/capybara,True,False,qualified,Big Steve,prior ten default 1649/1649; cold Continue 43/43 both
-siltfen_marsh/corythosaurus,True,False,not_qualified,Big Steve,
-siltfen_marsh/ouranosaurus,True,False,not_qualified,Big Steve,
-siltfen_marsh/moeritherium,True,False,not_qualified,Big Steve,
-siltfen_marsh/diprotodon,True,False,not_qualified,Big Steve,
-siltfen_marsh/nigersaurus,True,False,not_qualified,Big Steve,
+siltfen_marsh/corythosaurus,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
+siltfen_marsh/ouranosaurus,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
+siltfen_marsh/moeritherium,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
+siltfen_marsh/diprotodon,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
+siltfen_marsh/nigersaurus,True,False,pilot_pending,Big Steve,Exact reviewed GLB mapped; paired live tests queued
 siltfen_marsh/fishing_cat,False,False,not_qualified,Big Steve,
 siltfen_marsh/austroraptor,False,False,not_qualified,Big Steve,
 siltfen_marsh/suchomimus,False,False,not_qualified,Big Steve,
