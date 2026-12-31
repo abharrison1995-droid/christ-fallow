@@ -1,0 +1,109 @@
+ERROR: FAIL desert_bighorn_sheep idle Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL desert_bighorn_sheep idle Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL desert_bighorn_sheep walk Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL desert_bighorn_sheep stop Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL desert_bighorn_sheep stop Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL desert_bighorn_sheep melee Legs_HR independent skinned triangle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:46)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL macrauchenia idle Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL macrauchenia idle Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL macrauchenia walk Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL macrauchenia walk Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL macrauchenia stop Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL macrauchenia stop Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL macrauchenia melee Legs_HR independent skinned triangle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:46)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL coelophysis idle Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL coelophysis idle Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL coelophysis walk Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL coelophysis stop Body correct region
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:96)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL coelophysis stop Body arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL coelophysis stop Body shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL coelophysis stop Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL coelophysis melee Legs_HR independent skinned triangle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:46)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)

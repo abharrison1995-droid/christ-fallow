@@ -1,6 +1,10 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"splitstone_canyon/desert_bighorn_sheep": "res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb",
+	"splitstone_canyon/macrauchenia": "res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb",
+	"splitstone_canyon/coelophysis": "res://assets/models/regional_review/splitstone_canyon/coelophysis.glb",
+	"splitstone_canyon/kentrosaurus": "res://assets/models/regional_review/splitstone_canyon/kentrosaurus.glb",
 	"earthroot_highlands/corsac_fox": "res://assets/models/regional_review/earthroot_highlands/corsac_fox.glb",
 	"earthroot_highlands/european_ground_squirrel": "res://assets/models/regional_review/earthroot_highlands/european_ground_squirrel.glb",
 	"earthroot_highlands/paraceratherium": "res://assets/models/regional_review/earthroot_highlands/paraceratherium.glb",
@@ -66,6 +70,10 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"splitstone_canyon/desert_bighorn_sheep",
+	"splitstone_canyon/macrauchenia",
+	"splitstone_canyon/coelophysis",
+	"splitstone_canyon/kentrosaurus",
 	"earthroot_highlands/corsac_fox",
 	"earthroot_highlands/european_ground_squirrel",
 	"earthroot_highlands/paraceratherium",
@@ -165,6 +173,19 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"splitstone_canyon/desert_bighorn_sheep": {
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.077934146),
+		"HitZone_Legs_HR": Vector3(0.0, -0.077934146, 0.0),
+	},
+	"splitstone_canyon/macrauchenia": {
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.116479509),
+		"HitZone_Legs_HR": Vector3(0.0, -0.116479509, 0.0),
+	},
+	"splitstone_canyon/coelophysis": {
+		"HitZone_Body": Vector3(0.0, 0.054408018, 0.0),
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.054408018),
+		"HitZone_Legs_HR": Vector3(0.0, 0.0, -0.054408018),
+	},
 	"crown_peaks/harrington_goat": {
 		"HitZone_Legs_HL": Vector3(0.000000, 0.000000, -0.082020),
 		"HitZone_Legs_HR": Vector3(0.000000, -0.082020, 0.000000),

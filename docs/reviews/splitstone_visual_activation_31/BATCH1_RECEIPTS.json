@@ -1,0 +1,316 @@
+[
+  {
+    "case": "splitstone31_b1_base_02",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 651,
+    "failure_lines": [
+      "ERROR: FAIL desert_bighorn_sheep idle Legs_HL visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep idle Legs_HR visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep walk Legs_HL visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep stop Legs_HL visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep stop Legs_HR visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL macrauchenia idle Legs_HL visible triangle line",
+      "ERROR: FAIL macrauchenia idle Legs_HR visible triangle line",
+      "ERROR: FAIL macrauchenia walk Legs_HL visible triangle line",
+      "ERROR: FAIL macrauchenia walk Legs_HR visible triangle line",
+      "ERROR: FAIL macrauchenia stop Legs_HL visible triangle line",
+      "ERROR: FAIL macrauchenia stop Legs_HR visible triangle line",
+      "ERROR: FAIL macrauchenia melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL coelophysis idle Legs_HL visible triangle line",
+      "ERROR: FAIL coelophysis idle Legs_HR visible triangle line",
+      "ERROR: FAIL coelophysis walk Legs_HR visible triangle line",
+      "ERROR: FAIL coelophysis stop Body correct region",
+      "ERROR: FAIL coelophysis stop Body arrow damage",
+      "ERROR: FAIL coelophysis stop Body shaft follows visible bone",
+      "ERROR: FAIL coelophysis stop Legs_HL visible triangle line",
+      "ERROR: FAIL coelophysis melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "9a5372287a91377b3f3beb7126f2a2117e6e7838a851d9dd539eb5859921c7ec",
+    "stderr_sha256": "d0b859dbed4586eebd97f85f4b9ceff686a06a67287caedfdd8e005dab0835a8",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/desert_bighorn_sheep path=res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb visible_skinned_triangles=5900 attack=HeadButt seconds=0.83333331346512 clips=[\"Death\", \"HeadButt\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/desert_bighorn_sheep clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/macrauchenia path=res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb visible_skinned_triangles=4400 attack=Attack seconds=0.89999997615814 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/macrauchenia clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=88 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/coelophysis path=res://assets/models/regional_review/splitstone_canyon/coelophysis.glb visible_skinned_triangles=4684 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/coelophysis clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/kentrosaurus path=res://assets/models/regional_review/splitstone_canyon/kentrosaurus.glb visible_skinned_triangles=4422 attack=FrontRam seconds=0.89999997615814 clips=[\"Death\", \"FrontRam\", \"Hit\", \"Idle\", \"Run\", \"TailSweep\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/kentrosaurus clip=FrontRam authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "SPLITSTONE REMAINING checks=672 failures=21"
+    ]
+  },
+  {
+    "case": "splitstone31_b1_move_02",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 47,
+    "failure_lines": [],
+    "console_sha256": "d3c8da52480e36d0313c5efa1399da695d0b7778e1d289e293511ae8964b646e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE MOVEMENT splitstone_canyon/desert_bighorn_sheep distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/macrauchenia distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/coelophysis distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/kentrosaurus distance=1.82699203491211 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE REMAINING checks=47 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b1_coexist_02",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 663,
+    "failure_lines": [
+      "ERROR: FAIL macrauchenia idle Legs_HL visible triangle line",
+      "ERROR: FAIL macrauchenia idle Legs_HR visible triangle line",
+      "ERROR: FAIL macrauchenia walk Legs_HL visible triangle line",
+      "ERROR: FAIL macrauchenia walk Legs_HR visible triangle line",
+      "ERROR: FAIL macrauchenia stop Legs_HL visible triangle line",
+      "ERROR: FAIL macrauchenia stop Legs_HR visible triangle line",
+      "ERROR: FAIL macrauchenia melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL coelophysis idle Legs_HL visible triangle line",
+      "ERROR: FAIL coelophysis idle Legs_HR visible triangle line",
+      "ERROR: FAIL coelophysis walk Legs_HR visible triangle line",
+      "ERROR: FAIL coelophysis stop Legs_HL visible triangle line",
+      "ERROR: FAIL coelophysis melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "2dae2ddb046738a9423b16359ab5bbee7a21c94f40617b06aa3514fbdc8fe51b",
+    "stderr_sha256": "ea77a2080236e396b1b80bdcb00d7d36b6d2c2a549e0a5c7bc8b59c2b8b30a70",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/desert_bighorn_sheep base=res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb contact=true death=true",
+      "ATTACK splitstone_canyon/desert_bighorn_sheep clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/macrauchenia base=res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb contact=false death=true",
+      "ATTACK splitstone_canyon/macrauchenia clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=88 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/coelophysis base=res://assets/models/regional_review/splitstone_canyon/coelophysis.glb contact=false death=true",
+      "ATTACK splitstone_canyon/coelophysis clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/kentrosaurus base=res://assets/models/regional_review/splitstone_canyon/kentrosaurus.glb contact=true death=true",
+      "ATTACK splitstone_canyon/kentrosaurus clip=FrontRam authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "SPLITSTONE REMAINING checks=675 failures=12"
+    ]
+  },
+  {
+    "case": "splitstone31_b1_search_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 95,
+    "failure_lines": [],
+    "console_sha256": "04c0005f1ce5f8c9c8860e2bf053b2cd7094c57af052aaf7a16370f5269f6a21",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE REMAINING checks=95 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/desert_bighorn_sheep",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0779341459274292,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0779341459274292
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/desert_bighorn_sheep",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0779341459274292,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.0779341459274292,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/macrauchenia",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.116479508578777,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.116479508578777
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/macrauchenia",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.116479508578777,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.116479508578777,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/coelophysis",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/coelophysis",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0544080175459385,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0544080175459385
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/coelophysis",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0544080175459385,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0544080175459385
+          ],
+          "score": 7
+        }
+      }
+    ]
+  },
+  {
+    "case": "splitstone31_b1_legacy_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 487,
+    "failure_lines": [
+      "ERROR: FAIL desert_bighorn_sheep idle Legs_HL visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep idle Legs_HR visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep walk Legs_HL visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep stop Legs_HL visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep stop Legs_HR visible triangle line",
+      "ERROR: FAIL desert_bighorn_sheep melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL macrauchenia idle Legs_HL visible triangle line",
+      "ERROR: FAIL macrauchenia idle Legs_HR visible triangle line",
+      "ERROR: FAIL macrauchenia walk Legs_HL visible triangle line",
+      "ERROR: FAIL macrauchenia stop Legs_HL visible triangle line",
+      "ERROR: FAIL macrauchenia stop Legs_HR visible triangle line",
+      "ERROR: FAIL macrauchenia melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL coelophysis idle Legs_HL visible triangle line",
+      "ERROR: FAIL coelophysis idle Legs_HR visible triangle line",
+      "ERROR: FAIL coelophysis walk Legs_HR visible triangle line",
+      "ERROR: FAIL coelophysis stop Legs_HL visible triangle line",
+      "ERROR: FAIL coelophysis melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "5eb8fb7276df46de08a44500ad2c965b5bb41c6c7673085a4006687c18c6469d",
+    "stderr_sha256": "5ba5274ff32f3cbff63c59f606dd30dc003a067145e05e4da0cb258782082296",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/desert_bighorn_sheep path=res://assets/models/wildlife/regional/splitstone_canyon/desert_bighorn_sheep.glb visible_skinned_triangles=1100 attack=HeadButt seconds=0.83333331346512 clips=[\"Death\", \"HeadButt\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/desert_bighorn_sheep clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/macrauchenia path=res://assets/models/wildlife/regional/splitstone_canyon/macrauchenia.glb visible_skinned_triangles=1058 attack=Attack seconds=0.89999997615814 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/macrauchenia clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=88 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/coelophysis path=res://assets/models/wildlife/regional/splitstone_canyon/coelophysis.glb visible_skinned_triangles=872 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/coelophysis clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=504 failures=17"
+    ]
+  },
+  {
+    "case": "splitstone31_b1_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "1f7abba1e6851b2f323d87410c699a07e04e69b92e43c41149ce78475edea1e1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/desert_bighorn_sheep path=res://assets/models/wildlife/regional/splitstone_canyon/desert_bighorn_sheep.glb bounds=[P: (109.6342, 140.3326, -46.28933), S: (0.706795, 1.511917, 1.990173)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/macrauchenia path=res://assets/models/wildlife/regional/splitstone_canyon/macrauchenia.glb bounds=[P: (109.628, 140.0963, -47.15815), S: (0.74147, 2.49234, 3.232224)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/coelophysis path=res://assets/models/wildlife/regional/splitstone_canyon/coelophysis.glb bounds=[P: (109.7815, 140.297, -46.10449), S: (0.533722, 1.413864, 2.590611)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/kentrosaurus path=res://assets/models/wildlife/regional/splitstone_canyon/kentrosaurus.glb bounds=[P: (109.21, 140.1439, -46.83202), S: (1.565712, 2.54808, 4.315983)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b1_base_03",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 504,
+    "failure_lines": [],
+    "console_sha256": "175f2f252139bf225743b8e125179c0b006cee3364b1da196d6b319cb2b56e31",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/desert_bighorn_sheep path=res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb visible_skinned_triangles=5900 attack=HeadButt seconds=0.83333331346512 clips=[\"Death\", \"HeadButt\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/desert_bighorn_sheep clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/macrauchenia path=res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb visible_skinned_triangles=4400 attack=Attack seconds=0.89999997615814 clips=[\"Attack\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/macrauchenia clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=88 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/coelophysis path=res://assets/models/regional_review/splitstone_canyon/coelophysis.glb visible_skinned_triangles=4684 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/coelophysis clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=504 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b1_coexist_03",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 505,
+    "failure_lines": [],
+    "console_sha256": "f98f574f29b4104e86712543003c05dae629926a37b4c136fb333d93505a3901",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/desert_bighorn_sheep base=res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb contact=true death=true",
+      "ATTACK splitstone_canyon/desert_bighorn_sheep clip=HeadButt authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/macrauchenia base=res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb contact=false death=true",
+      "ATTACK splitstone_canyon/macrauchenia clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=88 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/coelophysis base=res://assets/models/regional_review/splitstone_canyon/coelophysis.glb contact=false death=true",
+      "ATTACK splitstone_canyon/coelophysis clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=84 first_clip=81 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=505 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b1_candidate_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "9118debc2441364a5268a41a30b8cb9e14b21ba7ce4f3ad95d5e810d0d5f42c4",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/desert_bighorn_sheep path=res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb bounds=[P: (109.6292, 140.2012, -46.4197), S: (0.72464, 1.704285, 2.098999)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/macrauchenia path=res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb bounds=[P: (109.6133, 140.2146, -47.03622), S: (0.770157, 2.340881, 3.104458)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/coelophysis path=res://assets/models/regional_review/splitstone_canyon/coelophysis.glb bounds=[P: (109.7813, 140.3642, -46.03743), S: (0.526909, 1.206543, 2.534431)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/kentrosaurus path=res://assets/models/regional_review/splitstone_canyon/kentrosaurus.glb bounds=[P: (109.2229, 140.3037, -46.68439), S: (1.541809, 2.135941, 4.187534)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  }
+]

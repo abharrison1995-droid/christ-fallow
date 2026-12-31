@@ -1,0 +1,157 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2608 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/desert_bighorn_sheep manifest
+PASS splitstone_canyon/desert_bighorn_sheep original path
+PASS splitstone_canyon/desert_bighorn_sheep candidate path or held fallback
+PASS splitstone_canyon/desert_bighorn_sheep original SHA256
+PASS splitstone_canyon/desert_bighorn_sheep candidate SHA256
+PASS splitstone_canyon/desert_bighorn_sheep actual reviewed visual
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HL marker
+MARKER splitstone_canyon/desert_bighorn_sheep idle Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HR marker
+MARKER splitstone_canyon/desert_bighorn_sheep idle Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep actual reviewed visual
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HL marker
+MARKER splitstone_canyon/desert_bighorn_sheep walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HR marker
+MARKER splitstone_canyon/desert_bighorn_sheep walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep actual reviewed visual
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HL marker
+MARKER splitstone_canyon/desert_bighorn_sheep stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HR marker
+MARKER splitstone_canyon/desert_bighorn_sheep stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep actual reviewed visual
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HL marker
+MARKER splitstone_canyon/desert_bighorn_sheep walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HR marker
+MARKER splitstone_canyon/desert_bighorn_sheep walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep actual reviewed visual
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HL marker
+MARKER splitstone_canyon/desert_bighorn_sheep stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HR marker
+MARKER splitstone_canyon/desert_bighorn_sheep stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep actual reviewed visual
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HL marker
+MARKER splitstone_canyon/desert_bighorn_sheep walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HR marker
+MARKER splitstone_canyon/desert_bighorn_sheep walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep actual reviewed visual
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HL marker
+MARKER splitstone_canyon/desert_bighorn_sheep stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HR marker
+MARKER splitstone_canyon/desert_bighorn_sheep stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.209, 0.7904, 0.209)
+SEARCH splitstone_canyon/desert_bighorn_sheep Legs_HL [{"distance":0.0779341459274292,"name":"HitZone_Legs_HL","offset":[0.0,0.0,-0.0779341459274292],"score":7},{"distance":0.0936651825904846,"name":"HitZone_Legs_HL","offset":[0.0519560985267162,0.0,-0.0779341459274292],"score":7},{"distance":0.0936651825904846,"name":"HitZone_Legs_HL","offset":[-0.0519560985267162,0.0,-0.0779341459274292],"score":7},{"distance":0.110215522348881,"name":"HitZone_Legs_HL","offset":[0.0,0.0779341459274292,-0.0779341459274292],"score":7},{"distance":0.110215522348881,"name":"HitZone_Legs_HL","offset":[0.0,-0.0779341459274292,-0.0779341459274292],"score":7}]
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HL seven-pose visible calibration
+SEARCH splitstone_canyon/desert_bighorn_sheep Legs_HR [{"distance":0.0779341459274292,"name":"HitZone_Legs_HR","offset":[0.0,-0.0779341459274292,0.0],"score":7},{"distance":0.0779341459274292,"name":"HitZone_Legs_HR","offset":[0.0,0.0,-0.0779341459274292],"score":7},{"distance":0.0936651825904846,"name":"HitZone_Legs_HR","offset":[-0.0519560985267162,0.0,-0.0779341459274292],"score":7},{"distance":0.0936651825904846,"name":"HitZone_Legs_HR","offset":[0.0519560985267162,0.0,-0.0779341459274292],"score":7},{"distance":0.0936651825904846,"name":"HitZone_Legs_HR","offset":[-0.0519560985267162,-0.0779341459274292,0.0],"score":7}]
+PASS splitstone_canyon/desert_bighorn_sheep Legs_HR seven-pose visible calibration
+PASS splitstone_canyon/macrauchenia manifest
+PASS splitstone_canyon/macrauchenia original path
+PASS splitstone_canyon/macrauchenia candidate path or held fallback
+PASS splitstone_canyon/macrauchenia original SHA256
+PASS splitstone_canyon/macrauchenia candidate SHA256
+PASS splitstone_canyon/macrauchenia actual reviewed visual
+PASS splitstone_canyon/macrauchenia Legs_HL marker
+MARKER splitstone_canyon/macrauchenia idle Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia Legs_HR marker
+MARKER splitstone_canyon/macrauchenia idle Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia actual reviewed visual
+PASS splitstone_canyon/macrauchenia Legs_HL marker
+MARKER splitstone_canyon/macrauchenia walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia Legs_HR marker
+MARKER splitstone_canyon/macrauchenia walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia actual reviewed visual
+PASS splitstone_canyon/macrauchenia Legs_HL marker
+MARKER splitstone_canyon/macrauchenia stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia Legs_HR marker
+MARKER splitstone_canyon/macrauchenia stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia actual reviewed visual
+PASS splitstone_canyon/macrauchenia Legs_HL marker
+MARKER splitstone_canyon/macrauchenia walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia Legs_HR marker
+MARKER splitstone_canyon/macrauchenia walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia actual reviewed visual
+PASS splitstone_canyon/macrauchenia Legs_HL marker
+MARKER splitstone_canyon/macrauchenia stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia Legs_HR marker
+MARKER splitstone_canyon/macrauchenia stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia actual reviewed visual
+PASS splitstone_canyon/macrauchenia Legs_HL marker
+MARKER splitstone_canyon/macrauchenia walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia Legs_HR marker
+MARKER splitstone_canyon/macrauchenia walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia actual reviewed visual
+PASS splitstone_canyon/macrauchenia Legs_HL marker
+MARKER splitstone_canyon/macrauchenia stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+PASS splitstone_canyon/macrauchenia Legs_HR marker
+MARKER splitstone_canyon/macrauchenia stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.253, 1.0816, 0.253)
+SEARCH splitstone_canyon/macrauchenia Legs_HL [{"distance":0.116479508578777,"name":"HitZone_Legs_HL","offset":[0.0,0.0,-0.116479508578777],"score":7},{"distance":0.139990940690041,"name":"HitZone_Legs_HL","offset":[-0.0776530057191849,0.0,-0.116479508578777],"score":7},{"distance":0.139990940690041,"name":"HitZone_Legs_HL","offset":[0.0776530057191849,0.0,-0.116479508578777],"score":7},{"distance":0.16472689807415,"name":"HitZone_Legs_HL","offset":[0.0,0.116479508578777,-0.116479508578777],"score":7},{"distance":0.182112440466881,"name":"HitZone_Legs_HL","offset":[-0.0776530057191849,0.116479508578777,-0.116479508578777],"score":7}]
+PASS splitstone_canyon/macrauchenia Legs_HL seven-pose visible calibration
+SEARCH splitstone_canyon/macrauchenia Legs_HR [{"distance":0.116479508578777,"name":"HitZone_Legs_HR","offset":[0.0,-0.116479508578777,0.0],"score":7},{"distance":0.116479508578777,"name":"HitZone_Legs_HR","offset":[0.0,0.0,-0.116479508578777],"score":7},{"distance":0.139990940690041,"name":"HitZone_Legs_HR","offset":[0.0776530057191849,0.0,-0.116479508578777],"score":7},{"distance":0.139990940690041,"name":"HitZone_Legs_HR","offset":[-0.0776530057191849,0.0,-0.116479508578777],"score":7},{"distance":0.139990940690041,"name":"HitZone_Legs_HR","offset":[-0.0776530057191849,-0.116479508578777,0.0],"score":7}]
+PASS splitstone_canyon/macrauchenia Legs_HR seven-pose visible calibration
+PASS splitstone_canyon/coelophysis manifest
+PASS splitstone_canyon/coelophysis original path
+PASS splitstone_canyon/coelophysis candidate path or held fallback
+PASS splitstone_canyon/coelophysis original SHA256
+PASS splitstone_canyon/coelophysis candidate SHA256
+PASS splitstone_canyon/coelophysis actual reviewed visual
+PASS splitstone_canyon/coelophysis Body marker
+MARKER splitstone_canyon/coelophysis idle Body name=HitZone_Body local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.3264, 0.34, 0.7344)
+PASS splitstone_canyon/coelophysis Legs_HL marker
+MARKER splitstone_canyon/coelophysis idle Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis Legs_HR marker
+MARKER splitstone_canyon/coelophysis idle Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis actual reviewed visual
+PASS splitstone_canyon/coelophysis Body marker
+MARKER splitstone_canyon/coelophysis walk Body name=HitZone_Body local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.3264, 0.34, 0.7344)
+PASS splitstone_canyon/coelophysis Legs_HL marker
+MARKER splitstone_canyon/coelophysis walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis Legs_HR marker
+MARKER splitstone_canyon/coelophysis walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis actual reviewed visual
+PASS splitstone_canyon/coelophysis Body marker
+MARKER splitstone_canyon/coelophysis stop Body name=HitZone_Body local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.3264, 0.34, 0.7344)
+PASS splitstone_canyon/coelophysis Legs_HL marker
+MARKER splitstone_canyon/coelophysis stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis Legs_HR marker
+MARKER splitstone_canyon/coelophysis stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis actual reviewed visual
+PASS splitstone_canyon/coelophysis Body marker
+MARKER splitstone_canyon/coelophysis walk Body name=HitZone_Body local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.3264, 0.34, 0.7344)
+PASS splitstone_canyon/coelophysis Legs_HL marker
+MARKER splitstone_canyon/coelophysis walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis Legs_HR marker
+MARKER splitstone_canyon/coelophysis walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis actual reviewed visual
+PASS splitstone_canyon/coelophysis Body marker
+MARKER splitstone_canyon/coelophysis stop Body name=HitZone_Body local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.3264, 0.34, 0.7344)
+PASS splitstone_canyon/coelophysis Legs_HL marker
+MARKER splitstone_canyon/coelophysis stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis Legs_HR marker
+MARKER splitstone_canyon/coelophysis stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis actual reviewed visual
+PASS splitstone_canyon/coelophysis Body marker
+MARKER splitstone_canyon/coelophysis walk Body name=HitZone_Body local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.3264, 0.34, 0.7344)
+PASS splitstone_canyon/coelophysis Legs_HL marker
+MARKER splitstone_canyon/coelophysis walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis Legs_HR marker
+MARKER splitstone_canyon/coelophysis walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis actual reviewed visual
+PASS splitstone_canyon/coelophysis Body marker
+MARKER splitstone_canyon/coelophysis stop Body name=HitZone_Body local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.3264, 0.34, 0.7344)
+PASS splitstone_canyon/coelophysis Legs_HL marker
+MARKER splitstone_canyon/coelophysis stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+PASS splitstone_canyon/coelophysis Legs_HR marker
+MARKER splitstone_canyon/coelophysis stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1768, 0.594048, 0.2176)
+SEARCH splitstone_canyon/coelophysis Body [{"distance":0.0,"name":"HitZone_Body","offset":[0.0,0.0,0.0],"score":7},{"distance":0.0362720116972923,"name":"HitZone_Body","offset":[-0.0362720116972923,0.0,0.0],"score":7},{"distance":0.0544080175459385,"name":"HitZone_Body","offset":[0.0,0.0544080175459385,0.0],"score":7},{"distance":0.0544080175459385,"name":"HitZone_Body","offset":[0.0,0.0,0.0544080175459385],"score":7},{"distance":0.0544080175459385,"name":"HitZone_Body","offset":[0.0,0.0,-0.0544080175459385],"score":7}]
+SEARCH_RAISED splitstone_canyon/coelophysis [{"distance":0.0544080175459385,"name":"HitZone_Body","offset":[0.0,0.0544080175459385,0.0],"score":7},{"distance":0.0653902962803841,"name":"HitZone_Body","offset":[-0.0362720116972923,0.0544080175459385,0.0],"score":7},{"distance":0.0653902962803841,"name":"HitZone_Body","offset":[0.0362720116972923,0.0544080175459385,0.0],"score":7},{"distance":0.0769445523619652,"name":"HitZone_Body","offset":[0.0,0.0544080175459385,0.0544080175459385],"score":7},{"distance":0.0769445523619652,"name":"HitZone_Body","offset":[0.0,0.0544080175459385,-0.0544080175459385],"score":7}]
+PASS splitstone_canyon/coelophysis Body seven-pose visible calibration
+SEARCH splitstone_canyon/coelophysis Legs_HL [{"distance":0.0544080175459385,"name":"HitZone_Legs_HL","offset":[0.0,0.0,-0.0544080175459385],"score":7},{"distance":0.0653902962803841,"name":"HitZone_Legs_HL","offset":[-0.0362720116972923,0.0,-0.0544080175459385],"score":7},{"distance":0.0653902962803841,"name":"HitZone_Legs_HL","offset":[0.0362720116972923,0.0,-0.0544080175459385],"score":7},{"distance":0.0769445523619652,"name":"HitZone_Legs_HL","offset":[0.0,0.0544080175459385,-0.0544080175459385],"score":7},{"distance":0.0850654020905495,"name":"HitZone_Legs_HL","offset":[0.0362720116972923,0.0544080175459385,-0.0544080175459385],"score":7}]
+PASS splitstone_canyon/coelophysis Legs_HL seven-pose visible calibration
+SEARCH splitstone_canyon/coelophysis Legs_HR [{"distance":0.0544080175459385,"name":"HitZone_Legs_HR","offset":[0.0,0.0,-0.0544080175459385],"score":7},{"distance":0.0544080175459385,"name":"HitZone_Legs_HR","offset":[0.0,-0.0544080175459385,0.0],"score":7},{"distance":0.0653902962803841,"name":"HitZone_Legs_HR","offset":[0.0362720116972923,-0.0544080175459385,0.0],"score":7},{"distance":0.0653902962803841,"name":"HitZone_Legs_HR","offset":[0.0362720116972923,0.0,-0.0544080175459385],"score":7},{"distance":0.0653902962803841,"name":"HitZone_Legs_HR","offset":[-0.0362720116972923,0.0,-0.0544080175459385],"score":7}]
+PASS splitstone_canyon/coelophysis Legs_HR seven-pose visible calibration
+SPLITSTONE REMAINING checks=95 failures=0

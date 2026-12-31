@@ -1,0 +1,46 @@
+[
+  {
+    "route": "splitstone_canyon/desert_bighorn_sheep",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb",
+    "original_sha256": "5b4151c5d07cfb8428eeeffedb57c2b1ebd5cf073dc7c04a0cdb7b38556d0062",
+    "candidate_sha256": "ec620ef574cfc0e0a4dcdc3ce87089096bdfda1e221accc23e68582d34032a6e",
+    "triangles": 5972,
+    "movement": "move_02",
+    "base": "base_03",
+    "coexist": "coexist_03"
+  },
+  {
+    "route": "splitstone_canyon/macrauchenia",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb",
+    "original_sha256": "066043929ff3a97a31f8dbda9bf9cd1b6e219aaff61cc42dfd64d8f999d867b9",
+    "candidate_sha256": "105ce004d85bad9c0bd715ef1eab8376bb3d38816657f4c590472ba2e0b3b176",
+    "triangles": 4472,
+    "movement": "move_02",
+    "base": "base_03",
+    "coexist": "coexist_03"
+  },
+  {
+    "route": "splitstone_canyon/coelophysis",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/coelophysis.glb",
+    "original_sha256": "c737c4077204379112cc10614d3aaf30bc3c95569aacdb63a4afc40b9b696947",
+    "candidate_sha256": "d99e36f51f437723fb5b0a765579fd6c1c50d5ced035d7744f7aafafa991eaf0",
+    "triangles": 4756,
+    "movement": "move_02",
+    "base": "base_03",
+    "coexist": "coexist_03"
+  },
+  {
+    "route": "splitstone_canyon/kentrosaurus",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/kentrosaurus.glb",
+    "original_sha256": "c23ac1c6d716f3ffa554377e49f8afd979c48b51721815f76867d3eac5ebb4e3",
+    "candidate_sha256": "da1345465221a033e77b48c2d5630588837aba157ea9c788ced4803076295b52",
+    "triangles": 4494,
+    "movement": "move_02",
+    "base": "base_02",
+    "coexist": "coexist_02"
+  }
+]

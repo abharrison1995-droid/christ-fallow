@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2675 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/desert_bighorn_sheep manifest
+PASS splitstone_canyon/desert_bighorn_sheep original path
+PASS splitstone_canyon/desert_bighorn_sheep candidate path or held fallback
+PASS splitstone_canyon/desert_bighorn_sheep original SHA256
+PASS splitstone_canyon/desert_bighorn_sheep candidate SHA256
+PASS splitstone_canyon/desert_bighorn_sheep capture route
+PASS splitstone_canyon/desert_bighorn_sheep capture base without contact overlay
+PASS splitstone_canyon/desert_bighorn_sheep visible posed mesh
+PASS splitstone_canyon/desert_bighorn_sheep capture saved
+SPLITSTONE CAPTURE splitstone_canyon/desert_bighorn_sheep path=res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb bounds=[P: (109.6292, 140.2012, -46.4197), S: (0.72464, 1.704285, 2.098999)]
+PASS splitstone_canyon/macrauchenia manifest
+PASS splitstone_canyon/macrauchenia original path
+PASS splitstone_canyon/macrauchenia candidate path or held fallback
+PASS splitstone_canyon/macrauchenia original SHA256
+PASS splitstone_canyon/macrauchenia candidate SHA256
+PASS splitstone_canyon/macrauchenia capture route
+PASS splitstone_canyon/macrauchenia capture base without contact overlay
+PASS splitstone_canyon/macrauchenia visible posed mesh
+PASS splitstone_canyon/macrauchenia capture saved
+SPLITSTONE CAPTURE splitstone_canyon/macrauchenia path=res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb bounds=[P: (109.6133, 140.2146, -47.03622), S: (0.770157, 2.340881, 3.104458)]
+PASS splitstone_canyon/coelophysis manifest
+PASS splitstone_canyon/coelophysis original path
+PASS splitstone_canyon/coelophysis candidate path or held fallback
+PASS splitstone_canyon/coelophysis original SHA256
+PASS splitstone_canyon/coelophysis candidate SHA256
+PASS splitstone_canyon/coelophysis capture route
+PASS splitstone_canyon/coelophysis capture base without contact overlay
+PASS splitstone_canyon/coelophysis visible posed mesh
+PASS splitstone_canyon/coelophysis capture saved
+SPLITSTONE CAPTURE splitstone_canyon/coelophysis path=res://assets/models/regional_review/splitstone_canyon/coelophysis.glb bounds=[P: (109.7813, 140.3642, -46.03743), S: (0.526909, 1.206543, 2.534431)]
+PASS splitstone_canyon/kentrosaurus manifest
+PASS splitstone_canyon/kentrosaurus original path
+PASS splitstone_canyon/kentrosaurus candidate path or held fallback
+PASS splitstone_canyon/kentrosaurus original SHA256
+PASS splitstone_canyon/kentrosaurus candidate SHA256
+PASS splitstone_canyon/kentrosaurus capture route
+PASS splitstone_canyon/kentrosaurus capture base without contact overlay
+PASS splitstone_canyon/kentrosaurus visible posed mesh
+PASS splitstone_canyon/kentrosaurus capture saved
+SPLITSTONE CAPTURE splitstone_canyon/kentrosaurus path=res://assets/models/regional_review/splitstone_canyon/kentrosaurus.glb bounds=[P: (109.2229, 140.3037, -46.68439), S: (1.541809, 2.135941, 4.187534)]
+SPLITSTONE REMAINING checks=39 failures=0

@@ -1,0 +1,1137 @@
+{
+  "acrocanthosaurus": {
+    "batch": 4,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "0c555f600e07e0d9d54e619f03f1e6ee788d39b4e42c4b0a562e3cad5c621ca6",
+      "path": "res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb",
+      "sha256": "23f4159acda7a550c2dbc9bde62d142eae33df79b03cdf76ac3c913ca648ced8",
+      "triangles": 4732
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "406dee59f1cf2538cb3140922074bed4e4ca8c1327d07daaaeeb03d196e72dd1",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/acrocanthosaurus.glb",
+      "sha256": "ee44e9a419caaf423c56a4e70034bbe51a00fca3031a6401fb178df953dc1363",
+      "triangles": 1014
+    },
+    "review_branch": "little-steve/wildlife-rollout-b13",
+    "review_sha": "5b93ed96e078dc234f760c67f45a6cf4e4fbd3fa",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "amargasaurus": {
+    "batch": 2,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "d776bed693bfcfc0a733f7c60488a11ef44e32a76f8f7bdfaf5995b23efdc302",
+      "path": "res://assets/models/regional_review/splitstone_canyon/amargasaurus.glb",
+      "sha256": "23f88e887842666dcc040fcf6b063669ec81071510196b6727a7782735212233",
+      "triangles": 4865
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Browse",
+      "Hit",
+      "Death",
+      "TailDefence"
+    ],
+    "imported_clip_contract": {
+      "Attack": 1.03333330154419,
+      "Browse": 1.23333334922791,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "a5d2730dcf52beeabb9297ad01bd083b34005318b7526bb7326b241f0452711a",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/amargasaurus.glb",
+      "sha256": "dbe6c9d64f674cd95a55928b539b506885ad7fceb720a462358e0a9720e027e4",
+      "triangles": 1348
+    },
+    "review_branch": "little-steve/wildlife-rollout-b08",
+    "review_sha": "f5fa1ad0578250b25f4683588041b3e8b1dbad0f",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Browse",
+      "Hit",
+      "Death"
+    ]
+  },
+  "arctodus": {
+    "batch": 3,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "6a85077e7c90e7bb8e51167e8ba939caf403835d0ab40eff692709d309563acc",
+      "path": "res://assets/models/regional_review/splitstone_canyon/arctodus.glb",
+      "sha256": "efca76858ff116e7aa588cb3055cfddf8b4bc807e4322a5742e5c736a3f854a9",
+      "triangles": 4706
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "ClawSwipe",
+      "Hit",
+      "Death",
+      "ClawSwipe_Grounded",
+      "Threat"
+    ],
+    "imported_clip_contract": {
+      "ClawSwipe": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "bc5abeeaabf264264038050def26424e38b560b57d247dd8b84c5b5b9f29e4dd",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/arctodus.glb",
+      "sha256": "60e63f14f1b20c790253023307b910beed0d58a479a1cc2fd04cfc5d918cec77",
+      "triangles": 1052
+    },
+    "review_branch": "little-steve/wildlife-rollout-b04",
+    "review_sha": "3edf7ee5132f1b68323f19d2e6acc3b2ae4334d8",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "ClawSwipe",
+      "Hit",
+      "Death"
+    ]
+  },
+  "bearded_vulture": {
+    "batch": 5,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "cbcd7d0c70965e126de7ccc2b990c6cbc27682b0a343fadd7afce8ddf43a8f4d",
+      "path": "res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb",
+      "sha256": "a4f5890789602d4107360ddf57044e46cc4f367759a9a4c3e21199aa81367060",
+      "triangles": 2982
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Soar",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "FlightLoop-loop",
+      "Land",
+      "ScavengePeck"
+    ],
+    "imported_clip_contract": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Soar": 1.03333330154419,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Wing.L",
+      "HitZone_Legs_FR": "Wing.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "8b7495c84059773308376fe3c9139882ec49ce9608a8db53a67cb5e5b10474de",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/bearded_vulture.glb",
+      "sha256": "8f708ddcf295afdb9d1fbfe418058dd10f056586bb06204296415e4c4d2cb1cd",
+      "triangles": 576
+    },
+    "review_branch": "little-steve/wildlife-rollout-b17",
+    "review_sha": "cb6681b7137279a0ce24703ac456995b171a0b65",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Soar",
+      "Hit",
+      "Death"
+    ]
+  },
+  "canyon_wren": {
+    "batch": 5,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "624ed1002525f7414c9e6ad998195b7880d895fc8832712f91a23c4d8c4c51b6",
+      "path": "res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb",
+      "sha256": "97591d93893753b565879bb5ea80bc25efadfe931bfe9fba97cd7fb93277b9e1",
+      "triangles": 2452
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Sing",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Hop",
+      "FlightLoop-loop",
+      "Land",
+      "ForagePeck"
+    ],
+    "imported_clip_contract": {
+      "Death": 0.966666638851166,
+      "Hit": 0.566666662693024,
+      "Idle": 1.76666665077209,
+      "Sing": 0.833333313465118,
+      "Takeoff": 0.899999976158142,
+      "Walk": 0.899999976158142
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Wing.L",
+      "HitZone_Legs_FR": "Wing.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "ee731cc29a35a035175e3b75d01e67de6dbff161b27490b80abc07c7b3bb00f6",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/canyon_wren.glb",
+      "sha256": "117b2fa6491d079a7b948e2947180d8e4d1cb70d5e41e85cbed14fdbfb7c6bd7",
+      "triangles": 560
+    },
+    "review_branch": "little-steve/wildlife-rollout-b17",
+    "review_sha": "cb6681b7137279a0ce24703ac456995b171a0b65",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Takeoff",
+      "Sing",
+      "Hit",
+      "Death"
+    ]
+  },
+  "cave_hyena": {
+    "batch": 2,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "7117862c85e441d78e01a322c82bb3e6276bba528ffe1d511228b24d30d07c7b",
+      "path": "res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb",
+      "sha256": "2be0112ee5c74fba42ff1907f1c1cfd40dc238270bb0245d46a172b2bd38ba6d",
+      "triangles": 4538
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Bite",
+      "Snap",
+      "Laugh",
+      "Snarl",
+      "Circle-loop",
+      "Scavenge",
+      "Hit",
+      "Death",
+      "Jump",
+      "Bite_Grounded"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.930000007152557,
+      "Circle": 1.63999998569489,
+      "Death": 1.78999996185303,
+      "Hit": 0.610000014305115,
+      "Idle": 2.29999995231628,
+      "Laugh": 2.14000010490417,
+      "Run": 0.569999992847443,
+      "Scavenge": 2.23000001907349,
+      "Snap": 1.28999996185303,
+      "Snarl": 2.00999999046326,
+      "Threat": 1.52999997138977,
+      "Walk": 1.0
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_Fore_L": "Fore.L",
+      "HitZone_Legs_Fore_R": "Fore.R",
+      "HitZone_Legs_Hind_L": "Hind.L",
+      "HitZone_Legs_Hind_R": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "574d8e98d4ad01c8bc8084f3531c124b740d99853d21a16df43af139575132a9",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/cave_hyena.glb",
+      "sha256": "48f1be805cb3dc47827be00ae1136792b04d7e23600f30972eed3a60795643b3",
+      "triangles": 1168
+    },
+    "review_branch": "little-steve/wildlife-rollout-b03",
+    "review_sha": "c0aabc0204c349b2980c4eab938523545d1b09c4",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Threat",
+      "Bite",
+      "Snap",
+      "Laugh",
+      "Snarl",
+      "Circle-loop",
+      "Scavenge",
+      "Hit",
+      "Death"
+    ]
+  },
+  "chuckwalla": {
+    "batch": 5,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "6fee8c4f1e04baad0c005e4f5a58e9d81e3af254ed10af127526e89702ac0036",
+      "path": "res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb",
+      "sha256": "fdfb62450ea698fd36edca465b718a8f2ff30c085655c137558299f06e819a8a",
+      "triangles": 4778
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Bask-loop"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "0289c83911439b81ad496675956eb60245cf72583346686efb04c8cb562e1177",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/chuckwalla.glb",
+      "sha256": "464e6a98cae50a7b7874f5b39bab02687e819ca13ffb3b1599a7217da92ed6ed",
+      "triangles": 1040
+    },
+    "review_branch": "little-steve/wildlife-rollout-b10",
+    "review_sha": "cfbdf1221d5434006d70c6f2d9140be23830a2d3",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "coelophysis": {
+    "batch": 1,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "749047698dc155772ebe8ba3d20ead57728c2cc63b59e9a82e780809cdcfe653",
+      "path": "res://assets/models/regional_review/splitstone_canyon/coelophysis.glb",
+      "sha256": "d99e36f51f437723fb5b0a765579fd6c1c50d5ced035d7744f7aafafa991eaf0",
+      "triangles": 4756
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "e672abc868d41b979deaadc3f92a871d02027adea62406364193bb839f402337",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/coelophysis.glb",
+      "sha256": "c737c4077204379112cc10614d3aaf30bc3c95569aacdb63a4afc40b9b696947",
+      "triangles": 944
+    },
+    "review_branch": "little-steve/wildlife-rollout-b14",
+    "review_sha": "49af46bd30c0086ae59e30c90f4f8a4abe95fb80",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "cougar": {
+    "batch": 2,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "66d77ede6888eee2ae9aed8091157cd8bc9db694ecb9e188b0e7491ae1100399",
+      "path": "res://assets/models/regional_review/splitstone_canyon/cougar.glb",
+      "sha256": "924b069cc4cddaf0886efdf862211758e600a6f81f0f204ca595af11b3bab4f6",
+      "triangles": 4346
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Snarl",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Stalk-loop"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Snarl": 0.899999976158142,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "de6c7da2a6ad2d509a03cb319f33559c2ac6e6cb5be5d4604b86bb1ad451cca1",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/cougar.glb",
+      "sha256": "bb1ee2c2acf323599846c67e05367faf6c464f1ee153c3195c3ba5cf56ff1f23",
+      "triangles": 1064
+    },
+    "review_branch": "little-steve/wildlife-rollout-b04",
+    "review_sha": "3edf7ee5132f1b68323f19d2e6acc3b2ae4334d8",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Snarl",
+      "Hit",
+      "Death"
+    ]
+  },
+  "daeodon": {
+    "batch": 3,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "81d1634def9aa55001192792f45afb05cdaf4bb4aa3284300c672d924b24787c",
+      "path": "res://assets/models/regional_review/splitstone_canyon/daeodon.glb",
+      "sha256": "0cbdbbd1d7289579438abd8eed41dd328404c3a325a671c42462ef05b5e63c62",
+      "triangles": 5042
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "0a2d93c996c382687c2b32f9de4a64c471ef73a0fda38a6846d9a4bb61881c70",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/daeodon.glb",
+      "sha256": "84bd5c1759eff9ed24a6149b34979b48ae26ef6e27aa69173aff7b5320603dcf",
+      "triangles": 1180
+    },
+    "review_branch": "little-steve/wildlife-rollout-b05",
+    "review_sha": "0e7d49e0d866863bbfb5d6af4fee8f2240629c55",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "desert_bighorn_sheep": {
+    "batch": 1,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "5661dfb21d2bd6a1206110626fff6821e680b7701c9e92feb5333b5b21f2e51d",
+      "path": "res://assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb",
+      "sha256": "ec620ef574cfc0e0a4dcdc3ce87089096bdfda1e221accc23e68582d34032a6e",
+      "triangles": 5972
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HeadButt_Grounded",
+      "Browse"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "HeadButt": 0.833333313465118,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "f731097517577b8148f2b0f6ccaf4c47ba8b5181ac76aa5d1583e22d7f343d84",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/desert_bighorn_sheep.glb",
+      "sha256": "5b4151c5d07cfb8428eeeffedb57c2b1ebd5cf073dc7c04a0cdb7b38556d0062",
+      "triangles": 1172
+    },
+    "review_branch": "little-steve/wildlife-rollout-b01",
+    "review_sha": "1bafb4ae0ebb8183bd5edc0a18e8625ff9fad615",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "HeadButt",
+      "Hit",
+      "Death"
+    ]
+  },
+  "dilophosaurus": {
+    "batch": 3,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "6e12d56c399f912b4da99ab35f188a0b13fa17d2df8f80ac93bed6dfb3615dec",
+      "path": "res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb",
+      "sha256": "2475ad52daf4cbd9d705fd47aeedfa835c5249d2fe7bc14e4ba17449979cdb06",
+      "triangles": 5322
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.833333313465118,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.83333337306976,
+      "Run": 0.633333325386047,
+      "Walk": 0.966666638851166
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "88a54a4a818e725213909703f9c4def4b80a8356b581cbfc8e191cadea6d393a",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/dilophosaurus.glb",
+      "sha256": "7995d75d9f2681bf9bf97b991b1038688cd556fa1e14948a7afdf8001e560830",
+      "triangles": 1016
+    },
+    "review_branch": "little-steve/wildlife-rollout-b14",
+    "review_sha": "49af46bd30c0086ae59e30c90f4f8a4abe95fb80",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "golden_jackal": {
+    "batch": 3,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "3bcd3ee0324c26dcf563154e609e8c442c6ca6896f19ecc35fbe461d3f8cba14",
+      "path": "res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb",
+      "sha256": "0ddc703939aa1529614654eb887bac156e432248c5707c372984360a5a76980b",
+      "triangles": 4274
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "Bite_Grounded",
+      "Sniff"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.699999988079071,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "3788e238025ed1fe1c9a60940fc922764dca49eae662b46585e124e2ae8b5e5e",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/golden_jackal.glb",
+      "sha256": "061d8e5e0fec2aebac928d6bccbf850ec6c975ef72f5e6574d0f073eee9983f7",
+      "triangles": 1064
+    },
+    "review_branch": "little-steve/wildlife-rollout-b03",
+    "review_sha": "c0aabc0204c349b2980c4eab938523545d1b09c4",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "kentrosaurus": {
+    "batch": 1,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "4a882f1bc8e62dfd83f26af52390d1eb461fe0d79c395037f119fe3ad2c77790",
+      "path": "res://assets/models/regional_review/splitstone_canyon/kentrosaurus.glb",
+      "sha256": "da1345465221a033e77b48c2d5630588837aba157ea9c788ced4803076295b52",
+      "triangles": 4494
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "FrontRam",
+      "TailSweep",
+      "Hit",
+      "Death",
+      "TailSweep_Grounded",
+      "Brace"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "FrontRam": 0.899999976158142,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "TailSweep": 0.966666638851166,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "e41bddd237ab7942cf545eddb99e4dd413f4ce73f037c0908571f8f29da37976",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/kentrosaurus.glb",
+      "sha256": "c23ac1c6d716f3ffa554377e49f8afd979c48b51721815f76867d3eac5ebb4e3",
+      "triangles": 1444
+    },
+    "review_branch": "little-steve/wildlife-rollout-b08",
+    "review_sha": "f5fa1ad0578250b25f4683588041b3e8b1dbad0f",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "FrontRam",
+      "TailSweep",
+      "Hit",
+      "Death"
+    ]
+  },
+  "leptictidium": {
+    "batch": 5,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "d56217d300ae87df5d91f532a0870dd7255eb32d9e156ae8d71894cdff3faf05",
+      "path": "res://assets/models/regional_review/splitstone_canyon/leptictidium.glb",
+      "sha256": "7c93ec7ac7e0f1bbcda12dfe506b370f84e9cf612fd2dc10b56f54efaa9c5b7e",
+      "triangles": 4338
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Forage"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "64d2b7034bdab574a175f5cfc931b2029eb3300021a5e537469d33e76aae25b9",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/leptictidium.glb",
+      "sha256": "02aab3b8dd53a66135b62789616da7620cc700f385fdf6f2b347140aadd95b5d",
+      "triangles": 1064
+    },
+    "review_branch": "little-steve/wildlife-rollout-b10",
+    "review_sha": "cfbdf1221d5434006d70c6f2d9140be23830a2d3",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "macrauchenia": {
+    "batch": 1,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "365fd919e644848ccf756dc17a460b57287ffdd2b85fb75464adda72d0ec5594",
+      "path": "res://assets/models/regional_review/splitstone_canyon/macrauchenia.glb",
+      "sha256": "105ce004d85bad9c0bd715ef1eab8376bb3d38816657f4c590472ba2e0b3b176",
+      "triangles": 4472
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death",
+      "Walk_Grounded-loop",
+      "Jump",
+      "HindKick",
+      "Browse"
+    ],
+    "imported_clip_contract": {
+      "Attack": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "49db1da37c6f564fb69c47909ce761a3c5f7a02a4c95d1fab24adffabf0b484f",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/macrauchenia.glb",
+      "sha256": "066043929ff3a97a31f8dbda9bf9cd1b6e219aaff61cc42dfd64d8f999d867b9",
+      "triangles": 1130
+    },
+    "review_branch": "little-steve/wildlife-rollout-b02",
+    "review_sha": "3f7d7b609d7b6effb1cfa75e7c7b6b907ff1c500",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Attack",
+      "Hit",
+      "Death"
+    ]
+  },
+  "megalania": {
+    "batch": 4,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "5a737ade8970224a24218a8742e75fbb6e99902d07e93378203af3eebdfa3dc7",
+      "path": "res://assets/models/regional_review/splitstone_canyon/megalania.glb",
+      "sha256": "065b9aa6f37300e472ccca22005b9d2ec952efa978191167eccb6c2fd49f440c",
+      "triangles": 5244
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Bite_Grounded",
+      "Threat"
+    ],
+    "imported_clip_contract": {
+      "Bite": 0.766666650772095,
+      "Death": 1.16666662693024,
+      "Hit": 0.633333325386047,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "f3ef2b62a99979e8dc95a2c1697fab3a88e35bc01226f79d287c76ac8b527e4f",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/megalania.glb",
+      "sha256": "b45ad6d38de2a9c5ee44eec607c07014fc7002913c5a42c6159bb052018efa10",
+      "triangles": 1076
+    },
+    "review_branch": "little-steve/wildlife-rollout-b11",
+    "review_sha": "c7058995f3b6b8557fd961bef349b5de0b1b2df5",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Bite",
+      "Hit",
+      "Death"
+    ]
+  },
+  "ringtail": {
+    "batch": 4,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "bafbfc4035039f504c0adabfa44f3b73d3b6a56cf1027173eb24b5fb48d98e0e",
+      "path": "res://assets/models/regional_review/splitstone_canyon/ringtail.glb",
+      "sha256": "f5fae080bdcc9f907133a9ad2f8bc619bd1931244be6aa538d1442a21a543847",
+      "triangles": 4226
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Pounce",
+      "JumpAttack",
+      "DefensiveBite",
+      "Forage"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "77fbe8b80d8c3e7e7065b28b64a27df843eb2687367c4199576574248ead2b17",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/ringtail.glb",
+      "sha256": "00674aa76a49a68ddcb7d9180566b36319ceb36754f8b7aa4cd6b912353553a2",
+      "triangles": 1192
+    },
+    "review_branch": "little-steve/wildlife-rollout-b11",
+    "review_sha": "c7058995f3b6b8557fd961bef349b5de0b1b2df5",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "rock_hyrax": {
+    "batch": 4,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "1be9cd2dd289859b8a6b4b06058532025e7814a507984db770f901bbd1d0b235",
+      "path": "res://assets/models/regional_review/splitstone_canyon/rock_hyrax.glb",
+      "sha256": "d71fd12fc21319ab3de30a485f15fbf1b094758f8ec6c57fcc39a7569a7e0a67",
+      "triangles": 4362
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "Jump",
+      "Forage"
+    ],
+    "imported_clip_contract": {
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 2.03333330154419,
+      "Run": 0.699999988079071,
+      "Walk": 1.10000002384186
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "c635302de4cb6cd336c19ffa42cfd0af903f41b0b853fdfd1810914a722927b5",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/rock_hyrax.glb",
+      "sha256": "731375d18c3109fcb7abc12f3844368a346a2f95aa483551a7e8ad0b71284e27",
+      "triangles": 1028
+    },
+    "review_branch": "little-steve/wildlife-rollout-b11",
+    "review_sha": "c7058995f3b6b8557fd961bef349b5de0b1b2df5",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "Hit",
+      "Death"
+    ]
+  },
+  "therizinosaurus": {
+    "batch": 2,
+    "candidate": {
+      "external_dependencies": [],
+      "import_sha256": "9137441a07040ea65baa9bbe17d3c7c30f611bb8012e5cae5f1d8782a971b3da",
+      "path": "res://assets/models/regional_review/splitstone_canyon/therizinosaurus.glb",
+      "sha256": "a864b3c0bd5882605c598a168a2f5b3fc515697bfee7ea8be9395140de11acd1",
+      "triangles": 5972
+    },
+    "candidate_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "ClawSwipe",
+      "Hit",
+      "Death",
+      "Run_Grounded-loop",
+      "Walk_Grounded-loop",
+      "ClawSwipe_Grounded",
+      "Threat"
+    ],
+    "imported_clip_contract": {
+      "ClawSwipe": 0.899999976158142,
+      "Death": 1.16666662693024,
+      "Hit": 0.566666662693024,
+      "Idle": 1.89999997615814,
+      "Run": 0.699999988079071,
+      "Walk": 1.03333330154419
+    },
+    "marker_parent_bones": {
+      "HitZone_Body": "Body",
+      "HitZone_Head": "Head",
+      "HitZone_Legs_FL": "Fore.L",
+      "HitZone_Legs_FR": "Fore.R",
+      "HitZone_Legs_HL": "Hind.L",
+      "HitZone_Legs_HR": "Hind.R"
+    },
+    "master_sha256_reference": null,
+    "original": {
+      "external_dependencies": [],
+      "import_sha256": "8f7246d4f0d30bf646e0151aec8f02348e408a7bb4a4d09edd20eac1a60459b3",
+      "path": "res://assets/models/wildlife/regional/splitstone_canyon/therizinosaurus.glb",
+      "sha256": "783c3d77548040ffbed090c77a0fd62362c966779f050b6d0a6cc6e825e9e1a9",
+      "triangles": 1042
+    },
+    "review_branch": "little-steve/wildlife-rollout-b14",
+    "review_sha": "49af46bd30c0086ae59e30c90f4f8a4abe95fb80",
+    "source_raw_clips": [
+      "Idle-loop",
+      "Walk-loop",
+      "Run-loop",
+      "ClawSwipe",
+      "Hit",
+      "Death"
+    ]
+  }
+}
