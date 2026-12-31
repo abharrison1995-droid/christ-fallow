@@ -1,0 +1,15 @@
+{
+  "batch": "12",
+  "keys": [
+    "sunbough_forest/mesopithecus",
+    "sunbough_forest/pine_marten",
+    "sunbough_forest/red_squirrel"
+  ],
+  "flag": "--wildlife-rollout-b12",
+  "copied_approved_review_assets": [
+    "assets\\models\\regional_review\\sunbough_forest\\mesopithecus.glb",
+    "assets\\models\\regional_review\\sunbough_forest\\pine_marten.glb",
+    "assets\\models\\regional_review\\sunbough_forest\\red_squirrel.glb"
+  ],
+  "initial_calibration": []
+}

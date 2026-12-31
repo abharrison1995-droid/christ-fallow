@@ -1,0 +1,17 @@
+[
+  {
+    "key": "sunbough_forest/mesopithecus",
+    "marker": "HitZone_Legs_FR",
+    "old": [
+      0.0253276582807302,
+      0.0,
+      0.0
+    ],
+    "fitted": [
+      -0.0005,
+      0.0479,
+      0.0081
+    ],
+    "weighted_vertices": 147
+  }
+]

@@ -123,5 +123,17 @@
     "held_species": {
       "splitstone_canyon/ringtail": "--wildlife-rollout-b11-hold-ringtail"
     }
+  },
+  "12": {
+    "species": [
+      "sunbough_forest/mesopithecus",
+      "sunbough_forest/pine_marten",
+      "sunbough_forest/red_squirrel"
+    ],
+    "flag": "--wildlife-rollout-b12",
+    "family": "quad",
+    "held_species": {
+      "sunbough_forest/mesopithecus": "--wildlife-rollout-b12-hold-mesopithecus"
+    }
   }
 }
