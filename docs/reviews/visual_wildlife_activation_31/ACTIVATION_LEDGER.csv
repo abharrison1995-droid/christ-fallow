@@ -45,17 +45,17 @@ reedwater_shore/parasaurolophus_reedbank,True,False,qualified,Luna,b2d35e3: 1168
 reedwater_shore/scelidosaurus,True,False,qualified,Luna,b2d35e3: 1168/1168 and cold Continue 27/27 both
 reedwater_shore/giant_beaver,True,False,qualified,Luna,b2d35e3: 1168/1168 and cold Continue 27/27 both
 reedwater_shore/stupendemys,True,False,qualified,Luna,b2d35e3: 1168/1168 and cold Continue 27/27 both
-reedwater_shore/baryonyx,False,False,staged_pending_combined,Luna,087d460: Luna 380/380; independent combined pending
-reedwater_shore/champsosaurus,False,False,staged_pending_combined,Luna,087d460: Luna 380/380; independent combined pending
+reedwater_shore/baryonyx,False,False,qualified,Luna,087d460: 341/341 combined; cold Continue 19/19 both
+reedwater_shore/champsosaurus,False,False,qualified,Luna,087d460: 341/341 combined; cold Continue 19/19 both
 reedwater_shore/north_american_river_otter,False,False,held,Luna,fit/impact pending
 reedwater_shore/painted_turtle,False,False,held,Luna,fit/impact pending
-reedwater_shore/common_kingfisher,False,False,not_qualified,Luna,
-reedwater_shore/common_loon,False,False,not_qualified,Luna,
-reedwater_shore/great_crested_grebe,False,False,not_qualified,Luna,
-reedwater_shore/osprey,False,False,not_qualified,Luna,
-reedwater_shore/archaeopteryx,False,False,not_qualified,Luna,
-reedwater_shore/pterodaustro,False,False,not_qualified,Luna,
-reedwater_shore/rhamphorhynchus,False,False,not_qualified,Luna,
+reedwater_shore/common_kingfisher,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
+reedwater_shore/common_loon,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
+reedwater_shore/great_crested_grebe,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
+reedwater_shore/osprey,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
+reedwater_shore/archaeopteryx,False,False,staged_pending_combined,Luna,"cb97a0d: Luna 190/190, independent pending"
+reedwater_shore/pterodaustro,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
+reedwater_shore/rhamphorhynchus,False,False,held,Luna,f5ecfcf/cb97a0d: substantial posed-skin contact mismatch
 reedwater_shore/lake_sturgeon,False,False,not_qualified,Luna,
 reedwater_shore/northern_pike,False,False,not_qualified,Luna,
 reedwater_shore/knightia,False,False,not_qualified,Luna,
@@ -99,11 +99,11 @@ splitstone_canyon/ringtail,False,False,not_qualified,Big Steve,
 splitstone_canyon/rock_hyrax,False,True,not_qualified,Big Steve,
 splitstone_canyon/leptictidium,False,True,not_qualified,Big Steve,
 splitstone_canyon/chuckwalla,False,False,not_qualified,Big Steve,
-crown_peaks/siberian_ibex,True,False,held,Big Steve,fit/impact pending
-crown_peaks/himalayan_tahr,True,False,held,Big Steve,fit/impact pending
+crown_peaks/siberian_ibex,True,False,held,Big Steve,"marker probe 40/40; measured translations, live retry pending"
+crown_peaks/himalayan_tahr,True,False,held,Big Steve,"marker probe 40/40; measured translations, live retry pending"
 crown_peaks/harrington_goat,True,True,not_qualified,Big Steve,
 crown_peaks/broad_fronted_moose,True,True,not_qualified,Big Steve,
-crown_peaks/leaellynasaura,True,False,held,Big Steve,fit/impact pending
+crown_peaks/leaellynasaura,True,False,held,Big Steve,"marker probe 40/40; measured translations, live retry pending"
 crown_peaks/bootherium,True,True,not_qualified,Big Steve,
 crown_peaks/woolly_rhinoceros,True,False,qualified,Big Steve,55c2076: 832/832; cold Continue 63/63 both
 crown_peaks/edmontosaurus,True,True,not_qualified,Big Steve,

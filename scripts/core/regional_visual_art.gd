@@ -105,6 +105,19 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"crown_peaks/leaellynasaura": {
+		"HitZone_Legs_FR": Vector3(-0.044, 0.0, 0.0),
+		"HitZone_Legs_HL": Vector3(0.0, -0.066, 0.0),
+		"HitZone_Legs_HR": Vector3(0.0, -0.066, 0.0),
+	},
+	"crown_peaks/himalayan_tahr": {
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.084),
+		"HitZone_Legs_HR": Vector3(0.0, 0.0, -0.084),
+	},
+	"crown_peaks/siberian_ibex": {
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.09),
+		"HitZone_Legs_HR": Vector3(0.0, -0.09, 0.0),
+	},
 	"reedwater_shore/archaeopteryx": {
 		"HitZone_Head": Vector3(0.0, -0.066, 0.0),
 		"HitZone_Legs_FL": Vector3(0.023335, 0.089335, 0.066),
