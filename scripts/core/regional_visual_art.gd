@@ -1,6 +1,12 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"reedwater_shore/oryctodromeus": "res://assets/models/review_or8/reedwater/oryctodromeus.glb",
+	"reedwater_shore/anzu": "res://assets/models/review_or8/reedwater/anzu.glb",
+	"reedwater_shore/parasaurolophus_reedbank": "res://assets/models/review_or8/reedwater/parasaurolophus_reedbank.glb",
+	"reedwater_shore/scelidosaurus": "res://assets/models/review_or8/reedwater/scelidosaurus.glb",
+	"reedwater_shore/giant_beaver": "res://assets/models/review_or8/reedwater/giant_beaver.glb",
+	"reedwater_shore/stupendemys": "res://assets/models/review_or8/reedwater/stupendemys.glb",
 	"awakening_valley/elk_wapiti": "res://assets/models/wildlife/review30/elk_wapiti.scn",
 	"awakening_valley/western_horse": "res://assets/models/wildlife/review30/western_horse.scn",
 	"awakening_valley/psittacosaurus": "res://assets/models/review_or8/eden/psittacosaurus.glb",
@@ -17,6 +23,12 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"reedwater_shore/oryctodromeus",
+	"reedwater_shore/anzu",
+	"reedwater_shore/parasaurolophus_reedbank",
+	"reedwater_shore/scelidosaurus",
+	"reedwater_shore/giant_beaver",
+	"reedwater_shore/stupendemys",
 	"awakening_valley/stockoceros",
 	"awakening_valley/orodromeus",
 	"awakening_valley/hypsilophodon",
@@ -76,6 +88,34 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"reedwater_shore/oryctodromeus": {
+		"HitZone_Head": Vector3(0, -0.06, 0),
+		"HitZone_Legs_FL": Vector3(0.04, 0, -0.06),
+		"HitZone_Legs_FR": Vector3(-0.04, 0, -0.06),
+		"HitZone_Legs_HR": Vector3(0.04, 0, 0),
+	},
+	"reedwater_shore/anzu": {
+		"HitZone_Legs_FL": Vector3(0, 0.054, 0),
+		"HitZone_Legs_FR": Vector3(-0.144, 0, 0),
+		"HitZone_Body": Vector3(0, 0.108, 0),
+	},
+	"reedwater_shore/parasaurolophus_reedbank": {
+		"HitZone_Body": Vector3(0, 0.18, 0),
+		"HitZone_Legs_HL": Vector3(0, 0, -0.18),
+		"HitZone_Legs_HR": Vector3(0, 0, -0.18),
+	},
+	"reedwater_shore/scelidosaurus": {
+		"HitZone_Legs_HL": Vector3(0, 0, -0.072),
+		"HitZone_Legs_HR": Vector3(0, 0, -0.072),
+	},
+	"reedwater_shore/giant_beaver": {
+		"HitZone_Legs_HL": Vector3(-0.063, 0.027, 0),
+	},
+	"reedwater_shore/stupendemys": {
+		"HitZone_Legs_HR": Vector3(-0.056, 0, 0),
+		"HitZone_Legs_FL": Vector3(0.056, 0, 0),
+		"HitZone_Legs_HL": Vector3(0.056, 0, 0),
+	},
 	"awakening_valley/stockoceros": {
 		"HitZone_Legs_HL": Vector3(0, 0, -0.072),
 	},
