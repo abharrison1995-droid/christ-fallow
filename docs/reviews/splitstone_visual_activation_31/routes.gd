@@ -57,7 +57,7 @@ const HEIGHTS := {
 const FISH := []
 const BIRDS := ["bearded_vulture", "canyon_wren"]
 const ADMITTED := ["acrocanthosaurus", "megalania", "ringtail", "rock_hyrax", "golden_jackal", "daeodon", "arctodus", "dilophosaurus", "therizinosaurus", "amargasaurus", "cougar", "cave_hyena", "desert_bighorn_sheep", "macrauchenia", "coelophysis", "kentrosaurus"]
-const HELD := []
+const HELD := ["leptictidium", "chuckwalla", "bearded_vulture", "canyon_wren"]
 static func key(id: String) -> String:
 	return "splitstone_canyon/" + id
 static func ids() -> Array:

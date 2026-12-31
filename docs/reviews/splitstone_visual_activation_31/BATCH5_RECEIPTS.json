@@ -1,0 +1,899 @@
+[
+  {
+    "case": "splitstone31_b5_base_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 575,
+    "failure_lines": [
+      "ERROR: FAIL leptictidium idle Legs_FL visible triangle line",
+      "ERROR: FAIL leptictidium idle Legs_FR visible triangle line",
+      "ERROR: FAIL leptictidium idle Legs_HL visible triangle line",
+      "ERROR: FAIL leptictidium idle Legs_HR visible triangle line",
+      "ERROR: FAIL leptictidium walk Legs_FL visible triangle line",
+      "ERROR: FAIL leptictidium walk Legs_FR visible triangle line",
+      "ERROR: FAIL leptictidium walk Legs_HL visible triangle line",
+      "ERROR: FAIL leptictidium stop Legs_FL visible triangle line",
+      "ERROR: FAIL leptictidium stop Legs_FR visible triangle line",
+      "ERROR: FAIL leptictidium stop Legs_HL visible triangle line",
+      "ERROR: FAIL leptictidium melee Legs_FL independent skinned triangle",
+      "ERROR: FAIL leptictidium melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL chuckwalla idle Legs_FL arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL chuckwalla idle Legs_FR arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL chuckwalla stop Legs_FL arrow damage",
+      "ERROR: FAIL chuckwalla stop Legs_FL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Body correct region",
+      "ERROR: FAIL bearded_vulture idle Body arrow damage",
+      "ERROR: FAIL bearded_vulture idle Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HL correct region",
+      "ERROR: FAIL bearded_vulture idle Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HR correct region",
+      "ERROR: FAIL bearded_vulture idle Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Miss correct region",
+      "ERROR: FAIL bearded_vulture idle Miss arrow damage",
+      "ERROR: FAIL bearded_vulture idle Miss visible triangle line",
+      "ERROR: FAIL bearded_vulture idle Miss no shaft",
+      "ERROR: FAIL bearded_vulture walk Body correct region",
+      "ERROR: FAIL bearded_vulture walk Body arrow damage",
+      "ERROR: FAIL bearded_vulture walk Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Legs_HL correct region",
+      "ERROR: FAIL bearded_vulture walk Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture walk Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Legs_HR correct region",
+      "ERROR: FAIL bearded_vulture walk Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture walk Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Miss correct region",
+      "ERROR: FAIL bearded_vulture walk Miss arrow damage",
+      "ERROR: FAIL bearded_vulture walk Miss visible triangle line",
+      "ERROR: FAIL bearded_vulture walk Miss no shaft",
+      "ERROR: FAIL bearded_vulture stop Body correct region",
+      "ERROR: FAIL bearded_vulture stop Body arrow damage",
+      "ERROR: FAIL bearded_vulture stop Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Legs_HL correct region",
+      "ERROR: FAIL bearded_vulture stop Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Legs_HR correct region",
+      "ERROR: FAIL bearded_vulture stop Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Miss correct region",
+      "ERROR: FAIL bearded_vulture stop Miss arrow damage",
+      "ERROR: FAIL bearded_vulture stop Miss visible triangle line",
+      "ERROR: FAIL bearded_vulture stop Miss no shaft",
+      "ERROR: FAIL bearded_vulture melee Body zone",
+      "ERROR: FAIL bearded_vulture melee Legs_HR zone",
+      "ERROR: FAIL canyon_wren idle Body correct region",
+      "ERROR: FAIL canyon_wren idle Body arrow damage",
+      "ERROR: FAIL canyon_wren idle Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HL correct region",
+      "ERROR: FAIL canyon_wren idle Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HR correct region",
+      "ERROR: FAIL canyon_wren idle Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Body correct region",
+      "ERROR: FAIL canyon_wren walk Body arrow damage",
+      "ERROR: FAIL canyon_wren walk Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Legs_HL correct region",
+      "ERROR: FAIL canyon_wren walk Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren walk Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Legs_HR correct region",
+      "ERROR: FAIL canyon_wren walk Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren walk Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Body correct region",
+      "ERROR: FAIL canyon_wren stop Body arrow damage",
+      "ERROR: FAIL canyon_wren stop Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HL correct region",
+      "ERROR: FAIL canyon_wren stop Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HR correct region",
+      "ERROR: FAIL canyon_wren stop Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren melee Body zone",
+      "ERROR: FAIL canyon_wren melee Legs_HR zone",
+      "ERROR: FAIL canyon_wren melee Legs_HR game damage and one per swing",
+      "ERROR: FAIL canyon_wren melee Legs_HR knockback"
+    ],
+    "console_sha256": "0ea930a066bdde443d00d6523fe9bf4c348ad964f7eb1e2da057ce9b940f167d",
+    "stderr_sha256": "d1ae2f7a4cbcff39aa84fc532c70e2fcdb5c0be7f20ad543c683991d1ac81cb1",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/leptictidium path=res://assets/models/regional_review/splitstone_canyon/leptictidium.glb visible_skinned_triangles=4266 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/leptictidium clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/chuckwalla path=res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb visible_skinned_triangles=4706 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/chuckwalla clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/bearded_vulture path=res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb visible_skinned_triangles=2910 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Soar\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/bearded_vulture clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/canyon_wren path=res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb visible_skinned_triangles=2380 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Sing\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/canyon_wren clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=665 failures=90"
+    ]
+  },
+  {
+    "case": "splitstone31_b5_move_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 47,
+    "failure_lines": [],
+    "console_sha256": "a64540a83f173947158044e6ec7d3c2f755e777fc41e96e749415ec83478df51",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE MOVEMENT splitstone_canyon/leptictidium distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/chuckwalla distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/bearded_vulture distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/canyon_wren distance=2.36257171630859 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE REMAINING checks=47 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b5_coexist_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 589,
+    "failure_lines": [
+      "ERROR: FAIL chuckwalla idle Legs_FL arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL chuckwalla idle Legs_FR arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL chuckwalla stop Legs_FL arrow damage",
+      "ERROR: FAIL chuckwalla stop Legs_FL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Body correct region",
+      "ERROR: FAIL bearded_vulture idle Body arrow damage",
+      "ERROR: FAIL bearded_vulture idle Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HL correct region",
+      "ERROR: FAIL bearded_vulture idle Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HR correct region",
+      "ERROR: FAIL bearded_vulture idle Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Miss correct region",
+      "ERROR: FAIL bearded_vulture idle Miss arrow damage",
+      "ERROR: FAIL bearded_vulture idle Miss visible triangle line",
+      "ERROR: FAIL bearded_vulture idle Miss no shaft",
+      "ERROR: FAIL bearded_vulture walk Body correct region",
+      "ERROR: FAIL bearded_vulture walk Body arrow damage",
+      "ERROR: FAIL bearded_vulture walk Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Legs_HL correct region",
+      "ERROR: FAIL bearded_vulture walk Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture walk Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Legs_HR correct region",
+      "ERROR: FAIL bearded_vulture walk Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture walk Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Miss correct region",
+      "ERROR: FAIL bearded_vulture walk Miss arrow damage",
+      "ERROR: FAIL bearded_vulture walk Miss visible triangle line",
+      "ERROR: FAIL bearded_vulture walk Miss no shaft",
+      "ERROR: FAIL bearded_vulture stop Body correct region",
+      "ERROR: FAIL bearded_vulture stop Body arrow damage",
+      "ERROR: FAIL bearded_vulture stop Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Legs_HL correct region",
+      "ERROR: FAIL bearded_vulture stop Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Legs_HR correct region",
+      "ERROR: FAIL bearded_vulture stop Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Miss correct region",
+      "ERROR: FAIL bearded_vulture stop Miss arrow damage",
+      "ERROR: FAIL bearded_vulture stop Miss visible triangle line",
+      "ERROR: FAIL bearded_vulture stop Miss no shaft",
+      "ERROR: FAIL bearded_vulture melee Body zone",
+      "ERROR: FAIL bearded_vulture melee Legs_HR zone",
+      "ERROR: FAIL canyon_wren idle Body correct region",
+      "ERROR: FAIL canyon_wren idle Body arrow damage",
+      "ERROR: FAIL canyon_wren idle Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HL correct region",
+      "ERROR: FAIL canyon_wren idle Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HR correct region",
+      "ERROR: FAIL canyon_wren idle Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Body correct region",
+      "ERROR: FAIL canyon_wren walk Body arrow damage",
+      "ERROR: FAIL canyon_wren walk Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Legs_HL correct region",
+      "ERROR: FAIL canyon_wren walk Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren walk Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Legs_HR correct region",
+      "ERROR: FAIL canyon_wren walk Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren walk Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Body correct region",
+      "ERROR: FAIL canyon_wren stop Body arrow damage",
+      "ERROR: FAIL canyon_wren stop Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HL correct region",
+      "ERROR: FAIL canyon_wren stop Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HR correct region",
+      "ERROR: FAIL canyon_wren stop Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren melee Body zone",
+      "ERROR: FAIL canyon_wren melee Legs_HR zone",
+      "ERROR: FAIL canyon_wren melee Legs_HR game damage and one per swing",
+      "ERROR: FAIL canyon_wren melee Legs_HR knockback"
+    ],
+    "console_sha256": "9c40d4ca47ef0b1c1eeeab9fd8b9c604406e1baf44a8af506da30f8828d0deaa",
+    "stderr_sha256": "073502cf1b7c19f41dd9605499ef283012c5d2bad8cdf9a4171e363211dca89a",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/leptictidium base=res://assets/models/regional_review/splitstone_canyon/leptictidium.glb contact=true death=true",
+      "ATTACK splitstone_canyon/leptictidium clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/chuckwalla base=res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb contact=false death=true",
+      "ATTACK splitstone_canyon/chuckwalla clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/bearded_vulture base=res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb contact=false death=true",
+      "ATTACK splitstone_canyon/bearded_vulture clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/canyon_wren base=res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb contact=false death=true",
+      "ATTACK splitstone_canyon/canyon_wren clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=667 failures=78"
+    ]
+  },
+  {
+    "case": "splitstone31_b5_search_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 153,
+    "failure_lines": [
+      "ERROR: FAIL splitstone_canyon/bearded_vulture Body seven-pose visible calibration",
+      "ERROR: FAIL splitstone_canyon/canyon_wren Body seven-pose visible calibration"
+    ],
+    "console_sha256": "de4a83bbd41f01fca1abd168af0ee194b0333a28c7042b7f5afa019b4429453f",
+    "stderr_sha256": "6467393adde2516081eb7e5366bb9ac9b7ca1f0f6434012b05ca7f6c2fccdeba",
+    "summary": [
+      "SPLITSTONE REMAINING checks=155 failures=2"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/leptictidium",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0289199929684401,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0289199929684401,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/leptictidium",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0289199929684401,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0289199929684401
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/leptictidium",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0289199929684401,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0289199929684401
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/leptictidium",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0289199929684401,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0289199929684401
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/chuckwalla",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FL",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/chuckwalla",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Legs_FR",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/bearded_vulture",
+        "part": "Body",
+        "best": {
+          "distance": 0.087078183889389,
+          "name": "HitZone_Body",
+          "offset": [
+            -0.0275365393608809,
+            0.0,
+            0.0826096162199974
+          ],
+          "score": 2
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/bearded_vulture",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.087078183889389,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            -0.0275365393608809,
+            -0.0826096162199974,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/bearded_vulture",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0826096162199974,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.0826096162199974,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/bearded_vulture",
+        "part": "Head",
+        "best": {
+          "distance": 0.0413048081099987,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            -0.0413048081099987,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/canyon_wren",
+        "part": "Body",
+        "best": {
+          "distance": 0.0,
+          "name": "HitZone_Body",
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 0
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/canyon_wren",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.031925905495882,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            -0.031925905495882,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/canyon_wren",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.031925905495882,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.031925905495882,
+            0.0
+          ],
+          "score": 7
+        }
+      }
+    ]
+  },
+  {
+    "case": "splitstone31_b5_legacy_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 569,
+    "failure_lines": [
+      "ERROR: FAIL leptictidium idle Legs_FL visible triangle line",
+      "ERROR: FAIL leptictidium idle Legs_FR visible triangle line",
+      "ERROR: FAIL leptictidium idle Legs_HL visible triangle line",
+      "ERROR: FAIL leptictidium idle Legs_HR visible triangle line",
+      "ERROR: FAIL leptictidium walk Legs_FR visible triangle line",
+      "ERROR: FAIL leptictidium walk Legs_HL visible triangle line",
+      "ERROR: FAIL leptictidium stop Legs_FL visible triangle line",
+      "ERROR: FAIL leptictidium stop Legs_FR visible triangle line",
+      "ERROR: FAIL leptictidium stop Legs_HL visible triangle line",
+      "ERROR: FAIL leptictidium melee Legs_FL independent skinned triangle",
+      "ERROR: FAIL leptictidium melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL chuckwalla idle Legs_FL arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL chuckwalla idle Legs_FR arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL chuckwalla stop Legs_FL arrow damage",
+      "ERROR: FAIL chuckwalla stop Legs_FL shaft follows visible bone",
+      "ERROR: FAIL chuckwalla stop Legs_HL arrow damage",
+      "ERROR: FAIL chuckwalla stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL chuckwalla stop Legs_HR arrow damage",
+      "ERROR: FAIL chuckwalla stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Body correct region",
+      "ERROR: FAIL bearded_vulture idle Body arrow damage",
+      "ERROR: FAIL bearded_vulture idle Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HL correct region",
+      "ERROR: FAIL bearded_vulture idle Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HR correct region",
+      "ERROR: FAIL bearded_vulture idle Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Miss correct region",
+      "ERROR: FAIL bearded_vulture idle Miss arrow damage",
+      "ERROR: FAIL bearded_vulture idle Miss visible triangle line",
+      "ERROR: FAIL bearded_vulture idle Miss no shaft",
+      "ERROR: FAIL bearded_vulture walk Body correct region",
+      "ERROR: FAIL bearded_vulture walk Body arrow damage",
+      "ERROR: FAIL bearded_vulture walk Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Legs_HL correct region",
+      "ERROR: FAIL bearded_vulture walk Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture walk Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Legs_HR correct region",
+      "ERROR: FAIL bearded_vulture walk Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture walk Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Miss correct region",
+      "ERROR: FAIL bearded_vulture walk Miss arrow damage",
+      "ERROR: FAIL bearded_vulture walk Miss visible triangle line",
+      "ERROR: FAIL bearded_vulture walk Miss no shaft",
+      "ERROR: FAIL bearded_vulture stop Body correct region",
+      "ERROR: FAIL bearded_vulture stop Body arrow damage",
+      "ERROR: FAIL bearded_vulture stop Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Legs_HL correct region",
+      "ERROR: FAIL bearded_vulture stop Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Legs_HR correct region",
+      "ERROR: FAIL bearded_vulture stop Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Miss correct region",
+      "ERROR: FAIL bearded_vulture stop Miss arrow damage",
+      "ERROR: FAIL bearded_vulture stop Miss visible triangle line",
+      "ERROR: FAIL bearded_vulture stop Miss no shaft",
+      "ERROR: FAIL bearded_vulture melee Body zone",
+      "ERROR: FAIL bearded_vulture melee Legs_HR zone",
+      "ERROR: FAIL bearded_vulture melee Miss zone",
+      "ERROR: FAIL bearded_vulture melee Miss game damage and one per swing",
+      "ERROR: FAIL bearded_vulture melee Miss knockback",
+      "ERROR: FAIL canyon_wren idle Body correct region",
+      "ERROR: FAIL canyon_wren idle Body arrow damage",
+      "ERROR: FAIL canyon_wren idle Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HL correct region",
+      "ERROR: FAIL canyon_wren idle Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HR correct region",
+      "ERROR: FAIL canyon_wren idle Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Body correct region",
+      "ERROR: FAIL canyon_wren walk Body arrow damage",
+      "ERROR: FAIL canyon_wren walk Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Legs_HL correct region",
+      "ERROR: FAIL canyon_wren walk Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren walk Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Legs_HR correct region",
+      "ERROR: FAIL canyon_wren walk Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren walk Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Body correct region",
+      "ERROR: FAIL canyon_wren stop Body arrow damage",
+      "ERROR: FAIL canyon_wren stop Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HL correct region",
+      "ERROR: FAIL canyon_wren stop Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HR correct region",
+      "ERROR: FAIL canyon_wren stop Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren melee Body zone",
+      "ERROR: FAIL canyon_wren melee Legs_HR zone",
+      "ERROR: FAIL canyon_wren melee Legs_HR game damage and one per swing",
+      "ERROR: FAIL canyon_wren melee Legs_HR knockback"
+    ],
+    "console_sha256": "69428c5ee56c414b62e74c1a2ef524937997d93a397742200ba50e26dc9ae00d",
+    "stderr_sha256": "39dbde38df77aedc935f0e1208497c5b0a5b23266380d257867c24f729c91446",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/leptictidium path=res://assets/models/wildlife/regional/splitstone_canyon/leptictidium.glb visible_skinned_triangles=992 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/leptictidium clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/chuckwalla path=res://assets/models/wildlife/regional/splitstone_canyon/chuckwalla.glb visible_skinned_triangles=968 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/chuckwalla clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/bearded_vulture path=res://assets/models/wildlife/regional/splitstone_canyon/bearded_vulture.glb visible_skinned_triangles=504 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Soar\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/bearded_vulture clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/canyon_wren path=res://assets/models/wildlife/regional/splitstone_canyon/canyon_wren.glb visible_skinned_triangles=488 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Sing\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/canyon_wren clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=665 failures=96"
+    ]
+  },
+  {
+    "case": "splitstone31_b5_legacy_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "d6a7cc58cdb361d4da53f4f67fe6311e2bf36b84e2d66f0fd9bf669f4aa1670e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/leptictidium path=res://assets/models/wildlife/regional/splitstone_canyon/leptictidium.glb bounds=[P: (109.8666, 140.3807, -45.59901), S: (0.265457, 0.703369, 1.345287)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/chuckwalla path=res://assets/models/wildlife/regional/splitstone_canyon/chuckwalla.glb bounds=[P: (109.7622, 140.4072, -45.48244), S: (0.473351, 0.42746, 1.155148)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/bearded_vulture path=res://assets/models/wildlife/regional/splitstone_canyon/bearded_vulture.glb bounds=[P: (109.739, 140.426, -45.58231), S: (0.525467, 0.78186, 1.076996)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/canyon_wren path=res://assets/models/wildlife/regional/splitstone_canyon/canyon_wren.glb bounds=[P: (109.8983, 140.4597, -45.22855), S: (0.204842, 0.307129, 0.42123)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b5_candidate_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "e1204b5f4ce2b5f808bee01ea66e6400c545380ca36149af29ecdd39b66a6b31",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/leptictidium path=res://assets/models/regional_review/splitstone_canyon/leptictidium.glb bounds=[P: (109.8665, 140.3715, -45.61015), S: (0.266045, 0.732635, 1.350471)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/chuckwalla path=res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb bounds=[P: (109.7701, 140.3924, -45.4736), S: (0.457962, 0.416107, 1.134678)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/bearded_vulture path=res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb bounds=[P: (109.7111, 140.4195, -45.60109), S: (0.584518, 0.810287, 1.094303)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/canyon_wren path=res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb bounds=[P: (109.8877, 140.4404, -45.25206), S: (0.226799, 0.346481, 0.440804)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b5_base_02",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 621,
+    "failure_lines": [
+      "ERROR: FAIL leptictidium stop Body arrow damage",
+      "ERROR: FAIL leptictidium stop Body shaft follows visible bone",
+      "ERROR: FAIL chuckwalla idle Legs_FL arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL chuckwalla idle Legs_FR arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL chuckwalla stop Legs_FL arrow damage",
+      "ERROR: FAIL chuckwalla stop Legs_FL shaft follows visible bone",
+      "ERROR: FAIL chuckwalla stop Legs_HL arrow damage",
+      "ERROR: FAIL chuckwalla stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Body correct region",
+      "ERROR: FAIL bearded_vulture idle Body arrow damage",
+      "ERROR: FAIL bearded_vulture idle Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Body correct region",
+      "ERROR: FAIL bearded_vulture walk Body arrow damage",
+      "ERROR: FAIL bearded_vulture walk Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Body correct region",
+      "ERROR: FAIL bearded_vulture stop Body arrow damage",
+      "ERROR: FAIL bearded_vulture stop Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture melee Body zone",
+      "ERROR: FAIL canyon_wren idle Body correct region",
+      "ERROR: FAIL canyon_wren idle Body arrow damage",
+      "ERROR: FAIL canyon_wren idle Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Body correct region",
+      "ERROR: FAIL canyon_wren walk Body arrow damage",
+      "ERROR: FAIL canyon_wren walk Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Body correct region",
+      "ERROR: FAIL canyon_wren stop Body arrow damage",
+      "ERROR: FAIL canyon_wren stop Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren melee Body zone"
+    ],
+    "console_sha256": "44898756064305032cee093c93658db7288f688a6d9e8444b394e4f338f489fa",
+    "stderr_sha256": "f291bac78fe9897c29fc7fc982c1c97aaf97e8909568c62df689d6f11694c423",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/leptictidium path=res://assets/models/regional_review/splitstone_canyon/leptictidium.glb visible_skinned_triangles=4266 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/leptictidium clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/chuckwalla path=res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb visible_skinned_triangles=4706 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/chuckwalla clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/bearded_vulture path=res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb visible_skinned_triangles=2910 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Soar\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/bearded_vulture clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE MODEL splitstone_canyon/canyon_wren path=res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb visible_skinned_triangles=2380 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Sing\", \"Takeoff\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/canyon_wren clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=665 failures=44"
+    ]
+  },
+  {
+    "case": "splitstone31_b5_coexist_02",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 629,
+    "failure_lines": [
+      "ERROR: FAIL chuckwalla idle Legs_FL arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL chuckwalla idle Legs_FR arrow damage",
+      "ERROR: FAIL chuckwalla idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Body correct region",
+      "ERROR: FAIL bearded_vulture idle Body arrow damage",
+      "ERROR: FAIL bearded_vulture idle Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture idle Legs_HR arrow damage",
+      "ERROR: FAIL bearded_vulture idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture walk Body correct region",
+      "ERROR: FAIL bearded_vulture walk Body arrow damage",
+      "ERROR: FAIL bearded_vulture walk Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Body correct region",
+      "ERROR: FAIL bearded_vulture stop Body arrow damage",
+      "ERROR: FAIL bearded_vulture stop Body shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture stop Legs_HL arrow damage",
+      "ERROR: FAIL bearded_vulture stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL bearded_vulture melee Body zone",
+      "ERROR: FAIL canyon_wren idle Body correct region",
+      "ERROR: FAIL canyon_wren idle Body arrow damage",
+      "ERROR: FAIL canyon_wren idle Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren idle Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren idle Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren walk Body correct region",
+      "ERROR: FAIL canyon_wren walk Body arrow damage",
+      "ERROR: FAIL canyon_wren walk Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Body correct region",
+      "ERROR: FAIL canyon_wren stop Body arrow damage",
+      "ERROR: FAIL canyon_wren stop Body shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HL arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL canyon_wren stop Legs_HR arrow damage",
+      "ERROR: FAIL canyon_wren stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL canyon_wren melee Body zone"
+    ],
+    "console_sha256": "8fe4d46302419680f841c7916c5a7fbedad9918884ee7abe0ec12f4bcbf35e45",
+    "stderr_sha256": "5312c98e57b2b04608cb51b98aec8635181c5c7ab94c1cab24d212a942239f5d",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/leptictidium base=res://assets/models/regional_review/splitstone_canyon/leptictidium.glb contact=true death=true",
+      "ATTACK splitstone_canyon/leptictidium clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/chuckwalla base=res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb contact=false death=true",
+      "ATTACK splitstone_canyon/chuckwalla clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/bearded_vulture base=res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb contact=false death=true",
+      "ATTACK splitstone_canyon/bearded_vulture clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/canyon_wren base=res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb contact=false death=true",
+      "ATTACK splitstone_canyon/canyon_wren clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=77 attack_ticks=0 first_clip=-1 damage_ticks=[101, 176] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=667 failures=38"
+    ]
+  },
+  {
+    "case": "splitstone31_b5_impact_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 14,
+    "failure_lines": [
+      "ERROR: FAIL splitstone_canyon/chuckwalla Legs_FL three-pose impact calibration",
+      "ERROR: FAIL splitstone_canyon/chuckwalla Legs_FR three-pose impact calibration",
+      "ERROR: FAIL splitstone_canyon/chuckwalla Legs_HL three-pose impact calibration"
+    ],
+    "console_sha256": "7d55686446e2f31570f3c5e332e5ce1600a658477c82c33b2c9a5dc1c2ecdffa",
+    "stderr_sha256": "d36d67ddc4f7bda5bfcdc40b05068831b9b044d87ab240b7b4b1ba750a1176b1",
+    "summary": [
+      "SPLITSTONE REMAINING checks=17 failures=3"
+    ],
+    "calibration": [
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "splitstone_canyon/leptictidium",
+        "part": "Body",
+        "best": {
+          "details": [
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.01445999648422,
+          "offset": [
+            0.01445999648422,
+            0.0,
+            0.0
+          ],
+          "score": 3
+        }
+      },
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "splitstone_canyon/chuckwalla",
+        "part": "Legs_FL",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 0,
+              "good": false,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0124218091368675,
+          "offset": [
+            0.0,
+            0.0124218091368675,
+            0.0
+          ],
+          "score": 2
+        }
+      },
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "splitstone_canyon/chuckwalla",
+        "part": "Legs_FR",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 4,
+              "good": false,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0207030158489943,
+          "offset": [
+            0.0,
+            0.0207030158489943,
+            0.0
+          ],
+          "score": 2
+        }
+      },
+      {
+        "kind": "IMPACT SEARCH",
+        "key": "splitstone_canyon/chuckwalla",
+        "part": "Legs_HL",
+        "best": {
+          "details": [
+            {
+              "ahead": 4,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 0,
+              "good": false,
+              "launch_skin": true,
+              "predicted": true
+            },
+            {
+              "ahead": 2,
+              "good": true,
+              "launch_skin": true,
+              "predicted": true
+            }
+          ],
+          "distance": 0.0,
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "score": 2
+        }
+      }
+    ]
+  },
+  {
+    "case": "splitstone31_b5_base_03",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 165,
+    "failure_lines": [
+      "ERROR: FAIL leptictidium stop Body correct region",
+      "ERROR: FAIL leptictidium stop Body arrow damage",
+      "ERROR: FAIL leptictidium stop Body shaft follows visible bone"
+    ],
+    "console_sha256": "c850818df3edde5368741a936c0205b46f5f9c6804f191c99eebdc7a7bdb815f",
+    "stderr_sha256": "ac57343499cb1a17b370e19c80d704751781fc86979acd087cd8df02444c7d28",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/leptictidium path=res://assets/models/regional_review/splitstone_canyon/leptictidium.glb visible_skinned_triangles=4266 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/leptictidium clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=168 failures=3"
+    ]
+  },
+  {
+    "case": "splitstone31_b5_coexist_03",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 172,
+    "failure_lines": [],
+    "console_sha256": "cc5c57a5092cf850945efe69b06ea69ece4d4699193ac497634aa39795974976",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/leptictidium base=res://assets/models/regional_review/splitstone_canyon/leptictidium.glb contact=true death=true",
+      "ATTACK splitstone_canyon/leptictidium clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "SPLITSTONE REMAINING checks=172 failures=0"
+    ]
+  }
+]

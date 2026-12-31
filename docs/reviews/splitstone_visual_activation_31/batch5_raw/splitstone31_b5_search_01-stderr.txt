@@ -1,0 +1,12 @@
+ERROR: FAIL splitstone_canyon/bearded_vulture Body seven-pose visible calibration
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] visual_trial (res://docs/reviews/splitstone_visual_activation_31/search_markers.gd:85)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL splitstone_canyon/canyon_wren Body seven-pose visible calibration
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] visual_trial (res://docs/reviews/splitstone_visual_activation_31/search_markers.gd:85)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)

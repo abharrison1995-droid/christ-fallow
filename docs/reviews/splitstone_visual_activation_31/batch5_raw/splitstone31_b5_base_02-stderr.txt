@@ -1,0 +1,228 @@
+ERROR: FAIL leptictidium stop Body arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL leptictidium stop Body shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL chuckwalla idle Legs_FL arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL chuckwalla idle Legs_FL shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL chuckwalla idle Legs_FR arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL chuckwalla idle Legs_FR shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL chuckwalla stop Legs_FL arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL chuckwalla stop Legs_FL shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL chuckwalla stop Legs_HL arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL chuckwalla stop Legs_HL shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL bearded_vulture idle Body correct region
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:96)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL bearded_vulture idle Body arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL bearded_vulture idle Body shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL bearded_vulture idle Legs_HL arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL bearded_vulture idle Legs_HL shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL bearded_vulture idle Legs_HR arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL bearded_vulture idle Legs_HR shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL bearded_vulture walk Body correct region
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:96)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL bearded_vulture walk Body arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL bearded_vulture walk Body shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL bearded_vulture stop Body correct region
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:96)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL bearded_vulture stop Body arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL bearded_vulture stop Body shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL bearded_vulture stop Legs_HL arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL bearded_vulture stop Legs_HL shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL bearded_vulture melee Body zone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:45)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL canyon_wren idle Body correct region
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:96)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL canyon_wren idle Body arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL canyon_wren idle Body shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL canyon_wren idle Legs_HL arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL canyon_wren idle Legs_HL shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL canyon_wren idle Legs_HR arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL canyon_wren idle Legs_HR shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL canyon_wren walk Body correct region
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:96)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL canyon_wren walk Body arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL canyon_wren walk Body shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL canyon_wren stop Body correct region
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:96)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL canyon_wren stop Body arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL canyon_wren stop Body shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL canyon_wren stop Legs_HL arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL canyon_wren stop Legs_HL shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL canyon_wren stop Legs_HR arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL canyon_wren stop Legs_HR shaft follows visible bone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:186)
+ERROR: FAIL canyon_wren melee Body zone
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:45)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)

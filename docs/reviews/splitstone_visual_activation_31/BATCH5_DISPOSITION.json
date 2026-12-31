@@ -1,0 +1,50 @@
+[
+  {
+    "route": "splitstone_canyon/leptictidium",
+    "decision": "HELD_ORIGINAL_BASE_EXISTING_OVERLAY_UNCHANGED",
+    "reason": "Stopped-body projectile wrong semantic zone (hindleg), even after measured actual-impact candidate; coexist retest clean; base failed 3.",
+    "diagnostic_candidate": "res://assets/models/regional_review/splitstone_canyon/leptictidium.glb",
+    "original_sha256": "02aab3b8dd53a66135b62789616da7620cc700f385fdf6f2b347140aadd95b5d",
+    "candidate_sha256": "7c93ec7ac7e0f1bbcda12dfe506b370f84e9cf612fd2dc10b56f54efaa9c5b7e",
+    "triangles": 4338,
+    "movement": "move_01",
+    "final_candidate_base": "base_03",
+    "final_candidate_coexist": "coexist_03"
+  },
+  {
+    "route": "splitstone_canyon/chuckwalla",
+    "decision": "HELD_ORIGINAL_BASE_EXISTING_OVERLAY_UNCHANGED",
+    "reason": "Actual projectile misses on tiny limbs despite launch line; no 3/3 actual-impact solution in bounded scan.",
+    "diagnostic_candidate": "res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb",
+    "original_sha256": "464e6a98cae50a7b7874f5b39bab02687e819ca13ffb3b1599a7217da92ed6ed",
+    "candidate_sha256": "fdfb62450ea698fd36edca465b718a8f2ff30c085655c137558299f06e819a8a",
+    "triangles": 4778,
+    "movement": "move_01",
+    "final_candidate_base": "base_02",
+    "final_candidate_coexist": "coexist_02"
+  },
+  {
+    "route": "splitstone_canyon/bearded_vulture",
+    "decision": "HELD_ORIGINAL_BASE_EXISTING_OVERLAY_UNCHANGED",
+    "reason": "Body/hindleg semantic overlap, no 7/7 body translation; grounded controller only.",
+    "diagnostic_candidate": "res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb",
+    "original_sha256": "8f708ddcf295afdb9d1fbfe418058dd10f056586bb06204296415e4c4d2cb1cd",
+    "candidate_sha256": "a4f5890789602d4107360ddf57044e46cc4f367759a9a4c3e21199aa81367060",
+    "triangles": 2982,
+    "movement": "move_01",
+    "final_candidate_base": "base_02",
+    "final_candidate_coexist": "coexist_02"
+  },
+  {
+    "route": "splitstone_canyon/canyon_wren",
+    "decision": "HELD_ORIGINAL_BASE_EXISTING_OVERLAY_UNCHANGED",
+    "reason": "Body/hindleg semantic overlap, no 7/7 body translation; grounded controller only.",
+    "diagnostic_candidate": "res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb",
+    "original_sha256": "117b2fa6491d079a7b948e2947180d8e4d1cb70d5e41e85cbed14fdbfb7c6bd7",
+    "candidate_sha256": "97591d93893753b565879bb5ea80bc25efadfe931bfe9fba97cd7fb93277b9e1",
+    "triangles": 2452,
+    "movement": "move_01",
+    "final_candidate_base": "base_02",
+    "final_candidate_coexist": "coexist_02"
+  }
+]

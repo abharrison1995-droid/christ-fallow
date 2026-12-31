@@ -1,0 +1,42 @@
+diff --git a/scripts/core/regional_visual_art.gd b/scripts/core/regional_visual_art.gd
+index a1c9237f..c71e9808 100644
+--- a/scripts/core/regional_visual_art.gd
++++ b/scripts/core/regional_visual_art.gd
+@@ -1,6 +1,10 @@
+ extends RefCounted
+ ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
+ const PILOT := {
++	"splitstone_canyon/leptictidium": "res://assets/models/regional_review/splitstone_canyon/leptictidium.glb",
++	"splitstone_canyon/chuckwalla": "res://assets/models/regional_review/splitstone_canyon/chuckwalla.glb",
++	"splitstone_canyon/bearded_vulture": "res://assets/models/regional_review/splitstone_canyon/bearded_vulture.glb",
++	"splitstone_canyon/canyon_wren": "res://assets/models/regional_review/splitstone_canyon/canyon_wren.glb",
+ 	"splitstone_canyon/acrocanthosaurus": "res://assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb",
+ 	"splitstone_canyon/megalania": "res://assets/models/regional_review/splitstone_canyon/megalania.glb",
+ 	"splitstone_canyon/ringtail": "res://assets/models/regional_review/splitstone_canyon/ringtail.glb",
+@@ -197,6 +201,26 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
+ ## poses. Keep original bone attachments, zone shape and damage semantics.
+ ## This is a diagnostic fit for opt-in routes until live hit gates pass.
+ const MARKER_OFFSETS := {
++	"splitstone_canyon/bearded_vulture": {
++		"HitZone_Legs_HL": Vector3(-0.027536539, -0.082609616, 0.000000000),
++		"HitZone_Legs_HR": Vector3(0.000000000, -0.082609616, 0.000000000),
++		"HitZone_Head": Vector3(0.000000000, -0.041304808, 0.000000000),
++	},
++	"splitstone_canyon/canyon_wren": {
++		"HitZone_Legs_HL": Vector3(0.000000000, -0.031925905, 0.000000000),
++		"HitZone_Legs_HR": Vector3(0.000000000, -0.031925905, 0.000000000),
++	},
++	"splitstone_canyon/chuckwalla": {
++		"HitZone_Legs_FL": Vector3(0.000000000, 0.000000000, 0.000000000),
++		"HitZone_Legs_FR": Vector3(0.000000000, 0.000000000, 0.000000000),
++	},
++	"splitstone_canyon/leptictidium": {
++		"HitZone_Legs_FL": Vector3(0.000000000, 0.028919993, 0.000000000),
++		"HitZone_Legs_FR": Vector3(0.000000000, 0.000000000, -0.028919993),
++		"HitZone_Legs_HL": Vector3(0.000000000, 0.000000000, -0.028919993),
++		"HitZone_Legs_HR": Vector3(0.000000000, 0.000000000, -0.028919993),
++		"HitZone_Body": Vector3(0.014459996, 0.000000000, 0.000000000),
++	},
+ 	"splitstone_canyon/acrocanthosaurus": {
+ 		"HitZone_Legs_HL": Vector3(0.000000000, 0.000000000, -0.132459879),
+ 		"HitZone_Legs_HR": Vector3(0.000000000, -0.132459879, 0.000000000),

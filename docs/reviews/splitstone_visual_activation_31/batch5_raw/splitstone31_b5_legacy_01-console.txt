@@ -1,0 +1,866 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2775 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/leptictidium manifest
+PASS splitstone_canyon/leptictidium original path
+PASS splitstone_canyon/leptictidium candidate path or held fallback
+PASS splitstone_canyon/leptictidium original SHA256
+PASS splitstone_canyon/leptictidium candidate SHA256
+PASS splitstone_canyon/leptictidium actual base visual
+PASS splitstone_canyon/leptictidium no overlay
+PASS splitstone_canyon/leptictidium original regional ground controller
+PASS splitstone_canyon/leptictidium exact source clip names
+PASS splitstone_canyon/leptictidium clip Death
+PASS splitstone_canyon/leptictidium clip Hit
+PASS splitstone_canyon/leptictidium clip Idle
+PASS splitstone_canyon/leptictidium clip Run
+PASS splitstone_canyon/leptictidium clip Walk
+SPLITSTONE MODEL splitstone_canyon/leptictidium path=res://assets/models/wildlife/regional/splitstone_canyon/leptictidium.glb visible_skinned_triangles=992 attack=Bite seconds=0.0 clips=["Death", "Hit", "Idle", "Run", "Walk"] overlay=false
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium idle Head rig
+PASS leptictidium idle Head correct region
+RECOVERY leptictidium idle Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium idle Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT leptictidium idle Head degrees=0.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.23038101196289 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium idle Head arrow damage
+PASS leptictidium idle Head visible triangle line
+PASS leptictidium idle Head shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium idle Body rig
+PASS leptictidium idle Body correct region
+RECOVERY leptictidium idle Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium idle Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT leptictidium idle Body degrees=0.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.27374076843262 local_error=0.00000292807817 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium idle Body arrow damage
+PASS leptictidium idle Body visible triangle line
+PASS leptictidium idle Body shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium idle Legs_FL rig
+PASS leptictidium idle Legs_FL correct region
+RECOVERY leptictidium idle Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium idle Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT leptictidium idle Legs_FL degrees=0.0 triangles=0 predicted=2 HP=7.2 impact=2 bound=38 travel=6.38217306137085 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium idle Legs_FL arrow damage
+PASS leptictidium idle Legs_FL shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium idle Legs_FR rig
+PASS leptictidium idle Legs_FR correct region
+RECOVERY leptictidium idle Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium idle Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT leptictidium idle Legs_FR degrees=0.0 triangles=0 predicted=2 HP=7.2 impact=2 bound=38 travel=6.37866544723511 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium idle Legs_FR arrow damage
+PASS leptictidium idle Legs_FR shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium idle Legs_HL rig
+PASS leptictidium idle Legs_HL correct region
+RECOVERY leptictidium idle Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium idle Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT leptictidium idle Legs_HL degrees=0.0 triangles=0 predicted=2 HP=7.2 impact=2 bound=38 travel=6.18216037750244 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium idle Legs_HL arrow damage
+PASS leptictidium idle Legs_HL shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium idle Legs_HR rig
+PASS leptictidium idle Legs_HR correct region
+RECOVERY leptictidium idle Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium idle Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT leptictidium idle Legs_HR degrees=0.0 triangles=0 predicted=2 HP=7.2 impact=2 bound=38 travel=6.19239664077759 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium idle Legs_HR arrow damage
+PASS leptictidium idle Legs_HR shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium idle Miss rig
+PASS leptictidium idle Miss correct region
+RECOVERY leptictidium idle Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE leptictidium idle Miss intended=HitZone_Head query=none attached=
+FIT leptictidium idle Miss degrees=0.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS leptictidium idle Miss arrow damage
+PASS leptictidium idle Miss visible triangle line
+PASS leptictidium idle Miss no shaft
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium walk Head rig
+PASS leptictidium walk Head correct region
+RECOVERY leptictidium walk Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium walk Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT leptictidium walk Head degrees=-18.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.26309776306152 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium walk Head arrow damage
+PASS leptictidium walk Head visible triangle line
+PASS leptictidium walk Head shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium walk Body rig
+PASS leptictidium walk Body correct region
+RECOVERY leptictidium walk Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium walk Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT leptictidium walk Body degrees=-18.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.2630729675293 local_error=0.00000292807817 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium walk Body arrow damage
+PASS leptictidium walk Body visible triangle line
+PASS leptictidium walk Body shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium walk Legs_FL rig
+PASS leptictidium walk Legs_FL correct region
+RECOVERY leptictidium walk Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium walk Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT leptictidium walk Legs_FL degrees=-18.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.32928943634033 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium walk Legs_FL arrow damage
+PASS leptictidium walk Legs_FL visible triangle line
+PASS leptictidium walk Legs_FL shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium walk Legs_FR rig
+PASS leptictidium walk Legs_FR correct region
+RECOVERY leptictidium walk Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium walk Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT leptictidium walk Legs_FR degrees=-18.0 triangles=0 predicted=2 HP=7.2 impact=2 bound=38 travel=6.39772415161133 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium walk Legs_FR arrow damage
+PASS leptictidium walk Legs_FR shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium walk Legs_HL rig
+PASS leptictidium walk Legs_HL correct region
+RECOVERY leptictidium walk Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium walk Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT leptictidium walk Legs_HL degrees=-18.0 triangles=0 predicted=2 HP=7.2 impact=2 bound=38 travel=6.13045263290405 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium walk Legs_HL arrow damage
+PASS leptictidium walk Legs_HL shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium walk Legs_HR rig
+PASS leptictidium walk Legs_HR correct region
+RECOVERY leptictidium walk Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium walk Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT leptictidium walk Legs_HR degrees=-18.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=6.22393989562988 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium walk Legs_HR arrow damage
+PASS leptictidium walk Legs_HR visible triangle line
+PASS leptictidium walk Legs_HR shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium walk Miss rig
+PASS leptictidium walk Miss correct region
+RECOVERY leptictidium walk Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Walk active=false
+BONE leptictidium walk Miss intended=HitZone_Head query=none attached=
+FIT leptictidium walk Miss degrees=-18.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS leptictidium walk Miss arrow damage
+PASS leptictidium walk Miss visible triangle line
+PASS leptictidium walk Miss no shaft
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium stop Head rig
+PASS leptictidium stop Head correct region
+RECOVERY leptictidium stop Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium stop Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT leptictidium stop Head degrees=24.0 triangles=4 predicted=0 HP=11.25 impact=2 bound=38 travel=6.29274559020996 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium stop Head arrow damage
+PASS leptictidium stop Head visible triangle line
+PASS leptictidium stop Head shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium stop Body rig
+PASS leptictidium stop Body correct region
+RECOVERY leptictidium stop Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium stop Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT leptictidium stop Body degrees=24.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.27368307113647 local_error=0.00000292807817 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium stop Body arrow damage
+PASS leptictidium stop Body visible triangle line
+PASS leptictidium stop Body shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium stop Legs_FL rig
+PASS leptictidium stop Legs_FL correct region
+RECOVERY leptictidium stop Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium stop Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT leptictidium stop Legs_FL degrees=24.0 triangles=0 predicted=2 HP=7.2 impact=2 bound=38 travel=6.36754083633423 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium stop Legs_FL arrow damage
+PASS leptictidium stop Legs_FL shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium stop Legs_FR rig
+PASS leptictidium stop Legs_FR correct region
+RECOVERY leptictidium stop Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium stop Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT leptictidium stop Legs_FR degrees=24.0 triangles=0 predicted=2 HP=7.2 impact=2 bound=38 travel=6.39140033721924 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium stop Legs_FR arrow damage
+PASS leptictidium stop Legs_FR shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium stop Legs_HL rig
+PASS leptictidium stop Legs_HL correct region
+RECOVERY leptictidium stop Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium stop Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT leptictidium stop Legs_HL degrees=24.0 triangles=0 predicted=2 HP=7.2 impact=2 bound=38 travel=6.18543529510498 local_error=0.00001068040729 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium stop Legs_HL arrow damage
+PASS leptictidium stop Legs_HL shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium stop Legs_HR rig
+PASS leptictidium stop Legs_HR correct region
+RECOVERY leptictidium stop Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE leptictidium stop Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT leptictidium stop Legs_HR degrees=24.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.19489336013794 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS leptictidium stop Legs_HR arrow damage
+PASS leptictidium stop Legs_HR visible triangle line
+PASS leptictidium stop Legs_HR shaft follows visible bone
+PASS splitstone_canyon/leptictidium correct mode
+PASS leptictidium stop Miss rig
+PASS leptictidium stop Miss correct region
+RECOVERY leptictidium stop Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE leptictidium stop Miss intended=HitZone_Head query=none attached=
+FIT leptictidium stop Miss degrees=24.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS leptictidium stop Miss arrow damage
+PASS leptictidium stop Miss visible triangle line
+PASS leptictidium stop Miss no shaft
+PASS leptictidium melee Head zone
+PASS leptictidium melee Head independent skinned triangle
+PASS leptictidium melee Head game damage and one per swing
+PASS leptictidium melee Head knockback
+MELEE leptictidium melee Head triangles=2 zone=0 damage=7.8 knockback=5.5
+PASS leptictidium melee Body zone
+PASS leptictidium melee Body independent skinned triangle
+PASS leptictidium melee Body game damage and one per swing
+PASS leptictidium melee Body knockback
+MELEE leptictidium melee Body triangles=2 zone=1 damage=6.24 knockback=5.5
+PASS leptictidium melee Legs_FL zone
+PASS leptictidium melee Legs_FL game damage and one per swing
+PASS leptictidium melee Legs_FL knockback
+MELEE leptictidium melee Legs_FL triangles=0 zone=2 damage=4.992 knockback=5.5
+PASS leptictidium melee Legs_HR zone
+PASS leptictidium melee Legs_HR game damage and one per swing
+PASS leptictidium melee Legs_HR knockback
+MELEE leptictidium melee Legs_HR triangles=0 zone=2 damage=4.992 knockback=5.5
+PASS leptictidium melee Miss zone
+PASS leptictidium melee Miss independent skinned triangle
+PASS leptictidium melee Miss game damage and one per swing
+PASS leptictidium melee Miss knockback
+MELEE leptictidium melee Miss triangles=0 zone=-1 damage=0.0 knockback=0.0
+PASS splitstone_canyon/leptictidium live staged target
+CONTACT_EVENT splitstone_canyon/leptictidium tick=81 clip_time=0.40000007748604 skin_to_target_capsule=1.14491292834282
+CONTACT_EVENT splitstone_canyon/leptictidium tick=156 clip_time=0.95 skin_to_target_capsule=0.95354411005974
+ATTACK splitstone_canyon/leptictidium clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276
+PASS splitstone_canyon/leptictidium actual chase/attack damage
+HELD splitstone_canyon/leptictidium no source authored attack, original fallback timer=0.36 active_clip=Idle
+PASS splitstone_canyon/leptictidium candidate run
+PASS splitstone_canyon/leptictidium attack constants unchanged
+PASS splitstone_canyon/leptictidium chase uses visible locomotion before contact
+PASS splitstone_canyon/chuckwalla manifest
+PASS splitstone_canyon/chuckwalla original path
+PASS splitstone_canyon/chuckwalla candidate path or held fallback
+PASS splitstone_canyon/chuckwalla original SHA256
+PASS splitstone_canyon/chuckwalla candidate SHA256
+PASS splitstone_canyon/chuckwalla actual base visual
+PASS splitstone_canyon/chuckwalla no overlay
+PASS splitstone_canyon/chuckwalla original regional ground controller
+PASS splitstone_canyon/chuckwalla exact source clip names
+PASS splitstone_canyon/chuckwalla clip Death
+PASS splitstone_canyon/chuckwalla clip Hit
+PASS splitstone_canyon/chuckwalla clip Idle
+PASS splitstone_canyon/chuckwalla clip Run
+PASS splitstone_canyon/chuckwalla clip Walk
+SPLITSTONE MODEL splitstone_canyon/chuckwalla path=res://assets/models/wildlife/regional/splitstone_canyon/chuckwalla.glb visible_skinned_triangles=968 attack=Bite seconds=0.0 clips=["Death", "Hit", "Idle", "Run", "Walk"] overlay=false
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla idle Head rig
+PASS chuckwalla idle Head correct region
+RECOVERY chuckwalla idle Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla idle Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT chuckwalla idle Head degrees=0.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.27969312667847 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla idle Head arrow damage
+PASS chuckwalla idle Head visible triangle line
+PASS chuckwalla idle Head shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla idle Body rig
+PASS chuckwalla idle Body correct region
+RECOVERY chuckwalla idle Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla idle Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT chuckwalla idle Body degrees=0.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.29703521728516 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla idle Body arrow damage
+PASS chuckwalla idle Body visible triangle line
+PASS chuckwalla idle Body shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla idle Legs_FL rig
+PASS chuckwalla idle Legs_FL correct region
+RECOVERY chuckwalla idle Legs_FL first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE chuckwalla idle Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=
+FIT chuckwalla idle Legs_FL degrees=0.0 triangles=6 predicted=2 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS chuckwalla idle Legs_FL visible triangle line
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla idle Legs_FR rig
+PASS chuckwalla idle Legs_FR correct region
+RECOVERY chuckwalla idle Legs_FR first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE chuckwalla idle Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=
+FIT chuckwalla idle Legs_FR degrees=0.0 triangles=6 predicted=2 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS chuckwalla idle Legs_FR visible triangle line
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla idle Legs_HL rig
+PASS chuckwalla idle Legs_HL correct region
+RECOVERY chuckwalla idle Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla idle Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT chuckwalla idle Legs_HL degrees=0.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.33845901489258 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla idle Legs_HL arrow damage
+PASS chuckwalla idle Legs_HL visible triangle line
+PASS chuckwalla idle Legs_HL shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla idle Legs_HR rig
+PASS chuckwalla idle Legs_HR correct region
+RECOVERY chuckwalla idle Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla idle Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT chuckwalla idle Legs_HR degrees=0.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.2503776550293 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla idle Legs_HR arrow damage
+PASS chuckwalla idle Legs_HR visible triangle line
+PASS chuckwalla idle Legs_HR shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla idle Miss rig
+PASS chuckwalla idle Miss correct region
+RECOVERY chuckwalla idle Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE chuckwalla idle Miss intended=HitZone_Head query=none attached=
+FIT chuckwalla idle Miss degrees=0.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS chuckwalla idle Miss arrow damage
+PASS chuckwalla idle Miss visible triangle line
+PASS chuckwalla idle Miss no shaft
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla walk Head rig
+PASS chuckwalla walk Head correct region
+RECOVERY chuckwalla walk Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla walk Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT chuckwalla walk Head degrees=-18.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.26949310302734 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla walk Head arrow damage
+PASS chuckwalla walk Head visible triangle line
+PASS chuckwalla walk Head shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla walk Body rig
+PASS chuckwalla walk Body correct region
+RECOVERY chuckwalla walk Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla walk Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT chuckwalla walk Body degrees=-18.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.26993751525879 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla walk Body arrow damage
+PASS chuckwalla walk Body visible triangle line
+PASS chuckwalla walk Body shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla walk Legs_FL rig
+PASS chuckwalla walk Legs_FL correct region
+RECOVERY chuckwalla walk Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla walk Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT chuckwalla walk Legs_FL degrees=-18.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.29845762252808 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla walk Legs_FL arrow damage
+PASS chuckwalla walk Legs_FL visible triangle line
+PASS chuckwalla walk Legs_FL shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla walk Legs_FR rig
+PASS chuckwalla walk Legs_FR correct region
+RECOVERY chuckwalla walk Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla walk Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT chuckwalla walk Legs_FR degrees=-18.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.24531507492065 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla walk Legs_FR arrow damage
+PASS chuckwalla walk Legs_FR visible triangle line
+PASS chuckwalla walk Legs_FR shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla walk Legs_HL rig
+PASS chuckwalla walk Legs_HL correct region
+RECOVERY chuckwalla walk Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla walk Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT chuckwalla walk Legs_HL degrees=-18.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.29520750045776 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla walk Legs_HL arrow damage
+PASS chuckwalla walk Legs_HL visible triangle line
+PASS chuckwalla walk Legs_HL shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla walk Legs_HR rig
+PASS chuckwalla walk Legs_HR correct region
+RECOVERY chuckwalla walk Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla walk Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT chuckwalla walk Legs_HR degrees=-18.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.23105335235596 local_error=0.00001068040729 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla walk Legs_HR arrow damage
+PASS chuckwalla walk Legs_HR visible triangle line
+PASS chuckwalla walk Legs_HR shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla walk Miss rig
+PASS chuckwalla walk Miss correct region
+RECOVERY chuckwalla walk Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Walk active=false
+BONE chuckwalla walk Miss intended=HitZone_Head query=none attached=
+FIT chuckwalla walk Miss degrees=-18.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS chuckwalla walk Miss arrow damage
+PASS chuckwalla walk Miss visible triangle line
+PASS chuckwalla walk Miss no shaft
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla stop Head rig
+PASS chuckwalla stop Head correct region
+RECOVERY chuckwalla stop Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla stop Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT chuckwalla stop Head degrees=24.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.28871965408325 local_error=0.00000305101275 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla stop Head arrow damage
+PASS chuckwalla stop Head visible triangle line
+PASS chuckwalla stop Head shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla stop Body rig
+PASS chuckwalla stop Body correct region
+RECOVERY chuckwalla stop Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla stop Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT chuckwalla stop Body degrees=24.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.28462743759155 local_error=0.00001220405102 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla stop Body arrow damage
+PASS chuckwalla stop Body visible triangle line
+PASS chuckwalla stop Body shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla stop Legs_FL rig
+PASS chuckwalla stop Legs_FL correct region
+RECOVERY chuckwalla stop Legs_FL first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE chuckwalla stop Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=
+FIT chuckwalla stop Legs_FL degrees=24.0 triangles=4 predicted=2 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS chuckwalla stop Legs_FL visible triangle line
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla stop Legs_FR rig
+PASS chuckwalla stop Legs_FR correct region
+RECOVERY chuckwalla stop Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Run active=false
+BONE chuckwalla stop Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT chuckwalla stop Legs_FR degrees=24.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.26968955993652 local_error=0.00001068040729 attached=true recovery=true observed_hit_reaction=true
+PASS chuckwalla stop Legs_FR arrow damage
+PASS chuckwalla stop Legs_FR visible triangle line
+PASS chuckwalla stop Legs_FR shaft follows visible bone
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla stop Legs_HL rig
+PASS chuckwalla stop Legs_HL correct region
+RECOVERY chuckwalla stop Legs_HL first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE chuckwalla stop Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=
+FIT chuckwalla stop Legs_HL degrees=24.0 triangles=4 predicted=2 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS chuckwalla stop Legs_HL visible triangle line
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla stop Legs_HR rig
+PASS chuckwalla stop Legs_HR correct region
+RECOVERY chuckwalla stop Legs_HR first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE chuckwalla stop Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=
+FIT chuckwalla stop Legs_HR degrees=24.0 triangles=4 predicted=2 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS chuckwalla stop Legs_HR visible triangle line
+PASS splitstone_canyon/chuckwalla correct mode
+PASS chuckwalla stop Miss rig
+PASS chuckwalla stop Miss correct region
+RECOVERY chuckwalla stop Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE chuckwalla stop Miss intended=HitZone_Head query=none attached=
+FIT chuckwalla stop Miss degrees=24.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS chuckwalla stop Miss arrow damage
+PASS chuckwalla stop Miss visible triangle line
+PASS chuckwalla stop Miss no shaft
+PASS chuckwalla melee Head zone
+PASS chuckwalla melee Head independent skinned triangle
+PASS chuckwalla melee Head game damage and one per swing
+PASS chuckwalla melee Head knockback
+MELEE chuckwalla melee Head triangles=2 zone=0 damage=7.8 knockback=5.5
+PASS chuckwalla melee Body zone
+PASS chuckwalla melee Body independent skinned triangle
+PASS chuckwalla melee Body game damage and one per swing
+PASS chuckwalla melee Body knockback
+MELEE chuckwalla melee Body triangles=2 zone=1 damage=6.24 knockback=5.5
+PASS chuckwalla melee Legs_FL zone
+PASS chuckwalla melee Legs_FL independent skinned triangle
+PASS chuckwalla melee Legs_FL game damage and one per swing
+PASS chuckwalla melee Legs_FL knockback
+MELEE chuckwalla melee Legs_FL triangles=6 zone=2 damage=4.992 knockback=5.5
+PASS chuckwalla melee Legs_HR zone
+PASS chuckwalla melee Legs_HR independent skinned triangle
+PASS chuckwalla melee Legs_HR game damage and one per swing
+PASS chuckwalla melee Legs_HR knockback
+MELEE chuckwalla melee Legs_HR triangles=6 zone=2 damage=4.992 knockback=5.5
+PASS chuckwalla melee Miss zone
+PASS chuckwalla melee Miss independent skinned triangle
+PASS chuckwalla melee Miss game damage and one per swing
+PASS chuckwalla melee Miss knockback
+MELEE chuckwalla melee Miss triangles=0 zone=-1 damage=0.0 knockback=0.0
+PASS splitstone_canyon/chuckwalla live staged target
+CONTACT_EVENT splitstone_canyon/chuckwalla tick=81 clip_time=0.40000007748604 skin_to_target_capsule=1.21025177836418
+CONTACT_EVENT splitstone_canyon/chuckwalla tick=156 clip_time=0.95 skin_to_target_capsule=1.01887747645378
+ATTACK splitstone_canyon/chuckwalla clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276
+PASS splitstone_canyon/chuckwalla actual chase/attack damage
+HELD splitstone_canyon/chuckwalla no source authored attack, original fallback timer=0.36 active_clip=Idle
+PASS splitstone_canyon/chuckwalla candidate run
+PASS splitstone_canyon/chuckwalla attack constants unchanged
+PASS splitstone_canyon/chuckwalla chase uses visible locomotion before contact
+PASS splitstone_canyon/bearded_vulture manifest
+PASS splitstone_canyon/bearded_vulture original path
+PASS splitstone_canyon/bearded_vulture candidate path or held fallback
+PASS splitstone_canyon/bearded_vulture original SHA256
+PASS splitstone_canyon/bearded_vulture candidate SHA256
+PASS splitstone_canyon/bearded_vulture actual base visual
+PASS splitstone_canyon/bearded_vulture no overlay
+PASS splitstone_canyon/bearded_vulture original regional ground controller
+PASS splitstone_canyon/bearded_vulture exact source clip names
+PASS splitstone_canyon/bearded_vulture clip Death
+PASS splitstone_canyon/bearded_vulture clip Hit
+PASS splitstone_canyon/bearded_vulture clip Idle
+PASS splitstone_canyon/bearded_vulture clip Soar
+PASS splitstone_canyon/bearded_vulture clip Takeoff
+PASS splitstone_canyon/bearded_vulture clip Walk
+SPLITSTONE MODEL splitstone_canyon/bearded_vulture path=res://assets/models/wildlife/regional/splitstone_canyon/bearded_vulture.glb visible_skinned_triangles=504 attack=Bite seconds=0.0 clips=["Death", "Hit", "Idle", "Soar", "Takeoff", "Walk"] overlay=false
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture idle Head rig
+PASS bearded_vulture idle Head correct region
+RECOVERY bearded_vulture idle Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture idle Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT bearded_vulture idle Head degrees=0.0 triangles=4 predicted=0 HP=11.25 impact=2 bound=38 travel=6.12285470962524 local_error=0.00000156462193 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture idle Head arrow damage
+PASS bearded_vulture idle Head visible triangle line
+PASS bearded_vulture idle Head shaft follows visible bone
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture idle Body rig
+RECOVERY bearded_vulture idle Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture idle Body intended=HitZone_Body query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT bearded_vulture idle Body degrees=0.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.27295923233032 local_error=0.0 attached=false recovery=true observed_hit_reaction=true
+PASS bearded_vulture idle Body visible triangle line
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture idle Legs_FL rig
+PASS bearded_vulture idle Legs_FL correct region
+RECOVERY bearded_vulture idle Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture idle Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT bearded_vulture idle Legs_FL degrees=0.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.28658485412598 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture idle Legs_FL arrow damage
+PASS bearded_vulture idle Legs_FL visible triangle line
+PASS bearded_vulture idle Legs_FL shaft follows visible bone
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture idle Legs_FR rig
+PASS bearded_vulture idle Legs_FR correct region
+RECOVERY bearded_vulture idle Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture idle Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT bearded_vulture idle Legs_FR degrees=0.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.25724363327026 local_error=0.00000078231096 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture idle Legs_FR arrow damage
+PASS bearded_vulture idle Legs_FR visible triangle line
+PASS bearded_vulture idle Legs_FR shaft follows visible bone
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture idle Legs_HL rig
+RECOVERY bearded_vulture idle Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture idle Legs_HL intended=HitZone_Legs_HL query=HitZone_Body attached=HitZone_Body
+FIT bearded_vulture idle Legs_HL degrees=0.0 triangles=4 predicted=1 HP=9.0 impact=2 bound=38 travel=6.312171459198 local_error=0.17025251686573 attached=false recovery=true observed_hit_reaction=true
+PASS bearded_vulture idle Legs_HL visible triangle line
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture idle Legs_HR rig
+RECOVERY bearded_vulture idle Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture idle Legs_HR intended=HitZone_Legs_HR query=HitZone_Body attached=HitZone_Body
+FIT bearded_vulture idle Legs_HR degrees=0.0 triangles=4 predicted=1 HP=9.0 impact=2 bound=38 travel=6.32144260406494 local_error=0.17028537392616 attached=false recovery=true observed_hit_reaction=true
+PASS bearded_vulture idle Legs_HR visible triangle line
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture idle Miss rig
+RECOVERY bearded_vulture idle Miss first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture idle Miss intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT bearded_vulture idle Miss degrees=0.0 triangles=0 predicted=0 HP=11.25 impact=2 bound=38 travel=6.10997486114502 local_error=0.00000156462193 attached=true recovery=true observed_hit_reaction=true
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture walk Head rig
+PASS bearded_vulture walk Head correct region
+RECOVERY bearded_vulture walk Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture walk Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT bearded_vulture walk Head degrees=-18.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.30016231536865 local_error=0.00000156462193 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture walk Head arrow damage
+PASS bearded_vulture walk Head visible triangle line
+PASS bearded_vulture walk Head shaft follows visible bone
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture walk Body rig
+RECOVERY bearded_vulture walk Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture walk Body intended=HitZone_Body query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT bearded_vulture walk Body degrees=-18.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.30009841918945 local_error=0.0 attached=false recovery=true observed_hit_reaction=true
+PASS bearded_vulture walk Body visible triangle line
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture walk Legs_FL rig
+PASS bearded_vulture walk Legs_FL correct region
+RECOVERY bearded_vulture walk Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture walk Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT bearded_vulture walk Legs_FL degrees=-18.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.29841136932373 local_error=0.00000078231096 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture walk Legs_FL arrow damage
+PASS bearded_vulture walk Legs_FL visible triangle line
+PASS bearded_vulture walk Legs_FL shaft follows visible bone
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture walk Legs_FR rig
+PASS bearded_vulture walk Legs_FR correct region
+RECOVERY bearded_vulture walk Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture walk Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT bearded_vulture walk Legs_FR degrees=-18.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.29862928390503 local_error=0.00000841170549 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture walk Legs_FR arrow damage
+PASS bearded_vulture walk Legs_FR visible triangle line
+PASS bearded_vulture walk Legs_FR shaft follows visible bone
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture walk Legs_HL rig
+RECOVERY bearded_vulture walk Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture walk Legs_HL intended=HitZone_Legs_HL query=HitZone_Body attached=HitZone_Body
+FIT bearded_vulture walk Legs_HL degrees=-18.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.29889011383057 local_error=0.16585114598274 attached=false recovery=true observed_hit_reaction=true
+PASS bearded_vulture walk Legs_HL visible triangle line
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture walk Legs_HR rig
+RECOVERY bearded_vulture walk Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture walk Legs_HR intended=HitZone_Legs_HR query=HitZone_Body attached=HitZone_Body
+FIT bearded_vulture walk Legs_HR degrees=-18.0 triangles=4 predicted=1 HP=9.0 impact=2 bound=38 travel=6.2981595993042 local_error=0.17260134220123 attached=false recovery=true observed_hit_reaction=true
+PASS bearded_vulture walk Legs_HR visible triangle line
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture walk Miss rig
+RECOVERY bearded_vulture walk Miss first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture walk Miss intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT bearded_vulture walk Miss degrees=-18.0 triangles=0 predicted=0 HP=11.25 impact=2 bound=38 travel=6.30074024200439 local_error=0.00000156462193 attached=true recovery=true observed_hit_reaction=true
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture stop Head rig
+PASS bearded_vulture stop Head correct region
+RECOVERY bearded_vulture stop Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture stop Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT bearded_vulture stop Head degrees=24.0 triangles=4 predicted=0 HP=11.25 impact=2 bound=38 travel=6.24751615524292 local_error=0.00000156462193 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture stop Head arrow damage
+PASS bearded_vulture stop Head visible triangle line
+PASS bearded_vulture stop Head shaft follows visible bone
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture stop Body rig
+RECOVERY bearded_vulture stop Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture stop Body intended=HitZone_Body query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT bearded_vulture stop Body degrees=24.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.3104076385498 local_error=0.0 attached=false recovery=true observed_hit_reaction=true
+PASS bearded_vulture stop Body visible triangle line
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture stop Legs_FL rig
+PASS bearded_vulture stop Legs_FL correct region
+RECOVERY bearded_vulture stop Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture stop Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT bearded_vulture stop Legs_FL degrees=24.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.28207635879517 local_error=0.00000078231096 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture stop Legs_FL arrow damage
+PASS bearded_vulture stop Legs_FL visible triangle line
+PASS bearded_vulture stop Legs_FL shaft follows visible bone
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture stop Legs_FR rig
+PASS bearded_vulture stop Legs_FR correct region
+RECOVERY bearded_vulture stop Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture stop Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT bearded_vulture stop Legs_FR degrees=24.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.28246307373047 local_error=0.00000078231096 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture stop Legs_FR arrow damage
+PASS bearded_vulture stop Legs_FR visible triangle line
+PASS bearded_vulture stop Legs_FR shaft follows visible bone
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture stop Legs_HL rig
+RECOVERY bearded_vulture stop Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture stop Legs_HL intended=HitZone_Legs_HL query=HitZone_Body attached=HitZone_Body
+FIT bearded_vulture stop Legs_HL degrees=24.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.32574605941772 local_error=0.16435238718987 attached=false recovery=true observed_hit_reaction=true
+PASS bearded_vulture stop Legs_HL visible triangle line
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture stop Legs_HR rig
+RECOVERY bearded_vulture stop Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture stop Legs_HR intended=HitZone_Legs_HR query=HitZone_Body attached=HitZone_Body
+FIT bearded_vulture stop Legs_HR degrees=24.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.31343698501587 local_error=0.17371182143688 attached=false recovery=true observed_hit_reaction=true
+PASS bearded_vulture stop Legs_HR visible triangle line
+PASS splitstone_canyon/bearded_vulture correct mode
+PASS bearded_vulture stop Miss rig
+RECOVERY bearded_vulture stop Miss first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE bearded_vulture stop Miss intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT bearded_vulture stop Miss degrees=24.0 triangles=0 predicted=0 HP=11.25 impact=2 bound=38 travel=6.18227386474609 local_error=0.00000919401646 attached=true recovery=true observed_hit_reaction=true
+PASS bearded_vulture melee Head zone
+PASS bearded_vulture melee Head independent skinned triangle
+PASS bearded_vulture melee Head game damage and one per swing
+PASS bearded_vulture melee Head knockback
+MELEE bearded_vulture melee Head triangles=2 zone=0 damage=7.8 knockback=5.5
+PASS bearded_vulture melee Body independent skinned triangle
+PASS bearded_vulture melee Body game damage and one per swing
+PASS bearded_vulture melee Body knockback
+MELEE bearded_vulture melee Body triangles=6 zone=2 damage=4.992 knockback=5.5
+PASS bearded_vulture melee Legs_FL zone
+PASS bearded_vulture melee Legs_FL independent skinned triangle
+PASS bearded_vulture melee Legs_FL game damage and one per swing
+PASS bearded_vulture melee Legs_FL knockback
+MELEE bearded_vulture melee Legs_FL triangles=6 zone=2 damage=4.992 knockback=5.5
+PASS bearded_vulture melee Legs_HR independent skinned triangle
+PASS bearded_vulture melee Legs_HR game damage and one per swing
+PASS bearded_vulture melee Legs_HR knockback
+MELEE bearded_vulture melee Legs_HR triangles=4 zone=1 damage=6.24 knockback=5.5
+PASS bearded_vulture melee Miss independent skinned triangle
+MELEE bearded_vulture melee Miss triangles=0 zone=0 damage=7.8 knockback=5.5
+PASS splitstone_canyon/bearded_vulture live staged target
+CONTACT_EVENT splitstone_canyon/bearded_vulture tick=81 clip_time=0.0000001013279 skin_to_target_capsule=1.09799680113792
+CONTACT_EVENT splitstone_canyon/bearded_vulture tick=156 clip_time=0.95 skin_to_target_capsule=0.98992785811424
+ATTACK splitstone_canyon/bearded_vulture clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276
+PASS splitstone_canyon/bearded_vulture actual chase/attack damage
+HELD splitstone_canyon/bearded_vulture no source authored attack, original fallback timer=0.36 active_clip=Idle
+PASS splitstone_canyon/bearded_vulture candidate run
+PASS splitstone_canyon/bearded_vulture attack constants unchanged
+PASS splitstone_canyon/bearded_vulture chase uses visible locomotion before contact
+PASS splitstone_canyon/canyon_wren manifest
+PASS splitstone_canyon/canyon_wren original path
+PASS splitstone_canyon/canyon_wren candidate path or held fallback
+PASS splitstone_canyon/canyon_wren original SHA256
+PASS splitstone_canyon/canyon_wren candidate SHA256
+PASS splitstone_canyon/canyon_wren actual base visual
+PASS splitstone_canyon/canyon_wren no overlay
+PASS splitstone_canyon/canyon_wren original regional ground controller
+PASS splitstone_canyon/canyon_wren exact source clip names
+PASS splitstone_canyon/canyon_wren clip Death
+PASS splitstone_canyon/canyon_wren clip Hit
+PASS splitstone_canyon/canyon_wren clip Idle
+PASS splitstone_canyon/canyon_wren clip Sing
+PASS splitstone_canyon/canyon_wren clip Takeoff
+PASS splitstone_canyon/canyon_wren clip Walk
+SPLITSTONE MODEL splitstone_canyon/canyon_wren path=res://assets/models/wildlife/regional/splitstone_canyon/canyon_wren.glb visible_skinned_triangles=488 attack=Bite seconds=0.0 clips=["Death", "Hit", "Idle", "Sing", "Takeoff", "Walk"] overlay=false
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren idle Head rig
+PASS canyon_wren idle Head correct region
+RECOVERY canyon_wren idle Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren idle Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT canyon_wren idle Head degrees=0.0 triangles=4 predicted=0 HP=11.25 impact=2 bound=38 travel=6.2588038444519 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS canyon_wren idle Head arrow damage
+PASS canyon_wren idle Head visible triangle line
+PASS canyon_wren idle Head shaft follows visible bone
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren idle Body rig
+RECOVERY canyon_wren idle Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren idle Body intended=HitZone_Body query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT canyon_wren idle Body degrees=0.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.28766536712646 local_error=0.0 attached=false recovery=true observed_hit_reaction=true
+PASS canyon_wren idle Body visible triangle line
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren idle Legs_FL rig
+PASS canyon_wren idle Legs_FL correct region
+RECOVERY canyon_wren idle Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren idle Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT canyon_wren idle Legs_FL degrees=0.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.28500843048096 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS canyon_wren idle Legs_FL arrow damage
+PASS canyon_wren idle Legs_FL visible triangle line
+PASS canyon_wren idle Legs_FL shaft follows visible bone
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren idle Legs_FR rig
+PASS canyon_wren idle Legs_FR correct region
+RECOVERY canyon_wren idle Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren idle Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT canyon_wren idle Legs_FR degrees=0.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.29841041564941 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS canyon_wren idle Legs_FR arrow damage
+PASS canyon_wren idle Legs_FR visible triangle line
+PASS canyon_wren idle Legs_FR shaft follows visible bone
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren idle Legs_HL rig
+RECOVERY canyon_wren idle Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren idle Legs_HL intended=HitZone_Legs_HL query=HitZone_Body attached=HitZone_Body
+FIT canyon_wren idle Legs_HL degrees=0.0 triangles=4 predicted=1 HP=9.0 impact=2 bound=38 travel=6.30495929718018 local_error=0.06769742071629 attached=false recovery=true observed_hit_reaction=true
+PASS canyon_wren idle Legs_HL visible triangle line
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren idle Legs_HR rig
+RECOVERY canyon_wren idle Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren idle Legs_HR intended=HitZone_Legs_HR query=HitZone_Body attached=HitZone_Body
+FIT canyon_wren idle Legs_HR degrees=0.0 triangles=4 predicted=1 HP=9.0 impact=2 bound=38 travel=6.30867338180542 local_error=0.06771931052208 attached=false recovery=true observed_hit_reaction=true
+PASS canyon_wren idle Legs_HR visible triangle line
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren idle Miss rig
+PASS canyon_wren idle Miss correct region
+RECOVERY canyon_wren idle Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE canyon_wren idle Miss intended=HitZone_Head query=none attached=
+FIT canyon_wren idle Miss degrees=0.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS canyon_wren idle Miss arrow damage
+PASS canyon_wren idle Miss visible triangle line
+PASS canyon_wren idle Miss no shaft
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren walk Head rig
+PASS canyon_wren walk Head correct region
+RECOVERY canyon_wren walk Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren walk Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT canyon_wren walk Head degrees=-18.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=6.30281162261963 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS canyon_wren walk Head arrow damage
+PASS canyon_wren walk Head visible triangle line
+PASS canyon_wren walk Head shaft follows visible bone
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren walk Body rig
+RECOVERY canyon_wren walk Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren walk Body intended=HitZone_Body query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT canyon_wren walk Body degrees=-18.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.30243682861328 local_error=0.0 attached=false recovery=true observed_hit_reaction=true
+PASS canyon_wren walk Body visible triangle line
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren walk Legs_FL rig
+PASS canyon_wren walk Legs_FL correct region
+RECOVERY canyon_wren walk Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren walk Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT canyon_wren walk Legs_FL degrees=-18.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.30180740356445 local_error=0.00000314973295 attached=true recovery=true observed_hit_reaction=true
+PASS canyon_wren walk Legs_FL arrow damage
+PASS canyon_wren walk Legs_FL visible triangle line
+PASS canyon_wren walk Legs_FL shaft follows visible bone
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren walk Legs_FR rig
+PASS canyon_wren walk Legs_FR correct region
+RECOVERY canyon_wren walk Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren walk Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT canyon_wren walk Legs_FR degrees=-18.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.30183076858521 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS canyon_wren walk Legs_FR arrow damage
+PASS canyon_wren walk Legs_FR visible triangle line
+PASS canyon_wren walk Legs_FR shaft follows visible bone
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren walk Legs_HL rig
+RECOVERY canyon_wren walk Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren walk Legs_HL intended=HitZone_Legs_HL query=HitZone_Body attached=HitZone_Body
+FIT canyon_wren walk Legs_HL degrees=-18.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.30211305618286 local_error=0.06654120981693 attached=false recovery=true observed_hit_reaction=true
+PASS canyon_wren walk Legs_HL visible triangle line
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren walk Legs_HR rig
+RECOVERY canyon_wren walk Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren walk Legs_HR intended=HitZone_Legs_HR query=HitZone_Body attached=HitZone_Body
+FIT canyon_wren walk Legs_HR degrees=-18.0 triangles=4 predicted=1 HP=9.0 impact=2 bound=38 travel=6.30178880691528 local_error=0.0695513561368 attached=false recovery=true observed_hit_reaction=true
+PASS canyon_wren walk Legs_HR visible triangle line
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren walk Miss rig
+PASS canyon_wren walk Miss correct region
+RECOVERY canyon_wren walk Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren walk Miss intended=HitZone_Head query=none attached=
+FIT canyon_wren walk Miss degrees=-18.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS canyon_wren walk Miss arrow damage
+PASS canyon_wren walk Miss visible triangle line
+PASS canyon_wren walk Miss no shaft
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren stop Head rig
+PASS canyon_wren stop Head correct region
+RECOVERY canyon_wren stop Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren stop Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT canyon_wren stop Head degrees=24.0 triangles=4 predicted=0 HP=11.25 impact=2 bound=38 travel=6.29843139648438 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS canyon_wren stop Head arrow damage
+PASS canyon_wren stop Head visible triangle line
+PASS canyon_wren stop Head shaft follows visible bone
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren stop Body rig
+RECOVERY canyon_wren stop Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren stop Body intended=HitZone_Body query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT canyon_wren stop Body degrees=24.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.30714702606201 local_error=0.0 attached=false recovery=true observed_hit_reaction=true
+PASS canyon_wren stop Body visible triangle line
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren stop Legs_FL rig
+PASS canyon_wren stop Legs_FL correct region
+RECOVERY canyon_wren stop Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren stop Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT canyon_wren stop Legs_FL degrees=24.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=6.30595970153809 local_error=0.00000314973295 attached=true recovery=true observed_hit_reaction=true
+PASS canyon_wren stop Legs_FL arrow damage
+PASS canyon_wren stop Legs_FL visible triangle line
+PASS canyon_wren stop Legs_FL shaft follows visible bone
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren stop Legs_FR rig
+PASS canyon_wren stop Legs_FR correct region
+RECOVERY canyon_wren stop Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren stop Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT canyon_wren stop Legs_FR degrees=24.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=6.30719566345215 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS canyon_wren stop Legs_FR arrow damage
+PASS canyon_wren stop Legs_FR visible triangle line
+PASS canyon_wren stop Legs_FR shaft follows visible bone
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren stop Legs_HL rig
+RECOVERY canyon_wren stop Legs_HL first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE canyon_wren stop Legs_HL intended=HitZone_Legs_HL query=HitZone_Body attached=
+FIT canyon_wren stop Legs_HL degrees=24.0 triangles=2 predicted=1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS canyon_wren stop Legs_HL visible triangle line
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren stop Legs_HR rig
+RECOVERY canyon_wren stop Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=false
+BONE canyon_wren stop Legs_HR intended=HitZone_Legs_HR query=HitZone_Body attached=HitZone_Body
+FIT canyon_wren stop Legs_HR degrees=24.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=6.31068658828735 local_error=0.06784770637751 attached=false recovery=true observed_hit_reaction=true
+PASS canyon_wren stop Legs_HR visible triangle line
+PASS splitstone_canyon/canyon_wren correct mode
+PASS canyon_wren stop Miss rig
+PASS canyon_wren stop Miss correct region
+RECOVERY canyon_wren stop Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=false
+BONE canyon_wren stop Miss intended=HitZone_Head query=none attached=
+FIT canyon_wren stop Miss degrees=24.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS canyon_wren stop Miss arrow damage
+PASS canyon_wren stop Miss visible triangle line
+PASS canyon_wren stop Miss no shaft
+PASS canyon_wren melee Head zone
+PASS canyon_wren melee Head independent skinned triangle
+PASS canyon_wren melee Head game damage and one per swing
+PASS canyon_wren melee Head knockback
+MELEE canyon_wren melee Head triangles=2 zone=0 damage=7.8 knockback=5.5
+PASS canyon_wren melee Body independent skinned triangle
+PASS canyon_wren melee Body game damage and one per swing
+PASS canyon_wren melee Body knockback
+MELEE canyon_wren melee Body triangles=6 zone=2 damage=4.992 knockback=5.5
+PASS canyon_wren melee Legs_FL zone
+PASS canyon_wren melee Legs_FL independent skinned triangle
+PASS canyon_wren melee Legs_FL game damage and one per swing
+PASS canyon_wren melee Legs_FL knockback
+MELEE canyon_wren melee Legs_FL triangles=6 zone=2 damage=4.992 knockback=5.5
+PASS canyon_wren melee Legs_HR independent skinned triangle
+MELEE canyon_wren melee Legs_HR triangles=4 zone=1 damage=0.0 knockback=0.0
+PASS canyon_wren melee Miss zone
+PASS canyon_wren melee Miss independent skinned triangle
+PASS canyon_wren melee Miss game damage and one per swing
+PASS canyon_wren melee Miss knockback
+MELEE canyon_wren melee Miss triangles=0 zone=-1 damage=0.0 knockback=0.0
+PASS splitstone_canyon/canyon_wren live staged target
+CONTACT_EVENT splitstone_canyon/canyon_wren tick=81 clip_time=0.0000001013279 skin_to_target_capsule=1.40801987051964
+CONTACT_EVENT splitstone_canyon/canyon_wren tick=156 clip_time=0.96666666666667 skin_to_target_capsule=1.39694651961327
+ATTACK splitstone_canyon/canyon_wren clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276
+PASS splitstone_canyon/canyon_wren actual chase/attack damage
+HELD splitstone_canyon/canyon_wren no source authored attack, original fallback timer=0.36 active_clip=Idle
+PASS splitstone_canyon/canyon_wren candidate run
+PASS splitstone_canyon/canyon_wren attack constants unchanged
+PASS splitstone_canyon/canyon_wren chase uses visible locomotion before contact
+SPLITSTONE REMAINING checks=665 failures=96

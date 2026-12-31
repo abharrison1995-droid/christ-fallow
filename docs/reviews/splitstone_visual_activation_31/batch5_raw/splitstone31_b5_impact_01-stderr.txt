@@ -1,0 +1,21 @@
+ERROR: FAIL splitstone_canyon/chuckwalla Legs_FL three-pose impact calibration
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] visual_trial (res://docs/reviews/splitstone_visual_activation_31/search_impact.gd:39)
+       [2] measure_impact (res://docs/reviews/splitstone_visual_activation_31/search_impact.gd:83)
+       [3] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL splitstone_canyon/chuckwalla Legs_FR three-pose impact calibration
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] visual_trial (res://docs/reviews/splitstone_visual_activation_31/search_impact.gd:39)
+       [2] measure_impact (res://docs/reviews/splitstone_visual_activation_31/search_impact.gd:83)
+       [3] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL splitstone_canyon/chuckwalla Legs_HL three-pose impact calibration
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] visual_trial (res://docs/reviews/splitstone_visual_activation_31/search_impact.gd:39)
+       [2] measure_impact (res://docs/reviews/splitstone_visual_activation_31/search_impact.gd:83)
+       [3] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
