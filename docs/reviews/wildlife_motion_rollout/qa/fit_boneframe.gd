@@ -1,0 +1,145 @@
+extends "res://docs/reviews/wildlife_motion_rollout/qa/inspect.gd"
+## QA only. Launch physical arrows, measure HP and follow the actual lodged shaft.
+const DAMAGE := {"Head":11.25, "Body":9.0, "Legs_FL":7.2, "Legs_FR":7.2, "Legs_HL":7.2, "Legs_HR":7.2, "Miss":0.0}
+var serial := 0
+
+
+func trial(key: String) -> void:
+	for pose in ["idle", "walk", "stop"]:
+		for part in DAMAGE:
+			await fire(key, pose, part)
+
+
+func fire(key: String, pose: String, part: String) -> void:
+	var a = spawn(key,station)
+	var h: float = profiles[key].body_height_ref
+	eye(a,h)
+	await _frames(18)
+	if pose != "idle":
+		a._roam_target = station + Vector3.FORWARD*8
+		await _frames(19)
+	if pose == "stop":
+		a._roam_target = a.global_position
+		await _frames(10)
+	var sign_x := -1.0 if part in ["Legs_FR","Legs_HR"] or (part not in ["Legs_FL","Legs_HL"] and pose == "stop") else 1.0
+	var degrees := 0.0 if pose == "idle" else (-18.0 if pose == "walk" else 24.0)
+	var axis: Vector3 = (a.global_basis.x*sign_x).rotated(Vector3.UP,deg_to_rad(degrees))
+	if not _check((a._contact != null and a._contact.active) if flag else a._contact==null, key+" correct mode"):
+		a.queue_free()
+		return
+	var surface: Node3D = a._contact.model if flag else a._animal_pivot
+	var label := "%s %s %s" % [key.get_file(),pose,part]
+	var miss := part == "Miss"
+	var zone := "Head" if miss else part
+	var matches := surface.find_children("HitZone_"+zone+"*","MeshInstance3D",true,false)
+	var marker := matches[0] as MeshInstance3D if not matches.is_empty() else null
+	if not _check(marker != null and surface.is_visible_in_tree() and (not flag or a._contact.active),label+" rig"):
+		a.queue_free()
+		return
+	var bone: StringName = marker.get_parent().bone_name
+	var target := marker.to_global(marker.get_aabb().get_center())
+	var side := axis * 1.75
+	if miss:
+		# A grazing line 5 cm above the highest visible vertex.
+		target.y = skin_ray(surface,target+side,target-side).top+0.05
+	var path := skin_ray(surface,target+side,target-side)
+	var query: Dictionary = a.projectile_contact(target+side,target-side)
+	var hp: float = a.hp
+	var lead: Vector3 = a.velocity*0.05
+	var aim := target + lead
+	var filming := movie and pose=="idle" and part in ["Head","Legs_FL"]
+	var expected: float = DAMAGE[part]
+	var expected_zone := -1 if miss else (0 if part=="Head" else (1 if part=="Body" else 2))
+	_check(query.get("zone",-1)==expected_zone,label+" correct region")
+	var shaft: Node3D
+	var local := Transform3D.IDENTITY
+	var attached := true
+	var recovered := false
+	var reaction := false
+	var observed := 0
+	var local_error := 0.0
+	var travel := 0.0
+	var initial := Vector3.ZERO
+	var damage_tick := -1
+	var launched := false
+	var recovery_tick := -1
+	var attached_bone := ""
+	var max_ticks := 360 if pose == "walk" and not miss else 40
+	for tick in range(-8 if filming else 0,max_ticks):
+		if tick == 0:
+			launched = Shot.spawn(hero,0,aim+side,aim,9,35,"ARROW") != null
+		await physics_frame
+		eye(a,h)
+		if a.hp < hp:
+			if damage_tick == -1: damage_tick = tick
+			var embedded = a._embedded_projectiles
+			if embedded == null or embedded._visuals.size()!=1:
+				attached = false
+			else:
+				if shaft == null:
+					shaft = embedded._visuals[0]
+					local = shaft.transform
+					initial = shaft.global_position
+				var parent := shaft.get_parent() as BoneAttachment3D
+				if parent != null: attached_bone = str(parent.bone_name)
+				var pilot: bool = flag and a._contact.active
+				var rig: Skeleton3D = a._contact.rig if pilot else a._hit_zones._skeleton
+				attached = attached and shaft.is_visible_in_tree() and parent != null and parent.bone_name==bone and parent.get_parent()==rig and shaft.transform.is_equal_approx(local)
+				var current_matches := rig.find_children("HitZone_"+zone+"*","MeshInstance3D",true,false)
+				var current_marker := current_matches[0] as MeshInstance3D if not current_matches.is_empty() else null
+				if current_marker == null:
+					attached = false
+					continue
+				# Same anatomical bone-local point on both rigs. The candidate's
+				# fitted marker defines the impact envelope; the legacy marker
+				# remains unchanged and does not define the arrow surface.
+				var fit_marker: MeshInstance3D = marker
+				var bounds := fit_marker.get_aabb()
+				var point := fit_marker.transform.affine_inverse() * shaft.position
+				local_error = maxf(local_error,point.distance_to(point.clamp(bounds.position,bounds.end)))
+				travel = maxf(travel,shaft.global_position.distance_to(initial))
+				observed += 1
+				reaction = reaction or (a._hit_flash_timer>0 and not pilot)
+				if a._hit_flash_timer<=0 and (not flag or pilot):
+					if not recovered: recovery_tick = tick
+					recovered = true
+		if filming:
+			var focus: Vector3 = a.global_position + Vector3.UP*h*0.52
+			cam.global_position = focus + Vector3(1.9,0.55,-1.25)*h
+			cam.look_at(focus)
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_jpg(out_dir.path_join("fit-%04d.jpg"%serial),0.96)
+			serial += 1
+		if tick >= 39 and recovered:
+			break
+	print("RECOVERY ",label," first_tick=",recovery_tick," last_flash=",a._hit_flash_timer," knockback=",a._knockback_vel.length()," last_clip=",a._bite_player.current_animation," active=",a._contact.active if a._contact!=null else false)
+	var predicted_marker := "none" if query.is_empty() else str(query.marker.name)
+	print("BONE ",label," intended=",bone," query=",predicted_marker," attached=",attached_bone)
+	print("FIT ",label," degrees=",degrees," triangles=",path.hits," predicted=",query.get("zone",-1)," HP=",hp-a.hp," impact=",damage_tick," bound=",observed," travel=",travel," local_error=",local_error," attached=",attached," recovery=",recovered)
+	_check(launched and is_equal_approx(hp-a.hp,expected) and (damage_tick<0 if miss else damage_tick>=0),label+" arrow damage")
+	_check((path.hits==0 and query.is_empty()) if miss else (path.hits>0 and not query.is_empty()),label+" visible triangle line")
+	if miss:
+		_check(a._embedded_projectiles==null,label+" no shaft")
+	else:
+		_check(attached and local_error<0.002 and reaction and recovered and observed>=24 and travel>0.01,label+" shaft follows visible bone")
+	a.queue_free()
+	await _frames(3)
+
+
+# Independent of hit boxes. A ray to an authored marker must intersect the
+# rendered, deformed animal as well. Count real triangle crossings at launch.
+func skin_ray(surface: Node3D, start: Vector3, end: Vector3) -> Dictionary:
+	var top := -INF
+	var hits := 0
+	for mesh: MeshInstance3D in surface.find_children("*","MeshInstance3D",true,false):
+		if mesh.skin == null or not mesh.is_visible_in_tree(): continue
+		var posed := mesh.bake_mesh_from_current_skeleton_pose()
+		var points := posed.get_faces()
+		var local_start := mesh.to_local(start)
+		var local_end := mesh.to_local(end)
+		for i in range(0,points.size(),3):
+			if Geometry3D.segment_intersects_triangle(local_start,local_end,points[i],points[i+1],points[i+2]) != null:
+				hits += 1
+			for j in 3:
+				top = maxf(top,mesh.to_global(points[i+j]).y)
+	return {"top":top,"hits":hits}

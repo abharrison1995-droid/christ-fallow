@@ -1,0 +1,7 @@
+# Staged opt-in wildlife review
+
+Starting checkpoint: a770754ee8749a0b680956fdaf4a909373bce29a. Inventory lists 160 source catalogue entries, 70 exact previously approved candidate GLB SHA receipts (four prior qualified pilots, 66 remaining), and 90 other entries with no verified current approved candidate. Do not silently activate the other 90. Each four-species or smaller family-tail batch is separate opt-in and cumulative review-only. `batch_specs.json` maps exact flags and species. No gameplay/default changes or merge to overhaul. Big Steve owns independently qualified integration and the visual-reaction checkpoint.
+
+Use `qa/inspect.gd`, `qa/fit_boneframe.gd`, `qa/live_combat.gd`, `qa/fit_cleanup.gd`, `qa/continue.gd`, `qa/marker_search.gd` and `qa/asset_contracts.py` with `--batch=NN`, and separately the named flag from `batch_specs.json` to compare legacy/candidate. Use fresh external APPDATA and height-tile/test output paths, fixed 60Hz Godot 4.8 Forward+, with the established shared GPU lock. Actual movement controller, damage, timer and save authority remain live; controlled targets/segments in QA are not new AI behavior. `qa/marker_search.gd` is diagnostic only, evaluates candidate skin/first-volume selection at three actual poses. Keep fit decisions and failed checks visible in each batch review. Existing legacy reaction/attack fallback remains authoritative; do not use this as a substitute for Big Steve's later reaction work.
+
+- [Batch 01: Irish elk, saiga, desert bighorn sheep and Harrington goat](b01/REVIEW.md)

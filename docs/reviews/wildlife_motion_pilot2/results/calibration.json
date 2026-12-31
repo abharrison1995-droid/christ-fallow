@@ -1,0 +1,47 @@
+{
+  "european_mouflon": {
+    "sha256": "ea4d9cdf756ed0072f7d45f840670ee22ad2ab23cd96471b216d66b03dcd435a",
+    "HitZone_Legs_HL": {
+      "weighted_vertices": 149,
+      "median": [
+        0.033,
+        0.1648,
+        -0.0062
+      ],
+      "original": [
+        -0.00617451686412096,
+        0.3481866419315338,
+        -0.12201981991529465
+      ]
+    },
+    "HitZone_Legs_HR": {
+      "weighted_vertices": 163,
+      "median": [
+        -0.0328,
+        0.1638,
+        0.013
+      ],
+      "original": [
+        0.00617451686412096,
+        0.3481866419315338,
+        -0.12201981991529465
+      ]
+    }
+  },
+  "wild_yak": {
+    "sha256": "467b07c8b5c582100483f998bfb2d7aa8e8c0e0fa7f4a51d644947e323fa9158",
+    "fore_r_lowest_vertex": {
+      "mesh_local": [
+        -0.37685964,
+        -0.07085721,
+        -0.65473998
+      ],
+      "bone_local": [
+        -0.02405961,
+        0.31608709,
+        0.03484977
+      ],
+      "weighted_vertices": 200
+    }
+  }
+}

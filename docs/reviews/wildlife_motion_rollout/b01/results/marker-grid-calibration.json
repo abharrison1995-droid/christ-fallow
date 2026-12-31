@@ -1,0 +1,130 @@
+[
+  {
+    "key": "earthroot_highlands/irish_elk",
+    "marker": "HitZone_Legs_HL",
+    "weighted_median_initial": [
+      0.0593,
+      0.2625,
+      0.0294
+    ],
+    "final_three_pose_grid_fit": [
+      0.0593000017106533,
+      0.262499988079071,
+      -0.100725613534451
+    ],
+    "score": 3,
+    "nearest_grid_distance": 0.130125612020493
+  },
+  {
+    "key": "earthroot_highlands/irish_elk",
+    "marker": "HitZone_Legs_HR",
+    "weighted_median_initial": [
+      -0.0545,
+      0.2466,
+      0.0098
+    ],
+    "final_three_pose_grid_fit": [
+      -0.0544999986886978,
+      0.2466000020504,
+      -0.120325610041618
+    ],
+    "score": 3,
+    "nearest_grid_distance": 0.130125612020493
+  },
+  {
+    "key": "earthroot_highlands/saiga",
+    "marker": "HitZone_Legs_HL",
+    "weighted_median_initial": [
+      0.0293,
+      0.141,
+      0.0067
+    ],
+    "final_three_pose_grid_fit": [
+      0.0293000005185604,
+      0.141000002622604,
+      -0.0640255957841873
+    ],
+    "score": 3,
+    "nearest_grid_distance": 0.0707255974411964
+  },
+  {
+    "key": "earthroot_highlands/saiga",
+    "marker": "HitZone_Legs_HR",
+    "weighted_median_initial": [
+      -0.0338,
+      0.144,
+      0.0062
+    ],
+    "final_three_pose_grid_fit": [
+      -0.0337999984622002,
+      0.143999993801117,
+      -0.0645255967974663
+    ],
+    "score": 3,
+    "nearest_grid_distance": 0.0707255974411964
+  },
+  {
+    "key": "splitstone_canyon/desert_bighorn_sheep",
+    "marker": "HitZone_Legs_HL",
+    "weighted_median_initial": [
+      0.0393,
+      0.1681,
+      0.0192
+    ],
+    "final_three_pose_grid_fit": [
+      -0.0126561000943184,
+      0.168099999427795,
+      0.0192000009119511
+    ],
+    "score": 3,
+    "nearest_grid_distance": 0.0519560985267162
+  },
+  {
+    "key": "splitstone_canyon/desert_bighorn_sheep",
+    "marker": "HitZone_Legs_HR",
+    "weighted_median_initial": [
+      -0.0509,
+      0.0995,
+      0.0192
+    ],
+    "final_three_pose_grid_fit": [
+      -0.0509000010788441,
+      0.190423175692558,
+      0.0192000009119511
+    ],
+    "score": 3,
+    "nearest_grid_distance": 0.0909231752157211
+  },
+  {
+    "key": "crown_peaks/harrington_goat",
+    "marker": "HitZone_Legs_HL",
+    "weighted_median_initial": [
+      0.0425,
+      0.1583,
+      0.0126
+    ],
+    "final_three_pose_grid_fit": [
+      0.0425000004470348,
+      0.158299997448921,
+      0.0126000000163913
+    ],
+    "score": 3,
+    "nearest_grid_distance": 0.0
+  },
+  {
+    "key": "crown_peaks/harrington_goat",
+    "marker": "HitZone_Legs_HR",
+    "weighted_median_initial": [
+      -0.0551,
+      0.1343,
+      0.0178
+    ],
+    "final_three_pose_grid_fit": [
+      -0.0551000013947487,
+      0.134299993515015,
+      0.0177999995648861
+    ],
+    "score": 3,
+    "nearest_grid_distance": 0.0
+  }
+]

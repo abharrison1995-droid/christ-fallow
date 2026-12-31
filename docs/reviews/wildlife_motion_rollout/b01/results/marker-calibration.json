@@ -1,0 +1,122 @@
+[
+  {
+    "key": "earthroot_highlands/irish_elk",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.00927724502980709,
+      0.608134925365448,
+      -0.24899335205554962
+    ],
+    "fitted": [
+      0.0593,
+      0.2625,
+      0.0294
+    ],
+    "weighted_vertices": 200
+  },
+  {
+    "key": "earthroot_highlands/irish_elk",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.00927724502980709,
+      0.608134925365448,
+      -0.24899335205554962
+    ],
+    "fitted": [
+      -0.0545,
+      0.2466,
+      0.0098
+    ],
+    "weighted_vertices": 197
+  },
+  {
+    "key": "earthroot_highlands/saiga",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.005474692210555077,
+      0.33371633291244507,
+      -0.12726037204265594
+    ],
+    "fitted": [
+      0.0293,
+      0.141,
+      0.0067
+    ],
+    "weighted_vertices": 244
+  },
+  {
+    "key": "earthroot_highlands/saiga",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.005474692210555077,
+      0.33371633291244507,
+      -0.12726037204265594
+    ],
+    "fitted": [
+      -0.0338,
+      0.144,
+      0.0062
+    ],
+    "weighted_vertices": 242
+  },
+  {
+    "key": "splitstone_canyon/desert_bighorn_sheep",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.008326373063027859,
+      0.36254122853279114,
+      -0.11355432868003845
+    ],
+    "fitted": [
+      0.0393,
+      0.1681,
+      0.0192
+    ],
+    "weighted_vertices": 78
+  },
+  {
+    "key": "splitstone_canyon/desert_bighorn_sheep",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.008326373063027859,
+      0.36254122853279114,
+      -0.11355432868003845
+    ],
+    "fitted": [
+      -0.0509,
+      0.0995,
+      0.0192
+    ],
+    "weighted_vertices": 86
+  },
+  {
+    "key": "crown_peaks/harrington_goat",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.008107217028737068,
+      0.3530004322528839,
+      -0.11056593805551529
+    ],
+    "fitted": [
+      0.0425,
+      0.1583,
+      0.0126
+    ],
+    "weighted_vertices": 221
+  },
+  {
+    "key": "crown_peaks/harrington_goat",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.008107217028737068,
+      0.3530004322528839,
+      -0.11056593805551529
+    ],
+    "fitted": [
+      -0.0551,
+      0.1343,
+      0.0178
+    ],
+    "weighted_vertices": 210
+  }
+]

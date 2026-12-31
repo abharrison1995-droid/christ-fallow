@@ -4,6 +4,11 @@ const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const Builder = preload("res://scripts/core/world_mesh_builder.gd")
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const TYPES := {"earthroot_highlands/corsac_fox": "WOLF", "earthroot_highlands/steppe_bison": "BOAR"}
+const PILOT2_TYPES := {"earthroot_highlands/european_mouflon": "DEER", "earthroot_highlands/wild_yak": "BOAR"}
+const ROLLOUT_BATCHES := {
+	"--wildlife-rollout-b01-hold-saiga": {"earthroot_highlands/saiga": "DEER"},
+	"--wildlife-rollout-b01": {"earthroot_highlands/irish_elk": "DEER", "splitstone_canyon/desert_bighorn_sheep": "DEER", "crown_peaks/harrington_goat": "DEER"}
+}
 const RANGE_SQ := 32.0 * 32.0
 static var profiles: Dictionary
 static var frame := -1
@@ -30,7 +35,14 @@ var hit_remaining := 0.0
 
 
 static func enabled(actor) -> bool:
-	return TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact" in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
+	if (TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact" in args) \
+		or (PILOT2_TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact-pilot2" in args):
+		return true
+	for flag in ROLLOUT_BATCHES:
+		if flag in args and ROLLOUT_BATCHES[flag].get(actor.regional_species, "") == actor.animal_type:
+			return true
+	return false
 
 
 func _vector(a: Array) -> Vector3:
@@ -104,6 +116,13 @@ func _bind(actor) -> bool:
 				marker.position = Vector3(0.0178, 0.0925, -0.0109)
 			elif marker.name == "HitZone_Legs_HR":
 				marker.position = Vector3(-0.0256, 0.0701, 0.0245)
+	# Pilot 2 uses measured bone-local centres on the approved imported rig.
+	# No edits to GLB marker geometry, semantic zones or the reaction rig.
+	if actor.regional_species in PILOT2_TYPES or profile.has("marker_centres"):
+		var centres: Dictionary = profile.get("marker_centres", {})
+		for marker in zones._markers:
+			if centres.has(str(marker.name)):
+				marker.position = _vector(centres[str(marker.name)])
 	return true
 
 
@@ -328,6 +347,40 @@ func _targets(nav, velocity: Vector3, speed: float, dt: float, cadence: float, d
 	var moving := speed > 0.12
 	var gallop := smoothstep(profile.roam, profile.chase, speed)
 	var busy := legs.any(func(x): return not x.stance)
+	# Pilot 2: abrupt grounded turns must retain at least one support hoof.
+	var minimum_support: int = int(profile.get("low_speed_support", 0)) if speed <= profile.roam * 1.15 else 0
+	var support := 0
+	if minimum_support > 0:
+		for planted in legs:
+			if planted.stance:
+				support += 1
+	# If a fast yaw reversal leaves one far-reaching support hoof,
+	# finish the most advanced swing early instead of stretching the
+	# old anchor or allowing all four hooves to leave the floor.
+	var touchdown := -1
+	if minimum_support > 0 and active and not realign and moving and support == 1:
+		var urgency := 0.0
+		var progress := -1.0
+		for j in legs.size():
+			var l := legs[j]
+			if l.stance:
+				urgency = ((model.to_global(l.rest)-Vector3(l.target))*Vector3(1,0,1)).length()/l.length
+			else:
+				var fraction: float = l.time/l.duration
+				if fraction > progress:
+					progress = fraction
+					touchdown = j
+		if touchdown >= 0 and (urgency > 0.4 and progress > 0.5 or urgency > 0.58):
+			var landing := legs[touchdown]
+			var rest := model.to_global(landing.rest)
+			var local_step := (Vector3(landing.target)-rest)*Vector3(1,0,1)
+			landing.target = nav.ground(rest+local_step.limit_length(landing.length*0.38))
+			queries += 1
+			landing.stance = true
+			landing.time = 0.0
+			support += 1
+		else:
+			touchdown = -1
 	for j in legs.size():
 		var leg := legs[j]
 		var rest := model.to_global(leg.rest)
@@ -343,7 +396,8 @@ func _targets(nav, velocity: Vector3, speed: float, dt: float, cadence: float, d
 		var gap := ((rest - Vector3(leg.target))*Vector3(1,0,1)).length()
 		var step := fposmod(phase+shift,1.0)
 		var release: bool = moving and (step >= duty or gap > length*0.52)
-		if leg.stance and (release or (not moving and not busy and gap > length*0.045)):
+		if j != touchdown and leg.stance and (minimum_support == 0 or support > minimum_support) and (release or (not moving and not busy and gap > length*0.045)):
+			support -= 1
 			leg.stance = false
 			leg.time = 0.0
 			leg.start = model.to_local(leg.target)
@@ -358,6 +412,7 @@ func _targets(nav, velocity: Vector3, speed: float, dt: float, cadence: float, d
 			leg.target = nav.ground(foot)+Vector3.UP*leg.lift*pow(sin(PI*t),2)
 			queries += 1
 			if t >= 1.0:
+				support += 1
 				leg.stance = true
 				leg.time = 0.0
 
