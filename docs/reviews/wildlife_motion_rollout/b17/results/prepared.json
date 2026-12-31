@@ -1,0 +1,15 @@
+{
+  "batch": "17",
+  "keys": [
+    "splitstone_canyon/bearded_vulture",
+    "splitstone_canyon/canyon_wren",
+    "sunbough_forest/microraptor",
+    "sunbough_forest/tawny_owl"
+  ],
+  "flag": "--wildlife-rollout-b17",
+  "copied_approved_review_assets": [
+    "assets\\models\\regional_review\\sunbough_forest\\microraptor.glb",
+    "assets\\models\\regional_review\\sunbough_forest\\tawny_owl.glb"
+  ],
+  "initial_calibration": []
+}

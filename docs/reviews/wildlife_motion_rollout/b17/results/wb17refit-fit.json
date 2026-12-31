@@ -1,0 +1,26 @@
+[
+  {
+    "key": "sunbough_forest/microraptor",
+    "marker": "HitZone_Head",
+    "previous": null,
+    "fitted": [
+      0.0,
+      -0.0409075319766998,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0409075319766998
+  },
+  {
+    "key": "sunbough_forest/microraptor",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.0409075319766998,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.0409075319766998
+  }
+]

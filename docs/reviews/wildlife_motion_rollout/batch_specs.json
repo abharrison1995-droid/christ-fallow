@@ -186,5 +186,21 @@
       "earthroot_highlands/common_kestrel": "--wildlife-rollout-b16-hold-common-kestrel",
       "earthroot_highlands/great_bustard": "--wildlife-rollout-b16-hold-great-bustard"
     }
+  },
+  "17": {
+    "species": [
+      "splitstone_canyon/bearded_vulture",
+      "splitstone_canyon/canyon_wren",
+      "sunbough_forest/microraptor",
+      "sunbough_forest/tawny_owl"
+    ],
+    "flag": "--wildlife-rollout-b17",
+    "family": "winged",
+    "held_species": {
+      "splitstone_canyon/bearded_vulture": "--wildlife-rollout-b17-hold-bearded-vulture",
+      "splitstone_canyon/canyon_wren": "--wildlife-rollout-b17-hold-canyon-wren",
+      "sunbough_forest/microraptor": "--wildlife-rollout-b17-hold-microraptor",
+      "sunbough_forest/tawny_owl": "--wildlife-rollout-b17-hold-tawny-owl"
+    }
   }
 }

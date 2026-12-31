@@ -1,0 +1,17 @@
+[
+  {
+    "key": "sunbough_forest/microraptor",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      -0.0023302691988646984,
+      0.16703325510025024,
+      -0.08569685369729996
+    ],
+    "fitted": [
+      -0.0081,
+      0.0725,
+      0.0075
+    ],
+    "weighted_vertices": 205
+  }
+]
