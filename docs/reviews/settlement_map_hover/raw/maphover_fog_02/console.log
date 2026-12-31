@@ -1,0 +1,129 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Use an isolated empty campaign slot
+PASS Use a writable capture directory
+PASS Legend starts expanded and Radar defaults to 150 m
+PASS Use Start
+PASS Use Settings
+PASS New campaign fog defaults to On
+PASS Title Settings updates the new-campaign default
+PASS Capture fog-title-settings
+PASS Use Done
+PASS Done persists the default
+PASS Use New Game
+PASS Awakening inherits the title default
+PASS Awakening can override the choice for one campaign
+PASS Capture fog-awakening
+PASS Use Awaken in the Valley
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2755 ms
+PASS Awakening launches Crown Ridges with fog enabled
+PASS The leader reveals home and distant camps and caves begin unexplored
+PASS Capture fog-world-unexplored
+PASS M opens the shrouded Valley map and distant markers are hidden in the rendered frame
+PASS World Map opens centred on the chieftain
+PASS Footer legend starts expanded
+PASS Collapsing the legend updates Preferences
+PASS Legend collapsed state persists across map reopen
+PASS Expanding the legend restores visibility and Preferences
+PASS A click inside the shroud still places a waypoint
+PASS Backspace clears the active waypoint
+PASS E zooms into the District zoom band
+PASS WASD pans the open World Map
+PASS Space recentres the map on the chieftain
+PASS Pressing 4 with the map open selects the Archer squad
+PASS + zooms into the Close zoom band
+PASS Q and - zoom out on the World Map
+PASS World Map text size scales with ui_scale (0.9)
+PASS Reopening World Map centres on chieftain at the last-used zoom
+PASS Capture fog-radar-unexplored
+PASS The local radar hides an undiscovered camp
+PASS Radar range button starts at 150 m
+PASS Radar frame toggle switches to 80 m in Preferences without opening the World Map
+PASS Radar frame toggle switches back to 150 m
+PASS Clicking the shrouded Valley Radar still opens the World Map
+PASS Esc closes the World Map
+PASS Leader sight reaches a camp beyond a tribesman's range
+PASS Sighted rival camp records day, structures, and strength band
+PASS A tribesman scouts the cave and an old camp stays discovered
+PASS sight_dim_texture dims explored out-of-sight sectors while leaving live and unexplored sectors clear
+PASS An unfinished Watchtower leaves a distant camp hidden
+PASS A completed Watchtower reveals Sun-Stalkers camp beyond walking sight and records last-known data
+PASS Departing scouts and destroyed towers release live sight and preserve discoveries
+PASS Rival camp card displays tribe name, relation, last-seen day, and strength band
+PASS Open in Diplomacy closes the World Map and opens the Diplomacy drawer
+PASS Capture fog-world-scouted
+PASS Scouted camp and cave markers appear on the rendered Valley map
+PASS Capture fog-radar-scouted
+PASS The local radar draws the discovered camp and off-radar edge arrows
+PASS Route to distant unexplored camp uses straight 2-point unknown segments without revealing passes
+PASS Route to named camp across Fallow River computes distance and foot ETA
+PASS World Map route banner reports distance, On foot ETA, and unknown ground
+PASS Capture map-route-unknown
+PASS Mounted chieftain route switches to Mounted mode with shorter ETA
+PASS Active waypoint spawns animated 3D ochre smoke column
+PASS HUD shows waypoint distance readout in 3rd person
+PASS HUD waypoint distance readout stays visible in 1st-person POV
+PASS Reduced Motion switches smoke column to static pillar
+PASS Auto-Travel activates from World Map and updates HUD
+PASS Auto-Travel walks the chieftain along the waypoint route
+PASS Movement input cancels Auto-Travel immediately
+PASS Auto-Travel re-engages before map alert check
+PASS An active Map Alert cancels Auto-Travel
+PASS Auto-Travel re-engages before hostile proximity check
+PASS A nearby hostile unit cancels Auto-Travel
+PASS Auto-Travel engages for 6 m arrival test
+PASS Arriving within 6 m clears the waypoint, 3D smoke column, and HUD tag
+PASS All 4 map alert kinds appear as edge banners
+PASS Clicking an alert edge banner centres the World Map on that alert
+PASS Capture map-alerts-reduced-motion
+PASS F9 writes the fog campaign
+PASS v5 stores explored bitset and last_known_camps records
+PASS Use Settings
+PASS Pause Settings shows this campaign's enabled mode
+PASS Turning fog off reveals the map and preserves scouting and the title default
+PASS Capture fog-pause-settings
+PASS Use Done
+PASS Capture fog-world-disabled
+PASS Fog Off displays the full live valley and hides the three-state fog key
+PASS Capture map-district
+PASS Capture map-close
+PASS Re-enabling fog resumes scouting in the live campaign
+PASS F10 restores the saved discoveries and last_known_camps and leaves a fresh waypoint
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": "true", "sector_count": 90000, "explored": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sector_count": 89999, "explored": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sector_count": 90000, "explored": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sector_count": 90000, "explored": "!AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sector_count": 90000, "explored": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sectors": [] }
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sector_count": 90000, "explored": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sector_count": 90000, "explored": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sector_count": 90000, "explored": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sector_count": 90000, "explored": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS Reject malformed v5 exploration data { "enabled": true, "sector_count": 90000, "explored": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PASS Write an isolated campaign fixture
+PASS The v4 sector-list save is incompatible
+PASS Write an isolated campaign fixture
+PASS Older v5 save without last_known_camps loads cleanly with empty records
+PASS Write an isolated campaign fixture
+PASS A v5 save can omit exploration
+PASS Use Return to Title
+PASS Use Return to Title
+PASS Return to Title clears live fog state and last_known_camps
+PASS Use Continue
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2579 ms
+PASS Continue restores discoveries, last_known_camps, and derives live sight from restored scouts
+PASS A v5 save without exploration defaults to shrouded with empty last_known_camps
+PASS An explicit off choice persists even with no distant discoveries
+MAP FOG VERIFICATION PASSED (123 checks)

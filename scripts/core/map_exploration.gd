@@ -1,6 +1,7 @@
 extends RefCounted
 ## Campaign map sight on a shared XZ grid. Current sight is rebuilt from live scouts.
 
+const SettlementIntel = preload("res://scripts/core/settlement_map_intel.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 
 const SECTOR_SIZE := 20.0
@@ -107,6 +108,10 @@ func reset(ground_size: Vector2, snapshot: Dictionary = {}) -> void:
 				"strength_band": str(entry.get("strength_band", "Small")),
 				"camp_pos": camp_pos,
 			}
+			if entry.has("name"):
+				last_known_camps[fid]["name"] = entry.name
+			if entry.has("intel") and SettlementIntel.valid_snapshot(entry.intel, int(entry.day)):
+				last_known_camps[fid]["intel"] = SettlementIntel.normalize_snapshot(entry.intel)
 	_mask = null
 	_mask_dirty = true
 	_dim_mask = null
@@ -315,12 +320,18 @@ func update_last_known_camps(state: Node) -> void:
 				if m.get("is_wounded") != true and (int(m.role) == warrior_role or bool(m.is_leader)):
 					warrior_count += 1
 		var band: String = "Small" if warrior_count < 4 else ("Medium" if warrior_count <= 7 else "Large")
+		var previous: Dictionary = last_known_camps.get(fid, {})
 		last_known_camps[fid] = {
 			"day": int(state.get("day_count")),
+			"name": str(faction.get("name", "Settlement")),
 			"structures": structures,
 			"strength_band": band,
 			"camp_pos": camp_pos,
 		}
+		if is_visible(camp_pos):
+			last_known_camps[fid]["intel"] = SettlementIntel.live(state, fid, true)
+		elif previous.has("intel"):
+			last_known_camps[fid]["intel"] = previous.intel
 
 
 func get_last_known_camp(fid: int) -> Dictionary:
@@ -352,6 +363,10 @@ func serialize() -> Dictionary:
 				"strength_band": str(entry.get("strength_band", "Small")),
 				"camp_pos": [cp.x, cp.y, cp.z],
 			}
+			if entry.has("name"):
+				camps_out[str(int(fid_key))]["name"] = entry.name
+			if entry.has("intel"):
+				camps_out[str(int(fid_key))]["intel"] = entry.intel.duplicate(true)
 		out["last_known_camps"] = camps_out
 	return out
 

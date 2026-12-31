@@ -7,6 +7,7 @@ signal waypoint_changed(point: Variant)
 signal diplomacy_requested(faction_id: int)
 signal auto_travel_toggled(enabled: bool)
 
+const SettlementIntel = preload("res://scripts/core/settlement_map_intel.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 const Cartography = preload("res://scripts/ui/hide_map_renderer.gd")
@@ -131,6 +132,10 @@ var _camp_title_label: Label
 var _camp_state_label: Label
 var _camp_seen_label: Label
 var _camp_strength_label: Label
+var _camp_chief_label: Label
+var _camp_population_label: Label
+var _camp_wealth_label: Label
+var _camp_dismiss: Button
 var _camp_diplomacy_btn: Button
 var _labels: Array[Rect2] = []
 
@@ -247,6 +252,7 @@ func _ready() -> void:
 	_map_area.clip_contents = true
 	_map_area.mouse_filter = MOUSE_FILTER_STOP
 	_map_area.mouse_default_cursor_shape = CURSOR_CROSS
+	_map_area.tooltip_text = "Hover settlements for details. Click to pin; C cycles visible camps."
 	map_frame.add_child(_map_area)
 	_map_area.gui_input.connect(_on_map_input)
 	_map_area.mouse_exited.connect(_on_map_mouse_exited)
@@ -323,7 +329,7 @@ func _build_camp_card() -> void:
 	_camp_card = PanelContainer.new()
 	_camp_card.visible = false
 	_camp_card.mouse_filter = MOUSE_FILTER_STOP
-	_camp_card.custom_minimum_size = Vector2(270.0, 0.0)
+	_camp_card.custom_minimum_size = Vector2(284.0, 0.0)
 	var camp_style := Look.card_style(true, 12)
 	camp_style.bg_color = Look.CARD_SAND
 	_camp_card.add_theme_stylebox_override("panel", camp_style)
@@ -337,14 +343,15 @@ func _build_camp_card() -> void:
 	vb.add_child(hdr)
 	_camp_title_label = Look.label("", &"SectionTitle", 18)
 	_camp_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_camp_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hdr.add_child(_camp_title_label)
-	var dismiss := Look.button("×", func():
+	_camp_dismiss = Look.button("x", func():
 		_pinned_camp_fid = -1
 		_hovered_camp_fid = -1
 		_camp_card.hide()
 	)
-	dismiss.tooltip_text = "Close camp card"
-	hdr.add_child(dismiss)
+	_camp_dismiss.tooltip_text = "Close settlement card"
+	hdr.add_child(_camp_dismiss)
 
 	_camp_state_label = Look.label("", &"", 14)
 	vb.add_child(_camp_state_label)
@@ -352,8 +359,19 @@ func _build_camp_card() -> void:
 	vb.add_child(_camp_seen_label)
 	_camp_strength_label = Look.label("", &"QuietLabel", 14)
 	vb.add_child(_camp_strength_label)
+	_camp_chief_label = Look.label("", &"", 15)
+	_camp_chief_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(_camp_chief_label)
+	_camp_population_label = Look.label("", &"", 15)
+	vb.add_child(_camp_population_label)
+	_camp_wealth_label = Look.label("", &"", 14)
+	vb.add_child(_camp_wealth_label)
+	_camp_wealth_label.tooltip_text = "Sum of raw faction resource units; not currency or site wealth. Excludes Faith and finished goods."
 	_camp_diplomacy_btn = Look.button("Open in Diplomacy", _on_open_diplomacy_pressed, &"PrimaryButton")
 	vb.add_child(_camp_diplomacy_btn)
+	# Hover is passive: only the pinned card consumes clicks.
+	for c in [vb, hdr, _camp_title_label, _camp_state_label, _camp_seen_label, _camp_strength_label, _camp_chief_label, _camp_population_label, _camp_wealth_label]:
+		c.mouse_filter = MOUSE_FILTER_IGNORE
 
 
 func _build_legend_panel(parent: Control) -> void:
@@ -571,16 +589,14 @@ func set_auto_travel_state(active: bool) -> void:
 
 
 func focus_camp(faction_id: int) -> void:
-	if not GameState.factions.has(faction_id):
+	var mark := SettlementIntel.marker(GameState, faction_id)
+	if mark.is_empty():
 		return
-	var fdata: Dictionary = GameState.factions[faction_id]
-	var camp_pos: Vector3 = fdata.get("camp_position", Vector3.ZERO)
-	center_on_world(camp_pos)
+	center_on_world(mark.pos)
 	_pinned_camp_fid = faction_id
 	_hovered_camp_fid = faction_id
 	_refresh_camp_card(faction_id)
 	_surface.queue_redraw()
-
 
 func handle_shortcut(event: InputEventKey) -> bool:
 	if not visible or event == null or not event.pressed:
@@ -619,6 +635,17 @@ func handle_shortcut(event: InputEventKey) -> bool:
 		KEY_SPACE:
 			_recentre_on_chieftain()
 			return true
+		KEY_C:
+			# Keyboard access cycles only disclosed, on-map settlements.
+			if _rally_button.button_pressed or _scout_button.button_pressed:
+				return false
+			var choices: Array = _visible_camps().keys()
+			choices.sort()
+			if choices.is_empty():
+				return false
+			var index := choices.find(_pinned_camp_fid)
+			focus_camp(int(choices[(index + 1) % choices.size()]))
+			return true
 		KEY_BACKSPACE:
 			clear_waypoint()
 			return true
@@ -656,10 +683,18 @@ func _process(delta: float) -> void:
 		_refresh_route()
 		_refresh_alert_banners()
 		_refresh_watch()
-		if _camp_card.visible:
-			var active_fid := _pinned_camp_fid if _pinned_camp_fid >= 0 else _hovered_camp_fid
-			if active_fid >= 0:
-				_refresh_camp_card(active_fid)
+		if _dragging or _rally_button.button_pressed or _scout_button.button_pressed:
+			_clear_camp_card()
+		elif _pinned_camp_fid >= 0:
+			_refresh_camp_card(_pinned_camp_fid)
+		else:
+			var cursor := _map_area.get_local_mouse_position()
+			if Rect2(Vector2.ZERO, _map_area.size).has_point(cursor):
+				_update_camp_hover(cursor)
+				if _hovered_camp_fid >= 0:
+					_refresh_camp_card(_hovered_camp_fid)
+			else:
+				_clear_camp_card()
 		_surface.queue_redraw()
 
 
@@ -834,6 +869,7 @@ func _on_rally_toggled(enabled: bool) -> void:
 		show_rally_error("Rally is disabled during a Chieftain's Trial.")
 		return
 	if enabled:
+		_clear_camp_card()
 		_scout_button.set_pressed_no_signal(false)
 	_controls.text = "Click walkable ground to rally the selected squad." if enabled else MAP_CONTROLS
 	_controls.modulate = Look.UMBER_INK
@@ -845,6 +881,7 @@ func _on_scout_toggled(enabled: bool) -> void:
 		show_rally_error("Scout is disabled during a Chieftain's Trial.")
 		return
 	if enabled:
+		_clear_camp_card()
 		_rally_button.set_pressed_no_signal(false)
 	_controls.text = "Click any point to send a scout." if enabled else MAP_CONTROLS
 	_controls.modulate = Look.UMBER_INK
@@ -872,6 +909,8 @@ func _on_map_input(event: InputEvent) -> void:
 		match mb.button_index:
 			MOUSE_BUTTON_RIGHT:
 				_dragging = mb.pressed
+				if _dragging:
+					_clear_camp_card()
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				if mb.pressed:
 					_zoom_at(mb.position, 1.25 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8)
@@ -919,66 +958,100 @@ func _handle_left_click(pos: Vector2) -> void:
 		set_waypoint(point)
 
 
+func _clear_camp_card() -> void:
+	_pinned_camp_fid = -1
+	_hovered_camp_fid = -1
+	if _camp_card != null:
+		_camp_card.hide()
+
+
 func _update_camp_hover(pos: Vector2) -> void:
 	if _pinned_camp_fid >= 0:
 		return
+	if _dragging or _rally_button.button_pressed or _scout_button.button_pressed:
+		_clear_camp_card()
+		return
 	var fid := _camp_at_screen_pos(pos)
-	if fid < 0 and _hovered_camp_fid >= 0 and _camp_card != null and _camp_card.visible:
-		if _camp_card.get_rect().grow(16.0).has_point(pos):
-			return
-		if _camp_hitboxes.has(_hovered_camp_fid) and pos.distance_to(_camp_hitboxes[_hovered_camp_fid]) <= 34.0:
-			return
-	if fid != _hovered_camp_fid:
-		_hovered_camp_fid = fid
-		if fid >= 0:
-			_refresh_camp_card(fid)
-		else:
-			_camp_card.hide()
+	if fid == _hovered_camp_fid:
+		return
+	_hovered_camp_fid = fid
+	if fid >= 0:
+		_refresh_camp_card(fid)
+	else:
+		_camp_card.hide()
+
+
+func _visible_camps() -> Dictionary:
+	var hits := {}
+	for fid: int in GameState.factions:
+		var mark := SettlementIntel.marker(GameState, fid)
+		if mark.is_empty():
+			continue
+		var screen := world_to_map(mark.pos)
+		if _inside_map(screen, 12.0):
+			hits[fid] = screen
+	return hits
 
 
 func _camp_at_screen_pos(pos: Vector2) -> int:
 	var best_fid := -1
 	var best_dist := 22.0
-	for fid: int in _camp_hitboxes:
-		var d := pos.distance_to(_camp_hitboxes[fid])
-		if d <= best_dist:
+	var hits := _visible_camps()
+	var fids: Array = hits.keys()
+	fids.sort()
+	for fid: int in fids:
+		var d := pos.distance_to(hits[fid])
+		if d < best_dist or (is_equal_approx(d, best_dist) and best_fid < 0):
 			best_dist = d
 			best_fid = fid
 	return best_fid
 
 
 func _refresh_camp_card(fid: int) -> void:
-	if _camp_card == null or not GameState.factions.has(fid):
+	if _camp_card == null:
 		return
-	var fdata: Dictionary = GameState.factions[fid]
-	var col: Color = GameState.faction_color(fid)
-	_camp_title_label.text = str(fdata.get("name", "Rival Tribe"))
+	var mark := SettlementIntel.marker(GameState, fid)
+	if mark.is_empty():
+		_clear_camp_card()
+		return
+	var anchor_pos := world_to_map(mark.pos)
+	if not _inside_map(anchor_pos, 12.0):
+		_clear_camp_card()
+		return
+	var live: bool = mark.live
+	var intel := SettlementIntel.details(GameState, fid, mark)
+	var pinned := _pinned_camp_fid == fid
+	var col: Color = GameState.faction_color(fid) if live else Look.GOLD
+	_camp_title_label.text = str(mark.name)
 	_camp_title_label.add_theme_color_override("font_color", Look.ink(col))
-
-	var state_val: int = GameState.get_diplomatic_state(0, fid)
-	var state_text := "Defeated" if bool(fdata.get("is_defeated", false)) else _diplomacy_state_label(state_val)
-	if not bool(fdata.get("is_defeated", false)) and GameState.has_truce(0, fid):
-		state_text += " · Truce (%d d left)" % ceili(GameState.get_truce_days(0, fid))
-	_camp_state_label.text = "Relation: %s" % state_text
-
-	var camp_pos: Vector3 = fdata.get("camp_position", Vector3.ZERO)
-	var exploration: RefCounted = GameState.map_exploration
-	var live_sight: bool = not exploration.enabled or exploration.is_visible(camp_pos)
-	if live_sight:
-		_camp_seen_label.text = "Sight: Live (Day %d)" % GameState.day_count
-		_camp_strength_label.text = "Strength: %s" % _live_strength_band(fid)
+	_camp_state_label.text = "Your settlement" if fid == 0 else "Relation: See diplomacy"
+	if live and fid != 0:
+		var state_text := _diplomacy_state_label(GameState.get_diplomatic_state(0, fid))
+		if GameState.has_truce(0, fid):
+			state_text += " (truce)"
+		_camp_state_label.text = "Relation: %s" % state_text
+	var last_known := _get_last_known_camp(fid)
+	_camp_seen_label.text = "Live sight" if live else "Last seen: Day %d" % int(mark.day)
+	if not live and not intel.is_empty() and int(intel.day) != int(mark.day):
+		_camp_seen_label.text += " | Intel: Day %d" % int(intel.day)
+	_camp_strength_label.text = "Strength: %s" % (_live_strength_band(fid) if live else str(last_known.get("strength_band", "Unknown")))
+	var chief := str(intel.get("chief", ""))
+	_camp_chief_label.text = "Chieftain: %s" % (chief if not chief.is_empty() else "Unknown")
+	if intel.is_empty():
+		_camp_population_label.text = "Population: ?   |   Level: ?"
+		_camp_wealth_label.text = "Wealth (raw stores): Unknown"
 	else:
-		var last_known: Dictionary = _get_last_known_camp(fid)
-		var seen_day: int = int(last_known.get("day", GameState.day_count))
-		var band: String = str(last_known.get("strength_band", "Unknown"))
-		_camp_seen_label.text = "Last seen: Day %d" % seen_day
-		_camp_strength_label.text = "Strength: %s" % band
-
+		var approximate := bool(intel.get("approximate", false))
+		var population := "%d-%d" % [int(intel.pop), int(intel.pop) + 4] if approximate else str(int(intel.pop))
+		var stores := "%d-%d" % [int(intel.stores), int(intel.stores) + 24] if approximate else str(int(intel.stores))
+		_camp_population_label.text = "Tribe pop: %s   |   Level: %d" % [population, int(intel.level)]
+		_camp_wealth_label.text = "Wealth (raw stores): %s units" % stores
 	_camp_diplomacy_btn.set_meta("target_fid", fid)
-	_camp_diplomacy_btn.disabled = fid == 5
+	_camp_diplomacy_btn.visible = pinned and fid > 0
+	_camp_dismiss.visible = pinned
+	_camp_card.mouse_filter = MOUSE_FILTER_STOP if pinned else MOUSE_FILTER_IGNORE
 	_camp_card.show()
 	_camp_card.reset_size()
-	var anchor_pos: Vector2 = _camp_hitboxes[fid] if _camp_hitboxes.has(fid) else world_to_map(camp_pos)
 	var card_size: Vector2 = _camp_card.get_combined_minimum_size()
 	var desired := anchor_pos + Vector2(18.0, -card_size.y * 0.5)
 	if desired.x + card_size.x > _map_area.size.x - 10.0:
@@ -1353,38 +1426,27 @@ func _draw_single_building(b_type: String, pos: Vector3, constructed: bool, tint
 			_draw_map_label(screen, str(b_def.get("name", b_type)), label_sz, Cartography.INK, Vector2(10, 4))
 
 
-func _draw_settlements(exploration: RefCounted, _band: String, ui_scale: float) -> void:
+func _draw_settlements(_exploration: RefCounted, _band: String, ui_scale: float) -> void:
 	var font_sz := maxi(11, roundi(16.0 * ui_scale))
 	for id: int in GameState.factions:
-		var faction: Dictionary = GameState.factions[id]
-		if not bool(faction.get("is_founded", false)) or bool(faction.get("is_defeated", false)) or id == 5:
+		var mark := SettlementIntel.marker(GameState, id)
+		if mark.is_empty():
 			continue
-		var camp_pos: Vector3 = faction.get("camp_position", Vector3.ZERO)
-		var is_home := id == 0
-		var last_known := {} if is_home else _get_last_known_camp(id)
-		var explored: bool = is_home or not exploration.enabled or exploration.is_explored(camp_pos) or not last_known.is_empty()
-		if not explored:
-			continue
-		var display_pos: Vector3 = camp_pos
-		if not is_home and exploration.enabled and not exploration.is_visible(camp_pos) and last_known.has("camp_pos"):
-			display_pos = last_known["camp_pos"]
-		var screen := world_to_map(display_pos)
+		var screen := world_to_map(mark.pos)
 		if not _inside_map(screen, 12.0):
 			continue
-		var color: Color = GameState.faction_color(id)
-		var live: bool = is_home or not exploration.enabled or exploration.is_visible(camp_pos)
-		var glyph := "home_camp" if is_home else "rival_camp"
-		var tint := color if live else color.darkened(0.28)
+		var live: bool = mark.live
+		var tint: Color = GameState.faction_color(id) if live else Cartography.SEPIA
+		var glyph := "home_camp" if id == 0 else "rival_camp"
 		Cartography.draw_pictogram(_surface, glyph, screen, 26.0, tint)
-		if not is_home:
-			_camp_hitboxes[id] = screen
-			if _hovered_camp_fid == id or _pinned_camp_fid == id:
-				_surface.draw_arc(screen, 17.0, 0.0, TAU, 28, Look.GOLD, 2.2, true)
-			elif not live:
-				_surface.draw_arc(screen, 15.0, 0.0, TAU, 24, Cartography.SEPIA, 1.4, true)
-		var name_text: String = str(faction.get("name", "Settlement"))
-		if not live and not last_known.is_empty():
-			name_text = "%s (Day %d)" % [name_text, int(last_known.get("day", GameState.day_count))]
+		_camp_hitboxes[id] = screen
+		if _hovered_camp_fid == id or _pinned_camp_fid == id:
+			_surface.draw_arc(screen, 17.0, 0.0, TAU, 28, Look.GOLD, 2.2, true)
+		elif not live:
+			_surface.draw_arc(screen, 15.0, 0.0, TAU, 24, Cartography.SEPIA, 1.4, true)
+		var name_text := str(mark.name)
+		if not live:
+			name_text = "%s (Day %d)" % [name_text, int(mark.day)]
 		_draw_map_label(screen, name_text, font_sz, Cartography.INK if live else Cartography.SEPIA, Vector2(15, 5))
 
 

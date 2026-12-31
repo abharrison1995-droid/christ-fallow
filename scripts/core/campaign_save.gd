@@ -789,6 +789,10 @@ static func _unpack_map_exploration(data: Variant) -> Dictionary:
 				"strength_band": str(ed["strength_band"]),
 				"camp_pos": camp_pos,
 			}
+			if ed.has("name") and ed.name is String and str(ed.name).length() <= 256:
+				camps_out[fid]["name"] = ed.name
+			if ed.has("intel") and MapExploration.SettlementIntel.valid_snapshot(ed.intel, int(ed.day)):
+				camps_out[fid]["intel"] = MapExploration.SettlementIntel.normalize_snapshot(ed.intel)
 	return {"enabled": data["enabled"], "explored_flags": flags, "last_known_camps": camps_out}
 
 

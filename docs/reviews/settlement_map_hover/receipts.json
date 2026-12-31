@@ -1,0 +1,71 @@
+[
+  {
+    "case": "maphover_targeted_02",
+    "exit": "0",
+    "files": [
+      {
+        "file": "command.txt",
+        "sha256": "bda7bc817bbe5c18ca1562db8ec8a692ca72bac29681a4632f049b75aac991ad"
+      },
+      {
+        "file": "exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "file": "console.log",
+        "sha256": "96be4913cbff4d016818d27d29ace4ebdce8440bfa96ffcf1fac9a31455e5dda"
+      },
+      {
+        "file": "stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "summary": "MAP FOG VERIFICATION PASSED (58 checks)"
+  },
+  {
+    "case": "maphover_targeted_large_02",
+    "exit": "0",
+    "files": [
+      {
+        "file": "command.txt",
+        "sha256": "61b1ad7b500c4af19261cafb1715fe450a39782833788df24d500a00fb19478c"
+      },
+      {
+        "file": "exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "file": "console.log",
+        "sha256": "0aa63a0696d175a4fdcfc7e9b3505620ac366eb4b93ef40e3950e95602635f0f"
+      },
+      {
+        "file": "stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "summary": "MAP FOG VERIFICATION PASSED (58 checks)"
+  },
+  {
+    "case": "maphover_fog_02",
+    "exit": "0",
+    "files": [
+      {
+        "file": "command.txt",
+        "sha256": "eb07e79d179f873f4263583745b85e60d7293349b63ad00c68f86506e99396b5"
+      },
+      {
+        "file": "exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "file": "console.log",
+        "sha256": "4a92f0f9c0ab1182d4e7826b3a3f5a04fbca671e4d4506c53e5e10844fdfa530"
+      },
+      {
+        "file": "stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "summary": "MAP FOG VERIFICATION PASSED (123 checks)"
+  }
+]
