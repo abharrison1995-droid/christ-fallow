@@ -79,3 +79,25 @@ still used the existing fallback timing. The independent legacy visual test
 recorded 163 baseline failures. Same-save cold Continue passed 19 checks in
 each mode, and route capture confirmed the four source paths. Exact receipts
 and retained failure details are in `batch3-receipts.json`.
+
+## Batch 4
+
+| Route | Disposition | Visible skinned triangles | Source attack |
+| --- | --- | ---: | --- |
+| archaeopteryx | Default reviewed GLB | 4,798 | Bite fallback, no authored attack |
+| pterodaustro | Original retained | 4,134 proposed | Bite fallback |
+| rhamphorhynchus | Original retained | 4,374 proposed | Bite fallback |
+
+All three proposed paths are under `res://assets/models/final_four/shore/`.
+Archaeopteryx passed the full fitted pilot and, after one additional measured
+forelimb translation, the ordinary default gate. The first default trial had
+one impact-time skin failure. The final default trial passed 190 checks.
+Pterodaustro and rhamphorhynchus failed seven-pose body and hind-limb fitting.
+Their proposed paths are absent from the selector and defaults.
+
+All three passed live ground movement and stop. Glide, Takeoff, Filter and
+Skim were examined as separate source poses where present. The regional
+controller has no live Flight instance for these routes. Existing chase and
+damage timing is retained, with no authored attack clip. Legacy visual checks
+recorded 102 baseline failures. Same-save cold Continue passed 15 checks in
+each mode. See `batch4-receipts.json` for exact cases and retained trials.

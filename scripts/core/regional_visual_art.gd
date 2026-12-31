@@ -1,6 +1,7 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"reedwater_shore/archaeopteryx": "res://assets/models/final_four/shore/archaeopteryx.glb",
 	"reedwater_shore/champsosaurus": "res://assets/models/review_or8/reedwater/champsosaurus.glb",
 	"reedwater_shore/baryonyx": "res://assets/models/review_or8/reedwater/baryonyx.glb",
 	"crown_peaks/scolosaurus": "res://assets/models/geometry62/crown_peaks/scolosaurus.glb",
@@ -31,6 +32,7 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"reedwater_shore/archaeopteryx",
 	"reedwater_shore/baryonyx",
 	"reedwater_shore/champsosaurus",
 	"awakening_valley/elk_wapiti",
@@ -103,6 +105,13 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"reedwater_shore/archaeopteryx": {
+		"HitZone_Head": Vector3(0.0, -0.066, 0.0),
+		"HitZone_Legs_FL": Vector3(0.023335, 0.089335, 0.066),
+		"HitZone_Legs_FR": Vector3(0.0, 0.066, 0.066),
+		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.066),
+		"HitZone_Legs_HR": Vector3(0.0, -0.066, 0.0),
+	},
 	"reedwater_shore/baryonyx": {
 		"HitZone_Legs_HL": Vector3(0.0, 0.0, -0.12),
 		"HitZone_Legs_HR": Vector3(0.0, -0.12, 0.0),
