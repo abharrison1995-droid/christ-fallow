@@ -1,5 +1,7 @@
 # Christ Fallow engineering handoff
 
+> **Current Solo V1 work (31 December 2026):** Start with [the current roadmap and integration gates](V1_CURRENT.md). The dated material below is a historical handoff/queue and must not be replayed as current work. Confirm the exact isolated candidate HEAD and owner approval before promotion.
+
 **24 December 2026 · Owner playtests paused at `0a50da3`.** Use [the queue](V1_QUEUE.md) for scope and [the delivery record](archive/v1-completed/SOLO_TRACKS.md) for Q1–Q5B, Combat Polish, Wave 1 audio and Performance Spikes. The gameplay baseline is local `overhaul` at `487d5f5`. Check Git for subsequent merges and remote status.
 
 [Agent guide](../AGENTS.md) · [Active V1 queue](V1_QUEUE.md) · [Playtests](PLAYTESTS.md) · [Verification](VERIFICATION.md) · [Refactor patterns](REFACTOR.md) · [Performance](PERFORMANCE.md)

@@ -1,5 +1,7 @@
 # Christ Fallow · Solo V1 queue
 
+> **Current Solo V1 work (31 December 2026):** Start with [the current roadmap and integration gates](V1_CURRENT.md). The dated material below is a historical handoff/queue and must not be replayed as current work. Confirm the exact isolated candidate HEAD and owner approval before promotion.
+
 26 December 2026 · Playtest baseline `0a50da3` on local `overhaul`
 
 **Owner playtests are paused.** Address the [demonic infestation plan](design/DEMONIC_INFESTATION.md) and [first owner feedback](reviews/OWNER_PLAYTEST_01.md) before continuing. The [numbered job ledger](archive/v1-completed/V1_QUEUE_JOBS_1_37.md) and [Solo track record](archive/v1-completed/SOLO_TRACKS.md) hold the completed work and its verification evidence. Co-op and Faith remain deferred.
