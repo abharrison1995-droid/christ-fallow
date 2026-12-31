@@ -45,6 +45,10 @@ const DEFAULT_TYPES := {
 	"sunbough_forest/sivatherium": "BOAR",
 	"crown_peaks/edmontosaurus": "BOAR",
 	"earthroot_highlands/ankylosaurus": "SLATEBACK_BOAR",
+	"earthroot_highlands/diplodocus": "MAMMOTH",
+	"earthroot_highlands/iguanodon": "BOAR",
+	"earthroot_highlands/paraceratherium": "MAMMOTH",
+	"earthroot_highlands/styracosaurus": "SLATEBACK_BOAR",
 }
 const LEGACY_FLAG := "--legacy-wildlife-contact"
 const RANGE_SQ := 32.0 * 32.0
