@@ -50,6 +50,10 @@ const HELD := [
 	"splitstone_canyon/coelophysis",
 	"sunbough_forest/heterodontosaurus",
 	"sunbough_forest/sinosauropteryx",
+	"crown_peaks/alpine_chough",
+	"crown_peaks/golden_eagle",
+	"earthroot_highlands/common_kestrel",
+	"earthroot_highlands/great_bustard",
 ]
 
 func _run() -> void:

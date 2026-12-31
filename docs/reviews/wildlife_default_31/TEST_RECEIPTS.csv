@@ -198,3 +198,8 @@ default43-mixed-id,ls-qual-default43-mixed-1798700800,0,123,0,0,DEFAULT CONTACT 
 rollback-43-id,ls-qual-rollback-43-1798700681,0,250,0,0,DEFAULT CONTACT checks=250 failures=0
 rollback43-mixed-id,ls-qual-rollback43-mixed-1798700862,0,123,0,0,DEFAULT CONTACT checks=123 failures=0
 selection-b14-id,ls-qual-selection-b14-1798700920,0,0,0,0,SELECTION POLICY checks=6120 failures=0
+default-46-id,ls-qual-default-46-1798702382,0,355,0,0,DEFAULT CONTACT checks=355 failures=0
+default46-mixed-id,ls-qual-default46-mixed-1798702642,0,130,0,0,DEFAULT CONTACT checks=130 failures=0
+rollback-46-id,ls-qual-rollback-46-1798702519,0,263,0,0,DEFAULT CONTACT checks=263 failures=0
+rollback46-mixed-id,ls-qual-rollback46-mixed-1798702707,0,130,0,0,DEFAULT CONTACT checks=130 failures=0
+selection-b15-id,ls-qual-selection-b15-1798702767,0,0,0,0,SELECTION POLICY checks=7068 failures=0
