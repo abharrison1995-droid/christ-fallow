@@ -39,6 +39,10 @@ const DEFAULT_TYPES := {
 	"sunbough_forest/brown_bear": "CAVE_BEAR",
 	"crown_peaks/bootherium": "SLATEBACK_BOAR",
 	"earthroot_highlands/titanohyrax": "SLATEBACK_BOAR",
+	"earthroot_highlands/toxodon": "SLATEBACK_BOAR",
+	"sunbough_forest/sivatherium": "BOAR",
+	"crown_peaks/edmontosaurus": "BOAR",
+	"earthroot_highlands/ankylosaurus": "SLATEBACK_BOAR",
 }
 const LEGACY_FLAG := "--legacy-wildlife-contact"
 const RANGE_SQ := 32.0 * 32.0
