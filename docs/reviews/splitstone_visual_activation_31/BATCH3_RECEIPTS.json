@@ -1,0 +1,258 @@
+[
+  {
+    "case": "splitstone31_b3_base_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 659,
+    "failure_lines": [
+      "ERROR: FAIL golden_jackal idle Legs_HL visible triangle line",
+      "ERROR: FAIL golden_jackal idle Legs_HR visible triangle line",
+      "ERROR: FAIL golden_jackal walk Legs_HL visible triangle line",
+      "ERROR: FAIL golden_jackal walk Legs_HR visible triangle line",
+      "ERROR: FAIL golden_jackal stop Legs_HL visible triangle line",
+      "ERROR: FAIL golden_jackal melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL daeodon walk Legs_HL visible triangle line",
+      "ERROR: FAIL dilophosaurus idle Legs_HL visible triangle line",
+      "ERROR: FAIL dilophosaurus idle Legs_HR visible triangle line",
+      "ERROR: FAIL dilophosaurus walk Legs_HR visible triangle line",
+      "ERROR: FAIL dilophosaurus stop Legs_HL visible triangle line",
+      "ERROR: FAIL dilophosaurus melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "5a9796ffe708fc5aa3e47ee8bb0a7a4bb7391c287bf7b292812a404377b15aec",
+    "stderr_sha256": "9edb09d8d9f1b20f3848d3ed77c506d8b99e961f6af63c3f2b892c8fce5bda36",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/golden_jackal path=res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb visible_skinned_triangles=4202 attack=Bite seconds=0.69999998807907 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/golden_jackal clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=75 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/daeodon path=res://assets/models/regional_review/splitstone_canyon/daeodon.glb visible_skinned_triangles=4970 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/daeodon clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=50 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "SPLITSTONE MODEL splitstone_canyon/arctodus path=res://assets/models/regional_review/splitstone_canyon/arctodus.glb visible_skinned_triangles=4634 attack=ClawSwipe seconds=0.89999997615814 clips=[\"ClawSwipe\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/arctodus clip=ClawSwipe authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=116 attack_ticks=54 first_clip=117 damage_ticks=[117] hp=246.520518717276",
+      "SPLITSTONE MODEL splitstone_canyon/dilophosaurus path=res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb visible_skinned_triangles=5250 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/dilophosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE REMAINING checks=671 failures=12"
+    ]
+  },
+  {
+    "case": "splitstone31_b3_move_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 47,
+    "failure_lines": [],
+    "console_sha256": "9b5f1017a6318533d6146cd7b137c8338379f5b7f02b012584a854fb1c581ecb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE MOVEMENT splitstone_canyon/golden_jackal distance=2.33098602294922 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/daeodon distance=1.82699203491211 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/arctodus distance=1.63798904418945 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/dilophosaurus distance=2.51998901367188 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE REMAINING checks=47 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b3_coexist_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 683,
+    "failure_lines": [],
+    "console_sha256": "bc13995a406599d24ba9d8e0fb141ae0c3a3c0d4a0ac9af1c951033a32b27ba0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/golden_jackal base=res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb contact=true death=true",
+      "ATTACK splitstone_canyon/golden_jackal clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=75 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/daeodon base=res://assets/models/regional_review/splitstone_canyon/daeodon.glb contact=true death=true",
+      "ATTACK splitstone_canyon/daeodon clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=50 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/arctodus base=res://assets/models/regional_review/splitstone_canyon/arctodus.glb contact=true death=true",
+      "ATTACK splitstone_canyon/arctodus clip=ClawSwipe authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=116 attack_ticks=54 first_clip=117 damage_ticks=[117] hp=246.520518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/dilophosaurus base=res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb contact=true death=true",
+      "ATTACK splitstone_canyon/dilophosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE REMAINING checks=683 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b3_search_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 79,
+    "failure_lines": [],
+    "console_sha256": "b5dfdd71af10e27492530abf9aba847c1f97531de96b23d9508940121116f2f0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE REMAINING checks=79 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/golden_jackal",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0536399930715561,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0536399930715561
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/golden_jackal",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0536399930715561,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0536399930715561
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/daeodon",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.113618642091751,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.113618642091751
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/dilophosaurus",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0945752263069153,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0945752263069153
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/dilophosaurus",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0945752263069153,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.0945752263069153,
+            0.0
+          ],
+          "score": 7
+        }
+      }
+    ]
+  },
+  {
+    "case": "splitstone31_b3_legacy_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 493,
+    "failure_lines": [
+      "ERROR: FAIL golden_jackal idle Legs_HL visible triangle line",
+      "ERROR: FAIL golden_jackal idle Legs_HR visible triangle line",
+      "ERROR: FAIL golden_jackal walk Legs_HL visible triangle line",
+      "ERROR: FAIL golden_jackal stop Legs_HL visible triangle line",
+      "ERROR: FAIL golden_jackal melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL daeodon walk Legs_HL visible triangle line",
+      "ERROR: FAIL dilophosaurus idle Legs_HL visible triangle line",
+      "ERROR: FAIL dilophosaurus idle Legs_HR visible triangle line",
+      "ERROR: FAIL dilophosaurus walk Legs_HR visible triangle line",
+      "ERROR: FAIL dilophosaurus stop Legs_HL visible triangle line",
+      "ERROR: FAIL dilophosaurus melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "d0abcceee657452c45fa7e3ac867ca27207c4efa48f41f9a0334da2d1f9bcb40",
+    "stderr_sha256": "10734943f6334c5709d3f24dbc5a885059200298567af36e1c43ae3c11dee512",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/golden_jackal path=res://assets/models/wildlife/regional/splitstone_canyon/golden_jackal.glb visible_skinned_triangles=992 attack=Bite seconds=0.69999998807907 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/golden_jackal clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=75 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/daeodon path=res://assets/models/wildlife/regional/splitstone_canyon/daeodon.glb visible_skinned_triangles=1108 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/daeodon clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=50 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "SPLITSTONE MODEL splitstone_canyon/dilophosaurus path=res://assets/models/wildlife/regional/splitstone_canyon/dilophosaurus.glb visible_skinned_triangles=944 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/dilophosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE REMAINING checks=504 failures=11"
+    ]
+  },
+  {
+    "case": "splitstone31_b3_legacy_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "b7a73f83af5dc8cf8e28a41af67e70f3c7051a63a348ba017ecb577942423d86",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/golden_jackal path=res://assets/models/wildlife/regional/splitstone_canyon/golden_jackal.glb bounds=[P: (109.8027, 140.2648, -46.06184), S: (0.390289, 1.270569, 1.90044)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/daeodon path=res://assets/models/wildlife/regional/splitstone_canyon/daeodon.glb bounds=[P: (109.4754, 140.1821, -47.13347), S: (1.042046, 2.280975, 3.426022)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/arctodus path=res://assets/models/wildlife/regional/splitstone_canyon/arctodus.glb bounds=[P: (109.3914, 140.1683, -46.87683), S: (1.20681, 2.436371, 2.999714)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/dilophosaurus path=res://assets/models/wildlife/regional/splitstone_canyon/dilophosaurus.glb bounds=[P: (109.6556, 140.1945, -46.76448), S: (0.845009, 2.310013, 4.127357)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b3_candidate_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "6c6b6400294027a6cd292c972894acfa9423b6b1063b6495d6d099955a8789f8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/golden_jackal path=res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb bounds=[P: (109.8015, 140.3064, -46.03375), S: (0.397888, 1.208801, 1.853645)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/daeodon path=res://assets/models/regional_review/splitstone_canyon/daeodon.glb bounds=[P: (109.4786, 140.1892, -47.10134), S: (1.048035, 2.315353, 3.388962)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/arctodus path=res://assets/models/regional_review/splitstone_canyon/arctodus.glb bounds=[P: (109.3864, 140.217, -46.83755), S: (1.226883, 2.379059, 2.939602)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/dilophosaurus path=res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb bounds=[P: (109.6384, 140.2571, -46.7013), S: (0.850922, 2.137726, 4.071255)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b3_base_02",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 504,
+    "failure_lines": [],
+    "console_sha256": "a1c84d2e2f3e20198474d88644ef5be1e39f1dcb425936604443eb1b3105261f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/golden_jackal path=res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb visible_skinned_triangles=4202 attack=Bite seconds=0.69999998807907 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/golden_jackal clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=75 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/daeodon path=res://assets/models/regional_review/splitstone_canyon/daeodon.glb visible_skinned_triangles=4970 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/daeodon clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=50 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "SPLITSTONE MODEL splitstone_canyon/dilophosaurus path=res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb visible_skinned_triangles=5250 attack=Bite seconds=0.83333331346512 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/dilophosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE REMAINING checks=504 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b3_coexist_02",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 513,
+    "failure_lines": [],
+    "console_sha256": "4f6a8a9ab07e0d7227b0cb03d1700a507826946bc4100660a39ec0ae74c1acbb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/golden_jackal base=res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb contact=true death=true",
+      "ATTACK splitstone_canyon/golden_jackal clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=75 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/daeodon base=res://assets/models/regional_review/splitstone_canyon/daeodon.glb contact=true death=true",
+      "ATTACK splitstone_canyon/daeodon clip=Bite authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=50 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/dilophosaurus base=res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb contact=true death=true",
+      "ATTACK splitstone_canyon/dilophosaurus clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=89 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE REMAINING checks=513 failures=0"
+    ]
+  }
+]

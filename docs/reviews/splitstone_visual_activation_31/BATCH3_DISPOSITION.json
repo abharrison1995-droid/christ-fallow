@@ -1,0 +1,46 @@
+[
+  {
+    "route": "splitstone_canyon/golden_jackal",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb",
+    "original_sha256": "061d8e5e0fec2aebac928d6bccbf850ec6c975ef72f5e6574d0f073eee9983f7",
+    "candidate_sha256": "0ddc703939aa1529614654eb887bac156e432248c5707c372984360a5a76980b",
+    "triangles": 4274,
+    "movement": "move_01",
+    "base": "base_02",
+    "coexist": "coexist_02"
+  },
+  {
+    "route": "splitstone_canyon/daeodon",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/daeodon.glb",
+    "original_sha256": "84bd5c1759eff9ed24a6149b34979b48ae26ef6e27aa69173aff7b5320603dcf",
+    "candidate_sha256": "0cbdbbd1d7289579438abd8eed41dd328404c3a325a671c42462ef05b5e63c62",
+    "triangles": 5042,
+    "movement": "move_01",
+    "base": "base_02",
+    "coexist": "coexist_02"
+  },
+  {
+    "route": "splitstone_canyon/arctodus",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/arctodus.glb",
+    "original_sha256": "60e63f14f1b20c790253023307b910beed0d58a479a1cc2fd04cfc5d918cec77",
+    "candidate_sha256": "efca76858ff116e7aa588cb3055cfddf8b4bc807e4322a5742e5c736a3f854a9",
+    "triangles": 4706,
+    "movement": "move_01",
+    "base": "base_01",
+    "coexist": "coexist_01"
+  },
+  {
+    "route": "splitstone_canyon/dilophosaurus",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb",
+    "original_sha256": "7995d75d9f2681bf9bf97b991b1038688cd556fa1e14948a7afdf8001e560830",
+    "candidate_sha256": "2475ad52daf4cbd9d705fd47aeedfa835c5249d2fe7bc14e4ba17449979cdb06",
+    "triangles": 5322,
+    "movement": "move_01",
+    "base": "base_02",
+    "coexist": "coexist_02"
+  }
+]

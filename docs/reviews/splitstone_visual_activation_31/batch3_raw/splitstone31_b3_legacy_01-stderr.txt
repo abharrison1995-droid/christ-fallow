@@ -1,0 +1,57 @@
+ERROR: FAIL golden_jackal idle Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL golden_jackal idle Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL golden_jackal walk Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL golden_jackal stop Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL golden_jackal melee Legs_HR independent skinned triangle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:46)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL daeodon walk Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL dilophosaurus idle Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL dilophosaurus idle Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL dilophosaurus walk Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL dilophosaurus stop Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL dilophosaurus melee Legs_HR independent skinned triangle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:46)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)

@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2702 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/golden_jackal manifest
+PASS splitstone_canyon/golden_jackal original path
+PASS splitstone_canyon/golden_jackal candidate path or held fallback
+PASS splitstone_canyon/golden_jackal original SHA256
+PASS splitstone_canyon/golden_jackal candidate SHA256
+PASS splitstone_canyon/golden_jackal capture route
+PASS splitstone_canyon/golden_jackal capture base without contact overlay
+PASS splitstone_canyon/golden_jackal visible posed mesh
+PASS splitstone_canyon/golden_jackal capture saved
+SPLITSTONE CAPTURE splitstone_canyon/golden_jackal path=res://assets/models/wildlife/regional/splitstone_canyon/golden_jackal.glb bounds=[P: (109.8027, 140.2648, -46.06184), S: (0.390289, 1.270569, 1.90044)]
+PASS splitstone_canyon/daeodon manifest
+PASS splitstone_canyon/daeodon original path
+PASS splitstone_canyon/daeodon candidate path or held fallback
+PASS splitstone_canyon/daeodon original SHA256
+PASS splitstone_canyon/daeodon candidate SHA256
+PASS splitstone_canyon/daeodon capture route
+PASS splitstone_canyon/daeodon capture base without contact overlay
+PASS splitstone_canyon/daeodon visible posed mesh
+PASS splitstone_canyon/daeodon capture saved
+SPLITSTONE CAPTURE splitstone_canyon/daeodon path=res://assets/models/wildlife/regional/splitstone_canyon/daeodon.glb bounds=[P: (109.4754, 140.1821, -47.13347), S: (1.042046, 2.280975, 3.426022)]
+PASS splitstone_canyon/arctodus manifest
+PASS splitstone_canyon/arctodus original path
+PASS splitstone_canyon/arctodus candidate path or held fallback
+PASS splitstone_canyon/arctodus original SHA256
+PASS splitstone_canyon/arctodus candidate SHA256
+PASS splitstone_canyon/arctodus capture route
+PASS splitstone_canyon/arctodus capture base without contact overlay
+PASS splitstone_canyon/arctodus visible posed mesh
+PASS splitstone_canyon/arctodus capture saved
+SPLITSTONE CAPTURE splitstone_canyon/arctodus path=res://assets/models/wildlife/regional/splitstone_canyon/arctodus.glb bounds=[P: (109.3914, 140.1683, -46.87683), S: (1.20681, 2.436371, 2.999714)]
+PASS splitstone_canyon/dilophosaurus manifest
+PASS splitstone_canyon/dilophosaurus original path
+PASS splitstone_canyon/dilophosaurus candidate path or held fallback
+PASS splitstone_canyon/dilophosaurus original SHA256
+PASS splitstone_canyon/dilophosaurus candidate SHA256
+PASS splitstone_canyon/dilophosaurus capture route
+PASS splitstone_canyon/dilophosaurus capture base without contact overlay
+PASS splitstone_canyon/dilophosaurus visible posed mesh
+PASS splitstone_canyon/dilophosaurus capture saved
+SPLITSTONE CAPTURE splitstone_canyon/dilophosaurus path=res://assets/models/wildlife/regional/splitstone_canyon/dilophosaurus.glb bounds=[P: (109.6556, 140.1945, -46.76448), S: (0.845009, 2.310013, 4.127357)]
+SPLITSTONE REMAINING checks=39 failures=0

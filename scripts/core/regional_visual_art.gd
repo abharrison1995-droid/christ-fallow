@@ -1,6 +1,10 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"splitstone_canyon/golden_jackal": "res://assets/models/regional_review/splitstone_canyon/golden_jackal.glb",
+	"splitstone_canyon/daeodon": "res://assets/models/regional_review/splitstone_canyon/daeodon.glb",
+	"splitstone_canyon/arctodus": "res://assets/models/regional_review/splitstone_canyon/arctodus.glb",
+	"splitstone_canyon/dilophosaurus": "res://assets/models/regional_review/splitstone_canyon/dilophosaurus.glb",
 	"splitstone_canyon/therizinosaurus": "res://assets/models/regional_review/splitstone_canyon/therizinosaurus.glb",
 	"splitstone_canyon/amargasaurus": "res://assets/models/regional_review/splitstone_canyon/amargasaurus.glb",
 	"splitstone_canyon/cougar": "res://assets/models/regional_review/splitstone_canyon/cougar.glb",
@@ -74,6 +78,10 @@ const PILOT := {
 }
 ## Candidate-only qualified routes. Explicit legacy flag remains a rollback.
 const QUALIFIED := [
+	"splitstone_canyon/golden_jackal",
+	"splitstone_canyon/daeodon",
+	"splitstone_canyon/arctodus",
+	"splitstone_canyon/dilophosaurus",
 	"splitstone_canyon/therizinosaurus",
 	"splitstone_canyon/amargasaurus",
 	"splitstone_canyon/cougar",
@@ -181,6 +189,17 @@ static func preserve_source_motion(model: Node3D, key: String) -> bool:
 ## poses. Keep original bone attachments, zone shape and damage semantics.
 ## This is a diagnostic fit for opt-in routes until live hit gates pass.
 const MARKER_OFFSETS := {
+	"splitstone_canyon/daeodon": {
+		"HitZone_Legs_HL": Vector3(0.000000000, 0.000000000, -0.113618642),
+	},
+	"splitstone_canyon/dilophosaurus": {
+		"HitZone_Legs_HL": Vector3(0.000000000, 0.000000000, -0.094575226),
+		"HitZone_Legs_HR": Vector3(0.000000000, -0.094575226, 0.000000000),
+	},
+	"splitstone_canyon/golden_jackal": {
+		"HitZone_Legs_HL": Vector3(0.000000000, 0.000000000, -0.053639993),
+		"HitZone_Legs_HR": Vector3(0.000000000, 0.000000000, -0.053639993),
+	},
 	"splitstone_canyon/cave_hyena": {
 		"HitZone_Head": Vector3(0.000000000, -0.066582538, 0.000000000),
 		"HitZone_Legs_Fore_L": Vector3(0.000000000, 0.066582538, 0.066582538),

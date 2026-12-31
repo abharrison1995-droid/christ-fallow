@@ -1,0 +1,124 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2812 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/golden_jackal manifest
+PASS splitstone_canyon/golden_jackal original path
+PASS splitstone_canyon/golden_jackal candidate path or held fallback
+PASS splitstone_canyon/golden_jackal original SHA256
+PASS splitstone_canyon/golden_jackal candidate SHA256
+PASS splitstone_canyon/golden_jackal actual reviewed visual
+PASS splitstone_canyon/golden_jackal Legs_HL marker
+MARKER splitstone_canyon/golden_jackal idle Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal Legs_HR marker
+MARKER splitstone_canyon/golden_jackal idle Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal actual reviewed visual
+PASS splitstone_canyon/golden_jackal Legs_HL marker
+MARKER splitstone_canyon/golden_jackal walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal Legs_HR marker
+MARKER splitstone_canyon/golden_jackal walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal actual reviewed visual
+PASS splitstone_canyon/golden_jackal Legs_HL marker
+MARKER splitstone_canyon/golden_jackal stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal Legs_HR marker
+MARKER splitstone_canyon/golden_jackal stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal actual reviewed visual
+PASS splitstone_canyon/golden_jackal Legs_HL marker
+MARKER splitstone_canyon/golden_jackal walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal Legs_HR marker
+MARKER splitstone_canyon/golden_jackal walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal actual reviewed visual
+PASS splitstone_canyon/golden_jackal Legs_HL marker
+MARKER splitstone_canyon/golden_jackal stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal Legs_HR marker
+MARKER splitstone_canyon/golden_jackal stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal actual reviewed visual
+PASS splitstone_canyon/golden_jackal Legs_HL marker
+MARKER splitstone_canyon/golden_jackal walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal Legs_HR marker
+MARKER splitstone_canyon/golden_jackal walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal actual reviewed visual
+PASS splitstone_canyon/golden_jackal Legs_HL marker
+MARKER splitstone_canyon/golden_jackal stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+PASS splitstone_canyon/golden_jackal Legs_HR marker
+MARKER splitstone_canyon/golden_jackal stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.1408, 0.52, 0.1408)
+SEARCH splitstone_canyon/golden_jackal Legs_HL [{"distance":0.0536399930715561,"name":"HitZone_Legs_HL","offset":[0.0,0.0,-0.0536399930715561],"score":7},{"distance":0.0644672513008118,"name":"HitZone_Legs_HL","offset":[-0.0357599928975105,0.0,-0.0536399930715561],"score":7},{"distance":0.0644672513008118,"name":"HitZone_Legs_HL","offset":[0.0357599928975105,0.0,-0.0536399930715561],"score":7},{"distance":0.0758584067225456,"name":"HitZone_Legs_HL","offset":[0.0,-0.0536399930715561,-0.0536399930715561],"score":7},{"distance":0.0758584067225456,"name":"HitZone_Legs_HL","offset":[0.0,0.0536399930715561,-0.0536399930715561],"score":7}]
+PASS splitstone_canyon/golden_jackal Legs_HL seven-pose visible calibration
+SEARCH splitstone_canyon/golden_jackal Legs_HR [{"distance":0.0536399930715561,"name":"HitZone_Legs_HR","offset":[0.0,0.0,-0.0536399930715561],"score":7},{"distance":0.0536399930715561,"name":"HitZone_Legs_HR","offset":[0.0,-0.0536399930715561,0.0],"score":7},{"distance":0.0644672513008118,"name":"HitZone_Legs_HR","offset":[0.0357599928975105,-0.0536399930715561,0.0],"score":7},{"distance":0.0644672513008118,"name":"HitZone_Legs_HR","offset":[-0.0357599928975105,0.0,-0.0536399930715561],"score":7},{"distance":0.0644672513008118,"name":"HitZone_Legs_HR","offset":[0.0357599928975105,0.0,-0.0536399930715561],"score":7}]
+PASS splitstone_canyon/golden_jackal Legs_HR seven-pose visible calibration
+PASS splitstone_canyon/daeodon manifest
+PASS splitstone_canyon/daeodon original path
+PASS splitstone_canyon/daeodon candidate path or held fallback
+PASS splitstone_canyon/daeodon original SHA256
+PASS splitstone_canyon/daeodon candidate SHA256
+PASS splitstone_canyon/daeodon actual reviewed visual
+PASS splitstone_canyon/daeodon Legs_HL marker
+MARKER splitstone_canyon/daeodon idle Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.374, 1.1232, 0.374)
+PASS splitstone_canyon/daeodon actual reviewed visual
+PASS splitstone_canyon/daeodon Legs_HL marker
+MARKER splitstone_canyon/daeodon walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.374, 1.1232, 0.374)
+PASS splitstone_canyon/daeodon actual reviewed visual
+PASS splitstone_canyon/daeodon Legs_HL marker
+MARKER splitstone_canyon/daeodon stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.374, 1.1232, 0.374)
+PASS splitstone_canyon/daeodon actual reviewed visual
+PASS splitstone_canyon/daeodon Legs_HL marker
+MARKER splitstone_canyon/daeodon walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.374, 1.1232, 0.374)
+PASS splitstone_canyon/daeodon actual reviewed visual
+PASS splitstone_canyon/daeodon Legs_HL marker
+MARKER splitstone_canyon/daeodon stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.374, 1.1232, 0.374)
+PASS splitstone_canyon/daeodon actual reviewed visual
+PASS splitstone_canyon/daeodon Legs_HL marker
+MARKER splitstone_canyon/daeodon walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.374, 1.1232, 0.374)
+PASS splitstone_canyon/daeodon actual reviewed visual
+PASS splitstone_canyon/daeodon Legs_HL marker
+MARKER splitstone_canyon/daeodon stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.374, 1.1232, 0.374)
+SEARCH splitstone_canyon/daeodon Legs_HL [{"distance":0.113618642091751,"name":"HitZone_Legs_HL","offset":[0.0,0.0,-0.113618642091751],"score":7},{"distance":0.113618642091751,"name":"HitZone_Legs_HL","offset":[0.0,0.113618642091751,0.0],"score":7},{"distance":0.13655261695385,"name":"HitZone_Legs_HL","offset":[-0.0757457613945007,0.113618642091751,0.0],"score":7},{"distance":0.13655261695385,"name":"HitZone_Legs_HL","offset":[-0.0757457613945007,0.0,-0.113618642091751],"score":7},{"distance":0.13655261695385,"name":"HitZone_Legs_HL","offset":[0.0757457613945007,0.113618642091751,0.0],"score":7}]
+PASS splitstone_canyon/daeodon Legs_HL seven-pose visible calibration
+PASS splitstone_canyon/dilophosaurus manifest
+PASS splitstone_canyon/dilophosaurus original path
+PASS splitstone_canyon/dilophosaurus candidate path or held fallback
+PASS splitstone_canyon/dilophosaurus original SHA256
+PASS splitstone_canyon/dilophosaurus candidate SHA256
+PASS splitstone_canyon/dilophosaurus actual reviewed visual
+PASS splitstone_canyon/dilophosaurus Legs_HL marker
+MARKER splitstone_canyon/dilophosaurus idle Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus Legs_HR marker
+MARKER splitstone_canyon/dilophosaurus idle Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus actual reviewed visual
+PASS splitstone_canyon/dilophosaurus Legs_HL marker
+MARKER splitstone_canyon/dilophosaurus walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus Legs_HR marker
+MARKER splitstone_canyon/dilophosaurus walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus actual reviewed visual
+PASS splitstone_canyon/dilophosaurus Legs_HL marker
+MARKER splitstone_canyon/dilophosaurus stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus Legs_HR marker
+MARKER splitstone_canyon/dilophosaurus stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus actual reviewed visual
+PASS splitstone_canyon/dilophosaurus Legs_HL marker
+MARKER splitstone_canyon/dilophosaurus walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus Legs_HR marker
+MARKER splitstone_canyon/dilophosaurus walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus actual reviewed visual
+PASS splitstone_canyon/dilophosaurus Legs_HL marker
+MARKER splitstone_canyon/dilophosaurus stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus Legs_HR marker
+MARKER splitstone_canyon/dilophosaurus stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus actual reviewed visual
+PASS splitstone_canyon/dilophosaurus Legs_HL marker
+MARKER splitstone_canyon/dilophosaurus walk Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus Legs_HR marker
+MARKER splitstone_canyon/dilophosaurus walk Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus actual reviewed visual
+PASS splitstone_canyon/dilophosaurus Legs_HL marker
+MARKER splitstone_canyon/dilophosaurus stop Legs_HL name=HitZone_Legs_HL local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+PASS splitstone_canyon/dilophosaurus Legs_HR marker
+MARKER splitstone_canyon/dilophosaurus stop Legs_HR name=HitZone_Legs_HR local=(0.0, 0.0, 0.0) aabb_center=(0.0, 0.0, 0.0) size=(0.2808, 0.943488, 0.3456)
+SEARCH splitstone_canyon/dilophosaurus Legs_HL [{"distance":0.0945752263069153,"name":"HitZone_Legs_HL","offset":[0.0,0.0,-0.0945752263069153],"score":7},{"distance":0.113665275275707,"name":"HitZone_Legs_HL","offset":[0.0630501508712769,0.0,-0.0945752263069153],"score":7},{"distance":0.113665275275707,"name":"HitZone_Legs_HL","offset":[-0.0630501508712769,0.0,-0.0945752263069153],"score":7},{"distance":0.133749559521675,"name":"HitZone_Legs_HL","offset":[0.0,0.0945752263069153,-0.0945752263069153],"score":7},{"distance":0.14786571264267,"name":"HitZone_Legs_HL","offset":[-0.0630501508712769,0.0945752263069153,-0.0945752263069153],"score":7}]
+PASS splitstone_canyon/dilophosaurus Legs_HL seven-pose visible calibration
+SEARCH splitstone_canyon/dilophosaurus Legs_HR [{"distance":0.0945752263069153,"name":"HitZone_Legs_HR","offset":[0.0,-0.0945752263069153,0.0],"score":7},{"distance":0.0945752263069153,"name":"HitZone_Legs_HR","offset":[0.0,0.0,-0.0945752263069153],"score":7},{"distance":0.113665275275707,"name":"HitZone_Legs_HR","offset":[0.0630501508712769,0.0,-0.0945752263069153],"score":7},{"distance":0.113665275275707,"name":"HitZone_Legs_HR","offset":[-0.0630501508712769,0.0,-0.0945752263069153],"score":7},{"distance":0.113665275275707,"name":"HitZone_Legs_HR","offset":[-0.0630501508712769,-0.0945752263069153,0.0],"score":7}]
+PASS splitstone_canyon/dilophosaurus Legs_HR seven-pose visible calibration
+SPLITSTONE REMAINING checks=79 failures=0
