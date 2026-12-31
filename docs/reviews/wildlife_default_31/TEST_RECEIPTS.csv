@@ -128,6 +128,16 @@ b12-perf-id,ls-qual-b12-perf-1798697314,0,57,0,0,CONTACT checks=57 failures=0
 b12-perf-off-id,ls-qual-b12-perf-off-1798697363,0,61,0,0,CONTACT checks=61 failures=0
 b12-route-id,ls-qual-b12-route-1798697003,0,61,0,0,CONTACT checks=61 failures=0
 b12-terrain-id,ls-qual-b12-terrain-1798697267,0,67,0,0,CONTACT checks=67 failures=0
+b13-cleanup-id,ls-qual-b13-cleanup-1798699259,1,199,16,0,CONTACT checks=215 failures=16
+b13-cleanup-repeat-id,ls-qual-b13-cleanup-repeat-1798699306,1,199,16,0,CONTACT checks=215 failures=16
+b13-combat-id,ls-qual-b13-combat-1798699212,0,180,0,0,CONTACT checks=180 failures=0
+b13-continue-off-id,ls-qual-b13-continue-off-1798699559,0,11,0,0,CONTINUE checks=11 failures=0
+b13-continue-on-id,ls-qual-b13-continue-on-1798699518,0,11,0,0,CONTINUE checks=11 failures=0
+b13-fit-id,ls-qual-b13-fit-1798699145,0,559,0,0,CONTACT checks=559 failures=0
+b13-perf-id,ls-qual-b13-perf-1798699405,0,67,0,0,CONTACT checks=67 failures=0
+b13-perf-off-id,ls-qual-b13-perf-off-1798699463,0,67,0,0,CONTACT checks=67 failures=0
+b13-route-id,ls-qual-b13-route-1798699097,0,75,0,0,CONTACT checks=75 failures=0
+b13-terrain-id,ls-qual-b13-terrain-1798699352,0,83,0,0,CONTACT checks=83 failures=0
 combined-ash-id,ls-qual-combined-ash-1798685194,0,64,0,0,
 combined-controls-id,ls-qual-combined-controls-1798685244,0,128,0,0,
 combined-mount-fit-id,ls-qual-combined-mount-fit-1798685151,0,74,0,0,
@@ -140,12 +150,14 @@ default-24-id,ls-qual-default-24-1798686392,0,187,0,0,DEFAULT CONTACT checks=187
 default-28-id,ls-qual-default-28-1798687972,0,215,0,0,DEFAULT CONTACT checks=215 failures=0
 default-32-id,ls-qual-default-32-1798689773,0,243,0,0,DEFAULT CONTACT checks=243 failures=0
 default-36-id,ls-qual-default-36-1798693315,0,271,0,0,DEFAULT CONTACT checks=271 failures=0
+default-40-id,ls-qual-default-40-1798698741,0,313,0,0,DEFAULT CONTACT checks=313 failures=0
 default-40-merge-interrupted-id,ls-qual-default-40-1798698720,143,2,0,8,
 default-mixed-id,ls-qual-default-mixed-1798684542,0,57,0,0,DEFAULT CONTACT checks=57 failures=0
 default24-mixed-id,ls-qual-default24-mixed-1798686564,0,67,0,0,DEFAULT CONTACT checks=67 failures=0
 default28-mixed-id,ls-qual-default28-mixed-1798688161,0,77,0,0,DEFAULT CONTACT checks=77 failures=0
 default32-mixed-id,ls-qual-default32-mixed-1798689980,0,87,0,0,DEFAULT CONTACT checks=87 failures=0
 default36-mixed-id,ls-qual-default36-mixed-1798693537,0,97,0,0,DEFAULT CONTACT checks=97 failures=0
+default40-mixed-id,ls-qual-default40-mixed-1798698977,0,114,0,0,DEFAULT CONTACT checks=114 failures=0
 p2-cleanup-id,ls-qual-p2-cleanup-1798677666,0,85,0,0,CONTACT checks=85 failures=0
 p2-combat-id,ls-qual-p2-combat-1798677548,0,66,0,0,CONTACT checks=66 failures=0
 p2-continue-off-id,ls-qual-p2-continue-off-1798679127,0,9,0,0,CONTINUE checks=9 failures=0
@@ -162,9 +174,12 @@ rollback-24-id,ls-qual-rollback-24-1798686481,0,139,0,0,DEFAULT CONTACT checks=1
 rollback-28-id,ls-qual-rollback-28-1798688071,0,159,0,0,DEFAULT CONTACT checks=159 failures=0
 rollback-32-id,ls-qual-rollback-32-1798689882,0,179,0,0,DEFAULT CONTACT checks=179 failures=0
 rollback-36-id,ls-qual-rollback-36-1798693432,0,199,0,0,DEFAULT CONTACT checks=199 failures=0
+rollback-40-id,ls-qual-rollback-40-1798698864,0,233,0,0,DEFAULT CONTACT checks=233 failures=0
 rollback-mixed-id,ls-qual-rollback-mixed-1798684587,0,57,0,0,DEFAULT CONTACT checks=57 failures=0
 rollback24-mixed-id,ls-qual-rollback24-mixed-1798686611,0,67,0,0,DEFAULT CONTACT checks=67 failures=0
 rollback28-mixed-id,ls-qual-rollback28-mixed-1798688211,0,77,0,0,DEFAULT CONTACT checks=77 failures=0
 rollback32-mixed-id,ls-qual-rollback32-mixed-1798690034,0,87,0,0,DEFAULT CONTACT checks=87 failures=0
 rollback36-mixed-id,ls-qual-rollback36-mixed-1798693593,0,97,0,0,DEFAULT CONTACT checks=97 failures=0
+rollback40-mixed-id,ls-qual-rollback40-mixed-1798699036,0,114,0,0,DEFAULT CONTACT checks=114 failures=0
 selection-b10-id,ls-qual-selection-b10-1798693645,0,0,0,0,SELECTION POLICY checks=3330 failures=0
+selection-b13-id,ls-qual-selection-b13-1798699091,0,0,0,0,SELECTION POLICY checks=5264 failures=0
