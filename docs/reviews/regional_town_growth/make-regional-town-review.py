@@ -15,6 +15,16 @@ W,H=landscape(A4); c=canvas.Canvas(str(dest),pagesize=(W,H))
 BG='#171d1b'; INK='#e7e6da'; MUTED='#bbc7b5'; GOLD='#d6b47b'; GREEN='#b0d49f'; HOLD='#f0ba93'
 total=11
 regions={'home':'Awakening Valley','forest':'Sunbough Forest','shore':'Reedwater Shore','ridge':'Earthroot Highlands','badlands':'Embercrest Badlands','canyon':'Splitstone Canyon','peaks':'Crown Peaks','marsh':'Fen Marsh'}
+motifs={
+ 'home':'Open home groups around a shared hearth and branching earth approaches',
+ 'forest':'Home clusters worked into native woodland clearings',
+ 'shore':'Linear home rows and packed-reed approaches on dry ground',
+ 'ridge':'Contour-spaced dwellings and stone access network',
+ 'badlands':'Dry terrace home groups and a modest lookout/entry landmark',
+ 'canyon':'Staggered shelter positions beside the dry passage',
+ 'peaks':'Compact hearth court beside the mountain terrain',
+ 'marsh':'Separated reed-dressed home clusters and linked packed-mat approaches',
+}
 def label(x,y,t,size=11,col=INK,bold=False):
  c.setFillColor(HexColor(col)); c.setFont('Helvetica-Bold' if bold else 'Helvetica',size); c.drawString(x,y,str(t))
 def wrap(x,y,t,width=740,size=11,col=INK):
@@ -57,10 +67,10 @@ c.showPage()
 for i,(region,tier) in enumerate((('ridge','town'),('marsh','tribal')),2):
  r=find(region,tier); case=r['case']; g=r['growth']
  page(i,regions[region]+'  /  '+tier.capitalize()+' growth proof','Actual native work and construction')
- label(32,H-96,f"{g['start_pop']} → {g['end_pop']} residents    •    {g['start_beds']} → {g['end_beds']} usable beds    •    new home paid once",14,GREEN,True)
- y=H-120; width=352
+ label(32,H-96,f"{g['start_pop']} to {g['end_pop']} residents    •    {g['start_beds']} to {g['end_beds']} usable beds    •    new home paid once",14,GREEN,True)
+ y=H-120; width=335
  for k,(name,desc) in enumerate([('initial-overview.jpg','01  Starting native settlement'),('growth-blueprint.jpg','02  Affordable plot and blueprint'),('growth-midbuild.jpg','03  Real worker building'),('growth-complete.jpg','04  New home, connected path')]):
-  x=32+(k%2)*((W-64+14)/2); top=y-(k//2)*211
+  x=32+(k%2)*((W-64+14)/2); top=y-(k//2)*216
   label(x,top+5,desc,10,MUTED,True)
   image(case,name,x,top-3,width)
  label(32,48,g['night_summary']+' | '+g['continue_summary'],10,GREEN,True)
@@ -70,7 +80,7 @@ for i,(region,title) in enumerate(regions.items(),4):
  page(i,title,'Two independent settlement-size concepts')
  identity=t.get('identity','Native regional lineage')
  y=wrap(32,H-84,identity,W-64,12,GOLD)
- y=wrap(32,y-8,t.get('motif','Regional materials and terrain-shaped approach network'),W-64,10,MUTED)
+ y=wrap(32,y-8,motifs[region],W-64,10,MUTED)
  top=y-15
  for k,(r,tag) in enumerate([(t,'TOWN / modest service centre'),(v,'TRIBAL / basic founding settlement')]):
   x=32+k*((W-64+14)/2)
