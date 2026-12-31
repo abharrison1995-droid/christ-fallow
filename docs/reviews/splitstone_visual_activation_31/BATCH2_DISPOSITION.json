@@ -1,0 +1,46 @@
+[
+  {
+    "route": "splitstone_canyon/therizinosaurus",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/therizinosaurus.glb",
+    "original_sha256": "783c3d77548040ffbed090c77a0fd62362c966779f050b6d0a6cc6e825e9e1a9",
+    "candidate_sha256": "a864b3c0bd5882605c598a168a2f5b3fc515697bfee7ea8be9395140de11acd1",
+    "triangles": 5972,
+    "movement": "move_01",
+    "base": "base_01",
+    "coexist": "coexist_01"
+  },
+  {
+    "route": "splitstone_canyon/amargasaurus",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/amargasaurus.glb",
+    "original_sha256": "dbe6c9d64f674cd95a55928b539b506885ad7fceb720a462358e0a9720e027e4",
+    "candidate_sha256": "23f88e887842666dcc040fcf6b063669ec81071510196b6727a7782735212233",
+    "triangles": 4865,
+    "movement": "move_01",
+    "base": "base_01",
+    "coexist": "coexist_01"
+  },
+  {
+    "route": "splitstone_canyon/cougar",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/cougar.glb",
+    "original_sha256": "bb1ee2c2acf323599846c67e05367faf6c464f1ee153c3195c3ba5cf56ff1f23",
+    "candidate_sha256": "924b069cc4cddaf0886efdf862211758e600a6f81f0f204ca595af11b3bab4f6",
+    "triangles": 4346,
+    "movement": "move_01",
+    "base": "base_02",
+    "coexist": "coexist_02"
+  },
+  {
+    "route": "splitstone_canyon/cave_hyena",
+    "decision": "QUALIFIED_REVIEW_CANDIDATE",
+    "source": "res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb",
+    "original_sha256": "48f1be805cb3dc47827be00ae1136792b04d7e23600f30972eed3a60795643b3",
+    "candidate_sha256": "2be0112ee5c74fba42ff1907f1c1cfd40dc238270bb0245d46a172b2bd38ba6d",
+    "triangles": 4538,
+    "movement": "move_01",
+    "base": "base_02",
+    "coexist": "coexist_02"
+  }
+]

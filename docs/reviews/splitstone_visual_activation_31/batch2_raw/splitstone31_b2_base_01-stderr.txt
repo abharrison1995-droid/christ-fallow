@@ -1,0 +1,109 @@
+ERROR: FAIL cougar idle Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cougar idle Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cougar walk Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cougar walk Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cougar stop Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cougar melee Legs_HR independent skinned triangle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:46)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL cave_hyena idle Legs_FL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena idle Legs_FR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena idle Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena idle Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena walk Legs_FL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena walk Legs_FR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena walk Legs_HR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena walk Miss correct region
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:96)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL cave_hyena walk Miss arrow damage
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:181)
+ERROR: FAIL cave_hyena walk Miss visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena walk Miss no shaft
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:184)
+ERROR: FAIL cave_hyena stop Legs_FR visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena stop Legs_HL visible triangle line
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] fire (res://docs/reviews/wildlife_motion_rollout/qa/fit_boneframe.gd:182)
+ERROR: FAIL cave_hyena melee Legs_FL independent skinned triangle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:46)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)
+ERROR: FAIL cave_hyena melee Legs_HR independent skinned triangle
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_boss_mechanics.gd:506)
+       [1] melee (res://docs/reviews/wildlife_motion_rollout/qa/live_combat.gd:46)
+       [2] _frames (res://scripts/tools/verify_boss_mechanics.gd:497)

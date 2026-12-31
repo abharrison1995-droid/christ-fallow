@@ -1,0 +1,492 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2628 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/cougar manifest
+PASS splitstone_canyon/cougar original path
+PASS splitstone_canyon/cougar candidate path or held fallback
+PASS splitstone_canyon/cougar original SHA256
+PASS splitstone_canyon/cougar candidate SHA256
+PASS splitstone_canyon/cougar far base
+PASS splitstone_canyon/cougar existing contact policy
+PASS splitstone_canyon/cougar far contact released
+PASS splitstone_canyon/cougar near contact active
+PASS splitstone_canyon/cougar same reviewed contact scene
+PASS splitstone_canyon/cougar contact visible
+PASS splitstone_canyon/cougar base skin hidden only while active
+PASS splitstone_canyon/cougar real hit reaction
+PASS splitstone_canyon/cougar contact hit pose
+PASS splitstone_canyon/cougar contact released after recovery
+PASS splitstone_canyon/cougar recovered base path
+PASS splitstone_canyon/cougar death restores base
+PASS splitstone_canyon/cougar base death fall
+SPLITSTONE COEXIST splitstone_canyon/cougar base=res://assets/models/regional_review/splitstone_canyon/cougar.glb contact=true death=true
+PASS splitstone_canyon/cougar correct mode
+PASS cougar idle Head rig
+PASS cougar idle Head correct region
+RECOVERY cougar idle Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar idle Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT cougar idle Head degrees=0.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=0.51583939790726 local_error=0.00000482797623 attached=true recovery=true observed_hit_reaction=true
+PASS cougar idle Head arrow damage
+PASS cougar idle Head visible triangle line
+PASS cougar idle Head shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar idle Body rig
+PASS cougar idle Body correct region
+RECOVERY cougar idle Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar idle Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT cougar idle Body degrees=0.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=0.53029024600983 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar idle Body arrow damage
+PASS cougar idle Body visible triangle line
+PASS cougar idle Body shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar idle Legs_FL rig
+PASS cougar idle Legs_FL correct region
+RECOVERY cougar idle Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar idle Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT cougar idle Legs_FL degrees=0.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.53876864910126 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar idle Legs_FL arrow damage
+PASS cougar idle Legs_FL visible triangle line
+PASS cougar idle Legs_FL shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar idle Legs_FR rig
+PASS cougar idle Legs_FR correct region
+RECOVERY cougar idle Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar idle Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT cougar idle Legs_FR degrees=0.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.52451324462891 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar idle Legs_FR arrow damage
+PASS cougar idle Legs_FR visible triangle line
+PASS cougar idle Legs_FR shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar idle Legs_HL rig
+PASS cougar idle Legs_HL correct region
+RECOVERY cougar idle Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar idle Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT cougar idle Legs_HL degrees=0.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.52245086431503 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar idle Legs_HL arrow damage
+PASS cougar idle Legs_HL visible triangle line
+PASS cougar idle Legs_HL shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar idle Legs_HR rig
+PASS cougar idle Legs_HR correct region
+RECOVERY cougar idle Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar idle Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT cougar idle Legs_HR degrees=0.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.52282863855362 local_error=0.00000192970037 attached=true recovery=true observed_hit_reaction=true
+PASS cougar idle Legs_HR arrow damage
+PASS cougar idle Legs_HR visible triangle line
+PASS cougar idle Legs_HR shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar idle Miss rig
+PASS cougar idle Miss correct region
+RECOVERY cougar idle Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=true
+BONE cougar idle Miss intended=HitZone_Head query=none attached=
+FIT cougar idle Miss degrees=0.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS cougar idle Miss arrow damage
+PASS cougar idle Miss visible triangle line
+PASS cougar idle Miss no shaft
+PASS splitstone_canyon/cougar correct mode
+PASS cougar walk Head rig
+PASS cougar walk Head correct region
+RECOVERY cougar walk Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cougar walk Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT cougar walk Head degrees=-18.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=2.59264993667603 local_error=0.00000482797623 attached=true recovery=true observed_hit_reaction=true
+PASS cougar walk Head arrow damage
+PASS cougar walk Head visible triangle line
+PASS cougar walk Head shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar walk Body rig
+PASS cougar walk Body correct region
+RECOVERY cougar walk Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cougar walk Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT cougar walk Body degrees=-18.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=2.59977602958679 local_error=0.00000341236591 attached=true recovery=true observed_hit_reaction=true
+PASS cougar walk Body arrow damage
+PASS cougar walk Body visible triangle line
+PASS cougar walk Body shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar walk Legs_FL rig
+PASS cougar walk Legs_FL correct region
+RECOVERY cougar walk Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cougar walk Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT cougar walk Legs_FL degrees=-18.0 triangles=2 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=2.64474415779114 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar walk Legs_FL arrow damage
+PASS cougar walk Legs_FL visible triangle line
+PASS cougar walk Legs_FL shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar walk Legs_FR rig
+PASS cougar walk Legs_FR correct region
+RECOVERY cougar walk Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cougar walk Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT cougar walk Legs_FR degrees=-18.0 triangles=2 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=2.63080382347107 local_error=0.00000192224979 attached=true recovery=true observed_hit_reaction=true
+PASS cougar walk Legs_FR arrow damage
+PASS cougar walk Legs_FR visible triangle line
+PASS cougar walk Legs_FR shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar walk Legs_HL rig
+PASS cougar walk Legs_HL correct region
+RECOVERY cougar walk Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cougar walk Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT cougar walk Legs_HL degrees=-18.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=2.65226721763611 local_error=0.00000606477261 attached=true recovery=true observed_hit_reaction=true
+PASS cougar walk Legs_HL arrow damage
+PASS cougar walk Legs_HL visible triangle line
+PASS cougar walk Legs_HL shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar walk Legs_HR rig
+PASS cougar walk Legs_HR correct region
+RECOVERY cougar walk Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cougar walk Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT cougar walk Legs_HR degrees=-18.0 triangles=6 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=2.48834872245789 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar walk Legs_HR arrow damage
+PASS cougar walk Legs_HR visible triangle line
+PASS cougar walk Legs_HR shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar walk Miss rig
+PASS cougar walk Miss correct region
+RECOVERY cougar walk Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Walk active=true
+BONE cougar walk Miss intended=HitZone_Head query=none attached=
+FIT cougar walk Miss degrees=-18.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS cougar walk Miss arrow damage
+PASS cougar walk Miss visible triangle line
+PASS cougar walk Miss no shaft
+PASS splitstone_canyon/cougar correct mode
+PASS cougar stop Head rig
+PASS cougar stop Head correct region
+RECOVERY cougar stop Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar stop Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT cougar stop Head degrees=24.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=0.54155206680298 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar stop Head arrow damage
+PASS cougar stop Head visible triangle line
+PASS cougar stop Head shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar stop Body rig
+PASS cougar stop Body correct region
+RECOVERY cougar stop Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar stop Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT cougar stop Body degrees=24.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=0.52974754571915 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar stop Body arrow damage
+PASS cougar stop Body visible triangle line
+PASS cougar stop Body shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar stop Legs_FL rig
+PASS cougar stop Legs_FL correct region
+RECOVERY cougar stop Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar stop Legs_FL intended=HitZone_Legs_FL query=HitZone_Legs_FL attached=HitZone_Legs_FL
+FIT cougar stop Legs_FL degrees=24.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.40012258291245 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar stop Legs_FL arrow damage
+PASS cougar stop Legs_FL visible triangle line
+PASS cougar stop Legs_FL shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar stop Legs_FR rig
+PASS cougar stop Legs_FR correct region
+RECOVERY cougar stop Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar stop Legs_FR intended=HitZone_Legs_FR query=HitZone_Legs_FR attached=HitZone_Legs_FR
+FIT cougar stop Legs_FR degrees=24.0 triangles=4 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.52123314142227 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar stop Legs_FR arrow damage
+PASS cougar stop Legs_FR visible triangle line
+PASS cougar stop Legs_FR shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar stop Legs_HL rig
+PASS cougar stop Legs_HL correct region
+RECOVERY cougar stop Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar stop Legs_HL intended=HitZone_Legs_HL query=HitZone_Legs_HL attached=HitZone_Legs_HL
+FIT cougar stop Legs_HL degrees=24.0 triangles=2 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.60768187046051 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cougar stop Legs_HL arrow damage
+PASS cougar stop Legs_HL visible triangle line
+PASS cougar stop Legs_HL shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar stop Legs_HR rig
+PASS cougar stop Legs_HR correct region
+RECOVERY cougar stop Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cougar stop Legs_HR intended=HitZone_Legs_HR query=HitZone_Legs_HR attached=HitZone_Legs_HR
+FIT cougar stop Legs_HR degrees=24.0 triangles=2 predicted=2 HP=7.19999999999999 impact=2 bound=38 travel=0.52267926931381 local_error=0.00000955909491 attached=true recovery=true observed_hit_reaction=true
+PASS cougar stop Legs_HR arrow damage
+PASS cougar stop Legs_HR visible triangle line
+PASS cougar stop Legs_HR shaft follows visible bone
+PASS splitstone_canyon/cougar correct mode
+PASS cougar stop Miss rig
+PASS cougar stop Miss correct region
+RECOVERY cougar stop Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=true
+BONE cougar stop Miss intended=HitZone_Head query=none attached=
+FIT cougar stop Miss degrees=24.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS cougar stop Miss arrow damage
+PASS cougar stop Miss visible triangle line
+PASS cougar stop Miss no shaft
+PASS cougar melee Head zone
+PASS cougar melee Head independent skinned triangle
+PASS cougar melee Head game damage and one per swing
+PASS cougar melee Head knockback
+MELEE cougar melee Head triangles=2 zone=0 damage=7.80000000000001 knockback=5.5
+PASS cougar melee Body zone
+PASS cougar melee Body independent skinned triangle
+PASS cougar melee Body game damage and one per swing
+PASS cougar melee Body knockback
+MELEE cougar melee Body triangles=2 zone=1 damage=6.24000000000001 knockback=5.5
+PASS cougar melee Legs_FL zone
+PASS cougar melee Legs_FL independent skinned triangle
+PASS cougar melee Legs_FL game damage and one per swing
+PASS cougar melee Legs_FL knockback
+MELEE cougar melee Legs_FL triangles=4 zone=2 damage=4.99199999999999 knockback=5.5
+PASS cougar melee Legs_HR zone
+PASS cougar melee Legs_HR independent skinned triangle
+PASS cougar melee Legs_HR game damage and one per swing
+PASS cougar melee Legs_HR knockback
+MELEE cougar melee Legs_HR triangles=4 zone=2 damage=4.99199999999999 knockback=5.5
+PASS cougar melee Miss zone
+PASS cougar melee Miss independent skinned triangle
+PASS cougar melee Miss game damage and one per swing
+PASS cougar melee Miss knockback
+MELEE cougar melee Miss triangles=0 zone=-1 damage=0.0 knockback=0.0
+PASS splitstone_canyon/cougar live staged target
+PASS Attack authority splitstone_canyon/cougar
+CONTACT_EVENT splitstone_canyon/cougar tick=76 clip_time=0.0 skin_to_target_capsule=0.50992074608803
+CONTACT_EVENT splitstone_canyon/cougar tick=151 clip_time=0.0 skin_to_target_capsule=0.49737367033958
+ATTACK splitstone_canyon/cougar clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=85 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276
+PASS splitstone_canyon/cougar actual chase/attack damage
+PASS splitstone_canyon/cougar candidate run
+PASS splitstone_canyon/cougar attack constants unchanged
+PASS splitstone_canyon/cougar chase uses visible locomotion before contact
+PASS splitstone_canyon/cave_hyena manifest
+PASS splitstone_canyon/cave_hyena original path
+PASS splitstone_canyon/cave_hyena candidate path or held fallback
+PASS splitstone_canyon/cave_hyena original SHA256
+PASS splitstone_canyon/cave_hyena candidate SHA256
+PASS splitstone_canyon/cave_hyena far base
+PASS splitstone_canyon/cave_hyena existing contact policy
+PASS splitstone_canyon/cave_hyena far contact released
+PASS splitstone_canyon/cave_hyena near contact active
+PASS splitstone_canyon/cave_hyena same reviewed contact scene
+PASS splitstone_canyon/cave_hyena contact visible
+PASS splitstone_canyon/cave_hyena base skin hidden only while active
+PASS splitstone_canyon/cave_hyena real hit reaction
+PASS splitstone_canyon/cave_hyena contact hit pose
+PASS splitstone_canyon/cave_hyena contact released after recovery
+PASS splitstone_canyon/cave_hyena recovered base path
+PASS splitstone_canyon/cave_hyena death restores base
+PASS splitstone_canyon/cave_hyena base death fall
+SPLITSTONE COEXIST splitstone_canyon/cave_hyena base=res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb contact=true death=true
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena idle Head rig
+PASS cave_hyena idle Head correct region
+RECOVERY cave_hyena idle Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena idle Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT cave_hyena idle Head degrees=0.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=0.54491758346558 local_error=0.00000157952309 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena idle Head arrow damage
+PASS cave_hyena idle Head visible triangle line
+PASS cave_hyena idle Head shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena idle Body rig
+PASS cave_hyena idle Body correct region
+RECOVERY cave_hyena idle Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena idle Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT cave_hyena idle Body degrees=0.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=0.53109055757523 local_error=0.00000238418579 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena idle Body arrow damage
+PASS cave_hyena idle Body visible triangle line
+PASS cave_hyena idle Body shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena idle Legs_FL rig
+PASS cave_hyena idle Legs_FL correct region
+RECOVERY cave_hyena idle Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena idle Legs_FL intended=HitZone_Legs_Fore_L query=HitZone_Legs_Fore_L attached=HitZone_Legs_Fore_L
+FIT cave_hyena idle Legs_FL degrees=0.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=0.51159727573395 local_error=0.00000542402267 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena idle Legs_FL arrow damage
+PASS cave_hyena idle Legs_FL visible triangle line
+PASS cave_hyena idle Legs_FL shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena idle Legs_FR rig
+PASS cave_hyena idle Legs_FR correct region
+RECOVERY cave_hyena idle Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena idle Legs_FR intended=HitZone_Legs_Fore_R query=HitZone_Legs_Fore_R attached=HitZone_Legs_Fore_R
+FIT cave_hyena idle Legs_FR degrees=0.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=0.51471054553986 local_error=0.00001086294651 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena idle Legs_FR arrow damage
+PASS cave_hyena idle Legs_FR visible triangle line
+PASS cave_hyena idle Legs_FR shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena idle Legs_HL rig
+PASS cave_hyena idle Legs_HL correct region
+RECOVERY cave_hyena idle Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena idle Legs_HL intended=HitZone_Legs_Hind_L query=HitZone_Legs_Hind_L attached=HitZone_Legs_Hind_L
+FIT cave_hyena idle Legs_HL degrees=0.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=0.56067901849747 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena idle Legs_HL arrow damage
+PASS cave_hyena idle Legs_HL visible triangle line
+PASS cave_hyena idle Legs_HL shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena idle Legs_HR rig
+PASS cave_hyena idle Legs_HR correct region
+RECOVERY cave_hyena idle Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena idle Legs_HR intended=HitZone_Legs_Hind_R query=HitZone_Legs_Hind_R attached=HitZone_Legs_Hind_R
+FIT cave_hyena idle Legs_HR degrees=0.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=0.56826043128967 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena idle Legs_HR arrow damage
+PASS cave_hyena idle Legs_HR visible triangle line
+PASS cave_hyena idle Legs_HR shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena idle Miss rig
+PASS cave_hyena idle Miss correct region
+RECOVERY cave_hyena idle Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena idle Miss intended=HitZone_Head query=none attached=
+FIT cave_hyena idle Miss degrees=0.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS cave_hyena idle Miss arrow damage
+PASS cave_hyena idle Miss visible triangle line
+PASS cave_hyena idle Miss no shaft
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena walk Head rig
+PASS cave_hyena walk Head correct region
+RECOVERY cave_hyena walk Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cave_hyena walk Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT cave_hyena walk Head degrees=-18.0 triangles=2 predicted=0 HP=11.25 impact=2 bound=38 travel=2.44963550567627 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena walk Head arrow damage
+PASS cave_hyena walk Head visible triangle line
+PASS cave_hyena walk Head shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena walk Body rig
+PASS cave_hyena walk Body correct region
+RECOVERY cave_hyena walk Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cave_hyena walk Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT cave_hyena walk Body degrees=-18.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=2.44772171974182 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena walk Body arrow damage
+PASS cave_hyena walk Body visible triangle line
+PASS cave_hyena walk Body shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena walk Legs_FL rig
+PASS cave_hyena walk Legs_FL correct region
+RECOVERY cave_hyena walk Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cave_hyena walk Legs_FL intended=HitZone_Legs_Fore_L query=HitZone_Legs_Fore_L attached=HitZone_Legs_Fore_L
+FIT cave_hyena walk Legs_FL degrees=-18.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=2.54247808456421 local_error=0.00000542402267 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena walk Legs_FL arrow damage
+PASS cave_hyena walk Legs_FL visible triangle line
+PASS cave_hyena walk Legs_FL shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena walk Legs_FR rig
+PASS cave_hyena walk Legs_FR correct region
+RECOVERY cave_hyena walk Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cave_hyena walk Legs_FR intended=HitZone_Legs_Fore_R query=HitZone_Legs_Fore_R attached=HitZone_Legs_Fore_R
+FIT cave_hyena walk Legs_FR degrees=-18.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=2.62812161445618 local_error=0.00000323355198 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena walk Legs_FR arrow damage
+PASS cave_hyena walk Legs_FR visible triangle line
+PASS cave_hyena walk Legs_FR shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena walk Legs_HL rig
+PASS cave_hyena walk Legs_HL correct region
+RECOVERY cave_hyena walk Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cave_hyena walk Legs_HL intended=HitZone_Legs_Hind_L query=HitZone_Legs_Hind_L attached=HitZone_Legs_Hind_L
+FIT cave_hyena walk Legs_HL degrees=-18.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=2.5321044921875 local_error=0.00000473856926 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena walk Legs_HL arrow damage
+PASS cave_hyena walk Legs_HL visible triangle line
+PASS cave_hyena walk Legs_HL shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena walk Legs_HR rig
+PASS cave_hyena walk Legs_HR correct region
+RECOVERY cave_hyena walk Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Walk active=true
+BONE cave_hyena walk Legs_HR intended=HitZone_Legs_Hind_R query=HitZone_Legs_Hind_R attached=HitZone_Legs_Hind_R
+FIT cave_hyena walk Legs_HR degrees=-18.0 triangles=6 predicted=2 HP=7.2 impact=2 bound=38 travel=2.23999381065369 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena walk Legs_HR arrow damage
+PASS cave_hyena walk Legs_HR visible triangle line
+PASS cave_hyena walk Legs_HR shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena walk Miss rig
+PASS cave_hyena walk Miss correct region
+RECOVERY cave_hyena walk Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Walk active=true
+BONE cave_hyena walk Miss intended=HitZone_Head query=none attached=
+FIT cave_hyena walk Miss degrees=-18.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS cave_hyena walk Miss arrow damage
+PASS cave_hyena walk Miss visible triangle line
+PASS cave_hyena walk Miss no shaft
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena stop Head rig
+PASS cave_hyena stop Head correct region
+RECOVERY cave_hyena stop Head first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena stop Head intended=HitZone_Head query=HitZone_Head attached=HitZone_Head
+FIT cave_hyena stop Head degrees=24.0 triangles=4 predicted=0 HP=11.25 impact=2 bound=38 travel=0.54756516218185 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena stop Head arrow damage
+PASS cave_hyena stop Head visible triangle line
+PASS cave_hyena stop Head shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena stop Body rig
+PASS cave_hyena stop Body correct region
+RECOVERY cave_hyena stop Body first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena stop Body intended=HitZone_Body query=HitZone_Body attached=HitZone_Body
+FIT cave_hyena stop Body degrees=24.0 triangles=2 predicted=1 HP=9.0 impact=2 bound=38 travel=0.53106635808945 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena stop Body arrow damage
+PASS cave_hyena stop Body visible triangle line
+PASS cave_hyena stop Body shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena stop Legs_FL rig
+PASS cave_hyena stop Legs_FL correct region
+RECOVERY cave_hyena stop Legs_FL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena stop Legs_FL intended=HitZone_Legs_Fore_L query=HitZone_Legs_Fore_L attached=HitZone_Legs_Fore_L
+FIT cave_hyena stop Legs_FL degrees=24.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=0.41236352920532 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena stop Legs_FL arrow damage
+PASS cave_hyena stop Legs_FL visible triangle line
+PASS cave_hyena stop Legs_FL shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena stop Legs_FR rig
+PASS cave_hyena stop Legs_FR correct region
+RECOVERY cave_hyena stop Legs_FR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena stop Legs_FR intended=HitZone_Legs_Fore_R query=HitZone_Legs_Fore_R attached=HitZone_Legs_Fore_R
+FIT cave_hyena stop Legs_FR degrees=24.0 triangles=4 predicted=2 HP=7.2 impact=2 bound=38 travel=0.51480919122696 local_error=0.00000323355198 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena stop Legs_FR arrow damage
+PASS cave_hyena stop Legs_FR visible triangle line
+PASS cave_hyena stop Legs_FR shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena stop Legs_HL rig
+PASS cave_hyena stop Legs_HL correct region
+RECOVERY cave_hyena stop Legs_HL first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena stop Legs_HL intended=HitZone_Legs_Hind_L query=HitZone_Legs_Hind_L attached=HitZone_Legs_Hind_L
+FIT cave_hyena stop Legs_HL degrees=24.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=0.70237195491791 local_error=0.00000473856926 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena stop Legs_HL arrow damage
+PASS cave_hyena stop Legs_HL visible triangle line
+PASS cave_hyena stop Legs_HL shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena stop Legs_HR rig
+PASS cave_hyena stop Legs_HR correct region
+RECOVERY cave_hyena stop Legs_HR first_tick=11 last_flash=-0.01 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena stop Legs_HR intended=HitZone_Legs_Hind_R query=HitZone_Legs_Hind_R attached=HitZone_Legs_Hind_R
+FIT cave_hyena stop Legs_HR degrees=24.0 triangles=2 predicted=2 HP=7.2 impact=2 bound=38 travel=0.5686509013176 local_error=0.0 attached=true recovery=true observed_hit_reaction=true
+PASS cave_hyena stop Legs_HR arrow damage
+PASS cave_hyena stop Legs_HR visible triangle line
+PASS cave_hyena stop Legs_HR shaft follows visible bone
+PASS splitstone_canyon/cave_hyena correct mode
+PASS cave_hyena stop Miss rig
+PASS cave_hyena stop Miss correct region
+RECOVERY cave_hyena stop Miss first_tick=-1 last_flash=0.0 knockback=0.0 last_clip=Idle active=true
+BONE cave_hyena stop Miss intended=HitZone_Head query=none attached=
+FIT cave_hyena stop Miss degrees=24.0 triangles=0 predicted=-1 HP=0.0 impact=-1 bound=0 travel=0.0 local_error=0.0 attached=true recovery=false observed_hit_reaction=false
+PASS cave_hyena stop Miss arrow damage
+PASS cave_hyena stop Miss visible triangle line
+PASS cave_hyena stop Miss no shaft
+PASS cave_hyena melee Head zone
+PASS cave_hyena melee Head independent skinned triangle
+PASS cave_hyena melee Head game damage and one per swing
+PASS cave_hyena melee Head knockback
+MELEE cave_hyena melee Head triangles=2 zone=0 damage=7.8 knockback=5.5
+PASS cave_hyena melee Body zone
+PASS cave_hyena melee Body independent skinned triangle
+PASS cave_hyena melee Body game damage and one per swing
+PASS cave_hyena melee Body knockback
+MELEE cave_hyena melee Body triangles=2 zone=1 damage=6.23999999999999 knockback=5.5
+PASS cave_hyena melee Legs_FL zone
+PASS cave_hyena melee Legs_FL independent skinned triangle
+PASS cave_hyena melee Legs_FL game damage and one per swing
+PASS cave_hyena melee Legs_FL knockback
+MELEE cave_hyena melee Legs_FL triangles=4 zone=2 damage=4.992 knockback=5.5
+PASS cave_hyena melee Legs_HR zone
+PASS cave_hyena melee Legs_HR independent skinned triangle
+PASS cave_hyena melee Legs_HR game damage and one per swing
+PASS cave_hyena melee Legs_HR knockback
+MELEE cave_hyena melee Legs_HR triangles=4 zone=2 damage=4.992 knockback=5.5
+PASS cave_hyena melee Miss zone
+PASS cave_hyena melee Miss independent skinned triangle
+PASS cave_hyena melee Miss game damage and one per swing
+PASS cave_hyena melee Miss knockback
+MELEE cave_hyena melee Miss triangles=0 zone=-1 damage=0.0 knockback=0.0
+PASS splitstone_canyon/cave_hyena live staged target
+PASS Attack authority splitstone_canyon/cave_hyena
+CONTACT_EVENT splitstone_canyon/cave_hyena tick=82 clip_time=0.0 skin_to_target_capsule=0.50510558485985
+CONTACT_EVENT splitstone_canyon/cave_hyena tick=157 clip_time=0.0 skin_to_target_capsule=0.49073442816734
+ATTACK splitstone_canyon/cave_hyena clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=89 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276
+PASS splitstone_canyon/cave_hyena actual chase/attack damage
+PASS splitstone_canyon/cave_hyena candidate run
+PASS splitstone_canyon/cave_hyena attack constants unchanged
+PASS splitstone_canyon/cave_hyena chase uses visible locomotion before contact
+SPLITSTONE REMAINING checks=343 failures=0

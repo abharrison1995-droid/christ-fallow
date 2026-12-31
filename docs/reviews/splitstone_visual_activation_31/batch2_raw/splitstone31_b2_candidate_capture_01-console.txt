@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS The title opens the creator
+PASS Awaken in the Valley is selectable
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2691 ms
+PASS The title mounts a playable campaign
+PASS splitstone_canyon/therizinosaurus manifest
+PASS splitstone_canyon/therizinosaurus original path
+PASS splitstone_canyon/therizinosaurus candidate path or held fallback
+PASS splitstone_canyon/therizinosaurus original SHA256
+PASS splitstone_canyon/therizinosaurus candidate SHA256
+PASS splitstone_canyon/therizinosaurus capture route
+PASS splitstone_canyon/therizinosaurus capture base without contact overlay
+PASS splitstone_canyon/therizinosaurus visible posed mesh
+PASS splitstone_canyon/therizinosaurus capture saved
+SPLITSTONE CAPTURE splitstone_canyon/therizinosaurus path=res://assets/models/regional_review/splitstone_canyon/therizinosaurus.glb bounds=[P: (109.3229, 140.2749, -47.09254), S: (1.313774, 2.946884, 3.999405)]
+PASS splitstone_canyon/amargasaurus manifest
+PASS splitstone_canyon/amargasaurus original path
+PASS splitstone_canyon/amargasaurus candidate path or held fallback
+PASS splitstone_canyon/amargasaurus original SHA256
+PASS splitstone_canyon/amargasaurus candidate SHA256
+PASS splitstone_canyon/amargasaurus capture route
+PASS splitstone_canyon/amargasaurus capture base without contact overlay
+PASS splitstone_canyon/amargasaurus visible posed mesh
+PASS splitstone_canyon/amargasaurus capture saved
+SPLITSTONE CAPTURE splitstone_canyon/amargasaurus path=res://assets/models/regional_review/splitstone_canyon/amargasaurus.glb bounds=[P: (109.2546, 139.9165, -48.23421), S: (1.496269, 3.990814, 7.213505)]
+PASS splitstone_canyon/cougar manifest
+PASS splitstone_canyon/cougar original path
+PASS splitstone_canyon/cougar candidate path or held fallback
+PASS splitstone_canyon/cougar original SHA256
+PASS splitstone_canyon/cougar candidate SHA256
+PASS splitstone_canyon/cougar capture route
+PASS splitstone_canyon/cougar capture base without contact overlay
+PASS splitstone_canyon/cougar visible posed mesh
+PASS splitstone_canyon/cougar capture saved
+SPLITSTONE CAPTURE splitstone_canyon/cougar path=res://assets/models/regional_review/splitstone_canyon/cougar.glb bounds=[P: (109.6993, 140.3369, -46.21523), S: (0.596733, 1.365051, 2.57819)]
+PASS splitstone_canyon/cave_hyena manifest
+PASS splitstone_canyon/cave_hyena original path
+PASS splitstone_canyon/cave_hyena candidate path or held fallback
+PASS splitstone_canyon/cave_hyena original SHA256
+PASS splitstone_canyon/cave_hyena candidate SHA256
+PASS splitstone_canyon/cave_hyena capture route
+PASS splitstone_canyon/cave_hyena capture base without contact overlay
+PASS splitstone_canyon/cave_hyena visible posed mesh
+PASS splitstone_canyon/cave_hyena capture saved
+SPLITSTONE CAPTURE splitstone_canyon/cave_hyena path=res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb bounds=[P: (109.7383, 140.2772, -46.29774), S: (0.523483, 1.456894, 2.143848)]
+SPLITSTONE REMAINING checks=39 failures=0

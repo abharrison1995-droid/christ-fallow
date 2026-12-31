@@ -1,0 +1,297 @@
+[
+  {
+    "case": "splitstone31_b2_base_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 658,
+    "failure_lines": [
+      "ERROR: FAIL cougar idle Legs_HL visible triangle line",
+      "ERROR: FAIL cougar idle Legs_HR visible triangle line",
+      "ERROR: FAIL cougar walk Legs_HL visible triangle line",
+      "ERROR: FAIL cougar walk Legs_HR visible triangle line",
+      "ERROR: FAIL cougar stop Legs_HL visible triangle line",
+      "ERROR: FAIL cougar melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL cave_hyena idle Legs_FL visible triangle line",
+      "ERROR: FAIL cave_hyena idle Legs_FR visible triangle line",
+      "ERROR: FAIL cave_hyena idle Legs_HL visible triangle line",
+      "ERROR: FAIL cave_hyena idle Legs_HR visible triangle line",
+      "ERROR: FAIL cave_hyena walk Legs_FL visible triangle line",
+      "ERROR: FAIL cave_hyena walk Legs_FR visible triangle line",
+      "ERROR: FAIL cave_hyena walk Legs_HR visible triangle line",
+      "ERROR: FAIL cave_hyena walk Miss correct region",
+      "ERROR: FAIL cave_hyena walk Miss arrow damage",
+      "ERROR: FAIL cave_hyena walk Miss visible triangle line",
+      "ERROR: FAIL cave_hyena walk Miss no shaft",
+      "ERROR: FAIL cave_hyena stop Legs_FR visible triangle line",
+      "ERROR: FAIL cave_hyena stop Legs_HL visible triangle line",
+      "ERROR: FAIL cave_hyena melee Legs_FL independent skinned triangle",
+      "ERROR: FAIL cave_hyena melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "d4aefce575f283ae0d9aea74341f246b4092bb2573a310d02124b3031b756640",
+    "stderr_sha256": "93f6b9cb0f93dd75eb75ba8133bdc0eafdfb608d0f8dffd0ecb5062939c5592e",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/therizinosaurus path=res://assets/models/regional_review/splitstone_canyon/therizinosaurus.glb visible_skinned_triangles=5900 attack=ClawSwipe seconds=0.89999997615814 clips=[\"ClawSwipe\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/therizinosaurus clip=ClawSwipe authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "SPLITSTONE MODEL splitstone_canyon/amargasaurus path=res://assets/models/regional_review/splitstone_canyon/amargasaurus.glb visible_skinned_triangles=4793 attack=Attack seconds=1.03333330154419 clips=[\"Attack\", \"Browse\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/amargasaurus clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=137 attack_ticks=52 first_clip=138 damage_ticks=[138] hp=241.520518717276",
+      "SPLITSTONE MODEL splitstone_canyon/cougar path=res://assets/models/regional_review/splitstone_canyon/cougar.glb visible_skinned_triangles=4274 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Snarl\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/cougar clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=85 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/cave_hyena path=res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb visible_skinned_triangles=4466 attack=Bite seconds=0.93000000715256 clips=[\"Bite\", \"Circle\", \"Death\", \"Hit\", \"Idle\", \"Laugh\", \"Run\", \"Scavenge\", \"Snap\", \"Snarl\", \"Threat\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/cave_hyena clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=89 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE REMAINING checks=679 failures=21"
+    ]
+  },
+  {
+    "case": "splitstone31_b2_move_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 47,
+    "failure_lines": [],
+    "console_sha256": "297a2f951f29c93fdbe2ffafa95d65d4328cf0be4e5c8867ee608d4ad5541ceb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE MOVEMENT splitstone_canyon/therizinosaurus distance=1.82699203491211 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/amargasaurus distance=1.38599014282227 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/cougar distance=2.51998901367188 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE MOVEMENT splitstone_canyon/cave_hyena distance=2.33098602294922 moving_ticks=44 visible_ticks=44 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } visible_clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "SPLITSTONE REMAINING checks=47 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b2_coexist_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 683,
+    "failure_lines": [],
+    "console_sha256": "3889f3f26bbaf65f60c304aa7bcdd9d5053b1097d22adf3f832a7135ad6d1bf8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/therizinosaurus base=res://assets/models/regional_review/splitstone_canyon/therizinosaurus.glb contact=true death=true",
+      "ATTACK splitstone_canyon/therizinosaurus clip=ClawSwipe authored=true raw_cd=1.6 raw_windup=0.0 run_ticks=104 attack_ticks=54 first_clip=105 damage_ticks=[105] hp=259.520518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/amargasaurus base=res://assets/models/regional_review/splitstone_canyon/amargasaurus.glb contact=true death=true",
+      "ATTACK splitstone_canyon/amargasaurus clip=Attack authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=137 attack_ticks=52 first_clip=138 damage_ticks=[138] hp=241.520518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/cougar base=res://assets/models/regional_review/splitstone_canyon/cougar.glb contact=true death=true",
+      "ATTACK splitstone_canyon/cougar clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=85 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/cave_hyena base=res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb contact=true death=true",
+      "ATTACK splitstone_canyon/cave_hyena clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=89 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE REMAINING checks=683 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b2_search_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 83,
+    "failure_lines": [],
+    "console_sha256": "da4be5e279307f9fdc8d63322cdcaf99a6a8554affc9024db1b27844882bbba4",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE REMAINING checks=83 failures=0"
+    ],
+    "calibration": [
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/cougar",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0632660984992981,
+          "name": "HitZone_Legs_HL",
+          "offset": [
+            0.0,
+            0.0,
+            -0.0632660984992981
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/cougar",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0632660984992981,
+          "name": "HitZone_Legs_HR",
+          "offset": [
+            0.0,
+            -0.0632660984992981,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/cave_hyena",
+        "part": "Head",
+        "best": {
+          "distance": 0.0665825381875038,
+          "name": "HitZone_Head",
+          "offset": [
+            0.0,
+            -0.0665825381875038,
+            0.0
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/cave_hyena",
+        "part": "Legs_FL",
+        "best": {
+          "distance": 0.0941619277000427,
+          "name": "HitZone_Legs_Fore_L",
+          "offset": [
+            0.0,
+            0.0665825381875038,
+            0.0665825381875038
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/cave_hyena",
+        "part": "Legs_FR",
+        "best": {
+          "distance": 0.0941619277000427,
+          "name": "HitZone_Legs_Fore_R",
+          "offset": [
+            0.0,
+            0.0665825381875038,
+            0.0665825381875038
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/cave_hyena",
+        "part": "Legs_HL",
+        "best": {
+          "distance": 0.0941619277000427,
+          "name": "HitZone_Legs_Hind_L",
+          "offset": [
+            0.0,
+            -0.0665825381875038,
+            -0.0665825381875038
+          ],
+          "score": 7
+        }
+      },
+      {
+        "kind": "SEARCH",
+        "key": "splitstone_canyon/cave_hyena",
+        "part": "Legs_HR",
+        "best": {
+          "distance": 0.0941619277000427,
+          "name": "HitZone_Legs_Hind_R",
+          "offset": [
+            0.0,
+            0.0665825381875038,
+            -0.0665825381875038
+          ],
+          "score": 7
+        }
+      }
+    ]
+  },
+  {
+    "case": "splitstone31_b2_legacy_01",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 327,
+    "failure_lines": [
+      "ERROR: FAIL cougar idle Legs_HL visible triangle line",
+      "ERROR: FAIL cougar idle Legs_HR visible triangle line",
+      "ERROR: FAIL cougar walk Legs_HL visible triangle line",
+      "ERROR: FAIL cougar walk Legs_HR visible triangle line",
+      "ERROR: FAIL cougar stop Legs_HL visible triangle line",
+      "ERROR: FAIL cougar melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL cave_hyena idle Legs_FL visible triangle line",
+      "ERROR: FAIL cave_hyena idle Legs_FR visible triangle line",
+      "ERROR: FAIL cave_hyena idle Legs_HL visible triangle line",
+      "ERROR: FAIL cave_hyena idle Legs_HR visible triangle line",
+      "ERROR: FAIL cave_hyena walk Legs_FL visible triangle line",
+      "ERROR: FAIL cave_hyena walk Legs_FR visible triangle line",
+      "ERROR: FAIL cave_hyena walk Legs_HR visible triangle line",
+      "ERROR: FAIL cave_hyena stop Legs_FR visible triangle line",
+      "ERROR: FAIL cave_hyena stop Legs_HL visible triangle line",
+      "ERROR: FAIL cave_hyena melee Legs_FL independent skinned triangle",
+      "ERROR: FAIL cave_hyena melee Legs_HR independent skinned triangle"
+    ],
+    "console_sha256": "d296551a20457ea58a759d98c98f70f494cbe8ad7c798197a4486e8076cc6b16",
+    "stderr_sha256": "03620620fe01b2e6407fdad2164bae9e2483ea1be001f84db3edb3747e99dcdb",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/cougar path=res://assets/models/wildlife/regional/splitstone_canyon/cougar.glb visible_skinned_triangles=992 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Snarl\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/cougar clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=85 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/cave_hyena path=res://assets/models/wildlife/regional/splitstone_canyon/cave_hyena.glb visible_skinned_triangles=1096 attack=Bite seconds=0.93000000715256 clips=[\"Bite\", \"Circle\", \"Death\", \"Hit\", \"Idle\", \"Laugh\", \"Run\", \"Scavenge\", \"Snap\", \"Snarl\", \"Threat\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/cave_hyena clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=89 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE REMAINING checks=344 failures=17"
+    ]
+  },
+  {
+    "case": "splitstone31_b2_legacy_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "8cb220815b3ac528bd0b34469e5649bf79c92dcd6040382d9cc0489f1ecf4d05",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/therizinosaurus path=res://assets/models/wildlife/regional/splitstone_canyon/therizinosaurus.glb bounds=[P: (109.3896, 140.179, -47.20932), S: (1.183365, 3.13237, 4.113407)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/amargasaurus path=res://assets/models/wildlife/regional/splitstone_canyon/amargasaurus.glb bounds=[P: (109.2578, 139.869, -48.26955), S: (1.464439, 4.11322, 7.249996)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/cougar path=res://assets/models/wildlife/regional/splitstone_canyon/cougar.glb bounds=[P: (109.7103, 140.2545, -46.29301), S: (0.57299, 1.520416, 2.65189)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/cave_hyena path=res://assets/models/wildlife/regional/splitstone_canyon/cave_hyena.glb bounds=[P: (109.7101, 140.3256, -46.31483), S: (0.579712, 1.466599, 2.29343)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b2_candidate_capture_01",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 39,
+    "failure_lines": [],
+    "console_sha256": "7f2bb632c7756433c2a310c893625fdafef7d1c21231bc4d735b20a888f748c9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE CAPTURE splitstone_canyon/therizinosaurus path=res://assets/models/regional_review/splitstone_canyon/therizinosaurus.glb bounds=[P: (109.3229, 140.2749, -47.09254), S: (1.313774, 2.946884, 3.999405)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/amargasaurus path=res://assets/models/regional_review/splitstone_canyon/amargasaurus.glb bounds=[P: (109.2546, 139.9165, -48.23421), S: (1.496269, 3.990814, 7.213505)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/cougar path=res://assets/models/regional_review/splitstone_canyon/cougar.glb bounds=[P: (109.6993, 140.3369, -46.21523), S: (0.596733, 1.365051, 2.57819)]",
+      "SPLITSTONE CAPTURE splitstone_canyon/cave_hyena path=res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb bounds=[P: (109.7383, 140.2772, -46.29774), S: (0.523483, 1.456894, 2.143848)]",
+      "SPLITSTONE REMAINING checks=39 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b2_base_02",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 344,
+    "failure_lines": [],
+    "console_sha256": "7c568296e7108f8b81a6b327279a60c6706e9ef5fff0dd1d9a7f31d1699e67d7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE MODEL splitstone_canyon/cougar path=res://assets/models/regional_review/splitstone_canyon/cougar.glb visible_skinned_triangles=4274 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Snarl\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/cougar clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=85 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE MODEL splitstone_canyon/cave_hyena path=res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb visible_skinned_triangles=4466 attack=Bite seconds=0.93000000715256 clips=[\"Bite\", \"Circle\", \"Death\", \"Hit\", \"Idle\", \"Laugh\", \"Run\", \"Scavenge\", \"Snap\", \"Snarl\", \"Threat\", \"Walk\"] overlay=false",
+      "ATTACK splitstone_canyon/cave_hyena clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=89 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE REMAINING checks=344 failures=0"
+    ]
+  },
+  {
+    "case": "splitstone31_b2_coexist_02",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 343,
+    "failure_lines": [],
+    "console_sha256": "eac56d16436339ca99c8b3f498051a0612275465a9b5db183a00263278ea3510",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "SPLITSTONE COEXIST splitstone_canyon/cougar base=res://assets/models/regional_review/splitstone_canyon/cougar.glb contact=true death=true",
+      "ATTACK splitstone_canyon/cougar clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=75 attack_ticks=85 first_clip=76 damage_ticks=[76, 151] hp=235.570518717276",
+      "SPLITSTONE COEXIST splitstone_canyon/cave_hyena base=res://assets/models/regional_review/splitstone_canyon/cave_hyena.glb contact=true death=true",
+      "ATTACK splitstone_canyon/cave_hyena clip=Bite authored=true raw_cd=1.25 raw_windup=0.0 run_ticks=81 attack_ticks=89 first_clip=82 damage_ticks=[82, 157] hp=251.570518717276",
+      "SPLITSTONE REMAINING checks=343 failures=0"
+    ]
+  }
+]
