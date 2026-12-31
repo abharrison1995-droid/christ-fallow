@@ -578,7 +578,7 @@ static func build_top_bar(hud: Control) -> void:
 	objectives.add_theme_constant_override("separation", 10)
 	hud._objective_panel.add_child(objectives)
 	var tally := TextureRect.new()
-	tally.texture = BuildSkin.TALLY
+	tally.texture = BuildSkin.CHEVRON
 	tally.custom_minimum_size = Vector2(22, 20)
 	tally.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tally.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -1357,7 +1357,7 @@ static func build_drawer_panel(hud: Control) -> void:
 	stack.add_child(header)
 	# Build shows the tally mark and a subtitle under its title (build_skin.gd); other drawers keep the title alone.
 	hud._drawer_mark = TextureRect.new()
-	hud._drawer_mark.texture = BuildSkin.TALLY
+	hud._drawer_mark.texture = BuildSkin.CHEVRON
 	hud._drawer_mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hud._drawer_mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hud._drawer_mark.custom_minimum_size = Vector2(50, 46)

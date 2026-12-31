@@ -77,7 +77,7 @@ func _make_header(stack: VBoxContainer) -> void:
 	head.add_theme_constant_override("separation", 12)
 	stack.add_child(head)
 	var mark := TextureRect.new()
-	mark.texture = BuildSkin.TALLY
+	mark.texture = BuildSkin.CHEVRON
 	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mark.custom_minimum_size = Vector2(50, 46)

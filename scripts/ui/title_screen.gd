@@ -187,22 +187,6 @@ func _build_title() -> void:
 	_stack.add_theme_constant_override("separation", 0)
 	left_col.add_child(_stack)
 
-	var emblem_row := HBoxContainer.new()
-	emblem_row.add_theme_constant_override("separation", 10)
-	emblem_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stack.add_child(emblem_row)
-	var emblem := TextureRect.new()
-	emblem.texture = BuildSkin.TALLY
-	emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	emblem.custom_minimum_size = Vector2(36, 30)
-	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	emblem_row.add_child(emblem)
-	var subtitle := Look.label("STONE AGE TRIBAL CHRONICLE", &"QuietLabel", 14)
-	subtitle.add_theme_color_override("font_color", IronTheme.ASH)
-	subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	emblem_row.add_child(subtitle)
-
 	var crest_gap := Control.new()
 	crest_gap.custom_minimum_size.y = 8
 	crest_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
