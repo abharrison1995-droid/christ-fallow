@@ -39,7 +39,7 @@ func _region_point(kind: String, near: Vector3) -> Vector3:
 	return Vector3.INF
 
 func _run() -> void:
-	pilot = Fit.FLAG in OS.get_cmdline_user_args()
+	pilot = Fit.LEGACY_FLAG not in OS.get_cmdline_user_args()
 	if not check(Harness.isolated_user_data() and RenderingServer.get_rendering_device() != null, "Isolated Forward+ sandbox"):
 		quit(1)
 		return

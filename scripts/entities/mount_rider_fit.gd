@@ -1,7 +1,8 @@
 extends RefCounted
-## Exact owner-reviewed body, seat and tack contracts. This remains opt-in
-## until live mounted pose, animation, camera and collision gates qualify it.
+## Exact owner-reviewed body, seat and tack contracts, selected only when
+## source hashes match. Explicit legacy rollback retains original geometry.
 const FLAG := "--mount-rider-polish"
+const LEGACY_FLAG := "--legacy-mount-rider-fit"
 const PROFILES := {
 	"deer": {"body": "res://assets/models/wildlife/deer.glb", "body_sha": "f65bbc06d3811fbbd451d533f18460c890870cdad8fe12530ddcbc06920d999a",
 		"seat": Vector3(0.0, 1.52, 0.12), "pose": [67, 18, 12, 84, 17.0, 0, 28], "air_pose": [67, 18, 12, 84, 17.0, 0, 28],
@@ -32,7 +33,7 @@ static var _verified: Dictionary = {}
 
 
 static func profile(slug: String) -> Dictionary:
-	if FLAG not in OS.get_cmdline_user_args() or not PROFILES.has(slug):
+	if LEGACY_FLAG in OS.get_cmdline_user_args() or not PROFILES.has(slug):
 		return {}
 	if not _verified.has(slug):
 		var p: Dictionary = PROFILES[slug]
