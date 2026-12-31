@@ -244,7 +244,11 @@ func _verify_bond_and_drill() -> void:
 
 func _verify_saddle(animal: Node3D, id: String, rider: Node3D = null) -> void:
 	var saddle := animal._animal_pivot.get_node_or_null("Saddle") as Node3D
-	if not _check(saddle != null and saddle.is_visible_in_tree() and saddle.scene_file_path.ends_with(id + ".glb"),
+	var expected := "res://assets/models/gear/mounts/" + id + ".glb"
+	var slug := str(animal._visual_root.get_meta("mount_fit_slug", ""))
+	var profile: Dictionary = preload("res://scripts/entities/mount_rider_fit.gd").profile(slug)
+	expected = profile.get("saddle", expected)
+	if not _check(saddle != null and saddle.is_visible_in_tree() and saddle.scene_file_path == expected,
 			"The current animal pose carries " + id):
 		return
 	if rider != null:

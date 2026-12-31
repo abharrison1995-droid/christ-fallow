@@ -946,7 +946,12 @@ func _check_landed(id: int, spot: Vector3, where: String) -> void:
 
 func _verify_flyer_saddle(animal: CharacterBody3D, stage: String) -> void:
 	var tack := animal._animal_pivot.get_node_or_null("Saddle") as Node3D if animal != null else null
-	_check(tack != null and tack.is_visible_in_tree() and tack.scene_file_path.ends_with("saddle_flyer.glb"),
+	var expected := "res://assets/models/gear/mounts/saddle_flyer.glb"
+	if animal != null:
+		var slug := str(animal._visual_root.get_meta("mount_fit_slug", ""))
+		var profile: Dictionary = preload("res://scripts/entities/mount_rider_fit.gd").profile(slug)
+		expected = profile.get("saddle", expected)
+	_check(tack != null and tack.is_visible_in_tree() and tack.scene_file_path == expected,
 		"Flyer saddle stays visible " + stage)
 
 
