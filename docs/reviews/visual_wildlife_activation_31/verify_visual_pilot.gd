@@ -43,34 +43,37 @@ func _run() -> void:
 			continue
 		# Independent expected default, not derived from the selector.
 		var enabled: bool = Art.LEGACY not in args and (Art.ENABLE in args or key == "awakening_valley/glyptotherium")
-		var a=spawn(key,station)
-		_place(hero,nav.ground(station+Vector3.BACK*45.0))
-		await _frames(18)
-		var path: String=a._animal_pivot.get_child(0).scene_file_path
-		_check(path==(Art.PILOT[key] if enabled else Catalog.glb_path_for(key)), key+" actual visual route")
-		_check(a._contact==null,key+" no contact overlay")
-		for name in a._bite_player.get_animation_list():
-			_check(not str(name).begins_with("BS_"),key+" no visual-study dispatch "+str(name))
-		var expected: Node3D = load(Catalog.glb_path_for(key)).instantiate()
-		var ep:=expected.find_child("AnimationPlayer",true,false) as AnimationPlayer
-		_check(a._bite_player.get_animation_list()==ep.get_animation_list(),key+" exact source clip names")
-		for name in ep.get_animation_list():
-			if a._bite_player.has_animation(name):
-				_check(is_equal_approx(a._bite_player.get_animation(name).length,ep.get_animation(name).length),key+" clip duration "+str(name))
-		expected.free()
-		eye(a,profiles[key].body_height_ref)
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_jpg(out_dir.path_join(key.get_file()+"-actual.jpg"),0.94)
-		a.queue_free()
-		await _frames(3)
-		for pose in ["idle","walk","stop"]:
-			for part in DAMAGE:
-				await fire(key,pose,part)
-		for part in ["Head","Body","Legs_FL","Legs_HR","Miss"]:
-			await melee(key,part)
-		await attacks(key)
+		await visual_trial(key, enabled)
 	print("VISUAL ART checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)
+
+func visual_trial(key: String, enabled: bool) -> void:
+	var a=spawn(key,station)
+	_place(hero,nav.ground(station+Vector3.BACK*45.0))
+	await _frames(18)
+	var path: String=a._animal_pivot.get_child(0).scene_file_path
+	_check(path==(Art.PILOT[key] if enabled else Catalog.glb_path_for(key)), key+" actual visual route")
+	_check(a._contact==null,key+" no contact overlay")
+	for name in a._bite_player.get_animation_list():
+		_check(not str(name).begins_with("BS_"),key+" no visual-study dispatch "+str(name))
+	var expected: Node3D = load(Catalog.glb_path_for(key)).instantiate()
+	var ep:=expected.find_child("AnimationPlayer",true,false) as AnimationPlayer
+	_check(a._bite_player.get_animation_list()==ep.get_animation_list(),key+" exact source clip names")
+	for name in ep.get_animation_list():
+		if a._bite_player.has_animation(name):
+			_check(is_equal_approx(a._bite_player.get_animation(name).length,ep.get_animation(name).length),key+" clip duration "+str(name))
+	expected.free()
+	eye(a,profiles[key].body_height_ref)
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_jpg(out_dir.path_join(key.get_file()+"-actual.jpg"),0.94)
+	a.queue_free()
+	await _frames(3)
+	for pose in ["idle","walk","stop"]:
+		for part in DAMAGE:
+			await fire(key,pose,part)
+	for part in ["Head","Body","Legs_FL","Legs_HR","Miss"]:
+		await melee(key,part)
+	await attacks(key)
 
 func sample(a,key: String,stage: String,i: int) -> bool:
 	# Contact overlay not in scope; attack timing/HP remains logged by inherited test.
