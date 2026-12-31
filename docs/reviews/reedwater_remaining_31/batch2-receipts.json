@@ -1,0 +1,339 @@
+[
+  {
+    "case": "rw31-b2-pilot-r1-1798723587162687489",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 715,
+    "failure_lines": [
+      "ERROR: FAIL baryonyx idle Legs_HL visible triangle line",
+      "ERROR: FAIL baryonyx idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL baryonyx idle Legs_HR visible triangle line",
+      "ERROR: FAIL baryonyx idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL baryonyx walk Legs_HR visible triangle line",
+      "ERROR: FAIL baryonyx stop Legs_HL visible triangle line",
+      "ERROR: FAIL baryonyx stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL baryonyx stop Legs_HR visible triangle line",
+      "ERROR: FAIL baryonyx stop Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL baryonyx melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL champsosaurus idle Legs_FR arrow damage",
+      "ERROR: FAIL champsosaurus idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL champsosaurus idle Legs_FR impact-time actual zone and skin ray",
+      "ERROR: FAIL champsosaurus walk Legs_FR visible triangle line",
+      "ERROR: FAIL champsosaurus walk Legs_FR impact-time actual zone and skin ray",
+      "ERROR: FAIL champsosaurus walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL champsosaurus stop Legs_FL impact-time actual zone and skin ray",
+      "ERROR: FAIL north_american_river_otter idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL north_american_river_otter idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL north_american_river_otter walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL north_american_river_otter walk Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL north_american_river_otter stop Legs_HL visible triangle line",
+      "ERROR: FAIL north_american_river_otter stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle idle Legs_FL arrow damage",
+      "ERROR: FAIL painted_turtle idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle idle Legs_FL impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle idle Legs_FR arrow damage",
+      "ERROR: FAIL painted_turtle idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL painted_turtle idle Legs_FR impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle stop Legs_FL arrow damage",
+      "ERROR: FAIL painted_turtle stop Legs_FL visible triangle line",
+      "ERROR: FAIL painted_turtle stop Legs_FL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle stop Legs_FL impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle stop Legs_HL arrow damage",
+      "ERROR: FAIL painted_turtle stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle stop Legs_HR arrow damage",
+      "ERROR: FAIL painted_turtle stop Legs_HR visible triangle line",
+      "ERROR: FAIL painted_turtle stop Legs_HR shaft follows visible bone"
+    ],
+    "console_sha256": "c00d6d7fbb8042b75fb11318289bfaaf5584a8c76c3179e6b21253a9879fd247",
+    "stderr_sha256": "f5f40eaef66736de7a2f5ae6b4402f97aae1f20857b1574f64cb882a7bcfb934",
+    "summary": [
+      "REEDWATER MODEL reedwater_shore/baryonyx path=res://assets/models/review_or8/reedwater/baryonyx.glb visible_skinned_triangles=5516 attack=FishStrike seconds=0.89999997615814 clips=[\"Death\", \"FishStrike\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/baryonyx clip=FishStrike authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=66 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER MODEL reedwater_shore/champsosaurus path=res://assets/models/review_or8/reedwater/champsosaurus.glb visible_skinned_triangles=5250 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/champsosaurus clip=Bite authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=58 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER MODEL reedwater_shore/north_american_river_otter path=res://assets/models/review_or8/reedwater/north_american_river_otter.glb visible_skinned_triangles=4310 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/north_american_river_otter clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER MODEL reedwater_shore/painted_turtle path=res://assets/models/review_or8/reedwater/painted_turtle.glb visible_skinned_triangles=4036 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/painted_turtle clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER REMAINING checks=754 failures=39"
+    ]
+  },
+  {
+    "case": "rw31-b2-search-1798723670900438256",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 139,
+    "failure_lines": [],
+    "console_sha256": "08ff79db8d61a677c707c8b886fed85daf147cb3c1f2c0e2d5ed4e015e59f71f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER REMAINING checks=139 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b2-fitted-1798723752930344593",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 739,
+    "failure_lines": [
+      "ERROR: FAIL champsosaurus walk Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL champsosaurus stop Legs_FL impact-time actual zone and skin ray",
+      "ERROR: FAIL north_american_river_otter idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL north_american_river_otter walk Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle idle Legs_FL arrow damage",
+      "ERROR: FAIL painted_turtle idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle idle Legs_FR arrow damage",
+      "ERROR: FAIL painted_turtle idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL painted_turtle idle Legs_FR impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle stop Legs_HL arrow damage",
+      "ERROR: FAIL painted_turtle stop Legs_HL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle stop Legs_HR arrow damage",
+      "ERROR: FAIL painted_turtle stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL painted_turtle stop Legs_HR impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "95ba3df684e43b45e49a8ba73b409edb953f42f042e9d531d96602d18dac8c34",
+    "stderr_sha256": "f91104b81df340067d15f8728591c958e6160d7dd199e85807ab2d564caa2709",
+    "summary": [
+      "REEDWATER MODEL reedwater_shore/baryonyx path=res://assets/models/review_or8/reedwater/baryonyx.glb visible_skinned_triangles=5516 attack=FishStrike seconds=0.89999997615814 clips=[\"Death\", \"FishStrike\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/baryonyx clip=FishStrike authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=66 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER MODEL reedwater_shore/champsosaurus path=res://assets/models/review_or8/reedwater/champsosaurus.glb visible_skinned_triangles=5250 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/champsosaurus clip=Bite authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=58 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER MODEL reedwater_shore/north_american_river_otter path=res://assets/models/review_or8/reedwater/north_american_river_otter.glb visible_skinned_triangles=4310 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/north_american_river_otter clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER MODEL reedwater_shore/painted_turtle path=res://assets/models/review_or8/reedwater/painted_turtle.glb visible_skinned_triangles=4036 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/painted_turtle clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER REMAINING checks=754 failures=15"
+    ]
+  },
+  {
+    "case": "rw31-b2-impact-search-1798723838516972026",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 25,
+    "failure_lines": [],
+    "console_sha256": "3b7fa2bdc3d02c247e1e47a7705ba1f339a6b77afd8bc0feeae0340223804561",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER REMAINING checks=25 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b2-impact-search-more-1798723860082300271",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 25,
+    "failure_lines": [
+      "ERROR: FAIL reedwater_shore/north_american_river_otter Legs_HR three-pose impact calibration",
+      "ERROR: FAIL reedwater_shore/painted_turtle Legs_FR three-pose impact calibration",
+      "ERROR: FAIL reedwater_shore/painted_turtle Legs_HR three-pose impact calibration"
+    ],
+    "console_sha256": "ab670d84a66c6228457729d0692b5bc5738671672ab9bc8b68ca060275ae4178",
+    "stderr_sha256": "1a75dab5b5f23f1619adaf350e462f4c1385dab3e41c3b7806ff39d979774959",
+    "summary": [
+      "REEDWATER REMAINING checks=28 failures=3"
+    ]
+  },
+  {
+    "case": "rw31-b2-diagonal-1798724593273896040",
+    "exit": "0",
+    "completed": false,
+    "pass_lines": 25,
+    "failure_lines": [],
+    "console_sha256": "a89176538cc4dea8483022ef26f7477de5832cb0a12ecb99322655febd517b0e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": []
+  },
+  {
+    "case": "rw31-b2-turtle-hr-1798724768813241414",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 9,
+    "failure_lines": [],
+    "console_sha256": "824f654705c1fb523dbde0a4ada41d78d3accb1fdd71ccccc772569d7d103ffc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER REMAINING checks=9 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b2-otter-fitted-1798724807204491375",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 185,
+    "failure_lines": [
+      "ERROR: FAIL north_american_river_otter idle Legs_FL arrow damage",
+      "ERROR: FAIL north_american_river_otter idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL north_american_river_otter idle Legs_FR arrow damage",
+      "ERROR: FAIL north_american_river_otter idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL north_american_river_otter idle Legs_FR impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "a1cb86b9ac64eb58d30a3a3bd6510ef1d4c1da7f667426d6df433fdc572bf96d",
+    "stderr_sha256": "85b2edaee695368caadc077d3a602c12bb15c62361d268cceed45281e2cd037d",
+    "summary": [
+      "REEDWATER MODEL reedwater_shore/north_american_river_otter path=res://assets/models/review_or8/reedwater/north_american_river_otter.glb visible_skinned_triangles=4310 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/north_american_river_otter clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER REMAINING checks=190 failures=5"
+    ]
+  },
+  {
+    "case": "rw31-b2-final-1798724976189379322",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 747,
+    "failure_lines": [
+      "ERROR: FAIL north_american_river_otter idle Legs_FL arrow damage",
+      "ERROR: FAIL north_american_river_otter idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle stop Legs_FL arrow damage",
+      "ERROR: FAIL painted_turtle stop Legs_FL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle stop Legs_FR arrow damage",
+      "ERROR: FAIL painted_turtle stop Legs_FR shaft follows visible bone",
+      "ERROR: FAIL painted_turtle stop Legs_FR impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "f5f52b4e42570a36e7503ba9fe77b9e102994e1df71e35a7aa4de7b3c1f1a10a",
+    "stderr_sha256": "4164111d63b44b3c6c1bba2edf29d2319ad65cd74d680ba8b0b8b3f3aa43f526",
+    "summary": [
+      "REEDWATER MODEL reedwater_shore/baryonyx path=res://assets/models/review_or8/reedwater/baryonyx.glb visible_skinned_triangles=5516 attack=FishStrike seconds=0.89999997615814 clips=[\"Death\", \"FishStrike\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/baryonyx clip=FishStrike authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=66 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER MODEL reedwater_shore/champsosaurus path=res://assets/models/review_or8/reedwater/champsosaurus.glb visible_skinned_triangles=5250 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/champsosaurus clip=Bite authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=58 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER MODEL reedwater_shore/north_american_river_otter path=res://assets/models/review_or8/reedwater/north_american_river_otter.glb visible_skinned_triangles=4310 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/north_american_river_otter clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER MODEL reedwater_shore/painted_turtle path=res://assets/models/review_or8/reedwater/painted_turtle.glb visible_skinned_triangles=4036 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/painted_turtle clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER REMAINING checks=754 failures=7"
+    ]
+  },
+  {
+    "case": "rw31-b2-default-1798725111847333276",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 380,
+    "failure_lines": [],
+    "console_sha256": "0b891750c0e7565198aaa7ae74c1934f2b4b63c34b2a4ef2bdadfa2b3fb2575f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER MODEL reedwater_shore/baryonyx path=res://assets/models/review_or8/reedwater/baryonyx.glb visible_skinned_triangles=5516 attack=FishStrike seconds=0.89999997615814 clips=[\"Death\", \"FishStrike\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/baryonyx clip=FishStrike authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=66 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER MODEL reedwater_shore/champsosaurus path=res://assets/models/review_or8/reedwater/champsosaurus.glb visible_skinned_triangles=5250 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/champsosaurus clip=Bite authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=58 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER REMAINING checks=380 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b2-movement-1798723726777418174",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 52,
+    "failure_lines": [],
+    "console_sha256": "703b2ccd1ea63a69c3c6e7bbe705cdfaf6f042b3f3cd18d53e496e2973a4426c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER MOVEMENT reedwater_shore/baryonyx distance=1.94039154052734 moving_ticks=34 shallow_ticks=0 clips={ \"Idle\": true, \"Walk\": true } flight=false",
+      "REEDWATER MOVEMENT reedwater_shore/champsosaurus distance=2.31019592285156 moving_ticks=44 shallow_ticks=44 clips={ \"Idle\": true, \"Run\": true, \"Walk\": true } flight=false",
+      "REEDWATER SOURCE POSE reedwater_shore/champsosaurus clip=Swim seconds=1.10000002384186 changed_bones=9 preview_only=true",
+      "REEDWATER MOVEMENT reedwater_shore/north_american_river_otter distance=2.36275553703308 moving_ticks=39 shallow_ticks=39 clips={ \"Idle\": true, \"Run\": true, \"Walk\": true } flight=false",
+      "REEDWATER SOURCE POSE reedwater_shore/north_american_river_otter clip=Swim seconds=1.10000002384186 changed_bones=8 preview_only=true",
+      "REEDWATER MOVEMENT reedwater_shore/painted_turtle distance=2.62525129318237 moving_ticks=44 shallow_ticks=44 clips={ \"Idle\": true, \"Run\": true, \"Walk\": true } flight=false",
+      "REEDWATER SOURCE POSE reedwater_shore/painted_turtle clip=Swim seconds=1.10000002384186 changed_bones=7 preview_only=true",
+      "REEDWATER REMAINING checks=52 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b2-legacy-1798723778922397896",
+    "exit": "1",
+    "completed": true,
+    "pass_lines": 731,
+    "failure_lines": [
+      "ERROR: FAIL baryonyx idle Legs_HL visible triangle line",
+      "ERROR: FAIL baryonyx idle Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL baryonyx idle Legs_HR visible triangle line",
+      "ERROR: FAIL baryonyx idle Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL baryonyx walk Legs_HR visible triangle line",
+      "ERROR: FAIL baryonyx stop Legs_HL visible triangle line",
+      "ERROR: FAIL baryonyx stop Legs_HL impact-time actual zone and skin ray",
+      "ERROR: FAIL baryonyx stop Legs_HR visible triangle line",
+      "ERROR: FAIL baryonyx stop Legs_HR impact-time actual zone and skin ray",
+      "ERROR: FAIL baryonyx melee Legs_HR independent skinned triangle",
+      "ERROR: FAIL champsosaurus idle Legs_FL arrow damage",
+      "ERROR: FAIL champsosaurus idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle idle Legs_FL arrow damage",
+      "ERROR: FAIL painted_turtle idle Legs_FL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle idle Legs_FL impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle idle Legs_FR arrow damage",
+      "ERROR: FAIL painted_turtle idle Legs_FR shaft follows visible bone",
+      "ERROR: FAIL painted_turtle idle Legs_FR impact-time actual zone and skin ray",
+      "ERROR: FAIL painted_turtle stop Legs_FL arrow damage",
+      "ERROR: FAIL painted_turtle stop Legs_FL shaft follows visible bone",
+      "ERROR: FAIL painted_turtle stop Legs_HR arrow damage",
+      "ERROR: FAIL painted_turtle stop Legs_HR shaft follows visible bone",
+      "ERROR: FAIL painted_turtle stop Legs_HR impact-time actual zone and skin ray"
+    ],
+    "console_sha256": "620588793a4b9f80d35334a73b3c5725ef09dd2a50fcced42c4edca2e776e246",
+    "stderr_sha256": "fac53e127b0b6aa89b60e12c045cfc3a0eccf279862a90046fa9e39c5d83ae4a",
+    "summary": [
+      "REEDWATER MODEL reedwater_shore/baryonyx path=res://assets/models/wildlife/regional/reedwater_shore/baryonyx.glb visible_skinned_triangles=1022 attack=FishStrike seconds=0.89999997615814 clips=[\"Death\", \"FishStrike\", \"Hit\", \"Idle\", \"Run\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/baryonyx clip=FishStrike authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=66 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER MODEL reedwater_shore/champsosaurus path=res://assets/models/wildlife/regional/reedwater_shore/champsosaurus.glb visible_skinned_triangles=1028 attack=Bite seconds=0.76666665077209 clips=[\"Bite\", \"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/champsosaurus clip=Bite authored=true raw_cd=1.45 raw_windup=0.16 run_ticks=89 attack_ticks=58 first_clip=90 damage_ticks=[100, 188] hp=243.570518717276",
+      "REEDWATER MODEL reedwater_shore/north_american_river_otter path=res://assets/models/wildlife/regional/reedwater_shore/north_american_river_otter.glb visible_skinned_triangles=1020 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/north_american_river_otter clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER MODEL reedwater_shore/painted_turtle path=res://assets/models/wildlife/regional/reedwater_shore/painted_turtle.glb visible_skinned_triangles=1168 attack=Bite seconds=0.0 clips=[\"Death\", \"Hit\", \"Idle\", \"Run\", \"Swim\", \"Walk\"] overlay=false",
+      "ATTACK reedwater_shore/painted_turtle clip=Bite authored=false raw_cd=1.25 raw_windup=0.0 run_ticks=80 attack_ticks=0 first_clip=-1 damage_ticks=[81, 156] hp=267.470518717276",
+      "REEDWATER REMAINING checks=754 failures=23"
+    ]
+  },
+  {
+    "case": "rw31-b2-save-write-1798725171444813432",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 8,
+    "failure_lines": [],
+    "console_sha256": "cf392df21eef4505ee60160fc54cedb08d0360cbe0ddf41ed2ced4f9116a08a5",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=8 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b2-cold-default-1798725212426719397",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "5d0739f2b8fe5a7a6bfad0bdc9a400e9343db8e257fae0dff2fe4c9a25dfc505",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b2-cold-legacy-1798725251738190893",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 19,
+    "failure_lines": [],
+    "console_sha256": "f631bea422b147c85c52f3d5991e0d3515db564559a1522cbf8684d3cfbc8a26",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "VISUAL SAVE checks=19 failures=0"
+    ]
+  },
+  {
+    "case": "rw31-b2-routes-1798725290132239960",
+    "exit": "0",
+    "completed": true,
+    "pass_lines": 31,
+    "failure_lines": [],
+    "console_sha256": "59f35481342874fd89cefae9bb15f131bfb4a67a14f2ccae5dcb8f1644872002",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": [
+      "REEDWATER CAPTURE reedwater_shore/baryonyx path=res://assets/models/review_or8/reedwater/baryonyx.glb",
+      "REEDWATER CAPTURE reedwater_shore/champsosaurus path=res://assets/models/review_or8/reedwater/champsosaurus.glb",
+      "REEDWATER CAPTURE reedwater_shore/north_american_river_otter path=res://assets/models/wildlife/regional/reedwater_shore/north_american_river_otter.glb",
+      "REEDWATER CAPTURE reedwater_shore/painted_turtle path=res://assets/models/wildlife/regional/reedwater_shore/painted_turtle.glb",
+      "REEDWATER REMAINING checks=31 failures=0"
+    ]
+  }
+]
