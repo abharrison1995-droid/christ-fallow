@@ -350,6 +350,14 @@ static func _try_household_birth(state: Node, faction_id: int, units: Array, day
 		return 0
 	var food: float = float(fdata.get("stockpile", {}).get("food", 0.0))
 	var pop_cap: int = state.get_housing_capacity(faction_id)
+	# Candidate only: the actual daily ration/gathering ledger is resources.food.
+	# The ordinary campaign retains its original birth gate until integration review.
+	var town_review: bool = faction_id == 0 and state.has_meta("regional_town_growth_review")
+	if town_review:
+		food = float(fdata.get("resources", {}).get("food", 0.0))
+		pop_cap = 0
+		for hut in state.get_faction_buildings(0, "SLEEPING_HUT", true):
+			pop_cap += HousingSystem.rest_slots(state, hut, 0).filter(func(p): return p.is_finite()).size()
 	if units.size() >= pop_cap or food < 16.0:
 		return 0
 	var ctrl: Node = state.faction_controllers.get(faction_id, null)
@@ -372,6 +380,10 @@ static func _try_household_birth(state: Node, faction_id: int, units: Array, day
 			continue
 		if u.home_hut_pos == Vector3.ZERO and partner.home_hut_pos == Vector3.ZERO:
 			continue
+		if town_review:
+			var family_hut := HousingSystem.find_hut_at(state, faction_id, u.home_hut_pos)
+			if not is_instance_valid(family_hut) or partner.home_hut_pos != u.home_hut_pos or HousingSystem._free_slots(state, family_hut, faction_id).is_empty():
+				continue
 		# Deterministic seeded birth roll per partnered household (~20% per season / ~6% per day)
 		var roll_seed: int = abs((day * 7919 + int(u.unit_id) * 104729 + pid * 31) % 1000)
 		if roll_seed >= 65:

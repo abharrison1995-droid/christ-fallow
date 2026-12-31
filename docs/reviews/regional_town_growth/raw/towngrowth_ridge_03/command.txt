@@ -1,0 +1,4 @@
+﻿$env:APPDATA = 'C:\Users\TYPHOO~1\AppData\Local\Temp\cfo10w30\towngrowth_ridge_03'
+$env:CHRIST_FALLOW_QA_APPDATA = 'C:\Users\TYPHOO~1\AppData\Local\Temp\cfo10w30\towngrowth_ridge_03'
+& "C:\Users\Typhoon v1\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe" "--path" "C:\Users\Typhoon v1\Desktop\christ-fallow-regional-town-growth" "--rendering-method" "forward_plus" "--rendering-driver" "vulkan" "--resolution" "1600x900" "--disable-vsync" "--fixed-fps" "60" "--resolution" "960x540" "--quit-after" "60000" "--log-file" "C:\Users\TYPHOO~1\AppData\Local\Temp\cfo10w30\towngrowth_ridge_03\godot.log" "--script" "res://scripts/tools/regional_town_growth_preview.gd" "--" "--out-dir=C:\Users\TYPHOO~1\AppData\Local\Temp\cfo10w30\towngrowth_ridge_03\cap" "--height-dir=C:\Users\TYPHOO~1\AppData\Local\Temp\cf-o4b-tiles" "--region=ridge" "--tier=town" "--growth=1"
+commit=615f0da6 dirty=186

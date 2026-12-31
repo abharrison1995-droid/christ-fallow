@@ -1,0 +1,914 @@
+[
+  {
+    "case": "townlayout_home_town_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION home town checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_home_town_01/command.txt",
+        "sha256": "f79ad117d7dccb94d2f1d6ddb7bd5066674f602cc7fd56a2f3f8bea721caf70f"
+      },
+      {
+        "path": "raw/townlayout_home_town_01/console.log",
+        "sha256": "7c5f3045611120f4f12d7b0143209d0a815f80f89f013be260f432ea16adc98f"
+      },
+      {
+        "path": "raw/townlayout_home_town_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_home_town_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_home_town_01/initial-overview.jpg",
+        "sha256": "5b94da0921b1855488791301bb971c6572316531e404434992f1179f5d659947"
+      },
+      {
+        "path": "townlayout_home_town_01/town-results.json",
+        "sha256": "f8e5e864acc3afbb8a9fb93a3a8259a0c31a502c4c1c3527b89b9c8eed71dd29"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_home_tribal_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION home tribal checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_home_tribal_01/command.txt",
+        "sha256": "c56b8adb74d22dced0303ad9fb0b1eb532d97ec32734fa07f3fe9235239faa12"
+      },
+      {
+        "path": "raw/townlayout_home_tribal_01/console.log",
+        "sha256": "04c3b8e44fbea3ed8e478ad930bee50a5110788cb49877cf0103deaf59e9262d"
+      },
+      {
+        "path": "raw/townlayout_home_tribal_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_home_tribal_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_home_tribal_01/initial-overview.jpg",
+        "sha256": "8db30a4fc001d5aa15f43b270b387014d30bc32eb4d306d421fe5040b029ecb6"
+      },
+      {
+        "path": "townlayout_home_tribal_01/town-results.json",
+        "sha256": "05862a618c9acd04ad95887b4eb29a90aa7cafa4b90ea18039a06e22290d2ab5"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_forest_town_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION forest town checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_forest_town_01/command.txt",
+        "sha256": "12b2e077ec988bcbf6054701e319500ddd5a8f3b9ef92d6572f5983b932cbb75"
+      },
+      {
+        "path": "raw/townlayout_forest_town_01/console.log",
+        "sha256": "632abdd19bf602d4d3242ac15e07800d83800e1eba7275300b62c065e6ab9f7e"
+      },
+      {
+        "path": "raw/townlayout_forest_town_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_forest_town_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_forest_town_01/initial-overview.jpg",
+        "sha256": "8e7f4e9559250fb4bf8b8986315b9443c3f85cd5ffade2c7a38b70b11d26ffbc"
+      },
+      {
+        "path": "townlayout_forest_town_01/town-results.json",
+        "sha256": "938d85d5382c84c260c2f6c0a4d4f4e1e18d2bdb73b8926aa7a68c2febbfba9e"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_forest_tribal_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION forest tribal checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_forest_tribal_01/command.txt",
+        "sha256": "32876d2b657a4a684787448bbfb10ad62652e62ad0e26674bd85c076e3fd0f5d"
+      },
+      {
+        "path": "raw/townlayout_forest_tribal_01/console.log",
+        "sha256": "c7e78488be80bb7625aa4525425b8b03d4d5ff45ed281ee81b767a507661aebb"
+      },
+      {
+        "path": "raw/townlayout_forest_tribal_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_forest_tribal_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_forest_tribal_01/initial-overview.jpg",
+        "sha256": "795a280ac73a12ecdf01b45e46b058c4653adff37a616c15be319171b23fc953"
+      },
+      {
+        "path": "townlayout_forest_tribal_01/town-results.json",
+        "sha256": "8151fdccb7a30c30d156a562ecf04b8cd611823c18b62413cf6f0d7f6b59323a"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_shore_town_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION shore town checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_shore_town_01/command.txt",
+        "sha256": "38b980e9792420dcd878eef2ec71647f37e6b769417c8125feb770b21dce935b"
+      },
+      {
+        "path": "raw/townlayout_shore_town_01/console.log",
+        "sha256": "e3be17d18799714025ef3cdb3cdec6caf2d987117925a376d10f7a4325a6e4c8"
+      },
+      {
+        "path": "raw/townlayout_shore_town_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_shore_town_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_shore_town_01/initial-overview.jpg",
+        "sha256": "94c386805532f1900b98b1d97ada8b87da43859bfa1d9bcc5725ef5874ec70e2"
+      },
+      {
+        "path": "townlayout_shore_town_01/town-results.json",
+        "sha256": "f23c38f98dcc61cf1cf2e6d6b09bf06f0f69c59aa4c9e9c6bf71f1ffe763a61f"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_shore_tribal_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION shore tribal checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_shore_tribal_01/command.txt",
+        "sha256": "0a7f865827db6ceb5e35b064f94d86f5f2f194bbc8d14db254061dd9ffaaa6dc"
+      },
+      {
+        "path": "raw/townlayout_shore_tribal_01/console.log",
+        "sha256": "9d20cb47b93bd071f9a438ec1617ef0dd6278657249fa7dbcd0345ab5f3e96b1"
+      },
+      {
+        "path": "raw/townlayout_shore_tribal_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_shore_tribal_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_shore_tribal_01/initial-overview.jpg",
+        "sha256": "1d542967a56240fee23161f4261340feceaa1de7db50b65d6c1361f2e3b90654"
+      },
+      {
+        "path": "townlayout_shore_tribal_01/town-results.json",
+        "sha256": "9615261c7c575f29ead424f06543a2a213896aa75f3140d96245b21cc97b5b34"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_ridge_03",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION ridge town checks=32 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_ridge_03/command.txt",
+        "sha256": "3fca5cf2b45b7610058e1444085e474e9129899e91c5f088061229cfef7ce423"
+      },
+      {
+        "path": "raw/towngrowth_ridge_03/console.log",
+        "sha256": "83d0eb1e489703d97228d4cbd604091b69d7c5f09c635e105008acab2ec33427"
+      },
+      {
+        "path": "raw/towngrowth_ridge_03/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_ridge_03/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "towngrowth_ridge_03/growth-blueprint.jpg",
+        "sha256": "1efccab451d31dbff6eeccd376891599daa1a338c5f53d2f21416de3e4ca5526"
+      },
+      {
+        "path": "towngrowth_ridge_03/growth-complete.jpg",
+        "sha256": "ce41488cbd3f01f7e3864ee2a35be437b486e727d214002c3c24fecdefe06577"
+      },
+      {
+        "path": "towngrowth_ridge_03/growth-house-close.jpg",
+        "sha256": "e8a95b8870c1d56950c7a230ccdf0c8ba74c85c765bf194c45b3c6b06cbb4776"
+      },
+      {
+        "path": "towngrowth_ridge_03/growth-midbuild.jpg",
+        "sha256": "b9b3a508d40ab75d39b905ca4da3ed0f1a18e55bfc200a2c68c43df135306409"
+      },
+      {
+        "path": "towngrowth_ridge_03/initial-overview.jpg",
+        "sha256": "7e249c1878cb4adc434733246a235e51a143801b4035bff9ec6967c29922fa2c"
+      },
+      {
+        "path": "towngrowth_ridge_03/night-1.jpg",
+        "sha256": "ce16b63c94d6a21e6ca1102c3d5fd260045a4a0091f5bc84da30040a61c9bf76"
+      },
+      {
+        "path": "towngrowth_ridge_03/night-2.jpg",
+        "sha256": "94653ae15abe03b81fdaa515f49b68431ae0dacd4db9fdf3aa7ff0f5ae4228dd"
+      },
+      {
+        "path": "towngrowth_ridge_03/town-results.json",
+        "sha256": "6ee5f98eaab477a7533a420e5e5a80af929314cb9bc2662e2eac0c7536e73e17"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_ridge_tribal_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION ridge tribal checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_ridge_tribal_01/command.txt",
+        "sha256": "6b1bf626137e46cb4ba92e3c5fa625cfb51a9aeca87031152964c2d183f63727"
+      },
+      {
+        "path": "raw/townlayout_ridge_tribal_01/console.log",
+        "sha256": "a16c7a5e99b1555833e3ff79301b002b75a465986eaab79679f6d10032512d5b"
+      },
+      {
+        "path": "raw/townlayout_ridge_tribal_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_ridge_tribal_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_ridge_tribal_01/initial-overview.jpg",
+        "sha256": "426147eb89ea7da8930491c62bdd623700beff230ba72bd52dd833c64264d7d7"
+      },
+      {
+        "path": "townlayout_ridge_tribal_01/town-results.json",
+        "sha256": "907fe7ca27e2b916ada65a1e7820a19e77795792966e7e31101185d66123285a"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_badlands_town_02",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION badlands town checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_badlands_town_02/command.txt",
+        "sha256": "f7a42efe39b73fd444b738437318c173d18e215d87c4640e948839704918d65b"
+      },
+      {
+        "path": "raw/townlayout_badlands_town_02/console.log",
+        "sha256": "966b020fee6b8a60fc9e6aa5f5269074e740299ecf046a7942fd29d382bb3966"
+      },
+      {
+        "path": "raw/townlayout_badlands_town_02/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_badlands_town_02/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_badlands_town_02/initial-overview.jpg",
+        "sha256": "5e9e5cc2483b211c4f68ce24ea0fca8e8479d7ff39aabe927cbc9c40511970be"
+      },
+      {
+        "path": "townlayout_badlands_town_02/town-results.json",
+        "sha256": "5404de1c678241e57eb5d4236fafcccacbfc38aa91de422450ae739925f48ece"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_badlands_tribal_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION badlands tribal checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_badlands_tribal_01/command.txt",
+        "sha256": "25fc6d7907b71d19219ba0a44b7df925f2eede5eadc69a235374665da558108e"
+      },
+      {
+        "path": "raw/townlayout_badlands_tribal_01/console.log",
+        "sha256": "bbb12169da789ff763e98a1815c038b60ca5f36e2a1f1ee984bd4b0b6bab9acd"
+      },
+      {
+        "path": "raw/townlayout_badlands_tribal_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_badlands_tribal_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_badlands_tribal_01/initial-overview.jpg",
+        "sha256": "59f8b88833c79b117a59570b7c051e6a80dcb82ceba58e1de042440c26d0179b"
+      },
+      {
+        "path": "townlayout_badlands_tribal_01/town-results.json",
+        "sha256": "2d83aff6c4ca6555ee17b113e731d295e508a28321106a95d5eb754776a6a9c8"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_canyon_town_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION canyon town checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_canyon_town_01/command.txt",
+        "sha256": "e8f6f940e4d807a040880bdd2237987188399121c76cbbe884d9a1d78fefcf08"
+      },
+      {
+        "path": "raw/townlayout_canyon_town_01/console.log",
+        "sha256": "097b6739daa4e620e744a0dc519c302000349d168ac7d92e92d0f115dcf3c0dc"
+      },
+      {
+        "path": "raw/townlayout_canyon_town_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_canyon_town_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_canyon_town_01/initial-overview.jpg",
+        "sha256": "042e87fb82fc95255835abb76b82a70e0117862319be57aeefc0f96759635d70"
+      },
+      {
+        "path": "townlayout_canyon_town_01/town-results.json",
+        "sha256": "28f9174b02e51acda36053a205f3b5c1d43a5aceb88f44dfc20ee0092a92a921"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_canyon_tribal_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION canyon tribal checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_canyon_tribal_01/command.txt",
+        "sha256": "d8e92401d6bc482649aad12cabb0e05f106ccfc518c998213432e1143180c836"
+      },
+      {
+        "path": "raw/townlayout_canyon_tribal_01/console.log",
+        "sha256": "a4761d1a36328228825c72fdc059c5b4ee431f8f52c936b276b9232c503c2baa"
+      },
+      {
+        "path": "raw/townlayout_canyon_tribal_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_canyon_tribal_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_canyon_tribal_01/initial-overview.jpg",
+        "sha256": "10d0a41361be1a8ec52fd2ec84697fb16a712503a7bb12c0642099b1e0c3cce5"
+      },
+      {
+        "path": "townlayout_canyon_tribal_01/town-results.json",
+        "sha256": "93611b891c38a1aba26342179380689f8cfe1079d2cd35760219f85bc9b4f75a"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_peaks_town_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION peaks town checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_peaks_town_01/command.txt",
+        "sha256": "9e5457dfe38e78b31730bf40fae386e34346e5524f3347177248bec5155bcf96"
+      },
+      {
+        "path": "raw/townlayout_peaks_town_01/console.log",
+        "sha256": "bdc578950f54fae33d52e2f95577cc3ba6f71e48de2c89e41ecb98ce0db28e33"
+      },
+      {
+        "path": "raw/townlayout_peaks_town_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_peaks_town_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_peaks_town_01/initial-overview.jpg",
+        "sha256": "4a3a26e8ade18dbb3873e1423e2ee70403e79a0500ca4ab60f264c6abf4771f4"
+      },
+      {
+        "path": "townlayout_peaks_town_01/town-results.json",
+        "sha256": "bfc6f53927f43c3bf458454a73705a2158eb0c06837139ea56c36c97bd12be45"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_peaks_tribal_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION peaks tribal checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_peaks_tribal_01/command.txt",
+        "sha256": "c898bb38e407860597b83e0789771118777a564a4ae4c23c300ee7bb8f3a7d9c"
+      },
+      {
+        "path": "raw/townlayout_peaks_tribal_01/console.log",
+        "sha256": "e0926abdd10e5107eae08c83d65c6c5968fd9c95747e23345dc723da4a588d6e"
+      },
+      {
+        "path": "raw/townlayout_peaks_tribal_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_peaks_tribal_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_peaks_tribal_01/initial-overview.jpg",
+        "sha256": "97473964bb6aec05821dbc1ff5212805de3e475fe304f3961a6b24982fd87512"
+      },
+      {
+        "path": "townlayout_peaks_tribal_01/town-results.json",
+        "sha256": "d27ce914efe1da881864b25433b39708280f58e1fa366a01277cba397d0cb49f"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_marsh_town_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION marsh town checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_marsh_town_01/command.txt",
+        "sha256": "007a7bc2b0b349023966b8943aa96d931f6a7e5e491efe58dafa7e5bba32b12a"
+      },
+      {
+        "path": "raw/townlayout_marsh_town_01/console.log",
+        "sha256": "309d70a86fbd387e3aa751c926a7a6646c1c5825d26d53574f67a454b4912d3e"
+      },
+      {
+        "path": "raw/townlayout_marsh_town_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_marsh_town_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "townlayout_marsh_town_01/initial-overview.jpg",
+        "sha256": "cd87e1b2be6dcb7b2208dda6665a8c03cc1007c2f6d6e6d54137b8f77bc0acab"
+      },
+      {
+        "path": "townlayout_marsh_town_01/town-results.json",
+        "sha256": "395b5e48c5b7a17ac2e5fac20c23de571fac10fb3511cf32c816c0a0f016be3c"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_marsh_03",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION marsh tribal checks=32 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_marsh_03/command.txt",
+        "sha256": "261fbf4cb07f43b4e8121b0ea507cf5200d9d98dc5213017ba23369cf09d705c"
+      },
+      {
+        "path": "raw/towngrowth_marsh_03/console.log",
+        "sha256": "fc2f8589f4704ce7ae304d05f54f7920c6b8f1cdf8ee1b528125a166c6abc4b7"
+      },
+      {
+        "path": "raw/towngrowth_marsh_03/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_marsh_03/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "towngrowth_marsh_03/growth-blueprint.jpg",
+        "sha256": "ffe33649ae67e61d7ac30f5ca10625af8a59529df47687d5b388aa2be8b9dbe9"
+      },
+      {
+        "path": "towngrowth_marsh_03/growth-complete.jpg",
+        "sha256": "84aa70c050a452a9c982f1bc5c2dca87c096be1be19107c38771126f7fe005e7"
+      },
+      {
+        "path": "towngrowth_marsh_03/growth-house-close.jpg",
+        "sha256": "eeafb5048b0ea70afc040ae226f3b4980d629ea900d270dc606c4e9882fbe3b0"
+      },
+      {
+        "path": "towngrowth_marsh_03/growth-midbuild.jpg",
+        "sha256": "53be83366be7bc3ea7e7c5fd885c221a6e6cdb86224feda854dfd277269ed7c3"
+      },
+      {
+        "path": "towngrowth_marsh_03/initial-overview.jpg",
+        "sha256": "b2171cdc3fd15c9f42f637cfa408861a86c8df2661d8605805e5ef8a6f3ef9c0"
+      },
+      {
+        "path": "towngrowth_marsh_03/night-1.jpg",
+        "sha256": "592ad167801624776e59011c8686004aa1bb1e8a38b972251d095a2b46b89dc0"
+      },
+      {
+        "path": "towngrowth_marsh_03/night-2.jpg",
+        "sha256": "cdcb3f09d58ebc05705052fc930bf19d14f77d0dfc665c21632b228465702998"
+      },
+      {
+        "path": "towngrowth_marsh_03/town-results.json",
+        "sha256": "99a9e18742ef55ac6c8830c09b503ff9412103025585247d82d073f3d29eb5bb"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_ridge_full_01",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION ridge town checks=14 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_ridge_full_01/command.txt",
+        "sha256": "76ff0e933d10cbfeaefe68d3fd8ee4faecbb2de73f7c2ee04c5dc4c5532b4b79"
+      },
+      {
+        "path": "raw/towngrowth_ridge_full_01/console.log",
+        "sha256": "40f99e6c7d8befe75b3594049b7465631c5c91eb4bf4736d2c07239518ea4572"
+      },
+      {
+        "path": "raw/towngrowth_ridge_full_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_ridge_full_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_cold_marsh_mid_03",
+    "exit": 0,
+    "summary": [
+      "TOWN CONTINUE mid checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_cold_marsh_mid_03/command.txt",
+        "sha256": "8ed1a96e159d57188d0a72946a73b2988bc7cb75465729b96eb912207287471c"
+      },
+      {
+        "path": "raw/towngrowth_cold_marsh_mid_03/console.log",
+        "sha256": "c1c11e7c74e97b0375d8c16955fae66fbc56a38f0202362815b752f8d1f53951"
+      },
+      {
+        "path": "raw/towngrowth_cold_marsh_mid_03/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_cold_marsh_mid_03/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_cold_marsh_after_03",
+    "exit": 0,
+    "summary": [
+      "TOWN CONTINUE after checks=11 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_cold_marsh_after_03/command.txt",
+        "sha256": "f061866fd7e4d198811a63f1f34a6d228c7e29cd98b0d67779c89b0969116abb"
+      },
+      {
+        "path": "raw/towngrowth_cold_marsh_after_03/console.log",
+        "sha256": "2143208d88bfee71396c09eaa41b640b0207326cd22444f1a91192b24d1ec967"
+      },
+      {
+        "path": "raw/towngrowth_cold_marsh_after_03/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_cold_marsh_after_03/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_cold_ridge_mid_03",
+    "exit": 0,
+    "summary": [
+      "TOWN CONTINUE mid checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_cold_ridge_mid_03/command.txt",
+        "sha256": "389659ce18221bd10a6386abf335d75592a3ff66c866860b5b296025261e8502"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_mid_03/console.log",
+        "sha256": "3b93e4c9cdb132cebbffccba36f1157405e76fbd1b511a3f235d9c8c44d79c49"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_mid_03/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_mid_03/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_cold_ridge_after_03",
+    "exit": 0,
+    "summary": [
+      "TOWN CONTINUE after checks=11 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_cold_ridge_after_03/command.txt",
+        "sha256": "03910a28ff1839b3f4f3da3f720b301025abca65cee88778129e4623f5f700db"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_after_03/console.log",
+        "sha256": "295023bba4afa483d87eec1e1795a667965c7d7ebcd2eac853b05f0169a19a6d"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_after_03/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_after_03/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_ridge_01",
+    "exit": 1,
+    "summary": [],
+    "failed_lines": [],
+    "script_errors": [
+      "SCRIPT ERROR: Parse Error: Cannot infer the type of \"capacity_before\" variable because the value doesn't have a set type."
+    ],
+    "files": [
+      {
+        "path": "raw/towngrowth_ridge_01/command.txt",
+        "sha256": "b2a990909f52fd3eaf3d3c13302c23722fd1438545c6df7d5042399d1bcbb746"
+      },
+      {
+        "path": "raw/towngrowth_ridge_01/console.log",
+        "sha256": "764326eb9741c8a19e47fd871d4d2748daa4297a51c3a2347eb132a0ca499493"
+      },
+      {
+        "path": "raw/towngrowth_ridge_01/stderr.log",
+        "sha256": "d1ac731e8daf5fbd6bb28df2b0da3418fd9d4ba567cd5d3c1600e22af3b96d0d"
+      },
+      {
+        "path": "raw/towngrowth_ridge_01/exit.txt",
+        "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_marsh_02",
+    "exit": 1,
+    "summary": [
+      "TOWN VERIFICATION marsh tribal checks=15 failures=2"
+    ],
+    "failed_lines": [
+      "FAIL Real parent-linked births increased population",
+      "FAIL Reserve threshold caused one affordable native blueprint"
+    ],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_marsh_02/command.txt",
+        "sha256": "75aaac9f8e3713b3f79ee0cea61628c36879893d886feb60c0a1bf16388fd543"
+      },
+      {
+        "path": "raw/towngrowth_marsh_02/console.log",
+        "sha256": "0bcab464c7624036df3fc039a7853899a87ffeecfad114f3bf1952c6d78a3a63"
+      },
+      {
+        "path": "raw/towngrowth_marsh_02/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_marsh_02/exit.txt",
+        "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_ridge_02",
+    "exit": 0,
+    "summary": [
+      "TOWN VERIFICATION ridge town checks=30 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_ridge_02/command.txt",
+        "sha256": "1e8e02d5784668f4f0107e1c90326598ba394235a61ed680a9e62365fd755a14"
+      },
+      {
+        "path": "raw/towngrowth_ridge_02/console.log",
+        "sha256": "6ee3be31dccfef0c6c4448db72028761a41fafd35117e7b9fd85db01bfca0210"
+      },
+      {
+        "path": "raw/towngrowth_ridge_02/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_ridge_02/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_cold_ridge_mid_01",
+    "exit": 0,
+    "summary": [
+      "TOWN CONTINUE mid checks=12 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_cold_ridge_mid_01/command.txt",
+        "sha256": "d565733f69577f33e5dc38ee76516015197c035eddc89e67c2501ccacbbd69c7"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_mid_01/console.log",
+        "sha256": "3e09acffd41c8fc4b6726e527b1c7ada88c0457091ae9e48d8c456c43b3e10d9"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_mid_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_mid_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ]
+  },
+  {
+    "case": "towngrowth_cold_ridge_after_01",
+    "exit": 0,
+    "summary": [
+      "TOWN CONTINUE after checks=11 failures=0"
+    ],
+    "failed_lines": [],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/towngrowth_cold_ridge_after_01/command.txt",
+        "sha256": "c30cb5a1201409c18282f9704768bd59a3cddc49f6c720f689804423ac715286"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_after_01/console.log",
+        "sha256": "0239a787e6137fbd253550bb9b6f04000c3f5735cc08c3eafa3c10bd05b22677"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_after_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/towngrowth_cold_ridge_after_01/exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ]
+  },
+  {
+    "case": "townlayout_badlands_town_01",
+    "exit": 1,
+    "summary": [
+      "TOWN VERIFICATION badlands town checks=12 failures=3"
+    ],
+    "failed_lines": [
+      "FAIL All required native buildings/fixtures fitted: [\"home_01\", \"home_02\", \"home_03\"]",
+      "FAIL Initial residents have unique usable home claims",
+      "FAIL Physical beds with >=2 spare places: { \"capacity\": 4, \"occupied\": 4, \"vacancies\": 0, \"vacant_homes\": 0 }"
+    ],
+    "script_errors": [],
+    "files": [
+      {
+        "path": "raw/townlayout_badlands_town_01/command.txt",
+        "sha256": "e80559f0d18dbb1e254591fb7e0610dfce0747df04b2df3e66ea61f1f148f52c"
+      },
+      {
+        "path": "raw/townlayout_badlands_town_01/console.log",
+        "sha256": "e28af5bf4019908d8707a454a430dceaa88a6fc79647a62781cab37ce60c6bca"
+      },
+      {
+        "path": "raw/townlayout_badlands_town_01/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "raw/townlayout_badlands_town_01/exit.txt",
+        "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+      }
+    ]
+  }
+]

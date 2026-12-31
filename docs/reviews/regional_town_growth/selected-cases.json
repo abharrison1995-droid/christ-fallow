@@ -1,0 +1,35 @@
+{
+  "controls_and_cold": [
+    "towngrowth_ridge_full_01",
+    "towngrowth_cold_marsh_mid_03",
+    "towngrowth_cold_marsh_after_03",
+    "towngrowth_cold_ridge_mid_03",
+    "towngrowth_cold_ridge_after_03"
+  ],
+  "selected": {
+    "peaks/town": "townlayout_peaks_town_01",
+    "ridge/town": "towngrowth_ridge_03",
+    "home/tribal": "townlayout_home_tribal_01",
+    "forest/tribal": "townlayout_forest_tribal_01",
+    "canyon/town": "townlayout_canyon_town_01",
+    "home/town": "townlayout_home_town_01",
+    "badlands/tribal": "townlayout_badlands_tribal_01",
+    "badlands/town": "townlayout_badlands_town_02",
+    "shore/tribal": "townlayout_shore_tribal_01",
+    "forest/town": "townlayout_forest_town_01",
+    "shore/town": "townlayout_shore_town_01",
+    "ridge/tribal": "townlayout_ridge_tribal_01",
+    "peaks/tribal": "townlayout_peaks_tribal_01",
+    "marsh/tribal": "towngrowth_marsh_03",
+    "canyon/tribal": "townlayout_canyon_tribal_01",
+    "marsh/town": "townlayout_marsh_town_01"
+  },
+  "previous_diagnostics": [
+    "towngrowth_ridge_01",
+    "towngrowth_marsh_02",
+    "towngrowth_ridge_02",
+    "towngrowth_cold_ridge_mid_01",
+    "towngrowth_cold_ridge_after_01",
+    "townlayout_badlands_town_01"
+  ]
+}

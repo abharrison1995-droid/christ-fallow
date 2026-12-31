@@ -1,0 +1,4 @@
+SCRIPT ERROR: Parse Error: Cannot infer the type of "capacity_before" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://scripts/tools/regional_town_growth_preview.gd:213)
+ERROR: Failed to load script "res://scripts/tools/regional_town_growth_preview.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)

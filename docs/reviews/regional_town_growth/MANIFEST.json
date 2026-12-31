@@ -1,0 +1,938 @@
+{
+  "base": "615f0da6bc780a49c63aae023b6004b30a4cdd31",
+  "layouts": [
+    {
+      "region": "home",
+      "tier": "town",
+      "case": "townlayout_home_town_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 10,
+      "plots": 3,
+      "identity": "Player homeland / flexible Crag-Born example",
+      "motif": "Open crescent homes around a hearth and market lanes",
+      "anchor": {
+        "candidates": 168,
+        "centre": "(141.2144, 136.8243, -246.9256)",
+        "score": 61.3732543945312,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "home",
+      "tier": "tribal",
+      "case": "townlayout_home_tribal_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 4,
+      "plots": 3,
+      "identity": "Player homeland / flexible Crag-Born example",
+      "motif": "Open crescent homes around a hearth and market lanes",
+      "anchor": {
+        "candidates": 168,
+        "centre": "(92.35692, 136.1076, -269.1332)",
+        "score": 47.6920989990234,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "forest",
+      "tier": "town",
+      "case": "townlayout_forest_town_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 10,
+      "plots": 3,
+      "identity": "Sun-Stalkers / Stalker",
+      "motif": "Woodland courts, hunting lodge and archery approach",
+      "anchor": {
+        "candidates": 173,
+        "centre": "(-1845.388, 171.394, -636.8217)",
+        "score": 57.862873840332,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "forest",
+      "tier": "tribal",
+      "case": "townlayout_forest_tribal_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 4,
+      "plots": 3,
+      "identity": "Sun-Stalkers / Stalker",
+      "motif": "Woodland courts, hunting lodge and archery approach",
+      "anchor": {
+        "candidates": 170,
+        "centre": "(-1789.133, 175.3251, -607.6431)",
+        "score": 46.0007247924805,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "shore",
+      "tier": "town",
+      "case": "townlayout_shore_town_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 10,
+      "plots": 3,
+      "identity": "Swift-Fang Clan / Swift-Kin",
+      "motif": "Long dry-bank market and fishing-culture storage rows",
+      "anchor": {
+        "candidates": 103,
+        "centre": "(1751.109, 82.55242, 146.9649)",
+        "score": 75.6931167602539,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "shore",
+      "tier": "tribal",
+      "case": "townlayout_shore_tribal_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 4,
+      "plots": 3,
+      "identity": "Swift-Fang Clan / Swift-Kin",
+      "motif": "Long dry-bank market and fishing-culture storage rows",
+      "anchor": {
+        "candidates": 98,
+        "centre": "(1755.149, 82.46221, 121.2542)",
+        "score": 58.7525001525879,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "ridge",
+      "tier": "town",
+      "case": "towngrowth_ridge_03",
+      "exit": 0,
+      "checks": 32,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 20,
+        "occupied": 13,
+        "vacancies": 7,
+        "vacant_homes": 1
+      },
+      "initial_buildings": 10,
+      "plots": 3,
+      "identity": "Earth-Root Tribe / Crag-Born",
+      "motif": "Contour-following stone courts with stone and flint workshops",
+      "anchor": {
+        "candidates": 147,
+        "centre": "(163.0744, 362.5382, -2761.214)",
+        "score": 44.6793762207031,
+        "yaw": 1.60960761451981
+      },
+      "paving_failures": [],
+      "note": "",
+      "growth": {
+        "start_pop": 12,
+        "end_pop": 13,
+        "start_beds": 16,
+        "end_beds": 20,
+        "days": [
+          {
+            "day": 2,
+            "food": 468.5,
+            "homes": {
+              "capacity": 16,
+              "occupied": 12,
+              "vacancies": 4,
+              "vacant_homes": 0
+            },
+            "pop": 12
+          },
+          {
+            "day": 3,
+            "food": 485.75,
+            "homes": {
+              "capacity": 16,
+              "occupied": 12,
+              "vacancies": 4,
+              "vacant_homes": 0
+            },
+            "pop": 12
+          },
+          {
+            "day": 4,
+            "food": 492.75,
+            "homes": {
+              "capacity": 16,
+              "occupied": 12,
+              "vacancies": 4,
+              "vacant_homes": 0
+            },
+            "pop": 12
+          },
+          {
+            "day": 5,
+            "food": 474.75,
+            "homes": {
+              "capacity": 16,
+              "occupied": 12,
+              "vacancies": 4,
+              "vacant_homes": 0
+            },
+            "pop": 12
+          },
+          {
+            "day": 6,
+            "food": 488.0,
+            "homes": {
+              "capacity": 16,
+              "occupied": 12,
+              "vacancies": 4,
+              "vacant_homes": 0
+            },
+            "pop": 12
+          },
+          {
+            "day": 7,
+            "food": 495.0,
+            "homes": {
+              "capacity": 16,
+              "occupied": 12,
+              "vacancies": 4,
+              "vacant_homes": 0
+            },
+            "pop": 12
+          },
+          {
+            "day": 8,
+            "food": 502.0,
+            "homes": {
+              "capacity": 16,
+              "occupied": 13,
+              "vacancies": 3,
+              "vacant_homes": 0
+            },
+            "pop": 13
+          }
+        ],
+        "nights": [
+          {
+            "arrived": 10,
+            "eligible": 10,
+            "index": 1,
+            "latest": [
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.367120563983917,
+                "id": 214,
+                "position": "(176.4545, 363.781, -2781.532)",
+                "target": "(176.1039, 363.7437, -2781.423)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.463680177927017,
+                "id": 215,
+                "position": "(177.9469, 364.0827, -2776.216)",
+                "target": "(178.3741, 364.1263, -2776.396)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.373543441295624,
+                "id": 216,
+                "position": "(171.0442, 363.2423, -2778.781)",
+                "target": "(171.0773, 363.2371, -2779.153)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.447933971881866,
+                "id": 217,
+                "position": "(172.9233, 363.5651, -2773.982)",
+                "target": "(173.3475, 363.6116, -2774.126)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.327957212924957,
+                "id": 219,
+                "position": "(186.6438, 365.2579, -2758.878)",
+                "target": "(186.8502, 365.2793, -2759.133)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.332122653722763,
+                "id": 220,
+                "position": "(190.53, 365.6594, -2749.715)",
+                "target": "(190.8092, 365.6873, -2749.535)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.33460658788681,
+                "id": 221,
+                "position": "(188.2534, 365.4371, -2754.736)",
+                "target": "(188.539, 365.4668, -2754.562)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.444590479135513,
+                "id": 222,
+                "position": "(177.4756, 364.1571, -2742.279)",
+                "target": "(177.0548, 364.1101, -2742.422)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.427605897188187,
+                "id": 223,
+                "position": "(171.4505, 363.3886, -2739.226)",
+                "target": "(171.7809, 363.4339, -2739.497)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.347351461648941,
+                "id": 274,
+                "position": "(190.535, 365.5588, -2769.162)",
+                "target": "(190.7422, 365.5824, -2768.883)"
+              }
+            ],
+            "seconds": 11
+          },
+          {
+            "arrived": 10,
+            "eligible": 10,
+            "index": 2,
+            "latest": [
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.417521297931671,
+                "id": 214,
+                "position": "(176.5004, 363.7857, -2781.554)",
+                "target": "(176.1039, 363.7437, -2781.423)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.458896219730377,
+                "id": 215,
+                "position": "(178.2735, 364.1071, -2776.844)",
+                "target": "(178.3741, 364.1263, -2776.396)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.456984996795654,
+                "id": 216,
+                "position": "(170.7553, 363.2077, -2778.829)",
+                "target": "(171.0773, 363.2371, -2779.153)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.443793058395386,
+                "id": 217,
+                "position": "(172.9159, 363.5635, -2774.023)",
+                "target": "(173.3475, 363.6116, -2774.126)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.360951393842697,
+                "id": 219,
+                "position": "(186.6047, 365.2539, -2758.868)",
+                "target": "(186.8502, 365.2793, -2759.133)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.356162220239639,
+                "id": 220,
+                "position": "(190.517, 365.6582, -2749.739)",
+                "target": "(190.8092, 365.6873, -2749.535)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.474586069583893,
+                "id": 221,
+                "position": "(188.8789, 365.502, -2754.231)",
+                "target": "(188.539, 365.4668, -2754.562)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.425899714231491,
+                "id": 222,
+                "position": "(177.4349, 364.1518, -2742.23)",
+                "target": "(177.0548, 364.1101, -2742.422)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.429280966520309,
+                "id": 223,
+                "position": "(171.4477, 363.4002, -2739.768)",
+                "target": "(171.7809, 363.4339, -2739.497)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.460797429084778,
+                "id": 274,
+                "position": "(190.4741, 365.5517, -2769.258)",
+                "target": "(190.7422, 365.5824, -2768.883)"
+              }
+            ],
+            "seconds": 13
+          }
+        ],
+        "night_summary": "Two nights 10/10 at assigned beds, 10/10 at assigned beds",
+        "continue_summary": "Native mid-build and completed cold Continue passed"
+      }
+    },
+    {
+      "region": "ridge",
+      "tier": "tribal",
+      "case": "townlayout_ridge_tribal_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 4,
+      "plots": 3,
+      "identity": "Earth-Root Tribe / Crag-Born",
+      "motif": "Contour-following stone courts with stone and flint workshops",
+      "anchor": {
+        "candidates": 140,
+        "centre": "(140.8667, 359.4834, -2747.643)",
+        "score": 29.6271057128906,
+        "yaw": 1.4828156462024
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "badlands",
+      "tier": "town",
+      "case": "townlayout_badlands_town_02",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 10,
+      "plots": 3,
+      "identity": "Crag-Goliaths / Goliath",
+      "motif": "Broad sheltered ring, martial court and stone sentinels",
+      "anchor": {
+        "candidates": 305,
+        "centre": "(-610.0, 43.50652, 1340.0)",
+        "full_preflight": 1,
+        "score": 245.0,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "badlands",
+      "tier": "tribal",
+      "case": "townlayout_badlands_tribal_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 4,
+      "plots": 2,
+      "identity": "Crag-Goliaths / Goliath",
+      "motif": "Broad sheltered ring, martial court and stone sentinels",
+      "anchor": {
+        "candidates": 56,
+        "centre": "(-1050.193, 236.0833, 2376.469)",
+        "score": -1.45401458740235,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "canyon",
+      "tier": "town",
+      "case": "townlayout_canyon_town_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 10,
+      "plots": 3,
+      "identity": "Native Ash-Walker bands; no assigned capital clan",
+      "motif": "Staggered narrow settlement along a dry rock corridor",
+      "anchor": {
+        "candidates": 155,
+        "centre": "(1106.926, 283.7878, 1511.214)",
+        "score": 64.1584777832031,
+        "yaw": -2.86435484303372
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "canyon",
+      "tier": "tribal",
+      "case": "townlayout_canyon_tribal_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 4,
+      "plots": 3,
+      "identity": "Native Ash-Walker bands; no assigned capital clan",
+      "motif": "Staggered narrow settlement along a dry rock corridor",
+      "anchor": {
+        "candidates": 151,
+        "centre": "(1129.133, 282.7545, 1497.643)",
+        "score": 47.4956329345703,
+        "yaw": -3.11285160928024
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "peaks",
+      "tier": "town",
+      "case": "townlayout_peaks_town_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 10,
+      "plots": 3,
+      "identity": "Native Peaksmen bands; no assigned capital clan",
+      "motif": "Compact wind-sheltered hearth courts and watch post",
+      "anchor": {
+        "candidates": 89,
+        "centre": "(-1161.229, 525.2206, -1382.179)",
+        "score": 30.8244873046875,
+        "yaw": 0.00800786731224217
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "peaks",
+      "tier": "tribal",
+      "case": "townlayout_peaks_tribal_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 4,
+      "plots": 3,
+      "identity": "Native Peaksmen bands; no assigned capital clan",
+      "motif": "Compact wind-sheltered hearth courts and watch post",
+      "anchor": {
+        "candidates": 99,
+        "centre": "(-1184.851, 522.9823, -1371.254)",
+        "score": 20.7178039550781,
+        "yaw": 0.171156935165987
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "marsh",
+      "tier": "town",
+      "case": "townlayout_marsh_town_01",
+      "exit": 0,
+      "checks": 12,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 16,
+        "occupied": 12,
+        "vacancies": 4,
+        "vacant_homes": 0
+      },
+      "initial_buildings": 10,
+      "plots": 3,
+      "identity": "Native Fen Tidal bands; no assigned capital clan",
+      "motif": "Three dry-ground reed-hut pods connected by winding paths",
+      "anchor": {
+        "candidates": 143,
+        "centre": "(1851.938, 95.00111, 763.0702)",
+        "score": 72.7720520019531,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": ""
+    },
+    {
+      "region": "marsh",
+      "tier": "tribal",
+      "case": "towngrowth_marsh_03",
+      "exit": 0,
+      "checks": 32,
+      "failures": 0,
+      "initial_homes": {
+        "capacity": 8,
+        "occupied": 6,
+        "vacancies": 2,
+        "vacant_homes": 0
+      },
+      "final_homes": {
+        "capacity": 12,
+        "occupied": 7,
+        "vacancies": 5,
+        "vacant_homes": 1
+      },
+      "initial_buildings": 4,
+      "plots": 3,
+      "identity": "Native Fen Tidal bands; no assigned capital clan",
+      "motif": "Three dry-ground reed-hut pods connected by winding paths",
+      "anchor": {
+        "candidates": 130,
+        "centre": "(1874.502, 94.7341, 830.5015)",
+        "score": 56.982389831543,
+        "yaw": 0.0
+      },
+      "paving_failures": [],
+      "note": "",
+      "growth": {
+        "start_pop": 6,
+        "end_pop": 7,
+        "start_beds": 8,
+        "end_beds": 12,
+        "days": [
+          {
+            "day": 2,
+            "food": 438.0,
+            "homes": {
+              "capacity": 8,
+              "occupied": 7,
+              "vacancies": 1,
+              "vacant_homes": 0
+            },
+            "pop": 7
+          }
+        ],
+        "nights": [
+          {
+            "arrived": 5,
+            "eligible": 5,
+            "index": 1,
+            "latest": [
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.451499909162521,
+                "id": 214,
+                "position": "(1865.357, 94.74776, 822.4921)",
+                "target": "(1864.948, 94.73926, 822.684)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.338565230369568,
+                "id": 215,
+                "position": "(1858.846, 94.6428, 825.4027)",
+                "target": "(1858.984, 94.64742, 825.0936)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.30954772233963,
+                "id": 216,
+                "position": "(1886.072, 94.70918, 837.7189)",
+                "target": "(1885.91, 94.70336, 837.9827)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.338983595371246,
+                "id": 217,
+                "position": "(1890.49, 94.78999, 834.7787)",
+                "target": "(1890.685, 94.78609, 835.0561)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.408525198698044,
+                "id": 221,
+                "position": "(1886.755, 94.6124, 842.7354)",
+                "target": "(1887.142, 94.61555, 842.6062)"
+              }
+            ],
+            "seconds": 6
+          },
+          {
+            "arrived": 5,
+            "eligible": 5,
+            "index": 2,
+            "latest": [
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.47071960568428,
+                "id": 214,
+                "position": "(1865.362, 94.74841, 822.4599)",
+                "target": "(1864.948, 94.73926, 822.684)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.38387143611908,
+                "id": 215,
+                "position": "(1859.362, 94.64892, 825.1602)",
+                "target": "(1858.984, 94.64742, 825.0936)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.341090649366379,
+                "id": 216,
+                "position": "(1885.733, 94.70761, 837.6915)",
+                "target": "(1885.91, 94.70336, 837.9827)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.331358194351196,
+                "id": 217,
+                "position": "(1890.471, 94.78941, 834.8034)",
+                "target": "(1890.685, 94.78609, 835.0561)"
+              },
+              {
+                "activity": "RELAX_SLEEP",
+                "arrived": true,
+                "distance": 0.311497330665588,
+                "id": 221,
+                "position": "(1886.859, 94.61237, 842.7365)",
+                "target": "(1887.142, 94.61555, 842.6062)"
+              }
+            ],
+            "seconds": 5
+          }
+        ],
+        "night_summary": "Two nights 5/5 at assigned beds, 5/5 at assigned beds",
+        "continue_summary": "Native mid-build and completed cold Continue passed"
+      }
+    }
+  ],
+  "passed_layouts": 16,
+  "selected_checks": 292,
+  "selected_failures": 0,
+  "controls_and_cold": [
+    {
+      "case": "towngrowth_ridge_full_01",
+      "checks": 14,
+      "failures": 0,
+      "summary": "TOWN VERIFICATION ridge town checks=14 failures=0"
+    },
+    {
+      "case": "towngrowth_cold_marsh_mid_03",
+      "checks": 12,
+      "failures": 0,
+      "summary": "TOWN CONTINUE mid checks=12 failures=0"
+    },
+    {
+      "case": "towngrowth_cold_marsh_after_03",
+      "checks": 11,
+      "failures": 0,
+      "summary": "TOWN CONTINUE after checks=11 failures=0"
+    },
+    {
+      "case": "towngrowth_cold_ridge_mid_03",
+      "checks": 12,
+      "failures": 0,
+      "summary": "TOWN CONTINUE mid checks=12 failures=0"
+    },
+    {
+      "case": "towngrowth_cold_ridge_after_03",
+      "checks": 11,
+      "failures": 0,
+      "summary": "TOWN CONTINUE after checks=11 failures=0"
+    }
+  ],
+  "summary": "292/292 selected native assertions including two growth pilots, full-housing control and four fresh title Continue runs. 16/16 starting layouts qualified; earlier failed diagnostic receipts retained separately."
+}

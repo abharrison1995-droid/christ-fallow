@@ -1,0 +1,49 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Isolated settlement fixture parameters
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2715 ms
+PASS Native seeded campaign and regional lineage
+PASS Terrain navigation ready
+PASS Provisional dry regional anchor
+TOWN ANCHOR marsh tribal { "centre": (1874.502, 94.7341, 830.5015), "yaw": 0.0, "score": 56.982389831543, "candidates": 130 }
+PASS All required native buildings/fixtures fitted: []
+PASS Enough dry clear spawn points
+PASS All required native approaches connected: []
+PASS At least two native-accessible dry future plots: 3
+PASS Exact starting population
+PASS Initial residents have unique usable home claims
+PASS Physical beds with >=2 spare places: { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }
+PASS Native working, hauling and delivered load observed
+GROWTH DAY { "day": 2, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 438.0 }
+GROWTH DAY { "day": 3, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 441.0 }
+GROWTH DAY { "day": 4, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 435.0 }
+GROWTH DAY { "day": 5, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 424.0 }
+GROWTH DAY { "day": 6, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 423.0 }
+GROWTH DAY { "day": 7, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 422.0 }
+GROWTH DAY { "day": 8, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 421.0 }
+GROWTH DAY { "day": 9, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 415.0 }
+GROWTH DAY { "day": 10, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 414.0 }
+GROWTH DAY { "day": 11, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 413.0 }
+GROWTH DAY { "day": 12, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 412.0 }
+GROWTH DAY { "day": 13, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 401.0 }
+GROWTH DAY { "day": 14, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 400.0 }
+GROWTH DAY { "day": 15, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 394.0 }
+GROWTH DAY { "day": 16, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 393.0 }
+GROWTH DAY { "day": 17, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 382.0 }
+GROWTH DAY { "day": 18, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 381.0 }
+GROWTH DAY { "day": 19, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 380.0 }
+GROWTH DAY { "day": 20, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 379.0 }
+GROWTH DAY { "day": 21, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 368.0 }
+GROWTH DAY { "day": 22, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 367.0 }
+GROWTH DAY { "day": 23, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 366.0 }
+GROWTH DAY { "day": 24, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 365.0 }
+GROWTH DAY { "day": 25, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 364.0 }
+GROWTH DAY { "day": 26, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 358.0 }
+GROWTH DAY { "day": 27, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 357.0 }
+GROWTH DAY { "day": 28, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 351.0 }
+GROWTH DAY { "day": 29, "pop": 6, "homes": { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }, "food": 340.0 }
+FAIL Real parent-linked births increased population
+PASS Existing residents retain exact home and slot through growth
+FAIL Reserve threshold caused one affordable native blueprint
+TOWN VERIFICATION marsh tribal checks=15 failures=2
