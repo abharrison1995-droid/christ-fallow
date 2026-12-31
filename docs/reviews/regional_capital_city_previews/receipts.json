@@ -1,0 +1,74 @@
+[
+  {
+    "console_sha256": "b5bc41d9652799e98182eab1ee5b24003468e666fc75a45deb2ac0bf855c8262",
+    "case": "regcapital_home",
+    "region": "home",
+    "failures": 0,
+    "result_sha256": "a269f19d8c4e016c316f7bdfc6f29042d628d5d58496dad29e096a5f4bb1c303",
+    "exit": 0,
+    "checks": 23
+  },
+  {
+    "console_sha256": "745f7c2bfc68cba0ec822e93d078e1b5963786111e06b6fb10f24a0028b3e1e4",
+    "case": "regcapital_forest_clear",
+    "region": "forest",
+    "failures": 0,
+    "result_sha256": "45fc56ae3d13495603420797471032d9b7b4528fa03995d448b866e3a94957e8",
+    "exit": 0,
+    "checks": 23
+  },
+  {
+    "console_sha256": "df8c9c9af239a00b1161af6f360051d955b8f036cc57eb2a3cf7ea73e7a6207f",
+    "case": "regcapital_shore_shore_r2",
+    "region": "shore",
+    "failures": 0,
+    "result_sha256": "2b7d02c208aa2b1d7496ff9689e34b7094e344b921a728162a1d210316b59d14",
+    "exit": 0,
+    "checks": 23
+  },
+  {
+    "console_sha256": "fd89fb7bffc4183761d05d7b9fe07b7ba218b4de8967683da11f97ffcf4f6288",
+    "case": "regcapital_ridge",
+    "region": "ridge",
+    "failures": 0,
+    "result_sha256": "d222e3c3aef820226c2cfd3ad89a31258d636e3b6433cba951f2b679fca98d94",
+    "exit": 0,
+    "checks": 23
+  },
+  {
+    "console_sha256": "63779be42df602a9907969676539c90f5ef4119c9fd1722b888c1440b6896573",
+    "case": "regcapital_badlands",
+    "region": "badlands",
+    "failures": 0,
+    "result_sha256": "dcfd36d05fb425b0e4a5c319f5ab1ac5517fbbe72e85824ef1abc3458619ba71",
+    "exit": 0,
+    "checks": 23
+  },
+  {
+    "console_sha256": "d3e52c1bb24d7c415368ba6a8f383dfd1a243976dba7384d0f2b2c3ed02c6047",
+    "case": "regcapital_canyon",
+    "region": "canyon",
+    "failures": 0,
+    "result_sha256": "80e752c6958531fed1ac603bb1f66e1fe92d32a3363d1a971abc7840fcc21894",
+    "exit": 0,
+    "checks": 23
+  },
+  {
+    "console_sha256": "ba1656b4de9c50a93cd60f5fa44f5ac6be2856b481d9a4a42b3d76cf053c754d",
+    "case": "regcapital_peaks",
+    "region": "peaks",
+    "failures": 0,
+    "result_sha256": "f1d858fadde88402a8a68db946b1e9c8d6b2feaf3e02461ed5dd1a400dcddf73",
+    "exit": 0,
+    "checks": 23
+  },
+  {
+    "console_sha256": "6236faf5073f71817da34b7356d35ca575dc43bc36e7aa91e6aeedd63e735614",
+    "case": "regcapital_marsh",
+    "region": "marsh",
+    "failures": 0,
+    "result_sha256": "66c41351e32a86db187cc4c3729e3c4928be1c3afcbe6574f87fa3cb6b0a64a1",
+    "exit": 0,
+    "checks": 23
+  }
+]

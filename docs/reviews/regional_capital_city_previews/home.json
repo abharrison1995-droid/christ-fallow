@@ -1,0 +1,4846 @@
+{
+	"capture_frames": 180,
+	"checks": 23,
+	"city": {
+		"actual_lineage_key": "CragBorn",
+		"anchor": "(110.0, 131.5572, -330.0)",
+		"anchor_candidates": 96,
+		"anchor_score": 58.8287236633301,
+		"art": {
+			"expected": 7,
+			"failures": [],
+			"markers_verified": 74,
+			"placed": [
+				{
+					"asset": "chief_residence_stages.glb",
+					"markers": {
+						"Approach_0": [
+							6.0,
+							-1.47650146484375,
+							-14.1600036621094
+						],
+						"Bed_0": [
+							8.16000366210938,
+							-1.47650146484375,
+							-18.1199951171875
+						],
+						"Chief_Seat": [
+							6.0,
+							-1.02149963378906,
+							-18.7799987792969
+						],
+						"Door_0": [
+							6.0,
+							-1.47650146484375,
+							-14.7099914550781
+						],
+						"Meeting_0": [
+							4.66000366210938,
+							-1.47650146484375,
+							-17.3500061035156
+						],
+						"Meeting_1": [
+							7.33999633789063,
+							-1.47650146484375,
+							-17.3500061035156
+						]
+					},
+					"purpose": "chief residence art",
+					"radius": 3.8,
+					"sha256": "ce872bab28a466cc8473f2290d406f7c17737d0dbc0879b93a6bc7b5185adba5",
+					"visual_only": true,
+					"x": 6.0,
+					"y": -1.50149536132813,
+					"z": -17.0
+				},
+				{
+					"asset": "tribal_tavern_stages.glb",
+					"markers": {
+						"Approach_0": [
+							7.41421508789063,
+							0.537521362304688,
+							9.72421264648438
+						],
+						"Door_0": [
+							7.41421508789063,
+							0.537521362304688,
+							9.37420654296875
+						],
+						"FX_Ember_1": [
+							7.41421508789063,
+							0.742523193359375,
+							4.314208984375
+						],
+						"FX_Smoke_1": [
+							7.41421508789063,
+							0.932525634765625,
+							4.314208984375
+						],
+						"Hearth_0": [
+							7.41421508789063,
+							0.537521362304688,
+							5.34420776367188
+						],
+						"Seat_0": [
+							9.55421447753906,
+							0.90252685546875,
+							5.73422241210938
+						],
+						"Seat_1": [
+							10.2742156982422,
+							0.90252685546875,
+							5.73422241210938
+						],
+						"Seat_2": [
+							9.55421447753906,
+							0.90252685546875,
+							7.4542236328125
+						],
+						"Seat_3": [
+							10.2742156982422,
+							0.90252685546875,
+							7.4542236328125
+						],
+						"Serve_0": [
+							4.74421691894531,
+							0.537521362304688,
+							4.6942138671875
+						],
+						"Social_0": [
+							4.76421356201172,
+							0.537521362304688,
+							7.04421997070313
+						],
+						"Social_1": [
+							8.52421569824219,
+							0.537521362304688,
+							7.4542236328125
+						],
+						"Social_2": [
+							4.76421356201172,
+							0.537521362304688,
+							8.084228515625
+						],
+						"Social_3": [
+							8.52421569824219,
+							0.537521362304688,
+							5.73422241210938
+						],
+						"Table_Approach": [
+							8.53421783447266,
+							0.537521362304688,
+							6.61422729492188
+						]
+					},
+					"purpose": "tavern art",
+					"radius": 3.8,
+					"sha256": "6f4aa3b29f1e1eb364937f0592fabdb9ce5f5b5a79ad6dbbee321a53fa804fde",
+					"visual_only": true,
+					"x": 7.41421508789063,
+					"y": 0.512527465820313,
+					"z": 6.41421508789063
+				},
+				{
+					"asset": "tribal_forge_workshop_stages.glb",
+					"markers": {
+						"Approach_0": [
+							22.6955108642578,
+							0.119003295898438,
+							4.79925537109375
+						],
+						"Door_0": [
+							22.6955108642578,
+							0.119003295898438,
+							4.45925903320313
+						],
+						"FX_Ember_1": [
+							20.8655090332031,
+							0.614013671875,
+							1.66928100585938
+						],
+						"FX_Smoke_1": [
+							20.8655090332031,
+							1.71400451660156,
+							1.29925537109375
+						],
+						"Input_0": [
+							20.2655181884766,
+							0.119003295898438,
+							3.94927978515625
+						],
+						"Output_0": [
+							25.1755065917969,
+							0.119003295898438,
+							3.79925537109375
+						],
+						"Stock_0": [
+							25.5955047607422,
+							0.464004516601563,
+							2.6292724609375
+						],
+						"Tool_0": [
+							24.6455078125,
+							0.939010620117188,
+							1.26925659179688
+						],
+						"Work_0": [
+							20.8655090332031,
+							0.119003295898438,
+							2.79925537109375
+						],
+						"Work_1": [
+							24.6455078125,
+							0.119003295898438,
+							2.1292724609375
+						]
+					},
+					"purpose": "forge art",
+					"radius": 3.4,
+					"sha256": "51df3e43c5db860d55f497f12705fb1b1c1549bd9fd37c4844e89bd651697c19",
+					"visual_only": true,
+					"x": 22.6955108642578,
+					"y": 0.0940093994140625,
+					"z": 2.46926879882813
+				},
+				{
+					"asset": "training_dummy.glb",
+					"markers": {
+						"Approach_0": [
+							-16.0,
+							1.30616760253906,
+							17.4800109863281
+						],
+						"Hit_0": [
+							-16.0,
+							2.42616271972656,
+							16.1700134277344
+						],
+						"Use_0": [
+							-16.0,
+							1.30616760253906,
+							16.8500061035156
+						]
+					},
+					"purpose": "training prop",
+					"radius": 1.4,
+					"sha256": "2e1ab16aaf9a2852e2b5e345a2de867b3fedaae223767c471780056bf5ef57f6",
+					"visual_only": true,
+					"x": -16.0,
+					"y": 1.30616760253906,
+					"z": 16.0
+				},
+				{
+					"asset": "worksite_loading_bay.glb",
+					"markers": {
+						"Approach_0": [
+							26.0,
+							1.35499572753906,
+							20.6799926757813
+						],
+						"Load_0": [
+							25.5500030517578,
+							1.35499572753906,
+							20.2000122070313
+						],
+						"Load_1": [
+							26.4499969482422,
+							1.35499572753906,
+							20.2000122070313
+						],
+						"Stock_0": [
+							26.0,
+							1.58499145507813,
+							19.0
+						]
+					},
+					"purpose": "loading bay",
+					"radius": 2.2,
+					"sha256": "e819b16fc8568e8ed63f5adafe50d26b4e6bbf45b3a2de0639ffca3b100791c0",
+					"visual_only": true,
+					"x": 26.0,
+					"y": 1.35499572753906,
+					"z": 19.0
+				},
+				{
+					"asset": "mammoth_skull_fountain.glb",
+					"markers": {
+						"Approach_0": [
+							-5.0,
+							-0.414474487304688,
+							-2.3699951171875
+						],
+						"Social_0": [
+							-7.58000183105469,
+							-0.414474487304688,
+							-4.79998779296875
+						],
+						"Social_1": [
+							-2.41999816894531,
+							-0.414474487304688,
+							-4.79998779296875
+						],
+						"Social_2": [
+							-6.90000152587891,
+							-0.414474487304688,
+							-3.0
+						],
+						"Social_3": [
+							-3.09999847412109,
+							-0.414474487304688,
+							-3.0
+						],
+						"WaterVisual_0": [
+							-5.0,
+							-0.14947509765625,
+							-5.0
+						]
+					},
+					"purpose": "civic focal point",
+					"radius": 2.4,
+					"sha256": "12332b551b6e69947714df63cc3b8ff9c79c83b3d2bc5043134fea04baba8f83",
+					"visual_only": true,
+					"x": -5.0,
+					"y": -0.439468383789063,
+					"z": -5.0
+				},
+				{
+					"asset": "regional_rally_point_stages.glb",
+					"markers": {
+						"Approach_0": [
+							6.3681640625,
+							1.39802551269531,
+							22.0703125
+						],
+						"Chief_Address": [
+							6.3681640625,
+							1.39802551269531,
+							13.9502868652344
+						],
+						"Exit_0": [
+							1.3681640625,
+							1.39802551269531,
+							21.9302978515625
+						],
+						"Exit_1": [
+							11.3681640625,
+							1.39802551269531,
+							21.9302978515625
+						],
+						"Guard_0": [
+							1.76816558837891,
+							1.39802551269531,
+							21.1303100585938
+						],
+						"Guard_1": [
+							10.9681625366211,
+							1.39802551269531,
+							21.1303100585938
+						],
+						"Muster_0": [
+							2.26816558837891,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_1": [
+							3.8681640625,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_10": [
+							8.8681640625,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_11": [
+							10.4681625366211,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_12": [
+							2.26816558837891,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_13": [
+							3.8681640625,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_14": [
+							5.46816253662109,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_15": [
+							7.26816558837891,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_16": [
+							8.8681640625,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_17": [
+							10.4681625366211,
+							1.39802551269531,
+							18.2002868652344
+						],
+						"Muster_18": [
+							2.26816558837891,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_19": [
+							3.8681640625,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_2": [
+							5.46816253662109,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_20": [
+							5.46816253662109,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_21": [
+							7.26816558837891,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_22": [
+							8.8681640625,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_23": [
+							10.4681625366211,
+							1.39802551269531,
+							19.80029296875
+						],
+						"Muster_3": [
+							7.26816558837891,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_4": [
+							8.8681640625,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_5": [
+							10.4681625366211,
+							1.39802551269531,
+							15.0003051757813
+						],
+						"Muster_6": [
+							2.26816558837891,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_7": [
+							3.8681640625,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_8": [
+							5.46816253662109,
+							1.39802551269531,
+							16.6003112792969
+						],
+						"Muster_9": [
+							7.26816558837891,
+							1.39802551269531,
+							16.6003112792969
+						]
+					},
+					"purpose": "rally surface",
+					"radius": 4.5,
+					"sha256": "f9c5b0a8f283afd99d4963379a98c4ae205542cf8fad26248677c4c9c6de620f",
+					"visual_only": true,
+					"x": 6.3681640625,
+					"y": 1.37303161621094,
+					"z": 17.1502990722656
+				}
+			]
+		},
+		"buildings": [
+			{
+				"id": "hearth",
+				"intended": "(0.0, 0.0)",
+				"pos": "(110.0, 131.5572, -330.0)",
+				"radius": 2.0,
+				"type": "CAMPFIRE",
+				"x": 0.0,
+				"y": 0.0,
+				"z": 0.0,
+				"zone": "social"
+			},
+			{
+				"id": "chief_house",
+				"intended": "(0.0, -12.0)",
+				"pos": "(110.0, 130.5074, -342.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 0.0,
+				"y": -1.04981994628906,
+				"z": -12.0,
+				"zone": "chief"
+			},
+			{
+				"id": "clinic",
+				"intended": "(-9.0, 0.0)",
+				"pos": "(101.0, 131.545, -330.0)",
+				"radius": 2.2,
+				"type": "SHAMAN_SHACK",
+				"x": -9.0,
+				"y": -0.01220703125,
+				"z": 0.0,
+				"zone": "healing"
+			},
+			{
+				"id": "training",
+				"intended": "(-19.0, 10.0)",
+				"pos": "(91.0, 132.3568, -320.0)",
+				"radius": 2.5,
+				"type": "BARRACKS",
+				"x": -19.0,
+				"y": 0.799560546875,
+				"z": 10.0,
+				"zone": "training"
+			},
+			{
+				"id": "rack",
+				"intended": "(-19.0, 3.0)",
+				"pos": "(91.0, 131.7586, -327.0)",
+				"radius": 1.6,
+				"type": "WEAPON_RACK",
+				"x": -19.0,
+				"y": 0.201416015625,
+				"z": 3.0,
+				"zone": "training"
+			},
+			{
+				"id": "craft",
+				"intended": "(13.0, 1.0)",
+				"pos": "(123.0, 131.5999, -329.0)",
+				"radius": 2.3,
+				"type": "CRAFTING_PIT",
+				"x": 13.0,
+				"y": 0.042724609375,
+				"z": 1.0,
+				"zone": "industry"
+			},
+			{
+				"id": "bench",
+				"intended": "(18.0, 7.0)",
+				"pos": "(128.0, 132.0577, -323.0)",
+				"radius": 1.4,
+				"type": "WEAPON_BENCH",
+				"x": 18.0,
+				"y": 0.50048828125,
+				"z": 7.0,
+				"zone": "industry"
+			},
+			{
+				"id": "storage",
+				"intended": "(21.0, -5.0)",
+				"pos": "(131.0, 131.0506, -335.0)",
+				"radius": 2.0,
+				"type": "STORAGE_PIT",
+				"x": 21.0,
+				"y": -0.506607055664063,
+				"z": -5.0,
+				"zone": "industry"
+			},
+			{
+				"id": "food_lodge",
+				"intended": "(-10.0, 16.0)",
+				"pos": "(100.0, 132.8756, -314.0)",
+				"radius": 2.4,
+				"type": "FORAGER_LODGE",
+				"x": -10.0,
+				"y": 1.31837463378906,
+				"z": 16.0,
+				"zone": "food"
+			},
+			{
+				"id": "field_a",
+				"intended": "(0.0, 24.0)",
+				"pos": "(110.0, 133.4859, -306.0)",
+				"radius": 2.6,
+				"type": "CROP_FIELD",
+				"x": 0.0,
+				"y": 1.92872619628906,
+				"z": 24.0,
+				"zone": "food"
+			},
+			{
+				"id": "field_b",
+				"intended": "(11.0, 25.0)",
+				"pos": "(121.0, 133.5042, -305.0)",
+				"radius": 2.6,
+				"type": "CROP_FIELD",
+				"x": 11.0,
+				"y": 1.94705200195313,
+				"z": 25.0,
+				"zone": "food"
+			},
+			{
+				"id": "totem",
+				"intended": "(0.0, 12.0)",
+				"pos": "(110.0, 132.546, -318.0)",
+				"radius": 1.8,
+				"type": "SACRED_TOTEM",
+				"x": 0.0,
+				"y": 0.988784790039063,
+				"z": 12.0,
+				"zone": "ritual"
+			},
+			{
+				"id": "hut_01",
+				"intended": "(-22.0, -6.0)",
+				"pos": "(88.0, 130.959, -336.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -22.0,
+				"y": -0.598159790039063,
+				"z": -6.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_02",
+				"intended": "(-20.0, -17.0)",
+				"pos": "(90.0, 129.9641, -347.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -20.0,
+				"y": -1.59304809570313,
+				"z": -17.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_03",
+				"intended": "(-10.0, -23.0)",
+				"pos": "(100.0, 129.4636, -353.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": -10.0,
+				"y": -2.09355163574219,
+				"z": -23.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_04",
+				"intended": "(1.0, -26.0)",
+				"pos": "(111.0, 129.2256, -356.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 1.0,
+				"y": -2.33158874511719,
+				"z": -26.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_05",
+				"intended": "(12.0, -23.0)",
+				"pos": "(122.0, 129.5003, -353.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 12.0,
+				"y": -2.05691528320313,
+				"z": -23.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_06",
+				"intended": "(22.0, -15.0)",
+				"pos": "(132.0, 130.1778, -345.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 22.0,
+				"y": -1.37942504882813,
+				"z": -15.0,
+				"zone": "housing"
+			},
+			{
+				"id": "hut_07",
+				"intended": "(24.0, -5.0)",
+				"pos": "(138.0, 130.9834, -335.0)",
+				"radius": 2.4,
+				"type": "SLEEPING_HUT",
+				"x": 28.0,
+				"y": -0.573745727539063,
+				"z": -5.0,
+				"zone": "housing"
+			},
+			{
+				"id": "east_depot",
+				"intended": "(20.0, 18.0)",
+				"pos": "(130.0, 132.9, -312.0)",
+				"radius": 2.0,
+				"type": "STORAGE_PIT",
+				"x": 20.0,
+				"y": 1.34278869628906,
+				"z": 18.0,
+				"zone": "industry"
+			}
+		],
+		"fixtures": [
+			{
+				"pos": "(81.0, 132.7047, -315.0)",
+				"type": "TREE",
+				"x": -29.0,
+				"z": 15.0
+			},
+			{
+				"pos": "(78.0, 133.0953, -310.0)",
+				"type": "TREE",
+				"x": -32.0,
+				"z": 20.0
+			},
+			{
+				"pos": "(140.0, 132.1797, -320.0)",
+				"type": "STONE",
+				"x": 30.0,
+				"z": 10.0
+			},
+			{
+				"pos": "(142.0, 132.7657, -312.0)",
+				"type": "STONE",
+				"x": 32.0,
+				"z": 18.0
+			},
+			{
+				"pos": "(140.0, 133.3028, -305.0)",
+				"type": "FLINT",
+				"x": 30.0,
+				"z": 25.0
+			},
+			{
+				"pos": "(146.0, 133.2174, -305.0)",
+				"type": "FLINT",
+				"x": 36.0,
+				"z": 25.0
+			},
+			{
+				"pos": "(98.0, 134.3282, -295.0)",
+				"type": "BERRY_BUSH",
+				"x": -12.0,
+				"z": 35.0
+			},
+			{
+				"pos": "(104.0, 134.3893, -294.0)",
+				"type": "BERRY_BUSH",
+				"x": -6.0,
+				"z": 36.0
+			}
+		],
+		"missed": [],
+		"occupied": [
+			{
+				"pos": "(110.0, 131.5572, -330.0)",
+				"radius": 2.0
+			},
+			{
+				"pos": "(110.0, 130.5074, -342.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(101.0, 131.545, -330.0)",
+				"radius": 2.2
+			},
+			{
+				"pos": "(91.0, 132.3568, -320.0)",
+				"radius": 2.5
+			},
+			{
+				"pos": "(91.0, 131.7586, -327.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(123.0, 131.5999, -329.0)",
+				"radius": 2.3
+			},
+			{
+				"pos": "(128.0, 132.0577, -323.0)",
+				"radius": 1.4
+			},
+			{
+				"pos": "(131.0, 131.0506, -335.0)",
+				"radius": 2.0
+			},
+			{
+				"pos": "(100.0, 132.8756, -314.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(110.0, 133.4859, -306.0)",
+				"radius": 2.6
+			},
+			{
+				"pos": "(121.0, 133.5042, -305.0)",
+				"radius": 2.6
+			},
+			{
+				"pos": "(110.0, 132.546, -318.0)",
+				"radius": 1.8
+			},
+			{
+				"pos": "(88.0, 130.959, -336.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(90.0, 129.9641, -347.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(100.0, 129.4636, -353.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(111.0, 129.2256, -356.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(122.0, 129.5003, -353.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(132.0, 130.1778, -345.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(138.0, 130.9834, -335.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(130.0, 132.9, -312.0)",
+				"radius": 2.0
+			},
+			{
+				"pos": "(81.0, 132.7047, -315.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(78.0, 133.0953, -310.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(140.0, 132.1797, -320.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(142.0, 132.7657, -312.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(140.0, 133.3028, -305.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(146.0, 133.2174, -305.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(98.0, 134.3282, -295.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(104.0, 134.3893, -294.0)",
+				"radius": 1.6
+			},
+			{
+				"pos": "(116.0, 130.0557, -347.0)",
+				"radius": 3.8
+			},
+			{
+				"pos": "(117.4142, 132.0697, -323.5858)",
+				"radius": 3.8
+			},
+			{
+				"pos": "(132.6955, 131.6512, -327.5307)",
+				"radius": 3.4
+			},
+			{
+				"pos": "(94.0, 132.8634, -314.0)",
+				"radius": 1.4
+			},
+			{
+				"pos": "(136.0, 132.9122, -311.0)",
+				"radius": 2.2
+			},
+			{
+				"pos": "(105.0, 131.1177, -335.0)",
+				"radius": 2.4
+			},
+			{
+				"pos": "(116.3682, 132.9302, -312.8497)",
+				"radius": 4.5
+			}
+		],
+		"profile": {
+			"accent": "#b58b55",
+			"identity": "Player homeland / flexible Crag-Born example",
+			"lineage": 3,
+			"motif": "Open crescent homes around a hearth and market lanes",
+			"road": "#a58862",
+			"role": 0,
+			"shape": "crescent",
+			"title": "Hearth Ring"
+		},
+		"rally": "(116.3682, 132.9302, -312.8497)",
+		"region": "home",
+		"through_lane": {
+			"length": 49.208543419838,
+			"points": "[(82.0, 127.9438, -367.0), (82.0, 128.0415, -366.0), (82.0, 128.1453, -365.0), (82.0, 128.249, -364.0), (82.0, 128.3467, -363.0), (82.0, 128.4443, -362.0), (82.0, 128.542, -361.0), (82.0, 128.6397, -360.0), (82.0, 128.7373, -359.0), (82.0, 128.835, -358.0), (82.0, 128.9326, -357.0), (82.0, 129.0303, -356.0), (82.0, 129.1279, -355.0), (82.0, 129.2256, -354.0), (82.0, 129.3233, -353.0), (82.0, 129.4209, -352.0), (82.0, 129.5125, -351.0), (82.0, 129.604, -350.0), (82.0, 129.7017, -349.0), (82.0, 129.7993, -348.0), (82.0, 129.8909, -347.0), (82.0, 129.9825, -346.0), (82.0, 130.074, -345.0), (82.0, 130.1656, -344.0), (82.0, 130.2632, -343.0), (82.0, 130.3609, -342.0), (82.0, 130.4524, -341.0), (82.0, 130.544, -340.0), (82.0, 130.6355, -339.0), (82.0, 130.7271, -338.0), (82.0, 130.8125, -337.0), (82.0, 130.898, -336.0), (82.0, 130.9895, -335.0), (82.0, 131.0811, -334.0), (82.0, 131.1727, -333.0), (82.0, 131.2642, -332.0), (82.0, 131.3497, -331.0), (82.0, 131.4351, -330.0), (82.0, 131.5206, -329.0), (82.0, 131.606, -328.0), (82.0, 131.6976, -327.0), (82.0, 131.7891, -326.0), (82.0, 131.8746, -325.0), (82.0, 131.96, -324.0), (82.0, 132.0455, -323.0), (82.0, 132.1309, -322.0), (82.0, 132.2164, -321.0), (82.0, 132.3018, -320.0), (82.0, 132.3812, -319.0), (82.0, 132.4605, -318.0)]",
+			"validated": true
+		},
+		"yaw": 0.0
+	},
+	"craft_queued": true,
+	"day_seconds": 1200.0,
+	"deliveries": {
+		"flint": 20.0,
+		"food": 81.25,
+		"stone": 10.0,
+		"wood": 20.0
+	},
+	"draw_calls": {},
+	"failures": 0,
+	"final_stock": {
+		"bone": 104.0,
+		"faith": 5.0,
+		"fiber": 126.0,
+		"flint": 48.0,
+		"food": 616.25,
+		"hide": 108.0,
+		"obsidian": 0.0,
+		"stone": 45.0,
+		"wood": 143.0
+	},
+	"frame_ms": {},
+	"initial_stock": {
+		"bone": 104.0,
+		"faith": 5.0,
+		"fiber": 106.0,
+		"flint": 28.0,
+		"food": 535.0,
+		"hide": 108.0,
+		"obsidian": 0.0,
+		"stone": 35.0,
+		"wood": 123.0
+	},
+	"max_shared_target_group": 6,
+	"max_stationary_seek": 7,
+	"mode": "regional preview",
+	"participants": {
+		"craft": {
+			"222": true,
+			"233": true
+		},
+		"delivery": {
+			"214": true,
+			"215": true,
+			"216": true,
+			"217": true,
+			"219": true,
+			"220": true,
+			"221": true,
+			"222": true,
+			"223": true,
+			"227": true,
+			"228": true,
+			"229": true,
+			"230": true,
+			"231": true,
+			"233": true,
+			"236": true,
+			"237": true,
+			"238": true,
+			"240": true,
+			"241": true
+		},
+		"gather": {
+			"214": true,
+			"215": true,
+			"216": true,
+			"217": true,
+			"219": true,
+			"220": true,
+			"221": true,
+			"222": true,
+			"223": true,
+			"227": true,
+			"228": true,
+			"229": true,
+			"230": true,
+			"231": true,
+			"233": true,
+			"236": true,
+			"237": true,
+			"238": true,
+			"240": true,
+			"241": true
+		},
+		"haul": {
+			"214": true,
+			"215": true,
+			"216": true,
+			"217": true,
+			"219": true,
+			"220": true,
+			"221": true,
+			"222": true,
+			"223": true,
+			"227": true,
+			"228": true,
+			"229": true,
+			"230": true,
+			"231": true,
+			"233": true,
+			"236": true,
+			"237": true,
+			"238": true,
+			"240": true,
+			"241": true
+		},
+		"rally": {
+			"218": true,
+			"225": true,
+			"232": true,
+			"239": true
+		},
+		"sleep": {},
+		"social": {
+			"214": true,
+			"215": true,
+			"216": true,
+			"217": true,
+			"219": true,
+			"220": true,
+			"221": true,
+			"222": true,
+			"223": true,
+			"224": true,
+			"226": true,
+			"227": true,
+			"228": true,
+			"229": true,
+			"230": true,
+			"231": true,
+			"233": true,
+			"234": true,
+			"235": true,
+			"236": true,
+			"237": true,
+			"238": true,
+			"240": true,
+			"241": true,
+			"242": true
+		},
+		"train": {
+			"218": true,
+			"224": true,
+			"225": true,
+			"239": true,
+			"242": true
+		}
+	},
+	"path_segments": 164,
+	"physics_ms": {},
+	"population": 30,
+	"process_ms": {},
+	"rally_result": "",
+	"samples": [
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0003333333333,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 7,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 16,
+				"1": 7,
+				"3": 1,
+				"6": 1,
+				"7": 5
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0103333333333,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0203333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0303333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0403333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0503333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0603333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 3,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0703333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0803333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.0903333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 0,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1003333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1103333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1203333333335,
+			"no_gather_target": 0,
+			"rally": 1,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1303333333335,
+			"no_gather_target": 0,
+			"rally": 1,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 16,
+				"3": 2,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1403333333335,
+			"no_gather_target": 0,
+			"rally": 2,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 18,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1503333333335,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 18,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1603333333335,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 7,
+				"1": 18,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 0,
+			"hour": 10.1703333333335,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 1,
+			"work": {
+				"0": 6,
+				"1": 19,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 1,
+			"hour": 10.1803333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 7,
+				"1": 18,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 1,
+			"hour": 10.1903333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 7,
+				"1": 18,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 3,
+			"hour": 10.2003333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 8,
+				"1": 17,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 4,
+			"hour": 10.2103333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 106.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 9,
+				"1": 16,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 7,
+			"hour": 10.2203333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 109.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 11,
+				"1": 14,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 9,
+			"hour": 10.2303333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 111.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 13,
+				"1": 12,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 10,
+			"hour": 10.2403333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 112.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 15,
+				"1": 10,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 13,
+			"hour": 10.2503333333336,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 114.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 17,
+				"1": 8,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 15,
+			"hour": 10.2603333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 114.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 19,
+				"1": 6,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {},
+			"hauling": 16,
+			"hour": 10.2703333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 123.0
+			},
+			"training": 2,
+			"work": {
+				"0": 21,
+				"1": 4,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"wood": 5.0
+			},
+			"hauling": 15,
+			"hour": 10.2803333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 535.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 128.0
+			},
+			"training": 2,
+			"work": {
+				"0": 20,
+				"1": 5,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"food": 12.5,
+				"wood": 5.0
+			},
+			"hauling": 14,
+			"hour": 10.2903333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 547.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 128.0
+			},
+			"training": 2,
+			"work": {
+				"0": 19,
+				"1": 6,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"food": 12.5,
+				"wood": 5.0
+			},
+			"hauling": 14,
+			"hour": 10.3003333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 547.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 128.0
+			},
+			"training": 2,
+			"work": {
+				"0": 19,
+				"1": 6,
+				"6": 2,
+				"7": 3
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"food": 12.5,
+				"wood": 15.0
+			},
+			"hauling": 12,
+			"hour": 10.3103333333337,
+			"no_gather_target": 0,
+			"rally": 4,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 28.0,
+				"food": 547.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 138.0
+			},
+			"training": 2,
+			"work": {
+				"0": 13,
+				"1": 8,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 5.0,
+				"food": 31.25,
+				"wood": 15.0
+			},
+			"hauling": 8,
+			"hour": 10.3203333333337,
+			"no_gather_target": 0,
+			"rally": 2,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 3,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 33.0,
+				"food": 566.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 138.0
+			},
+			"training": 2,
+			"work": {
+				"0": 9,
+				"1": 12,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 10.0,
+				"food": 37.5,
+				"wood": 15.0
+			},
+			"hauling": 6,
+			"hour": 10.3303333333337,
+			"no_gather_target": 0,
+			"rally": 1,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 6,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 115.0,
+				"flint": 38.0,
+				"food": 572.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 138.0
+			},
+			"training": 2,
+			"work": {
+				"0": 7,
+				"1": 14,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 10.0,
+				"food": 37.5,
+				"wood": 15.0
+			},
+			"hauling": 7,
+			"hour": 10.3403333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 4,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 116.0,
+				"flint": 38.0,
+				"food": 572.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 138.0
+			},
+			"training": 2,
+			"work": {
+				"0": 8,
+				"1": 13,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 15.0,
+				"food": 50.0,
+				"wood": 20.0
+			},
+			"hauling": 5,
+			"hour": 10.3503333333338,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 43.0,
+				"food": 585.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 2,
+			"work": {
+				"0": 6,
+				"1": 15,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 15.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 4,
+			"hour": 10.3603333333338,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 4,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 43.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 2,
+			"work": {
+				"0": 5,
+				"1": 16,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.3703333333338,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 3,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 2,
+			"work": {
+				"0": 4,
+				"1": 17,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.3803333333338,
+			"no_gather_target": 1,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 3,
+			"work": {
+				"0": 4,
+				"1": 16,
+				"6": 2,
+				"7": 7,
+				"8": 1
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.3903333333338,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 3,
+			"work": {
+				"0": 4,
+				"1": 17,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.4003333333338,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 4,
+			"work": {
+				"0": 4,
+				"1": 17,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 56.25,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.4103333333338,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 118.0,
+				"flint": 48.0,
+				"food": 591.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 4,
+			"work": {
+				"0": 4,
+				"1": 17,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 62.5,
+				"wood": 20.0
+			},
+			"hauling": 4,
+			"hour": 10.4203333333338,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 2,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 119.0,
+				"flint": 48.0,
+				"food": 597.5,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 4,
+			"work": {
+				"0": 5,
+				"1": 16,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"wood": 20.0
+			},
+			"hauling": 3,
+			"hour": 10.4303333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 3,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 120.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 4,
+				"1": 17,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"wood": 20.0
+			},
+			"hauling": 5,
+			"hour": 10.4403333333339,
+			"no_gather_target": 1,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 3,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 121.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 6,
+				"1": 14,
+				"6": 2,
+				"7": 7,
+				"8": 1
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"wood": 20.0
+			},
+			"hauling": 6,
+			"hour": 10.4503333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 121.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 7,
+				"1": 14,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"wood": 20.0
+			},
+			"hauling": 8,
+			"hour": 10.4603333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 122.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 35.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 9,
+				"1": 12,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"stone": 5.0,
+				"wood": 20.0
+			},
+			"hauling": 9,
+			"hour": 10.4703333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 123.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 40.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 9,
+				"1": 12,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 75.0,
+				"stone": 5.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 10.4803333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 124.0,
+				"flint": 48.0,
+				"food": 610.0,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 40.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 12,
+				"1": 9,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 5.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 10.4903333333339,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 0,
+			"stationary_seek": 1,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 125.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 40.0,
+				"wood": 143.0
+			},
+			"training": 5,
+			"work": {
+				"0": 12,
+				"1": 9,
+				"6": 2,
+				"7": 7
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2003333333333,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 10,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 2,
+			"work": {
+				"0": 23,
+				"1": 4,
+				"6": 1,
+				"7": 2
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2103333333333,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2203333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2303333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2403333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2503333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2603333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2703333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2803333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.2903333333334,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3003333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3103333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3203333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3303333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3403333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3503333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 0,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3603333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 1,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3703333333335,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 2,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3803333333336,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 2,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.3903333333336,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 2,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4003333333336,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 2,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4103333333336,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 3,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4203333333336,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 4,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 20,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4303333333336,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 4,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4403333333336,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 4,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4503333333336,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 4,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 21,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4603333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 5,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 22,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4703333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 5,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 22,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4803333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 6,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 22,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.4903333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 7,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.5003333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 7,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.5103333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 7,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.5203333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 7,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		},
+		{
+			"bed_slots": 30,
+			"day": 1,
+			"deliveries": {
+				"flint": 20.0,
+				"food": 81.25,
+				"stone": 10.0,
+				"wood": 20.0
+			},
+			"hauling": 11,
+			"hour": 19.5303333333337,
+			"no_gather_target": 0,
+			"rally": 0,
+			"relations": 7,
+			"residents": 30,
+			"roles": {
+				"builder_crafter": 2,
+				"farmer": 4,
+				"forager": 4,
+				"hunter": 2,
+				"lumberjack": 4,
+				"shaman": 2,
+				"stoneknapper": 4,
+				"trainee": 3,
+				"warrior": 5
+			},
+			"sleeping": 0,
+			"social": 23,
+			"stationary_seek": 0,
+			"stock": {
+				"bone": 104.0,
+				"faith": 5.0,
+				"fiber": 126.0,
+				"flint": 48.0,
+				"food": 616.25,
+				"hide": 108.0,
+				"obsidian": 0.0,
+				"stone": 45.0,
+				"wood": 143.0
+			},
+			"training": 0,
+			"work": {
+				"0": 30
+			}
+		}
+	],
+	"seed": 3012
+}
