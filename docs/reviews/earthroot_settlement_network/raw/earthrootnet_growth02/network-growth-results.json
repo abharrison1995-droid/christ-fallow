@@ -1,0 +1,401 @@
+{
+	"checks": 48,
+	"failures": 2,
+	"history": [
+		{
+			"day": 2,
+			"owners": {
+				"0": {
+					"food": 338.25,
+					"homes": {
+						"capacity": 62,
+						"occupied": 31,
+						"vacancies": 31,
+						"vacant_homes": 2
+					},
+					"population": 31
+				},
+				"7": {
+					"food": 454.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 208.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 6,
+						"vacancies": 6,
+						"vacant_homes": 1
+					},
+					"population": 6
+				}
+			}
+		},
+		{
+			"day": 3,
+			"owners": {
+				"0": {
+					"food": 303.25,
+					"homes": {
+						"capacity": 62,
+						"occupied": 32,
+						"vacancies": 30,
+						"vacant_homes": 2
+					},
+					"population": 32
+				},
+				"7": {
+					"food": 441.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 202.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 6,
+						"vacancies": 6,
+						"vacant_homes": 1
+					},
+					"population": 6
+				}
+			}
+		},
+		{
+			"day": 4,
+			"owners": {
+				"0": {
+					"food": 263.25,
+					"homes": {
+						"capacity": 62,
+						"occupied": 32,
+						"vacancies": 30,
+						"vacant_homes": 2
+					},
+					"population": 32
+				},
+				"7": {
+					"food": 428.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 206.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 6,
+						"vacancies": 6,
+						"vacant_homes": 1
+					},
+					"population": 6
+				}
+			}
+		},
+		{
+			"day": 5,
+			"owners": {
+				"0": {
+					"food": 223.25,
+					"homes": {
+						"capacity": 62,
+						"occupied": 33,
+						"vacancies": 29,
+						"vacant_homes": 2
+					},
+					"population": 33
+				},
+				"7": {
+					"food": 415.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 205.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 6,
+						"vacancies": 6,
+						"vacant_homes": 1
+					},
+					"population": 6
+				}
+			}
+		},
+		{
+			"day": 6,
+			"owners": {
+				"0": {
+					"food": 201.0,
+					"homes": {
+						"capacity": 62,
+						"occupied": 33,
+						"vacancies": 29,
+						"vacant_homes": 2
+					},
+					"population": 33
+				},
+				"7": {
+					"food": 402.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 204.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 6,
+						"vacancies": 6,
+						"vacant_homes": 1
+					},
+					"population": 6
+				}
+			}
+		},
+		{
+			"day": 7,
+			"owners": {
+				"0": {
+					"food": 160.0,
+					"homes": {
+						"capacity": 62,
+						"occupied": 33,
+						"vacancies": 29,
+						"vacant_homes": 2
+					},
+					"population": 33
+				},
+				"7": {
+					"food": 389.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 208.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 7,
+						"vacancies": 5,
+						"vacant_homes": 0
+					},
+					"population": 7
+				}
+			}
+		},
+		{
+			"day": 8,
+			"owners": {
+				"0": {
+					"food": 119.0,
+					"homes": {
+						"capacity": 62,
+						"occupied": 34,
+						"vacancies": 28,
+						"vacant_homes": 2
+					},
+					"population": 34
+				},
+				"7": {
+					"food": 376.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 201.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 7,
+						"vacancies": 5,
+						"vacant_homes": 0
+					},
+					"population": 7
+				}
+			}
+		},
+		{
+			"day": 9,
+			"owners": {
+				"0": {
+					"food": 77.0,
+					"homes": {
+						"capacity": 62,
+						"occupied": 35,
+						"vacancies": 27,
+						"vacant_homes": 2
+					},
+					"population": 35
+				},
+				"7": {
+					"food": 363.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 209.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 7,
+						"vacancies": 5,
+						"vacant_homes": 0
+					},
+					"population": 7
+				}
+			}
+		},
+		{
+			"day": 10,
+			"owners": {
+				"0": {
+					"food": 34.0,
+					"homes": {
+						"capacity": 62,
+						"occupied": 36,
+						"vacancies": 26,
+						"vacant_homes": 2
+					},
+					"population": 36
+				},
+				"7": {
+					"food": 350.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 207.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 7,
+						"vacancies": 5,
+						"vacant_homes": 0
+					},
+					"population": 7
+				}
+			}
+		},
+		{
+			"day": 11,
+			"owners": {
+				"0": {
+					"food": 0.0,
+					"homes": {
+						"capacity": 62,
+						"occupied": 36,
+						"vacancies": 26,
+						"vacant_homes": 2
+					},
+					"population": 36
+				},
+				"7": {
+					"food": 337.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 12,
+						"vacancies": 8,
+						"vacant_homes": 1
+					},
+					"population": 12
+				},
+				"8": {
+					"food": 210.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 7,
+						"vacancies": 5,
+						"vacant_homes": 0
+					},
+					"population": 7
+				}
+			}
+		},
+		{
+			"day": 12,
+			"owners": {
+				"0": {
+					"food": 0.0,
+					"homes": {
+						"capacity": 62,
+						"occupied": 36,
+						"vacancies": 26,
+						"vacant_homes": 2
+					},
+					"population": 36
+				},
+				"7": {
+					"food": 324.0,
+					"homes": {
+						"capacity": 20,
+						"occupied": 13,
+						"vacancies": 7,
+						"vacant_homes": 0
+					},
+					"population": 13
+				},
+				"8": {
+					"food": 213.0,
+					"homes": {
+						"capacity": 12,
+						"occupied": 7,
+						"vacancies": 5,
+						"vacant_homes": 0
+					},
+					"population": 7
+				}
+			}
+		}
+	],
+	"initial_capacity": {
+		"0": 62,
+		"7": 16,
+		"8": 8
+	},
+	"initial_pop": {
+		"0": 30,
+		"7": 12,
+		"8": 6
+	}
+}

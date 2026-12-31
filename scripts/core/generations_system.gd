@@ -353,11 +353,13 @@ static func _try_household_birth(state: Node, faction_id: int, units: Array, day
 	# Candidate only: the actual daily ration/gathering ledger is resources.food.
 	# The ordinary campaign retains its original birth gate until integration review.
 	var town_review: bool = faction_id == 0 and state.has_meta("regional_town_growth_review")
+	if "--earthroot-settlement-network" in OS.get_cmdline_user_args() and faction_id in state.get_meta("earthroot_review_owners", []):
+		town_review = true
 	if town_review:
 		food = float(fdata.get("resources", {}).get("food", 0.0))
 		pop_cap = 0
-		for hut in state.get_faction_buildings(0, "SLEEPING_HUT", true):
-			pop_cap += HousingSystem.rest_slots(state, hut, 0).filter(func(p): return p.is_finite()).size()
+		for hut in state.get_faction_buildings(faction_id, "SLEEPING_HUT", true):
+			pop_cap += HousingSystem.rest_slots(state, hut, faction_id).filter(func(p): return p.is_finite()).size()
 	if units.size() >= pop_cap or food < 16.0:
 		return 0
 	var ctrl: Node = state.faction_controllers.get(faction_id, null)

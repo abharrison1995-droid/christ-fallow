@@ -106,7 +106,7 @@ static func _badlands_town_anchor(state:Node)->Dictionary:
 	return {"centre":Vector3.INF,"yaw":0.0,"score":-INF,"candidates":ranked.size(),"full_preflight":tested}
 
 
-static func anchor(state:Node,region:String,tier:String)->Dictionary:
+static func anchor(state:Node,region:String,tier:String,excluded:Array=[],near:Vector3=Vector3.INF)->Dictionary:
 	if region=="badlands" and tier=="town":
 		return _badlands_town_anchor(state)
 	var source:Resource=state.valley_layout.source
@@ -124,6 +124,8 @@ static func anchor(state:Node,region:String,tier:String)->Dictionary:
 			var angle:=TAU*(i+(.5 if tier=="tribal" else 0.0))/32.0
 			var p:Vector3=nav.ground(origin+Vector3(cos(angle),0,sin(angle))*rad)
 			if not p.is_finite() or source.region_at(Capital.xy(p))!=region or not Placement.is_dry(nav,p):continue
+			if excluded.any(func(at):return Capital.xy(at).distance_to(Capital.xy(p))<145.0):continue
+			if near.is_finite() and Capital.xy(near).distance_to(Capital.xy(p))>420.0:continue
 			if source.colonies.any(func(x):return x.at.distance_to(Capital.xy(p))<110.0) or source.landmarks.any(func(x):return x.at.distance_to(Capital.xy(p))<80.0):continue
 			var rise_x:float=nav.ground(p+Vector3.RIGHT*6).y-nav.ground(p-Vector3.RIGHT*6).y
 			var rise_z:float=nav.ground(p+Vector3.BACK*6).y-nav.ground(p-Vector3.BACK*6).y
@@ -153,9 +155,9 @@ static func anchor(state:Node,region:String,tier:String)->Dictionary:
 				best_score=score;best=p;best_yaw=yaw
 	return {"centre":best,"yaw":best_yaw,"score":best_score,"candidates":count}
 
-static func build(state:Node,region:String,tier:String,centre:Vector3,yaw:float)->Dictionary:
+static func build(state:Node,region:String,tier:String,centre:Vector3,yaw:float,faction_id:int=0)->Dictionary:
 	var city:Dictionary={"buildings":[],"occupied":[],"fixtures":[],"missed":[],"rally":Vector3.INF,"yaw":yaw}
-	var fc:Node=state.faction_controllers[0]
+	var fc:Node=state.faction_controllers[faction_id]
 	for row in plan(region,tier):
 		var radius:float=Data.BUILDINGS[row.type].radius
 		var spacing:=5.4 if row.type=="SLEEPING_HUT" else radius

@@ -192,8 +192,8 @@ static func anchor(state:Node,id:String,scenic_shore:bool=false,defensible:bool=
 	return {"centre":best,"yaw":best_yaw,"candidates":candidates,"score":best_score,"defence_anchor_estimated_gaps":best_ring_gaps,"defensible":defensible}
 
 
-static func build(state:Node,id:String,centre:Vector3,yaw:float,scenic_shore:bool=false)->Dictionary:
-	var fc:Node=state.faction_controllers[0]
+static func build(state:Node,id:String,centre:Vector3,yaw:float,scenic_shore:bool=false,faction_id:int=0)->Dictionary:
+	var fc:Node=state.faction_controllers[faction_id]
 	var records:Array=[]
 	var occupied:Array=[]
 	var missed:Array=[]

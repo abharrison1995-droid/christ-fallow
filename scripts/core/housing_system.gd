@@ -9,7 +9,12 @@ const REST_REACH := 0.48
 
 ## Candidate stays opt-in until the eight capitals and normal campaign are qualified.
 static func review_enabled(state: Node, faction_id: int = 0) -> bool:
-	return state != null and faction_id == 0 and (state.has_meta("household_review_enabled") or "--household-homes" in OS.get_cmdline_user_args())
+	if state == null:
+		return false
+	# Only the isolated network fixture supplies an explicit set of owners.
+	if "--earthroot-settlement-network" in OS.get_cmdline_user_args() and faction_id in state.get_meta("earthroot_review_owners", []):
+		return true
+	return faction_id == 0 and (state.has_meta("household_review_enabled") or "--household-homes" in OS.get_cmdline_user_args())
 
 
 static func _flat_distance(a: Vector3, b: Vector3) -> float:

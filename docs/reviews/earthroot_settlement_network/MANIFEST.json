@@ -1,0 +1,190 @@
+{
+  "base": "108d21686d695ad3120ee933eba1e2ee90e6c9bd",
+  "selected": [
+    "earthrootnet_01 59/59",
+    "earthrootnet_continue01 21/21",
+    "earthrootnet_growncold01 28/28"
+  ],
+  "diagnostic": [
+    "growth01 parse gate failed",
+    "growth02 47/49",
+    "growth03 50/52 festival/intermittent rest"
+  ],
+  "files": [
+    {
+      "path": "raw/earthroot-network-board.png",
+      "bytes": 855364,
+      "sha256": "be9580bc56ba13e6fd442cac3bd976fa953fb941e9b01eb3fdf804f94fae1aef"
+    },
+    {
+      "path": "raw/earthrootnet_01/after-0.jpg",
+      "bytes": 141763,
+      "sha256": "5f9acaecae2c9f7185148978be6da76a64750838a53c694388af6a0a63e0b396"
+    },
+    {
+      "path": "raw/earthrootnet_01/after-7.jpg",
+      "bytes": 155499,
+      "sha256": "f011e1848f31b949cf4931f56fd3be6ff90182b056bebde3a084f88e1ed7f87b"
+    },
+    {
+      "path": "raw/earthrootnet_01/after-8.jpg",
+      "bytes": 117233,
+      "sha256": "01f9d2122a872d16fab434690114467b5ef10a362451215aa89b0aef68667af4"
+    },
+    {
+      "path": "raw/earthrootnet_01/command.txt",
+      "bytes": 877,
+      "sha256": "904f476d4eb0f29aa97902e301dbffca7251a64a00971b84de66acfc3accc6f1"
+    },
+    {
+      "path": "raw/earthrootnet_01/console.log",
+      "bytes": 4213,
+      "sha256": "959a8fed990f14b0e9888aa81c73f64e720417354176ae0b5245d37cb47f1447"
+    },
+    {
+      "path": "raw/earthrootnet_01/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/earthrootnet_01/initial-0.jpg",
+      "bytes": 141592,
+      "sha256": "5c5aa93c983fca63ff6b89392a6241c357db0ed1de2422e4f8d5401947a170d4"
+    },
+    {
+      "path": "raw/earthrootnet_01/initial-7.jpg",
+      "bytes": 155328,
+      "sha256": "92a590dc48aa61721653944669510c2a90c930f10f4d8044093bcf7fe18ebc3f"
+    },
+    {
+      "path": "raw/earthrootnet_01/initial-8.jpg",
+      "bytes": 116721,
+      "sha256": "460247ad5f82a7401dc0829b73832e2c2ea9de52cecafdb1ee81672d9bb8a5c6"
+    },
+    {
+      "path": "raw/earthrootnet_01/network-results.json",
+      "bytes": 72454,
+      "sha256": "4255a6cddaee86c5b5831fa0c1af0ef1f0c965389f3cf95616e686a2b015a666"
+    },
+    {
+      "path": "raw/earthrootnet_01/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/earthrootnet_continue01/command.txt",
+      "bytes": 1049,
+      "sha256": "9d964325b486f9341e993089ba0f62d4babb098823221b1ece02568b31e90eb0"
+    },
+    {
+      "path": "raw/earthrootnet_continue01/console.log",
+      "bytes": 1202,
+      "sha256": "c5681e48411286a15367543140899afa72c80c05bd366963ed30240dd88dce48"
+    },
+    {
+      "path": "raw/earthrootnet_continue01/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/earthrootnet_continue01/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/earthrootnet_growncold01/command.txt",
+      "bytes": 1090,
+      "sha256": "ce261fb0c29d56f6eb8f703350b5c09674f5340449dac679dd8ecb8313e9815c"
+    },
+    {
+      "path": "raw/earthrootnet_growncold01/console.log",
+      "bytes": 1826,
+      "sha256": "ed69cbdc6d954f8df52a9574f610fdce4e5a4c008eafe0333d1fc383665b0cb4"
+    },
+    {
+      "path": "raw/earthrootnet_growncold01/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "raw/earthrootnet_growncold01/postgrowth-sleep-results.json",
+      "bytes": 293,
+      "sha256": "f88703c686a8412b90921b17c9b4d517a70420e3ec87de264b657c826cbe807d"
+    },
+    {
+      "path": "raw/earthrootnet_growncold01/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/earthrootnet_growth01/command.txt",
+      "bytes": 1062,
+      "sha256": "ba6b62b944c1ee4bff357078093a0b2279060b4142e230c0613ceac11202d8fd"
+    },
+    {
+      "path": "raw/earthrootnet_growth01/console.log",
+      "bytes": 149,
+      "sha256": "764326eb9741c8a19e47fd871d4d2748daa4297a51c3a2347eb132a0ca499493"
+    },
+    {
+      "path": "raw/earthrootnet_growth01/exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "raw/earthrootnet_growth01/stderr.log",
+      "bytes": 590,
+      "sha256": "5995c00060125251836334c113955569d2590681033fa9f5c0b6d7699e700cf8"
+    },
+    {
+      "path": "raw/earthrootnet_growth02/command.txt",
+      "bytes": 1062,
+      "sha256": "8d94ea94131675ae92070f4339a88045e41a5694b77cc9e82c06c275fd93f5fc"
+    },
+    {
+      "path": "raw/earthrootnet_growth02/console.log",
+      "bytes": 7014,
+      "sha256": "ee3edc8796ce3e56c588d19d23e09efce89ae3de7146043167f98302e2590bfe"
+    },
+    {
+      "path": "raw/earthrootnet_growth02/exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "raw/earthrootnet_growth02/network-growth-results.json",
+      "bytes": 6344,
+      "sha256": "29aaeecaad0eaec9fcdf33bd0d9e5eb9c4a73059ecf16fefa9c1b8a144b38c75"
+    },
+    {
+      "path": "raw/earthrootnet_growth02/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/earthrootnet_growth03/command.txt",
+      "bytes": 1062,
+      "sha256": "f5af6a44fa49902cd803894c4c5b26a5ee19496c78339459f1273476b4ece010"
+    },
+    {
+      "path": "raw/earthrootnet_growth03/console.log",
+      "bytes": 8012,
+      "sha256": "0ad92c186ea5bf9c34fc2c2a5e81b41ebe078da497713456159d44b094d8f943"
+    },
+    {
+      "path": "raw/earthrootnet_growth03/exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "raw/earthrootnet_growth03/network-growth-results.json",
+      "bytes": 7309,
+      "sha256": "088e8a892bafb9314f353b9e02611622fe0b1763d0119322ff5f808e4b3c99ec"
+    },
+    {
+      "path": "raw/earthrootnet_growth03/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

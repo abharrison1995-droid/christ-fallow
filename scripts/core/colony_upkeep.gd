@@ -52,7 +52,13 @@ static func campaign_food_required(state: Node, faction_id: int, faction: Dictio
 
 
 static func charge_day(state: Node, militia_food: float) -> void:
-	for faction_id in [0, 1, 2, 3, 4, 6]:
+	var owners: Array = [0, 1, 2, 3, 4, 6]
+	# Opt-in fixture may contain dynamic native owners. Do not charge twice.
+	if "--earthroot-settlement-network" in OS.get_cmdline_user_args():
+		for fid in state.get_meta("earthroot_review_owners", []):
+			if fid is int and fid >= 7 and not owners.has(fid):
+				owners.append(fid)
+	for faction_id in owners:
 		var faction: Dictionary = state.factions.get(faction_id, {})
 		if faction.is_empty() or faction.get("is_defeated") == true:
 			continue

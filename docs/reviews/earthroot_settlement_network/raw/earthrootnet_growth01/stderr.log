@@ -1,0 +1,6 @@
+SCRIPT ERROR: Parse Error: The member "Design" already exists in parent class res://scripts/tools/capital_city_sandbox.gd.
+   at: GDScript::reload (res://scripts/tools/verify_earthroot_network_continue.gd:4)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "local" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://scripts/tools/verify_earthroot_network_continue.gd:110)
+ERROR: Failed to load script "res://scripts/tools/verify_earthroot_network_continue.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)

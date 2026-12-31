@@ -1,0 +1,69 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in isolated Earthroot review
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2575 ms
+PASS Native seeded valley
+PASS Terrain navigation ready
+PASS Three finite separated provisional anchors
+PASS Native Earthroot site inside region
+PASS Native Earthroot site inside region
+PASS Native Earthroot site inside region
+PASS Distinct non-overlapping site centers
+PASS Distinct non-overlapping site centers
+PASS Distinct non-overlapping site centers
+PASS Native independent dynamic owners
+PASS Local chieftain for Capital
+PASS Capital native required structures: []
+PASS Capital preserves household expansion
+PASS Capital terrain-connected paving
+PASS Enough clear resident spawn points
+NETWORK SITE Capital fid=0 sid=site_5 position=(209.1345, 367.1646, -2775.922) homes={ "capacity": 62, "occupied": 0, "vacancies": 62, "vacant_homes": 18 }
+PASS Capital exact starting population
+PASS Local chieftain for Town
+PASS Town native required structures: []
+PASS Town terrain-connected paving
+PASS Enough clear resident spawn points
+NETWORK SITE Town fid=7 sid=site_6 position=(480.0, 360.5157, -2730.0) homes={ "capacity": 16, "occupied": 0, "vacancies": 16, "vacant_homes": 4 }
+PASS Town exact starting population
+PASS Local chieftain for Tribal camp
+PASS Tribal camp native required structures: []
+PASS Tribal camp terrain-connected paving
+PASS Enough clear resident spawn points
+NETWORK SITE Tribal camp fid=8 sid=site_7 position=(302.3569, 356.5929, -2909.133) homes={ "capacity": 8, "occupied": 0, "vacancies": 8, "vacant_homes": 2 }
+PASS Tribal camp exact starting population
+PASS Capital distinct accessible assigned homes and spare beds { "capacity": 62, "occupied": 30, "vacancies": 32, "vacant_homes": 2 }
+PASS Capital stable native site ID
+PASS Town distinct accessible assigned homes and spare beds { "capacity": 16, "occupied": 12, "vacancies": 4, "vacant_homes": 0 }
+PASS Town stable native site ID
+PASS Tribal camp distinct accessible assigned homes and spare beds { "capacity": 8, "occupied": 6, "vacancies": 2, "vacant_homes": 0 }
+PASS Tribal camp stable native site ID
+PASS Three distinct registry IDs
+PASS Capital actual hauling and delivery observed
+PASS Town actual hauling and delivery observed
+PASS Tribal camp actual hauling and delivery observed
+PASS Capital actual independent ration debit 34.0
+PASS Town actual independent ration debit 13.0
+PASS Tribal camp actual independent ration debit 6.0
+PASS Observed town has actual separate intel
+PASS Unseen tribe does not inherit town intel
+PASS Tribe sight leaves town record unchanged
+NETWORK NIGHT 1 { 0: { "arrived": 25, "eligible": 25, "failed": [], "second": 18 }, 7: { "arrived": 10, "eligible": 10, "failed": [], "second": 18 }, 8: { "arrived": 5, "eligible": 5, "failed": [], "second": 18 } }
+PASS Capital night 1 rest arrivals { "arrived": 25, "eligible": 25, "failed": [], "second": 18 }
+PASS Capital keeps exact home claims
+PASS Town night 1 rest arrivals { "arrived": 10, "eligible": 10, "failed": [], "second": 18 }
+PASS Town keeps exact home claims
+PASS Tribal camp night 1 rest arrivals { "arrived": 5, "eligible": 5, "failed": [], "second": 18 }
+PASS Tribal camp keeps exact home claims
+NETWORK NIGHT 2 { 0: { "arrived": 25, "eligible": 25, "failed": [], "second": 13 }, 7: { "arrived": 10, "eligible": 10, "failed": [], "second": 13 }, 8: { "arrived": 5, "eligible": 5, "failed": [], "second": 13 } }
+PASS Capital night 2 rest arrivals { "arrived": 25, "eligible": 25, "failed": [], "second": 13 }
+PASS Capital keeps exact home claims
+PASS Town night 2 rest arrivals { "arrived": 10, "eligible": 10, "failed": [], "second": 13 }
+PASS Town keeps exact home claims
+PASS Tribal camp night 2 rest arrivals { "arrived": 5, "eligible": 5, "failed": [], "second": 13 }
+PASS Tribal camp keeps exact home claims
+PASS Capital final valid home claims
+PASS Town final valid home claims
+PASS Tribal camp final valid home claims
+PASS Native isolated campaign save written
+EARTHROOT NETWORK checks=59 failures=0

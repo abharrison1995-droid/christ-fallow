@@ -1,0 +1,23 @@
+{
+	"0": {
+		"arrived": 31,
+		"eligible": 31,
+		"ever_arrived": 31,
+		"missing": [],
+		"sec": 16
+	},
+	"7": {
+		"arrived": 11,
+		"eligible": 11,
+		"ever_arrived": 11,
+		"missing": [],
+		"sec": 16
+	},
+	"8": {
+		"arrived": 7,
+		"eligible": 7,
+		"ever_arrived": 7,
+		"missing": [],
+		"sec": 16
+	}
+}
