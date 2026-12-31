@@ -1,0 +1,78 @@
+[
+  {
+    "key": "splitstone_canyon/coelophysis",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.108816035091877,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.108816035091877
+  },
+  {
+    "key": "splitstone_canyon/coelophysis",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.00340000004507601,
+      0.137908011674881,
+      0.00289999996311963
+    ],
+    "fitted": [
+      0.0328720100224018,
+      0.137908011674881,
+      0.00289999996311963
+    ],
+    "score": 3,
+    "grid_distance": 0.0362720116972923
+  },
+  {
+    "key": "splitstone_canyon/dilophosaurus",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.189150452613831,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.189150452613831
+  },
+  {
+    "key": "splitstone_canyon/therizinosaurus",
+    "marker": "HitZone_Head",
+    "previous": null,
+    "fitted": [
+      0.0,
+      -0.153144657611847,
+      0.114858500659466
+    ],
+    "score": 3,
+    "grid_distance": 0.19143083691597
+  },
+  {
+    "key": "sunbough_forest/allosaurus",
+    "marker": "HitZone_Body",
+    "previous": null,
+    "fitted": [
+      0.0,
+      0.379381954669952,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.379381954669952
+  },
+  {
+    "key": "sunbough_forest/allosaurus",
+    "marker": "HitZone_Head",
+    "previous": null,
+    "fitted": [
+      0.0,
+      -0.126460641622543,
+      0.0
+    ],
+    "score": 3,
+    "grid_distance": 0.126460641622543
+  }
+]
