@@ -1,0 +1,292 @@
+{
+  "duration": 42.36666666666667,
+  "sections": [
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "Death",
+      "start_s": 0.0,
+      "source_seconds": 0.96666663885117,
+      "candidate_seconds": 0.96666663885117
+    },
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "Hit",
+      "start_s": 1.0333333333333334,
+      "source_seconds": 0.56666666269302,
+      "candidate_seconds": 0.56666666269302
+    },
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "Idle",
+      "start_s": 2.066666666666667,
+      "source_seconds": 1.76666665077209,
+      "candidate_seconds": 1.76666665077209
+    },
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "Soar",
+      "start_s": 3.1,
+      "source_seconds": 1.03333330154419,
+      "candidate_seconds": 1.03333330154419
+    },
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "Takeoff",
+      "start_s": 4.133333333333334,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "Walk",
+      "start_s": 5.166666666666667,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "FlightLoop",
+      "start_s": 6.2,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.27999997138977
+    },
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "Land",
+      "start_s": 7.233333333333333,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.33000004291534
+    },
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "ScavengePeck",
+      "start_s": 8.266666666666667,
+      "source_seconds": -1.0,
+      "candidate_seconds": 2.09999990463257
+    },
+    {
+      "species": "splitstone_canyon/bearded_vulture",
+      "clip": "Walk_Grounded",
+      "start_s": 9.3,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.87999999523163
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "Death",
+      "start_s": 10.333333333333334,
+      "source_seconds": 0.96666663885117,
+      "candidate_seconds": 0.96666663885117
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "Hit",
+      "start_s": 11.366666666666667,
+      "source_seconds": 0.56666666269302,
+      "candidate_seconds": 0.56666666269302
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "Idle",
+      "start_s": 12.4,
+      "source_seconds": 1.76666665077209,
+      "candidate_seconds": 1.76666665077209
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "Sing",
+      "start_s": 13.433333333333334,
+      "source_seconds": 0.83333331346512,
+      "candidate_seconds": 0.83333331346512
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "Takeoff",
+      "start_s": 14.466666666666667,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "Walk",
+      "start_s": 15.5,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "FlightLoop",
+      "start_s": 16.533333333333335,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.81999999284744
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "ForagePeck",
+      "start_s": 17.566666666666666,
+      "source_seconds": -1.0,
+      "candidate_seconds": 2.09999990463257
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "Hop",
+      "start_s": 18.6,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.81999999284744
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "Land",
+      "start_s": 19.633333333333333,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.94999998807907
+    },
+    {
+      "species": "splitstone_canyon/canyon_wren",
+      "clip": "Walk_Grounded",
+      "start_s": 20.666666666666668,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.87999999523163
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "Death",
+      "start_s": 21.7,
+      "source_seconds": 1.16666662693024,
+      "candidate_seconds": 1.16666662693024
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "Glide",
+      "start_s": 22.733333333333334,
+      "source_seconds": 0.83333331346512,
+      "candidate_seconds": 0.83333331346512
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "Hit",
+      "start_s": 23.766666666666666,
+      "source_seconds": 0.56666666269302,
+      "candidate_seconds": 0.56666666269302
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "Idle",
+      "start_s": 24.8,
+      "source_seconds": 1.89999997615814,
+      "candidate_seconds": 1.89999997615814
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "Run",
+      "start_s": 25.833333333333332,
+      "source_seconds": 0.69999998807907,
+      "candidate_seconds": 0.69999998807907
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "Walk",
+      "start_s": 26.866666666666667,
+      "source_seconds": 1.03333330154419,
+      "candidate_seconds": 1.03333330154419
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "GlideLand",
+      "start_s": 27.9,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.17999994754791
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "GlideLoop",
+      "start_s": 28.933333333333334,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.45000004768372
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "Jump",
+      "start_s": 29.966666666666665,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.12000000476837
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "Run_Grounded",
+      "start_s": 31.0,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.63999998569489
+    },
+    {
+      "species": "sunbough_forest/microraptor",
+      "clip": "Walk_Grounded",
+      "start_s": 32.03333333333333,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.08000004291534
+    },
+    {
+      "species": "sunbough_forest/tawny_owl",
+      "clip": "Death",
+      "start_s": 33.06666666666667,
+      "source_seconds": 0.96666663885117,
+      "candidate_seconds": 0.96666663885117
+    },
+    {
+      "species": "sunbough_forest/tawny_owl",
+      "clip": "Hit",
+      "start_s": 34.1,
+      "source_seconds": 0.56666666269302,
+      "candidate_seconds": 0.56666666269302
+    },
+    {
+      "species": "sunbough_forest/tawny_owl",
+      "clip": "Idle",
+      "start_s": 35.13333333333333,
+      "source_seconds": 1.76666665077209,
+      "candidate_seconds": 1.76666665077209
+    },
+    {
+      "species": "sunbough_forest/tawny_owl",
+      "clip": "Takeoff",
+      "start_s": 36.166666666666664,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "sunbough_forest/tawny_owl",
+      "clip": "Walk",
+      "start_s": 37.2,
+      "source_seconds": 0.89999997615814,
+      "candidate_seconds": 0.89999997615814
+    },
+    {
+      "species": "sunbough_forest/tawny_owl",
+      "clip": "FlightLoop",
+      "start_s": 38.233333333333334,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.27999997138977
+    },
+    {
+      "species": "sunbough_forest/tawny_owl",
+      "clip": "Land",
+      "start_s": 39.266666666666666,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.33000004291534
+    },
+    {
+      "species": "sunbough_forest/tawny_owl",
+      "clip": "TalonStrike",
+      "start_s": 40.3,
+      "source_seconds": -1.0,
+      "candidate_seconds": 1.12000000476837
+    },
+    {
+      "species": "sunbough_forest/tawny_owl",
+      "clip": "Walk_Grounded",
+      "start_s": 41.333333333333336,
+      "source_seconds": -1.0,
+      "candidate_seconds": 0.87999999523163
+    }
+  ]
+}
