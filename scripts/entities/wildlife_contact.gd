@@ -1,6 +1,7 @@
 extends RefCounted
 ## Qualified contact poses with isolated review gates and an explicit legacy rollback.
 ## The actor still owns travel, attack timing and damage.
+const Selection = preload("res://scripts/entities/wildlife_contact_selection.gd")
 const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const Builder = preload("res://scripts/core/world_mesh_builder.gd")
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
@@ -71,20 +72,8 @@ var hit_remaining := 0.0
 
 
 static func enabled(actor) -> bool:
-	var args := OS.get_cmdline_user_args()
-	if LEGACY_FLAG in args:
-		return false
-	# Explicit pilot flags retain isolated, opt-in-only review semantics.
-	var isolated: bool = "--wildlife-contact" in args or "--wildlife-contact-pilot2" in args
-	if (TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact" in args) \
-			or (PILOT2_TYPES.get(actor.regional_species, "") == actor.animal_type and "--wildlife-contact-pilot2" in args):
-		return true
-	for flag in ROLLOUT_BATCHES:
-		if flag in args:
-			isolated = true
-			if ROLLOUT_BATCHES[flag].get(actor.regional_species, "") == actor.animal_type:
-				return true
-	return not isolated and DEFAULT_TYPES.get(actor.regional_species, "") == actor.animal_type
+	return Selection.enabled(actor.regional_species, actor.animal_type, OS.get_cmdline_user_args(),
+		DEFAULT_TYPES, TYPES, PILOT2_TYPES, ROLLOUT_BATCHES, LEGACY_FLAG)
 
 
 func _vector(a: Array) -> Vector3:
