@@ -1,0 +1,122 @@
+[
+  {
+    "key": "crown_peaks/broad_fronted_moose",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.008575203828513622,
+      0.6317648887634277,
+      -0.15264278650283813
+    ],
+    "fitted": [
+      0.0529,
+      0.2075,
+      0.0289
+    ],
+    "weighted_vertices": 218
+  },
+  {
+    "key": "crown_peaks/broad_fronted_moose",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.008575203828513622,
+      0.6317648887634277,
+      -0.15264278650283813
+    ],
+    "fitted": [
+      -0.0467,
+      0.1859,
+      -0.0083
+    ],
+    "weighted_vertices": 235
+  },
+  {
+    "key": "earthroot_highlands/plains_zebra",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.00804312713444233,
+      0.5204969644546509,
+      -0.1812175214290619
+    ],
+    "fitted": [
+      0.05,
+      0.2664,
+      0.0108
+    ],
+    "weighted_vertices": 117
+  },
+  {
+    "key": "earthroot_highlands/plains_zebra",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.00804312713444233,
+      0.5204969644546509,
+      -0.1812175214290619
+    ],
+    "fitted": [
+      -0.0471,
+      0.2546,
+      0.0002
+    ],
+    "weighted_vertices": 125
+  },
+  {
+    "key": "splitstone_canyon/macrauchenia",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.008447409607470036,
+      0.5030494332313538,
+      -0.1314140111207962
+    ],
+    "fitted": [
+      0.0345,
+      0.164,
+      0.0307
+    ],
+    "weighted_vertices": 212
+  },
+  {
+    "key": "splitstone_canyon/macrauchenia",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.008447409607470036,
+      0.5030494332313538,
+      -0.1314140111207962
+    ],
+    "fitted": [
+      -0.0323,
+      0.1562,
+      0.0062
+    ],
+    "weighted_vertices": 208
+  },
+  {
+    "key": "sunbough_forest/roe_deer",
+    "marker": "HitZone_Legs_HL",
+    "old": [
+      -0.005569022614508867,
+      0.34989917278289795,
+      -0.12736272811889648
+    ],
+    "fitted": [
+      0.0247,
+      0.1395,
+      -0.0031
+    ],
+    "weighted_vertices": 222
+  },
+  {
+    "key": "sunbough_forest/roe_deer",
+    "marker": "HitZone_Legs_HR",
+    "old": [
+      0.005569022614508867,
+      0.34989917278289795,
+      -0.12736272811889648
+    ],
+    "fitted": [
+      -0.0274,
+      0.1456,
+      0.0073
+    ],
+    "weighted_vertices": 237
+  }
+]

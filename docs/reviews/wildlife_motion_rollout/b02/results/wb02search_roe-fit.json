@@ -1,0 +1,34 @@
+[
+  {
+    "key": "sunbough_forest/roe_deer",
+    "marker": "HitZone_Legs_HL",
+    "previous": [
+      0.0247,
+      0.1395,
+      -0.0031
+    ],
+    "fitted": [
+      0.0247000008821487,
+      0.139500007033348,
+      -0.0729823857545853
+    ],
+    "score": 3,
+    "grid_distance": 0.0698823854327202
+  },
+  {
+    "key": "sunbough_forest/roe_deer",
+    "marker": "HitZone_Legs_HR",
+    "previous": [
+      -0.0274,
+      0.1456,
+      0.0073
+    ],
+    "fitted": [
+      -0.0274000000208616,
+      0.145600005984306,
+      -0.0625823885202408
+    ],
+    "score": 3,
+    "grid_distance": 0.0698823854327202
+  }
+]

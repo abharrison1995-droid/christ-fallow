@@ -2,6 +2,27 @@ extends "res://docs/reviews/wildlife_motion_rollout/qa/inspect.gd"
 ## QA only. Launch physical arrows, measure HP and follow the actual lodged shaft.
 const DAMAGE := {"Head":11.25, "Body":9.0, "Legs_FL":7.2, "Legs_FR":7.2, "Legs_HL":7.2, "Legs_HR":7.2, "Miss":0.0}
 var serial := 0
+var impact_proof := "--impact-proof" in OS.get_cmdline_user_args()
+# Optional QA-only observer, ordered before the actual shot as a sibling in
+# the projectiles container. It reads the actual next segment at the
+# current rendered pose; never changes projectile state or applies damage.
+class ActualImpactProbe extends Node:
+	var shot
+	var animal
+	var skin:Callable
+	var reach:float
+	var contact:Dictionary={}
+	func _physics_process(dt:float)->void:
+		if not is_instance_valid(shot) or shot.is_queued_for_deletion() or not is_instance_valid(animal) or animal.is_dead or not contact.is_empty():return
+		var a:Vector3=shot.global_position
+		var b:Vector3=a+(shot.velocity-Vector3.UP*shot.gravity*dt)*dt
+		var q:Dictionary=animal.projectile_contact(a,b)
+		if q.is_empty():return
+		var surface:Node3D=animal._contact.model if animal._contact!=null and animal._contact.active else animal._animal_pivot
+		var exact:Dictionary=skin.call(surface,a,b)
+		var ahead:Dictionary=skin.call(surface,a,b+(b-a).normalized()*reach)
+		contact={"marker":q.marker,"zone":q.zone,"exact":exact.hits,"ahead":ahead.hits,"frame":Engine.get_physics_frames()}
+
 
 
 func trial(key: String) -> void:
@@ -37,6 +58,7 @@ func fire(key: String, pose: String, part: String) -> void:
 		a.queue_free()
 		return
 	var bone: StringName = marker.get_parent().bone_name
+	var intended_bone := bone
 	var target := marker.to_global(marker.get_aabb().get_center())
 	var side := axis * 1.75
 	if miss:
@@ -64,14 +86,28 @@ func fire(key: String, pose: String, part: String) -> void:
 	var launched := false
 	var recovery_tick := -1
 	var attached_bone := ""
+	var fit_marker: MeshInstance3D = marker
+	var observed_impact: ActualImpactProbe
 	var max_ticks := 360 if pose == "walk" and not miss else 40
 	for tick in range(-8 if filming else 0,max_ticks):
 		if tick == 0:
-			launched = Shot.spawn(hero,0,aim+side,aim,9,35,"ARROW") != null
+			if impact_proof:
+				observed_impact = ActualImpactProbe.new()
+				observed_impact.animal=a
+				observed_impact.skin=Callable(self,"skin_ray")
+				observed_impact.reach=clampf(h*.5,.45,1.25)
+				game.projectiles_container.add_child(observed_impact)
+			var shot = Shot.spawn(hero,0,aim+side,aim,9,35,"ARROW")
+			launched = shot != null
+			if observed_impact!=null:observed_impact.shot=shot
 		await physics_frame
 		eye(a,h)
 		if a.hp < hp:
-			if damage_tick == -1: damage_tick = tick
+			if damage_tick == -1:
+				damage_tick = tick
+				if observed_impact!=null and not observed_impact.contact.is_empty():
+					fit_marker = observed_impact.contact.marker
+					bone = fit_marker.get_parent().bone_name
 			var embedded = a._embedded_projectiles
 			if embedded == null or embedded._visuals.size()!=1:
 				attached = false
@@ -85,7 +121,7 @@ func fire(key: String, pose: String, part: String) -> void:
 				var pilot: bool = flag and a._contact.active
 				var rig: Skeleton3D = a._contact.rig if pilot else a._hit_zones._skeleton
 				attached = attached and shaft.is_visible_in_tree() and parent != null and parent.bone_name==bone and parent.get_parent()==rig and shaft.transform.is_equal_approx(local)
-				var current_matches := rig.find_children("HitZone_"+zone+"*","MeshInstance3D",true,false)
+				var current_matches := rig.find_children(str(fit_marker.name)+"*","MeshInstance3D",true,false)
 				var current_marker := current_matches[0] as MeshInstance3D if not current_matches.is_empty() else null
 				if current_marker == null:
 					attached = false
@@ -93,7 +129,6 @@ func fire(key: String, pose: String, part: String) -> void:
 				# Same anatomical bone-local point on both rigs. The candidate's
 				# fitted marker defines the impact envelope; the legacy marker
 				# remains unchanged and does not define the arrow surface.
-				var fit_marker: MeshInstance3D = marker
 				var bounds := fit_marker.get_aabb()
 				var point := fit_marker.transform.affine_inverse() * shaft.position
 				local_error = maxf(local_error,point.distance_to(point.clamp(bounds.position,bounds.end)))
@@ -114,7 +149,7 @@ func fire(key: String, pose: String, part: String) -> void:
 			break
 	print("RECOVERY ",label," first_tick=",recovery_tick," last_flash=",a._hit_flash_timer," knockback=",a._knockback_vel.length()," last_clip=",a._bite_player.current_animation," active=",a._contact.active if a._contact!=null else false)
 	var predicted_marker := "none" if query.is_empty() else str(query.marker.name)
-	print("BONE ",label," intended=",bone," query=",predicted_marker," attached=",attached_bone)
+	print("BONE ",label," intended=",intended_bone," query=",predicted_marker," attached=",attached_bone)
 	print("FIT ",label," degrees=",degrees," triangles=",path.hits," predicted=",query.get("zone",-1)," HP=",hp-a.hp," impact=",damage_tick," bound=",observed," travel=",travel," local_error=",local_error," attached=",attached," recovery=",recovered)
 	_check(launched and is_equal_approx(hp-a.hp,expected) and (damage_tick<0 if miss else damage_tick>=0),label+" arrow damage")
 	_check((path.hits==0 and query.is_empty()) if miss else (path.hits>0 and not query.is_empty()),label+" visible triangle line")
@@ -122,6 +157,11 @@ func fire(key: String, pose: String, part: String) -> void:
 		_check(a._embedded_projectiles==null,label+" no shaft")
 	else:
 		_check(attached and local_error<0.002 and reaction and recovered and observed>=24 and travel>0.01,label+" shaft follows visible bone")
+	if observed_impact!=null:
+		var result:Dictionary=observed_impact.contact
+		print("IMPACT ",label," intended=",marker.name," actual=",str(result.marker.name) if not result.is_empty() else "none"," exact_triangles=",result.get("exact",0)," ahead_triangles=",result.get("ahead",0)," attached=",attached_bone)
+		_check(result.is_empty() if miss else (not result.is_empty() and result.zone==expected_zone and result.ahead>0),label+" impact-time actual zone and skin ray")
+		observed_impact.queue_free()
 	a.queue_free()
 	await _frames(3)
 
