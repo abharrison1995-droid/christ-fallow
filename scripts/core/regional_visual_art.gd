@@ -1,6 +1,10 @@
 extends RefCounted
 ## Visual-only selection. New motion clips are not gameplay-dispatched by this pilot.
 const PILOT := {
+	"awakening_valley/jefferson_ground_sloth": "res://assets/models/review_or8/eden/jefferson_ground_sloth.glb",
+	"awakening_valley/maiasaura": "res://assets/models/review_or8/eden/maiasaura.glb",
+	"awakening_valley/glyptotherium": "res://assets/models/review_or8/eden/glyptotherium.glb",
+	"awakening_valley/struthiomimus": "res://assets/models/review_or8/eden/struthiomimus.glb",
 	"embercrest_badlands/pronghorn": "res://assets/models/geometry62/embercrest_badlands/pronghorn.glb",
 	"siltfen_marsh/capybara": "res://assets/models/geometry62/siltfen_marsh/capybara.glb",
 }

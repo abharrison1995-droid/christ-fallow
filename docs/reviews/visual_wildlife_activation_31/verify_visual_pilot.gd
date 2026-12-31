@@ -23,13 +23,22 @@ func _run() -> void:
 	nav=game.get_overhaul_navigation()
 	hero=game.get_faction_leader(0)
 	station=_open_ground(hero.global_position)
-	profiles={"embercrest_badlands/pronghorn":{"body_height_ref":1.3}, "siltfen_marsh/capybara":{"body_height_ref":0.9}}
+	profiles={
+		"embercrest_badlands/pronghorn":{"body_height_ref":1.3},
+		"siltfen_marsh/capybara":{"body_height_ref":0.9},
+		"awakening_valley/struthiomimus":{"body_height_ref":1.8},
+		"awakening_valley/glyptotherium":{"body_height_ref":1.3},
+		"awakening_valley/maiasaura":{"body_height_ref":3.0},
+		"awakening_valley/jefferson_ground_sloth":{"body_height_ref":2.3},
+	}
 	cam=Camera3D.new()
 	game.world_node.add_child(cam)
 	cam.make_current()
 	game.hud_controller.hide()
 	var enabled=Art.ENABLE in OS.get_cmdline_user_args() and Art.LEGACY not in OS.get_cmdline_user_args()
 	for key: String in Art.PILOT:
+		if "--visual-eden" in OS.get_cmdline_user_args() and not key.begins_with("awakening_valley/"):
+			continue
 		var a=spawn(key,station)
 		_place(hero,nav.ground(station+Vector3.BACK*45.0))
 		await _frames(18)
