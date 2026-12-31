@@ -1,0 +1,11 @@
+# Fit pass — December 30–31, 2026
+Isolated candidate only; production overhaul unchanged. Parent Ash Horn motion 10d374a316ff7fae73418087d62b8e526041e10c.
+
+## First-person equipped grip
+Articulated approved 25k model; preserve the legacy physical solver, hit timing and actual weapon marker. Make eligible unarmored non-javelin melee routes default in the isolated candidate; rollback `--legacy-equipped-grip`. No change to unarmed, bow, sling, javelin throw or armored first-person hands. Actual six route comparison 26/26 legacy, 38/38 equipped; all 22 melee routes 90/90 legacy and 134/134 fitted (3,990 marker samples, peak 0.0000000641m). Final default and rollback retest 38/38 and 26/26. Legacy and equipped cave-wall, swing-close and interrupt suites retain identical named failures and metrics (75/76, 33/34, 9/11); no claim of improved physical combat or fixed inherited defects.
+
+## Character/clothing
+Exact two malformed Goliath chest vertices on affected original approved bodies were entirely governed by Hand.L/R; repair to 95% Chest / 5% UpperArm on matching measured rest coordinates. Preserve GLB bytes and topology. Peaksmen twin-knots torso cuff classification tags 388 correct faces, preserving chest coverage. Activate eleven previously held selection paths after matched deformed native rig tests; `--legacy-roster-fit` restores original holds. 51/51 normal, 51/51 possessed, 35/35 worshipper rendered fit tests; 48 prior chest spike edges reduce to zero at native Bow_Draw .42. Default 112 roster routes 1009/1009; rollback 1009/1009. Fixed an observed shared mesh cache regression: a stable per-source repaired mesh key preserves palette-specific caching. Creator 565/565 after fix (initial creator run correctly failed shared-mesh assertions). Opening 367/367 on pre-cache-fix candidate. All original loads preserved. Human review of full live combat, broad physical tests, controller and audio still outstanding.
+
+## Exclusions
+Initial final regression attempt hit a bool type-inference compile failure; a misleading zero-check pass is invalid. The mounted legacy verifier returned 15 checks but aborted on outdated COLONY drawer lookup; not a mount qualification. See receipts including failed and incomplete runs. Mount/rider implementation is next isolated branch. No production merge or push.

@@ -1,0 +1,32 @@
+case,run_id,exit,pass_marker,script_errors,result
+all-melee-articulated-id,fit-all-melee-articulated-1798674064,0,PHYSICAL COMBAT VERIFICATION PASSED (134 checks),0,PASS
+all-melee-original-id,fit-all-melee-original-1798673920,0,PHYSICAL COMBAT VERIFICATION PASSED (90 checks),0,PASS
+articulated-cuffs-id,fit-pass-articulated-cuffs-1798673586,0,PHYSICAL COMBAT VERIFICATION PASSED (38 checks),0,PASS
+articulated-id,fit-pass-articulated-1798673342,1,,0,FAIL_OR_INCOMPLETE
+articulated-retry-id,fit-pass-articulated-retry-1798673475,0,PHYSICAL COMBAT VERIFICATION PASSED (38 checks),0,PASS
+creator-cache-id,fit-creator-cache-retest-1798675347,0,CHIEFTAIN LOOK VERIFICATION PASSED (565 checks),0,PASS
+creator-final-id,fit-final-creator-final-1798674551,1,,0,FAIL_OR_INCOMPLETE
+grip-baseline-id,fit-pass-baseline-grip-1798673033,0,PHYSICAL COMBAT VERIFICATION PASSED (26 checks),0,PASS
+grip-default-id,fit-final-grip-default-1798674229,1,,90,FAIL_OR_INCOMPLETE
+grip-default-retry-id,fit-final-grip-default-retry-1798674449,0,PHYSICAL COMBAT VERIFICATION PASSED (38 checks),0,PASS
+grip-rollback-id,fit-final-grip-rollback-1798674269,0,PHYSICAL COMBAT VERIFICATION PASSED (0 checks),90,FAIL_OR_INCOMPLETE
+grip-rollback-retry-id,fit-final-grip-rollback-retry-1798674500,0,PHYSICAL COMBAT VERIFICATION PASSED (26 checks),0,PASS
+held-normal-base-id,held-fit-baseline-normal-1798673755,1,"HELD ROSTER FIT VERIFICATION FAILED (21 checks, 1 failures) max_gap=0.00000",0,FAIL_OR_INCOMPLETE
+held-normal-final-id,fit-final-held-normal-final-1798674310,0,"HELD ROSTER FIT VERIFICATION PASSED (51 checks, 0 failures) max_gap=0.00000",0,PASS
+held-normal-rollback-id,fit-final-held-normal-rollback-1798674338,1,"HELD ROSTER FIT VERIFICATION FAILED (51 checks, 5 failures) max_gap=0.00000",0,FAIL_OR_INCOMPLETE
+held-possessed-base-id,held-fit-baseline-possessed-1798673964,1,"HELD ROSTER FIT VERIFICATION FAILED (21 checks, 1 failures) max_gap=0.00000",0,FAIL_OR_INCOMPLETE
+held-possessed-final-id,fit-final-held-possessed-final-1798674319,0,"HELD ROSTER FIT VERIFICATION PASSED (51 checks, 0 failures) max_gap=0.00000",0,PASS
+held-worshipper-base-id,held-fit-baseline-worshipper-1798673972,1,"HELD ROSTER FIT VERIFICATION FAILED (15 checks, 1 failures) max_gap=0.00000",0,FAIL_OR_INCOMPLETE
+held-worshipper-final-id,fit-final-held-worshipper-final-1798674329,0,"HELD ROSTER FIT VERIFICATION PASSED (35 checks, 0 failures) max_gap=0.00000",0,PASS
+interrupts-id,fit-pass-articulated-interrupts-1798673770,1,,0,FAIL_OR_INCOMPLETE
+interrupts-original-id,fit-pass-original-interrupts-1798673909,1,,0,FAIL_OR_INCOMPLETE
+mounts-base-id,fit-pass-mounts-baseline-1798674348,143,MOUNTED UNITS VERIFICATION PASSED (15 checks),5,FAIL_OR_INCOMPLETE
+mounts-base-retry-id,fit-final-mounts-base-retry-1798674801,0,MOUNTED UNITS VERIFICATION PASSED (15 checks),1,FAIL_OR_INCOMPLETE
+opening-final-id,fit-final-opening-final-1798674595,0,OPENING CAVERN VERIFICATION PASSED (367 checks),0,PASS
+original-id,fit-pass-original-1798673291,0,PHYSICAL COMBAT VERIFICATION PASSED (26 checks),0,PASS
+roster-default-id,fit-final-roster-default-1798674347,0,"ROSTER FIT ACTIVATION VERIFICATION PASSED  totals={ ""normal"": 42, ""possessed"": 42, ""worshipper"": 28 } checks=1009 failures=0",0,PASS
+roster-rollback-id,fit-final-roster-rollback-1798674359,0,"ROSTER FIT ACTIVATION VERIFICATION PASSED  totals={ ""normal"": 38, ""possessed"": 38, ""worshipper"": 25, ""held"": 11 } checks=1009 failures=0",0,PASS
+swing-close-id,fit-pass-articulated-swing-close-1798673725,1,,0,FAIL_OR_INCOMPLETE
+swing-close-original-id,fit-pass-original-swing-close-1798673865,1,,0,FAIL_OR_INCOMPLETE
+walls-id,fit-pass-articulated-walls-1798673678,1,,0,FAIL_OR_INCOMPLETE
+walls-original-id,fit-pass-original-walls-1798673735,1,,0,FAIL_OR_INCOMPLETE
