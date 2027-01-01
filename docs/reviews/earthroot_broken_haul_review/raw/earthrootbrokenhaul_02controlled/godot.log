@@ -1,0 +1,92 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated Earthroot hunt source
+PASS Fresh native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2724 ms
+PASS Actual native title Continue
+PASS Actual overhaul navigation ready
+PASS Actual two eligible workers available
+PASS Conservative actual one-hunter outward/return ground route
+PASS Conservative actual two-hunter outward/lateral laden return route
+PASS Actual mapped blocked direct leg, not fabricated obstacle
+PASS Native unowned subjects at actual ground
+PASS Two real workers can qualify native boar route
+HUNT REVIEW { "owner": 0, "type": "BOAR", "plan": { "why": "insufficient_hands" }, &"kind": "recoverable_rejected", &"tick": 1314 }
+PASS One carrier cannot reserve heavy boar
+HUNT REVIEW { "owner": 0, "type": "DEER", "plan": { "why": "outward_route" }, &"kind": "recoverable_rejected", &"tick": 1314 }
+PASS Mapped blocked route never reserves prey
+PASS Same actual clear route rejected when daylight insufficient
+PASS Actual reserve hunter for controlled no-replacement phase
+PASS Native role assignment holds replacement in reserve
+PASS BOAR clear native prey fixture ground
+PASS BOAR real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "type": "BOAR", "plan": { "why": "", "seconds": 37.3193582235334, "daylight": 12000.0, "outbound": 26.5502243041992, "laden": 24.2051887512207 }, "party": [218, 225], &"kind": "recoverable_route", &"tick": 1314 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "BOAR", "party": [218, 225], &"kind": "selected", &"tick": 1314 }
+PASS BOAR native party reservation
+PASS Native pre-contact selection saved
+HUNT DIAGNOSTIC BOAR tick=0 prey=(186.9614, 365.2256, -2766.738) hp=85.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(179.175, 363.6904, -2792.718)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(185.1652, 364.3966, -2790.855)", "role": 1, "activity": 8 }]
+HUNT DIAGNOSTIC BOAR tick=600 prey=(206.8824, 367.2552, -2737.579) hp=85.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(201.5738, 366.7475, -2746.234)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(202.2396, 366.8136, -2745.519)", "role": 1, "activity": 10 }]
+HUNT DIAGNOSTIC BOAR tick=1200 prey=(192.1778, 365.8289, -2759.112) hp=85.0 members=[{ "id": 218, "hp": 118.675427999973, "pos": "(204.416, 367.001, -2762.065)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(202.8177, 366.8461, -2761.378)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 13.2649937105025, &"kind": "party_native_hit", &"tick": 2581 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 15.1859374589116, &"kind": "party_native_hit", &"tick": 2614 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 16.5812421381281, &"kind": "party_native_hit", &"tick": 2629 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 4.50645738482146, &"kind": "party_native_hit", &"tick": 2679 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 4.50645738482146, &"kind": "party_native_hit", &"tick": 2746 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 9.71899997370344, &"kind": "party_native_hit", &"tick": 2747 }
+HUNT REVIEW { "source": "review_hunt_1", "killer": 237, "assisted": true, "contributors": { 225: 38.8591506182735, 218: 24.9049374326151 }, &"kind": "native_finish", &"tick": 2881 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "position": "(204.5078, 366.8258, -2772.583)", "before": { "bone": 72.5, "faith": 5.0, "fiber": 87.0, "flint": 100.0, "food": 402.25, "hide": 75.0, "obsidian": 0.0, "stone": 100.0, "wood": 130.0 }, &"kind": "native_death_claim", &"tick": 2881 }
+HUNT REVIEW { "id": 1, "delta": { "food": 0.0, "hide": 0.0, "bone": 0.0 }, &"kind": "native_deferred", &"tick": 2881 }
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "reserved", &"tick": 2882 }
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "picked_up", &"tick": 2910 }
+PASS Actual moving two-handler raw boar claim
+PASS Exact original two actual carriers
+PASS Dry actual hostile approach position near selected carrier
+PASS Genuine hostile native warrior, no forced attack/damage
+PASS Controlled fixture actual native archer equipped with real bow
+RAW CONTROLLED ARROW 0 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 1 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 2 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 3 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 4 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 5 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 6 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 7 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 8 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 9 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 10 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 11 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 12 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 13 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 14 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 15 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 16 hp 118.675427999973 -> 118.675427999973
+RAW CONTROLLED ARROW 17 hp 118.675427999973 -> 118.675427999973
+FAIL Actual native contact inflicted injury on party carrier
+FAIL Actual incapacitation interrupted original raw cargo
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.1345, 367.1646, -2775.922)", &"kind": "arrived", &"tick": 5211 }
+HUNT REVIEW { "id": 1, "owner": 0, "position": "(210.6178, 367.44, -2771.357)", "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "raw_hearth", &"tick": 5211 }
+HUNT DIAGNOSTIC BOAR tick=1800 prey=gone hp=-1 members=[{ "id": 218, "hp": 118.675427999973, "pos": "(209.7636, 367.3921, -2769.872)", "role": 1, "activity": 0 }, { "id": 225, "hp": 89.5213936920257, "pos": "(209.4054, 367.3379, -2770.69)", "role": 1, "activity": 0 }]
+HUNT REVIEW { "id": 1, "unit": 218, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 5308 }
+HUNT REVIEW { "id": 1, "unit": 218, "seconds": 3.03333333333333, &"kind": "raw_prepared", &"tick": 5488 }
+HUNT REVIEW { "id": 1, "unit": 218, "focus": "(207.9816, 367.1874, -2771.16)", "actual": "(210.0702, 367.4195, -2770.021)", &"kind": "spit_started", &"tick": 5496 }
+HUNT REVIEW { "id": 1, "seconds": 6.03333333333332, "unit": 218, "output": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "cooked", &"tick": 5674 }
+HUNT REVIEW { "id": 1, "unit": 218, &"kind": "prepared_picked_up", &"tick": 5676 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 5850 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 5850 }
+HUNT DIAGNOSTIC BOAR tick=2400 prey=gone hp=-1 members=[{ "id": 218, "hp": 118.675427999973, "pos": "(211.6915, 367.8046, -2759.281)", "role": 1, "activity": 4 }, { "id": 225, "hp": 89.5213936920257, "pos": "(211.3605, 367.5632, -2769.624)", "role": 1, "activity": 4 }]
+PASS BOAR actual native HP change from hunter combat
+PASS BOAR one native death claim
+PASS BOAR real selected party damage and actual native finish
+PASS BOAR correct shared carrier requirement
+PASS BOAR no native early material credit
+PASS BOAR actual native party delivers to own storage
+PASS BOAR material amounts credited exactly once
+PASS BOAR real hearth work and prepared cargo stages
+PASS BOAR one timed identity preparation, all materials conserved
+PASS BOAR no store credit until after cooking and physical delivery
+PASS BOAR actual cooking and prepared carrying sampled
+PASS BOAR repeat deposit rejected
+FAIL Native raw haul interruption exercised, not merely a successful hunt
+PASS Actual boar reservation used mapped two-handler return
+EARTHROOT RECOVERABLE HUNT checks=40 failures=3

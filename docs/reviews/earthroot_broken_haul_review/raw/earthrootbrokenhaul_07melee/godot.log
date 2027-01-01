@@ -1,0 +1,49 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Actual isolated native raw boar source
+PASS Fresh native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2593 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1277 }
+PASS Actual native title Continue
+PASS Native world and nav ready
+PASS Actual native raw claim restored
+PASS Exactly one original native raw claim
+PASS Original raw pair not yet arrived
+PASS Real local reserve resident
+PASS Native role controls isolate available replacement
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "reserved", &"tick": 1287 }
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "picked_up", &"tick": 1287 }
+PASS Native restored pair physically picks up raw cargo
+PASS Actual moving two-handler raw boar claim
+PASS Exact original two actual carriers
+PASS Dry actual hostile approach position near selected carrier
+PASS Genuine hostile native warrior, no forced attack/damage
+RAW STATIONARY native AI melee 0 HP: [118.675427999973, 106.121393692026]
+RAW STATIONARY native AI melee 300 HP: [28.4784022744252, 106.121393692026]
+HUNT REVIEW { "id": 1, "owner": 0, "previous": [218, 225], "survivors": [225], "position": "(209.5025, 367.3731, -2769.516)", &"kind": "raw_haul_grounded", &"tick": 1635 }
+HUNT REVIEW { "id": 1, "owner": 0, &"kind": "interrupted", &"tick": 1635 }
+PASS Actual native contact inflicted injury on party carrier
+PASS Actual incapacitation interrupted original raw cargo
+PASS Actual interruption released exact original uncredited source
+PASS Raw ground carcass preserved
+HUNT REVIEW { "unit": 218, "hp": 10.9789971293156, &"kind": "retreat", &"tick": 1636 }
+PASS With no replacement no solo motion, no teleport or credit
+PASS Actual native save of interrupted raw cargo
+PASS Native reserve role restored after staged threat withdrawal
+HUNT REVIEW { "id": 1, "owner": 0, "worker": 232, "position": "(262.2695, 371.0663, -2779.81)", &"kind": "raw_haul_replacement", &"tick": 2430 }
+HUNT REVIEW { "id": 1, "group": [225, 232], &"kind": "reserved", &"tick": 2431 }
+HUNT REVIEW { "id": 1, "group": [225, 232], &"kind": "picked_up", &"tick": 3365 }
+PASS Actual local replacement recruited, paired pickup
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.1345, 367.1646, -2775.922)", &"kind": "arrived", &"tick": 3397 }
+HUNT REVIEW { "id": 1, "owner": 0, "position": "(210.6178, 367.44, -2771.357)", "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "raw_hearth", &"tick": 3397 }
+HUNT REVIEW { "id": 1, "unit": 225, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 3451 }
+HUNT REVIEW { "id": 1, "unit": 225, "seconds": 3.03333333333333, &"kind": "raw_prepared", &"tick": 3631 }
+HUNT REVIEW { "id": 1, "unit": 225, "focus": "(207.9816, 367.1874, -2771.16)", "actual": "(209.9864, 367.3846, -2771.102)", &"kind": "spit_started", &"tick": 3633 }
+HUNT REVIEW { "id": 1, "seconds": 6.03333333333332, "unit": 225, "output": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "cooked", &"tick": 3811 }
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 3813 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 4003 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 4003 }
+PASS Actual same raw cargo processed/credited once
+PASS Duplicate payout rejected
+EARTHROOT BROKEN HAUL CONTROLLED MELEE checks=24 failures=0

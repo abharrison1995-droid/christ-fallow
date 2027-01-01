@@ -391,9 +391,11 @@ func _physics_process(delta: float) -> void:
 	if not game_active or is_paused or campaign_finished:
 		return
 	physical_tiers.step(self, delta)
-	if "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and Engine.get_physics_frames()%15==0:
-		if has_meta("earthroot_husbandry_review"):get_meta("earthroot_husbandry_review").reconcile()
-		if has_meta("earthroot_hunt_review"):get_meta("earthroot_hunt_review").reconcile()
+	if Engine.get_physics_frames()%15==0:
+		var husbandry_review:bool="--earthroot-husbandry-review" in OS.get_cmdline_user_args()
+		var raw_haul_review:bool="--earthroot-broken-haul-review" in OS.get_cmdline_user_args() and "--earthroot-hunt-review" in OS.get_cmdline_user_args()
+		if husbandry_review and has_meta("earthroot_husbandry_review"):get_meta("earthroot_husbandry_review").reconcile()
+		if (husbandry_review or raw_haul_review) and has_meta("earthroot_hunt_review"):get_meta("earthroot_hunt_review").reconcile()
 
 
 func _process(delta: float) -> void:

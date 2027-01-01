@@ -8,7 +8,7 @@ var precontact_saved:=false
 func _run()->void:
 	out=_arg("--out-dir","")
 	var source:=_arg("--source-save","")
-	if not _check(Harness.isolated_user_data() and "--earthroot-recoverable-hunt-review" in OS.get_cmdline_user_args() and (source.contains("earthrootnet_01") or source.contains("earthrootrecoverable_")) and FileAccess.file_exists(source),"Opt-in generated Earthroot hunt source"):quit(1);return
+	if not _check(Harness.isolated_user_data() and "--earthroot-recoverable-hunt-review" in OS.get_cmdline_user_args() and (source.contains("earthrootnet_01") or source.contains("earthrootrecoverable_") or source.contains("earthrootbrokenhaul_")) and FileAccess.file_exists(source),"Opt-in generated Earthroot hunt source"):quit(1);return
 	state=root.get_node("GameState")
 	state.set_meta("household_review_enabled",true);state.set_meta("earthroot_review_owners",[0,7,8])
 	if not _check(not FileAccess.file_exists(state.CAMPAIGN_SAVE_PATH) and DirAccess.copy_absolute(source,ProjectSettings.globalize_path(state.CAMPAIGN_SAVE_PATH))==OK,"Fresh native campaign slot"):quit(1);return

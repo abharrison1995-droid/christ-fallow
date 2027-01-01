@@ -1,0 +1,244 @@
+{
+	"checks": 38,
+	"events": [
+		{
+			"kind": "recoverable_rejected",
+			"owner": 0,
+			"plan": {
+				"why": "insufficient_hands"
+			},
+			"tick": 1341,
+			"type": "BOAR"
+		},
+		{
+			"kind": "recoverable_rejected",
+			"owner": 0,
+			"plan": {
+				"why": "outward_route"
+			},
+			"tick": 1341,
+			"type": "DEER"
+		},
+		{
+			"kind": "recoverable_route",
+			"owner": 0,
+			"party": [
+				218,
+				225
+			],
+			"plan": {
+				"daylight": 12000.0,
+				"laden": 24.2051887512207,
+				"outbound": 26.3886699676514,
+				"seconds": 37.276495469339,
+				"why": ""
+			},
+			"tick": 1341,
+			"type": "BOAR"
+		},
+		{
+			"kind": "selected",
+			"owner": 0,
+			"party": [
+				218,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1341,
+			"type": "BOAR"
+		},
+		{
+			"damage": 13.2649937105025,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2527,
+			"unit": 225
+		},
+		{
+			"damage": 15.1859374589116,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2554,
+			"unit": 218
+		},
+		{
+			"damage": 16.5812421381281,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2573,
+			"unit": 225
+		},
+		{
+			"damage": 4.50645738482146,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2755,
+			"unit": 225
+		},
+		{
+			"damage": 4.83087995431366,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2770,
+			"unit": 218
+		},
+		{
+			"damage": 4.50645738482146,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2823,
+			"unit": 225
+		},
+		{
+			"assisted": true,
+			"contributors": {
+				"218": 20.0168174132253,
+				"225": 38.8591506182735
+			},
+			"killer": 241,
+			"kind": "native_finish",
+			"source": "review_hunt_1",
+			"tick": 2828
+		},
+		{
+			"before": {
+				"bone": 72.5,
+				"faith": 5.0,
+				"fiber": 87.0,
+				"flint": 100.0,
+				"food": 402.25,
+				"hide": 75.0,
+				"obsidian": 0.0,
+				"stone": 100.0,
+				"wood": 130.0
+			},
+			"id": 1,
+			"kind": "native_death_claim",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"position": "(208.3953, 367.3159, -2767.262)",
+			"tick": 2828
+		},
+		{
+			"delta": {
+				"bone": 0.0,
+				"food": 0.0,
+				"hide": 0.0
+			},
+			"id": 1,
+			"kind": "native_deferred",
+			"tick": 2828
+		},
+		{
+			"group": [
+				218,
+				225
+			],
+			"id": 1,
+			"kind": "reserved",
+			"tick": 2829
+		},
+		{
+			"group": [
+				218,
+				225
+			],
+			"id": 1,
+			"kind": "picked_up",
+			"tick": 2829
+		},
+		{
+			"id": 1,
+			"kind": "arrived",
+			"owner": 0,
+			"store": "(209.1345, 367.1646, -2775.922)",
+			"tick": 3240
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "raw_hearth",
+			"owner": 0,
+			"position": "(210.6178, 367.44, -2771.357)",
+			"tick": 3240
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 3282,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "raw_prepared",
+			"seconds": 3.03333333333333,
+			"tick": 3462,
+			"unit": 218
+		},
+		{
+			"actual": "(210.0118, 367.3879, -2771.067)",
+			"focus": "(207.9816, 367.1874, -2771.16)",
+			"id": 1,
+			"kind": "spit_started",
+			"tick": 3464,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "cooked",
+			"output": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"seconds": 6.03333333333332,
+			"tick": 3642,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 3644,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 3834
+		},
+		{
+			"credited": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"tick": 3834
+		}
+	],
+	"failures": 2,
+	"observations": {
+		"actual_damage": true,
+		"after": 126.975427999973,
+		"before": 126.975427999973,
+		"interrupted": false,
+		"party": [
+			218,
+			225
+		]
+	}
+}

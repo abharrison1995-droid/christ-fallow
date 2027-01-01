@@ -15,6 +15,7 @@ var serial:=1
 var events:Array=[]
 var auto_mode:=false
 var auto_next:Dictionary={}
+var raw_replacement_routes:Dictionary={}
 
 func setup(game_state:Node)->void:
 	state=game_state
@@ -323,13 +324,32 @@ func _clear_pose(ids:Array,fid:int)->void:
 	for u in state.get_faction_units(fid,true):
 		if int(u.unit_id) in ids and u.has_meta("hunt_review_carry"):u.remove_meta("hunt_review_carry")
 
+func broken_haul_enabled(row:Dictionary)->bool:
+	return enabled() and "--earthroot-broken-haul-review" in OS.get_cmdline_user_args() and row.type=="BOAR" and int(row.required)==2 and row.phase in ["pickup","carried"]
+
+func _local_raw_replacement(row:Dictionary,worker:Node3D)->bool:
+	if not broken_haul_enabled(row):return true
+	var nav:Variant=state.get_overhaul_navigation()
+	# Locality is eligibility, not movement proof. The native worker already has
+	# actual pathfinding. An unreachable worker cannot satisfy paired pickup,
+	# and a pending load has zero spendable value.
+	return nav!=null and nav.is_ready() and worker.global_position.distance_to(state.factions[int(row.owner)].camp_position)<=100.0 and worker.global_position.distance_to(row.position)<=55.0
+
 func _interrupted(row:Dictionary)->bool:
 	if row.carriers.is_empty():return false
 	var ready:Array=_eligible_ids(row.owner,row.carriers)
 	if ready.size()==row.carriers.size():return false
-	ledger.release(row.id,row.site,row.owner)
+	var raw:bool=broken_haul_enabled(row)
+	var previous:Array=row.carriers.duplicate()
+	if raw and not ledger.release(row.id,row.site,row.owner):return false
+	if not raw:ledger.release(row.id,row.site,row.owner)
 	_clear_pose(row.carriers,row.owner)
 	row.carriers=[];row.phase="pickup"
+	if raw:
+		var grounded:Vector3=state.ground_for_overhaul(row.position)
+		if grounded.is_finite():row.position=grounded
+		row["raw_interruption"]=true
+		_event("raw_haul_grounded",{"id":row.id,"owner":row.owner,"previous":previous,"survivors":ready,"position":str(row.position)})
 	if is_instance_valid(row.prop):
 		row.prop.global_position=row.position
 		var litter:Node3D=row.prop.get_node_or_null("CarryLitter")
@@ -519,8 +539,10 @@ func reconcile()->void:
 			var all:Array=state.get_faction_units(row.owner,true).map(func(u):return int(u.unit_id))
 			for worker in _units(row.owner,all):
 				if int(worker.unit_id) in row.party:continue
+				if broken_haul_enabled(row) and not _local_raw_replacement(row,worker):continue
 				row.party.append(int(worker.unit_id));worker.set_meta("hunt_review_member",true)
 				available.append(int(worker.unit_id))
+				if broken_haul_enabled(row):_event("raw_haul_replacement",{"id":row.id,"owner":row.owner,"worker":int(worker.unit_id),"position":str(worker.global_position)})
 				if available.size()>=int(row.required):break
 			party[row.owner]=row.party.duplicate()
 		if row.phase=="ready" and row.get("ready_held",false) and int(row.get("ready_carrier",0)) not in available:

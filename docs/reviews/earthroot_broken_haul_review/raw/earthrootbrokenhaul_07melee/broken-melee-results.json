@@ -1,0 +1,194 @@
+{
+	"checks": 24,
+	"events": [
+		{
+			"kind": "cargo_restored",
+			"rows": 1,
+			"source_next": 2,
+			"tick": 1277
+		},
+		{
+			"group": [
+				218,
+				225
+			],
+			"id": 1,
+			"kind": "reserved",
+			"tick": 1287
+		},
+		{
+			"group": [
+				218,
+				225
+			],
+			"id": 1,
+			"kind": "picked_up",
+			"tick": 1287
+		},
+		{
+			"id": 1,
+			"kind": "raw_haul_grounded",
+			"owner": 0,
+			"position": "(209.5025, 367.3731, -2769.516)",
+			"previous": [
+				218,
+				225
+			],
+			"survivors": [
+				225
+			],
+			"tick": 1635
+		},
+		{
+			"id": 1,
+			"kind": "interrupted",
+			"owner": 0,
+			"tick": 1635
+		},
+		{
+			"hp": 10.9789971293156,
+			"kind": "retreat",
+			"tick": 1636,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "raw_haul_replacement",
+			"owner": 0,
+			"position": "(262.2695, 371.0663, -2779.81)",
+			"tick": 2430,
+			"worker": 232
+		},
+		{
+			"group": [
+				225,
+				232
+			],
+			"id": 1,
+			"kind": "reserved",
+			"tick": 2431
+		},
+		{
+			"group": [
+				225,
+				232
+			],
+			"id": 1,
+			"kind": "picked_up",
+			"tick": 3365
+		},
+		{
+			"id": 1,
+			"kind": "arrived",
+			"owner": 0,
+			"store": "(209.1345, 367.1646, -2775.922)",
+			"tick": 3397
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "raw_hearth",
+			"owner": 0,
+			"position": "(210.6178, 367.44, -2771.357)",
+			"tick": 3397
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 3451,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "raw_prepared",
+			"seconds": 3.03333333333333,
+			"tick": 3631,
+			"unit": 225
+		},
+		{
+			"actual": "(209.9864, 367.3846, -2771.102)",
+			"focus": "(207.9816, 367.1874, -2771.16)",
+			"id": 1,
+			"kind": "spit_started",
+			"tick": 3633,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "cooked",
+			"output": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"seconds": 6.03333333333332,
+			"tick": 3811,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 3813,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 4003
+		},
+		{
+			"credited": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"tick": 4003
+		}
+	],
+	"failures": 0,
+	"observations": {
+		"actual_damage": true,
+		"after": 10.9789971293156,
+		"before": 118.675427999973,
+		"claim": {
+			"carriers": [],
+			"converted": false,
+			"delivered": null,
+			"faction": 0,
+			"id": 1,
+			"input": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"output": null,
+			"required": 2,
+			"site": "site_5",
+			"source": "review_hunt_1",
+			"state": "acquired"
+		},
+		"controlled": false,
+		"drop_position": "(209.5025, 367.3731, -2769.516)",
+		"hp_before": {
+			"218": 118.675427999973,
+			"225": 106.121393692026
+		},
+		"interrupted": true,
+		"party": [
+			218,
+			225
+		],
+		"stationary_melee": true
+	}
+}

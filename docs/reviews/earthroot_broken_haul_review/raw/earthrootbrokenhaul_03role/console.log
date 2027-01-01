@@ -1,0 +1,56 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated Earthroot hunt source
+PASS Fresh native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2608 ms
+PASS Actual native title Continue
+PASS Actual overhaul navigation ready
+PASS Actual two eligible workers available
+PASS Conservative actual one-hunter outward/return ground route
+PASS Conservative actual two-hunter outward/lateral laden return route
+PASS Actual mapped blocked direct leg, not fabricated obstacle
+PASS Native unowned subjects at actual ground
+PASS Two real workers can qualify native boar route
+HUNT REVIEW { "owner": 0, "type": "BOAR", "plan": { "why": "insufficient_hands" }, &"kind": "recoverable_rejected", &"tick": 1309 }
+PASS One carrier cannot reserve heavy boar
+HUNT REVIEW { "owner": 0, "type": "DEER", "plan": { "why": "outward_route" }, &"kind": "recoverable_rejected", &"tick": 1309 }
+PASS Mapped blocked route never reserves prey
+PASS Same actual clear route rejected when daylight insufficient
+PASS Actual reserve hunter for controlled no-replacement phase
+PASS Native role assignment holds replacement in reserve
+PASS BOAR clear native prey fixture ground
+PASS BOAR real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "type": "BOAR", "plan": { "why": "", "seconds": 37.2764944572434, "daylight": 12000.0, "outbound": 26.3886661529541, "laden": 24.2051887512207 }, "party": [218, 225], &"kind": "recoverable_route", &"tick": 1309 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "BOAR", "party": [218, 225], &"kind": "selected", &"tick": 1309 }
+PASS BOAR native party reservation
+PASS Native pre-contact selection saved
+HUNT DIAGNOSTIC BOAR tick=0 prey=(186.9614, 365.2256, -2766.738) hp=85.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(179.3894, 363.7169, -2792.648)", "role": 1, "activity": 8 }, { "id": 225, "hp": 106.121393692026, "pos": "(185.179, 364.4059, -2790.67)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 16.5812421381281, &"kind": "party_native_hit", &"tick": 1871 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 15.1859374589116, &"kind": "party_native_hit", &"tick": 1900 }
+HUNT DIAGNOSTIC BOAR tick=600 prey=(205.2058, 367.1004, -2740.281) hp=53.2328204029603 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(200.9763, 366.6906, -2747.064)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(201.7253, 366.7598, -2745.836)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 4.83087995431366, &"kind": "party_native_hit", &"tick": 2194 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 4.83087995431366, &"kind": "party_native_hit", &"tick": 2265 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 4.83087995431366, &"kind": "party_native_hit", &"tick": 2334 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 4.83087995431366, &"kind": "party_native_hit", &"tick": 2400 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 4.83087995431366, &"kind": "party_native_hit", &"tick": 2464 }
+HUNT DIAGNOSTIC BOAR tick=1200 prey=(208.4711, 367.3574, -2765.894) hp=11.6110135101272 members=[{ "id": 218, "hp": 85.475427999973, "pos": "(208.3814, 367.2872, -2767.341)", "role": 1, "activity": 10 }, { "id": 225, "hp": 106.121393692026, "pos": "(207.4597, 367.1007, -2772.5)", "role": 1, "activity": 10 }]
+HUNT REVIEW { "source": "review_hunt_1", "killer": 234, "assisted": true, "contributors": { 225: 16.5812421381281, 218: 39.34033723048 }, &"kind": "native_finish", &"tick": 2513 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "position": "(208.4711, 367.3574, -2765.894)", "before": { "bone": 65.0, "faith": 5.0, "fiber": 87.0, "flint": 100.0, "food": 372.25, "hide": 65.0, "obsidian": 0.0, "stone": 100.0, "wood": 130.0 }, &"kind": "native_death_claim", &"tick": 2513 }
+HUNT REVIEW { "id": 1, "delta": { "food": 0.0, "hide": 0.0, "bone": 0.0 }, &"kind": "native_deferred", &"tick": 2513 }
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "reserved", &"tick": 2515 }
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "picked_up", &"tick": 2666 }
+PASS Actual moving two-handler raw boar claim
+PASS Exact original two actual carriers
+PASS Actual native role change makes one moving handler unavailable
+HUNT REVIEW { "id": 1, "owner": 0, "previous": [218, 225], "survivors": [225], "position": "(209.0779, 367.3582, -2768.317)", &"kind": "raw_haul_grounded", &"tick": 2691 }
+HUNT REVIEW { "id": 1, "owner": 0, &"kind": "interrupted", &"tick": 2691 }
+PASS Native raw haul drops when one carrier no longer eligible
+PASS Exact original claim/source/quantity ground without credit
+PASS Actual same carcass grounded at drop
+PASS No replacement: no solo move, no teleport, no credit
+PASS Native interrupted raw claim saved before replacement
+PASS Real native replacement resumes Hunter role
+FAIL Actual eligible local replacement attached to same claim
+FAIL Actual physical paired pickup with replacement, no solo claim
+HUNT DIAGNOSTIC BOAR tick=1800 prey=gone hp=-1 members=[{ "id": 218, "hp": 85.475427999973, "pos": "(209.1138, 367.3355, -2769.496)", "role": 0, "activity": 8 }, { "id": 225, "hp": 106.121393692026, "pos": "(209.3808, 367.3824, -2768.617)", "role": 1, "activity": 0 }]

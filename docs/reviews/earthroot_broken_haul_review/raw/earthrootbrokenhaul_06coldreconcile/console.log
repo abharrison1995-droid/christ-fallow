@@ -1,0 +1,35 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated Earthroot hunt source
+PASS Fresh native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2648 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1292 }
+PASS Actual native title Continue
+PASS Actual overhaul navigation ready
+PASS Actual native interrupted cargo restored
+PASS Exact original one raw claim
+PASS Actual original raw claim source, quantities and pair requirement retained
+PASS Actual grounded position and original prop retained
+PASS Cold no replacement leaves cargo grounded and uncredited
+PASS Native same reserve resident can return to Hunter role
+RAW COLD tick=0 phase=pickup row=(209.0779, 367.3582, -2768.317) worker={ "role": 1, "hp": 122.007324788257, "carry": 0.0, "mounted": false, "wounded": false, "pos": "(197.496, 365.8911, -2783.209)", "row_dist": 18.923038482666, "camp_dist": 13.7905101776123, "eligible": [232], "local": true, "party": [218, 225] }
+HUNT REVIEW { "id": 1, "owner": 0, "worker": 232, "position": "(197.2816, 365.8813, -2782.906)", &"kind": "raw_haul_replacement", &"tick": 1425 }
+HUNT REVIEW { "id": 1, "group": [225, 232], &"kind": "reserved", &"tick": 1425 }
+HUNT REVIEW { "id": 1, "group": [225, 232], &"kind": "picked_up", &"tick": 1721 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.1345, 367.1646, -2775.922)", &"kind": "arrived", &"tick": 1773 }
+HUNT REVIEW { "id": 1, "owner": 0, "position": "(210.6178, 367.44, -2771.357)", "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "raw_hearth", &"tick": 1773 }
+HUNT REVIEW { "id": 1, "unit": 225, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 1775 }
+HUNT REVIEW { "id": 1, "unit": 225, "seconds": 3.03333333333333, &"kind": "raw_prepared", &"tick": 1955 }
+HUNT REVIEW { "id": 1, "unit": 225, "focus": "(207.9816, 367.1874, -2771.16)", "actual": "(209.806, 367.384, -2770.406)", &"kind": "spit_started", &"tick": 1957 }
+RAW COLD tick=600 phase=station row=(210.6178, 367.44, -2771.357) worker={ "role": 1, "hp": 122.007324788257, "carry": 0.0, "mounted": false, "wounded": false, "pos": "(209.3057, 367.3498, -2769.74)", "row_dist": 2.08406209945679, "camp_dist": 6.1870288848877, "eligible": [232], "local": true, "party": [218, 225, 232] }
+HUNT REVIEW { "id": 1, "seconds": 6.03333333333332, "unit": 225, "output": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "cooked", &"tick": 2135 }
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 2137 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 2331 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 2331 }
+PASS Actual cold native local replacement selected
+PASS Actual cold paired pickup requires both actual people
+PASS Actual restored raw claim processed and credited once
+PASS Terminal duplicate rejected
+PASS Actual native terminal after replacement
+EARTHROOT BROKEN HAUL COLD checks=15 failures=0
