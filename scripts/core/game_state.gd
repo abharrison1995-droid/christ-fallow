@@ -1472,6 +1472,8 @@ func assign_player_rider(animal: Node, rider: Node) -> bool:
 			or not is_instance_valid(rider) or rider.has_meta("personal_party_duty") or rider.bonded_mount_id != 0 \
 			or not GroundRiding.eligible(rider, animal) or not GroundRiding.available(rider):
 		return false
+	if not preload("res://scripts/core/deer_saddle_review.gd").prepare_bond(self,animal,rider):
+		return false
 	GroundRiding.link(rider, animal)
 	push_log("%s is bonded to %s." % [rider.unit_name, animal.animal_name], "info")
 	return true

@@ -144,6 +144,16 @@ func handle_player_leader_death(dead_leader: Node) -> void:
 
 
 func queue_craft(item_key: String, weapon_bench: Node3D = null) -> bool:
+	var saddle=preload("res://scripts/core/deer_saddle_review.gd")
+	if item_key==saddle.KEY:
+		if faction_id!=0:
+			return false
+		var reason:String=saddle.order_refusal(GameState,weapon_bench)
+		if not reason.is_empty():
+			GameState.push_log(reason,"warning")
+			return false
+		# No instant or Crafting Pit fallback; existing paid smith delivery is authoritative.
+		return preload("res://scripts/core/smith_order_review.gd").commission(GameState,item_key,weapon_bench)==1
 	if not GameState.factions.has(faction_id):
 		return false
 	var recipe: Dictionary = GameData.CRAFT_RECIPES.get(item_key, {})

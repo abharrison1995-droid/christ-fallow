@@ -47,6 +47,7 @@ const STOCKPILE_FIELDS := {
 	"javelins": TYPE_INT, "armor": TYPE_INT,
 }
 const OPTIONAL_STOCKPILE_FIELDS := {
+	"deer_saddles": TYPE_INT,
 	"crude_javelins": TYPE_INT, "flint_javelins": TYPE_INT,
 	"animal_tooth_javelins": TYPE_INT, "dino_tooth_javelins": TYPE_INT,
 	"leaf_slings": TYPE_INT, "reinforced_slings": TYPE_INT,
@@ -979,6 +980,8 @@ static func _unpack_livestock(animal: Dictionary, factions: Dictionary, legacy_c
 		if rscale < 0.5 or rscale > 3.0:
 			return false
 	var owner := int(animal.get("owner_faction", -1))
+	if not animal.get("deer_saddle_fitted") is bool or animal.get("deer_saddle_fitted")!=true or owner!=0 or animal.get("animal_type")!="DEER" or not str(animal.get("regional_species","")).is_empty() or float(animal.get("maturity_remaining",0.0))>0.0:
+		animal.erase("deer_saddle_fitted")
 	var training := int(animal.get("training_feeds", 0))
 	var maturity := float(animal.get("maturity_remaining", 0.0))
 	var maturity_time := LEGACY_MATURITY_TIME if legacy_clock else Farming.MATURITY_TIME
@@ -1063,6 +1066,9 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	for key in GameData.SIGNATURE_RESOURCES:
 		if not _matches(faction["resources"], {key: TYPE_FLOAT}, false) or float(faction["resources"].get(key, 0.0)) < 0.0:
 			return false
+	var saddle_qty:Variant=faction["stockpile"].get("deer_saddles")
+	if faction["stockpile"].has("deer_saddles") and (not (saddle_qty is int or saddle_qty is float) or not is_finite(float(saddle_qty)) or floorf(float(saddle_qty))!=float(saddle_qty) or float(saddle_qty)<0 or float(saddle_qty)>1000000):
+		faction["stockpile"].erase("deer_saddles")
 	if not _matches(faction["stockpile"], OPTIONAL_STOCKPILE_FIELDS, false):
 		return false
 	for key in STOCKPILE_FIELDS:

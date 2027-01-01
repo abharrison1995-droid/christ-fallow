@@ -60,9 +60,12 @@ var is_dead: bool = false
 var is_arena_opponent: bool = false
 var home_pos: Vector3 = Vector3.ZERO
 var livestock_id := 0
+var deer_saddle_fitted := false
 var owner_faction := -1:
 	set(value):
 		owner_faction = value
+		if value != 0:
+			deer_saddle_fitted=false
 		if value >= 0 and livestock_id == 0:
 			livestock_id = GameState.allocate_livestock_id()
 var bonded_rider_id := 0
@@ -454,6 +457,7 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 	rotation.y = float(snapshot["rot_y"])
 	livestock_id = int(snapshot.get("livestock_id", 0))
 	owner_faction = int(snapshot.get("owner_faction", -1))
+	deer_saddle_fitted = snapshot.get("deer_saddle_fitted") is bool and snapshot.get("deer_saddle_fitted")==true and owner_faction==0 and animal_type=="DEER" and regional_species.is_empty()
 	bonded_rider_id = int(snapshot.get("bonded_rider_id", 0))
 	missed_rations = int(snapshot.get("missed_rations", 0))
 	mount_stamina = float(snapshot.get("mount_stamina", 1.0))
@@ -517,6 +521,8 @@ func serialize() -> Dictionary:
 			"training_feeds": training_feeds, "rider_unit_id": rider_unit_id,
 			"livestock_id": livestock_id, "bonded_rider_id": bonded_rider_id,
 			"missed_rations": missed_rations, "mount_stamina": mount_stamina})
+		if deer_saddle_fitted and animal_type=="DEER" and regional_species.is_empty() and owner_faction==0:
+			snapshot["deer_saddle_fitted"]=true
 		if _nests_in_wild:
 			snapshot["flight_state"] = flight_state
 			snapshot["flight_stamina"] = flight_stamina
@@ -525,6 +531,10 @@ func serialize() -> Dictionary:
 	elif _tame_cooldown > 0.0:
 		snapshot["tame_cooldown"] = _tame_cooldown
 	return snapshot
+
+
+func refresh_saddle()->void:
+	Husbandry.refresh_saddle(self)
 
 
 func can_interact(faction_id: int) -> bool:

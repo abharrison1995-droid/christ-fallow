@@ -1081,6 +1081,8 @@ func _feed_and_breed() -> void:
 		if animal.rider_unit_id != 0 or animal.global_position.distance_to(global_position) > Farming.home_radius(species):
 			continue
 		if animal.is_trained_mount(faction_id) and animal.missed_rations < Farming.MISSED_RATION_LIMIT:
+			if animal.deer_saddle_fitted:
+				continue # already fed by native mount rations; not an available breeding adult
 			var trained: Array = trained_pairs.get(species, [])
 			trained.append(animal)
 			trained_pairs[species] = trained
@@ -1089,7 +1091,7 @@ func _feed_and_breed() -> void:
 			if "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review") and GameState.get_meta("earthroot_husbandry_review").pen==self:
 				GameState.get_meta("earthroot_husbandry_review").note_pen_cost("feed",species,Farming.FEED_COST,animal.livestock_id)
 			animal.feed_livestock()
-			if animal.maturity_remaining <= 0.0:
+			if animal.maturity_remaining <= 0.0 and not animal.deer_saddle_fitted:
 				fed_adults[species] = int(fed_adults.get(species, 0)) + 1
 	# Rival herds grow only through RivalMounts, in detail and off camera.
 	if building_type == "SKY_ROOST" or faction_id != 0:
@@ -1137,7 +1139,7 @@ func harvest_surplus_livestock() -> bool:
 			return true
 	var adults := {}
 	for animal in get_herd():
-		if animal.maturity_remaining <= 0.0 and animal.rider_unit_id == 0 and animal.bonded_rider_id == 0 \
+		if animal.maturity_remaining <= 0.0 and animal.rider_unit_id == 0 and animal.bonded_rider_id == 0 and not animal.deer_saddle_fitted \
 				and animal.global_position.distance_to(global_position) <= Farming.PEN_RADIUS:
 			var species: String = animal.animal_type
 			var stock: Array = adults.get(species, [])

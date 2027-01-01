@@ -16,6 +16,8 @@ const DEPOTS := ["CAMPFIRE","STORAGE_PIT","FORAGER_LODGE"]
 const CARRY_META := "smith_review_carry"
 
 static func recipe_for(key:String)->Dictionary:
+	if key==preload("res://scripts/core/deer_saddle_review.gd").KEY:
+		return preload("res://scripts/core/deer_saddle_review.gd").RECIPE
 	return Tools.RECIPES.get(key,Data.CRAFT_RECIPES.get(key,{}))
 
 static func enabled() -> bool:

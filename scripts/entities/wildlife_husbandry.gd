@@ -134,6 +134,9 @@ static func refresh_saddle(animal: CharacterBody3D) -> void:
 		return
 	var saddle := animal._animal_pivot.get_node_or_null("Saddle") as Node3D
 	var show_saddle: bool = animal.owner_faction >= 0 and animal.maturity_remaining <= 0.0
+	if preload("res://scripts/core/deer_saddle_review.gd").applies(animal):
+		# Preserve actual legacy rides, but new unbonded deer no longer display a free saddle.
+		show_saddle=show_saddle and (animal.deer_saddle_fitted or animal.bonded_rider_id>0 or animal.rider_unit_id>0)
 	if not show_saddle:
 		if saddle != null:
 			saddle.hide()
