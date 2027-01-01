@@ -384,6 +384,11 @@ func _verify_founding(button: bool) -> void:
 	await _stand(state.get_faction_leader(0), state.valley_nav.ground(camp.point + Vector3.BACK * 11.5))
 	await _steps(8)
 	_check(village.residents.size() == ids.size() and rules.active.is_empty(), "Return restores civilians without restarting combat")
+	# The earlier assertion already proves independent rebuilding transfers no resources.
+	# Workers can legitimately deliver during the subsequent travel/streaming test.
+	var pre_reload_food: float = state.factions[0].resources.food
+	if "--p1-cross-diagnostic" in OS.get_cmdline_user_args():
+		print("P2 pre F10 food=",state.factions[0].resources.food," units: ",state.get_faction_units(0).map(func(u):return [u.unit_id,u.unit_name,u._carry_type,u._carry_amount,u.role]))
 	_check(state.save_game(), "Save rebuilt settlement")
 	_press(KEY_F10)
 	await _steps(32)
@@ -392,5 +397,75 @@ func _verify_founding(button: bool) -> void:
 	camp.finish(state)
 	_check(village.buildings.size() == 3 and village.completed == 3 and village.xp == 72 and village.residents.values().map(func(actor): return actor.get_meta("resident_id")) == ids, "No duplicate buildings or residents on reload")
 	if "--p1-cross-diagnostic" in OS.get_cmdline_user_args():
-		print("P1 cross final: paused=",state.is_paused," food=",state.factions[0].resources.food," expected_food=",stock.food," population=",state.get_faction_units(0).size()," expected_population=",population," day=",state.day_count," hour=",state.time_of_day," party=",state.units_container.get_children().filter(func(u):return u.has_meta("personal_party_duty")).size())
-	_check(not state.is_paused and state.factions[0].resources.food == stock.food and state.get_faction_units(0).size() == population, "No repeat speech, reward or reassignment")
+		print("P1 cross final: paused=",state.is_paused," food=",state.factions[0].resources.food," expected_food=",pre_reload_food," population=",state.get_faction_units(0).size()," expected_population=",population," day=",state.day_count," hour=",state.time_of_day," party=",state.units_container.get_children().filter(func(u):return u.has_meta("personal_party_duty")).size()," units=",state.get_faction_units(0).map(func(u):return [u.unit_id,u.unit_name,u._carry_type,u._carry_amount,u.role]))
+	_check(not state.is_paused and state.factions[0].resources.food == pre_reload_food and state.get_faction_units(0).size() == population, "No repeat speech, reward or reassignment on reload")
+
+
+	if "--named-party-companions-review" in OS.get_cmdline_user_args():
+		await _verify_named_residents()
+
+
+func _named_identity(u) -> Array:
+	return [u.unit_id,u.unit_name,u.named_companion_key,u.appearance_seed,u.body_variant,u.skin_tone,u.face_preset,u.equipped_weapon_id,u.equipped_armor_id]
+
+
+func _verify_named_residents() -> void:
+	var party := preload("res://scripts/core/personal_party_review.gd")
+	var room = state.opening_cavern()
+	var guide = room.story.companion
+	var healer = room.follower_unit()
+	if not _check(is_instance_valid(guide) and is_instance_valid(healer) and party.members(state).size()==2,"Named party contains only two native companions"):
+		return
+	var gi := _named_identity(guide)
+	var hi := _named_identity(healer)
+	var chief: CharacterBody3D = state.get_faction_leader(0)
+	var fire = state.get_faction_buildings(0,"CAMPFIRE",true)[0]
+	var home: Vector3 = fire.global_position
+	# QA fixture placement only; the actual followers must walk home through normal navigation.
+	await _stand(chief,state.valley_nav.ground(home+Vector3.BACK*18.0))
+	await _stand(guide,state.valley_nav.ground(home+Vector3.BACK*14.0+Vector3.RIGHT*1.5))
+	await _stand(healer,state.valley_nav.ground(home+Vector3.BACK*14.0+Vector3.LEFT*1.5))
+	_check(guide.get_parent()==state.units_container and healer.get_parent()==state.units_container and healer.role==GameData.Role.SHAMAN,"Both story actors now native, healer retains shaman job")
+	_check(party.send_home(state,guide) and party.send_home(state,healer),"Send each named companion home")
+	_check(not state.assign_player_role(guide,GameData.Role.FORAGER) and not state.assign_player_role(healer,GameData.Role.FORAGER),"No job reassignment during return journey")
+	_check(state.save_game(),"Save both named return orders")
+	if not await _cold_continue("named party returning"):
+		return
+	room=state.opening_cavern()
+	guide=room.story.companion
+	healer=room.follower_unit()
+	_check(_named_identity(guide)==gi and _named_identity(healer)==hi and guide.personal_party_returning and healer.personal_party_returning,"Cold Continue preserves both native identities and return duties")
+	for i in 1000:
+		await physics_frame
+		if not party.assigned(guide) and not party.assigned(healer):
+			break
+	_check(not party.assigned(guide) and not party.assigned(healer) and state.can_assign_player_role(guide) and state.can_assign_player_role(healer),"Both walk home and become available for ordinary jobs")
+	_check(state.assign_player_role(guide,GameData.Role.FORAGER) and state.assign_player_role(healer,GameData.Role.FORAGER),"Guide and healer can both be ordinary foragers")
+	_check(state.assign_player_role(healer,GameData.Role.SHAMAN),"Barrius can resume ordinary shaman work")
+	chief=state.get_faction_leader(0)
+	await _stand(chief,guide.global_position+Vector3.RIGHT*2.0)
+	_check(party.invite(state,guide),"Reinvite original guide")
+	await _stand(chief,healer.global_position+Vector3.RIGHT*2.0)
+	_check(party.invite(state,healer),"Reinvite original healer")
+	# Near native shaman outside the campfire radius: actual treatment through the normal wound check.
+	var care_spot: Vector3 = state.valley_nav.ground(home+Vector3.FORWARD*28.0)
+	await _stand(chief,care_spot)
+	await _stand(healer,care_spot+Vector3.RIGHT*1.0)
+	chief.combat_wounds["bleeding"]=true
+	chief._refresh_wound_care()
+	_check(not chief.combat_wounds.has("bleeding"),"Released Barrius provides native nearby shaman care")
+	_check(_named_identity(guide)==gi and _named_identity(healer)==hi and party.members(state).size()==2,"No identity or equipment replacement on rejoin")
+	if DisplayServer.get_name()!="headless":
+		state.hud_controller.inspect_unit(guide)
+		await _steps(8)
+		await _dialogue_shot("p2-kou-inspector")
+		state.hud_controller.inspect_unit(healer)
+		await _steps(8)
+		await _dialogue_shot("p2-barrius-inspector")
+		state.hud_controller._close_inspector()
+		await _dialogue_shot("p2-named-rejoined")
+	_check(state.save_game(),"Save rejoined named party")
+	if not await _cold_continue("named party rejoined"):
+		return
+	room=state.opening_cavern()
+	_check(_named_identity(room.story.companion)==gi and _named_identity(room.follower_unit())==hi and party.members(state).size()==2,"Rejoined native party survives cold Continue")

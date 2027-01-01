@@ -19,6 +19,11 @@ static func members(state) -> Array:
 	for u in state.units_container.get_children():
 		if assigned(u) and not u.is_dead and not u.is_queued_for_deletion() and (u.faction_id == 0 or (u.is_wounded and u.original_faction_id == 0)):
 			out.append(u)
+	var room: Node = state.opening_cavern()
+	if is_instance_valid(room) and is_instance_valid(room.story):
+		for member in [room.story.companion,room.story.rescue.member]:
+			if assigned(member) and member.has_meta("story_party_locked") and not member in out:
+				out.append(member)
 	out.sort_custom(func(a, b): return a.personal_party_order < b.personal_party_order)
 	return out
 
@@ -33,8 +38,12 @@ static func refusal(state, u) -> String:
 		return "Finish the other assignment first."
 	if u.travel_group_id >= 0 or not u.scout_task.is_empty() or not u.assigned_outpost_id.is_empty() or u.has_meta("capital_guard_duty") or u.has_meta("capital_ground_duty") or u.has_meta("hunt_review_member") or u.has_meta("hunt_review_retreat"):
 		return "Finish the current duty first."
-	if u._carry_amount > 0.0 or not u._porter_cargo.is_empty() or u._porter_returning or is_instance_valid(u.carried_child) or u._is_working_this_frame or u.role == Data.Role.SHAMAN:
+	if u._carry_amount > 0.0 or not u._porter_cargo.is_empty() or u._porter_returning or is_instance_valid(u.carried_child) or (u._is_working_this_frame and u.named_companion_key != "barrius_of_ugh") or (u.role == Data.Role.SHAMAN and u.named_companion_key != "barrius_of_ugh"):
 		return "Finish work, care or delivery first."
+	if u.role == Data.Role.SHAMAN:
+		for patient in state.get_faction_units(-3,true):
+			if patient.get("_rescue_shaman") == u:
+				return "Finish the current rescue first."
 	var row := Smith.order(state)
 	if Smith.pending(state) and (int(row.get("worker", 0)) == u.unit_id or int(row.get("target", 0)) == u.unit_id):
 		return "Finish the paid smith order first."
@@ -53,10 +62,21 @@ static func refusal(state, u) -> String:
 static func invite(state, u) -> bool:
 	if not refusal(state, u).is_empty():
 		return false
+	var roster := members(state)
 	var order := 1
-	for member in members(state):
-		member.personal_party_order = order
-		order += 1
+	if roster.any(func(member): return member.has_meta("story_party_locked")):
+		# Fixed story slots are also reserved in save validation.
+		var occupied: Array[int] = []
+		for member in roster:
+			occupied.append(member.personal_party_order)
+		while order in occupied:
+			order += 1
+	else:
+		for member in roster:
+			member.personal_party_order = order
+			order += 1
+	if order > CAPACITY:
+		return false
 	u.personal_party_order = order
 	u.personal_party_returning = false
 	u.set_meta("party_id", "personal:%d" % u.unit_id)
@@ -94,7 +114,7 @@ static func home(state, u) -> Node3D:
 	return best
 
 static func send_home(state, u) -> bool:
-	if not assigned(u) or state.is_world_held() or u.is_dead or u.is_wounded or u.is_out_of_commission() or u.personal_party_returning or u.is_staggered() or u.npc_mobility_active() or u._npc_melee_swing != null or not is_instance_valid(home(state,u)):
+	if not assigned(u) or u.has_meta("story_party_locked") or state.is_world_held() or u.is_dead or u.is_wounded or u.is_out_of_commission() or u.personal_party_returning or u.is_staggered() or u.npc_mobility_active() or u._npc_melee_swing != null or not is_instance_valid(home(state,u)):
 		return false
 	u.personal_party_returning = true
 	u.clear_combat_target()
@@ -125,7 +145,7 @@ static func think(state, u, _delta: float) -> bool:
 			u.velocity.x = 0.0
 			u.velocity.z = 0.0
 			return true
-		# Ordered slot is compacted upon invitation and validation. No roster scan per physics tick.
+		# Ordered slot is assigned on invitation and validated on load. No roster scan per physics tick.
 		var index := clampi(u.personal_party_order - 1,0,CAPACITY - 1)
 		var side := -1.0 if index % 2 == 0 else 1.0
 		var row := 1 + int(index / 2)

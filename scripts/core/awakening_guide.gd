@@ -100,7 +100,7 @@ static func follower_goal_text(state) -> String:
 
 
 static func recruit_count(state) -> int:
-	return maxi(state.get_faction_units(0).size() - 1, 0)
+	return maxi(state.get_faction_units(0).filter(func(u): return str(u.get("named_companion_key")) not in ["kou_ugh","barrius_of_ugh"]).size() - 1, 0)
 
 
 static func guard_count(state) -> int:

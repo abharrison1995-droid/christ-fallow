@@ -2084,7 +2084,7 @@ static func update_squad_status(hud: Control) -> void:
 		return
 	var report: Dictionary = commands.get_squad_status()
 	var cavern := GameState.opening_cavern()
-	var personal: bool = is_instance_valid(cavern) and is_instance_valid(cavern.story) and cavern.story.beat == "joined" and commands.selected_warrior_class < 0 and report.selected_count == 0
+	var personal: bool = is_instance_valid(cavern) and is_instance_valid(cavern.story) and cavern.story.beat == "joined" and not (cavern.guide_released and cavern.healer_released) and commands.selected_warrior_class < 0 and report.selected_count == 0
 	if personal:
 		report["order"] = GameData.SquadOrder.HOLD if cavern.story.holding else GameData.SquadOrder.FOLLOW
 		report["caption"] = "Kou-ugh · Hold" if cavern.story.holding else "Kou-ugh · Follow"

@@ -334,7 +334,22 @@ static func unpack(parsed: Variant) -> Dictionary:
 		if not player.is_empty() and (player.is_leader or int(player.faction_id) not in [0, -3]):
 			return {}
 	factions[0]["player_slots"] = slots
-	_normalize_personal_party(live_units, int(slots.get("2", {}).get("unit_id", 0)))
+	var opening: Dictionary = save.get("opening_cavern",{})
+	# Story-owned actors are outside the native save roster until released. Preserve their reserved positions.
+	var reserved_slots: Array[int] = []
+	if int(opening.get("guide_unit_id",0)) > 0 and not opening.get("guide_released",false):
+		reserved_slots.append(1)
+	if int(opening.get("guide_unit_id",0)) > 0 and opening.get("pen_stage","") == "party" and not opening.get("healer_released",false):
+		reserved_slots.append(2)
+	for unit in live_units.values():
+		var key: Variant = unit.get("named_companion_key","")
+		var guide_ok: bool = key == "kou_ugh" and opening.get("guide_released",false) and int(unit.unit_id) == int(opening.get("guide_unit_id",0)) and unit.get("unit_name") == "Kou-ugh"
+		var healer_ok: bool = key == "barrius_of_ugh" and opening.get("healer_released",false) and int(unit.unit_id) == int(opening.get("captive_unit_id",0)) and unit.get("unit_name") == "Barrius of Ugh"
+		if not guide_ok and not healer_ok:
+			unit.erase("named_companion_key")
+	if not opening.get("guide_released",false) and live_units.has(int(opening.get("guide_unit_id",0))):
+		opening.erase("guide_unit_id")
+	_normalize_personal_party(live_units, int(slots.get("2", {}).get("unit_id", 0)), reserved_slots)
 	for unit in live_units.values():
 		if not _matches(unit, {"commander_slot": TYPE_INT}, false) or int(unit.get("commander_slot", 1)) not in [1, 2]:
 			return {}
@@ -656,11 +671,29 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 				result["pen_stage"] = pen
 			elif result.tribesman_taken and pen == "party":
 				result["pen_stage"] = pen
+				var profile: Variant = cavern.get("protected_healer_profile",{})
+				if profile is Dictionary and not profile.is_empty():
+					var safe_profile := {}
+					for key in ["base_hp_stat","base_melee_stat","base_ranged_stat","hp","morale"]:
+						var value: Variant = profile.get(key)
+						if (value is int or value is float) and is_finite(float(value)) and float(value)>0.0 and float(value)<=1000.0:
+							safe_profile[key] = float(value)
+					for key in ["body_variant","skin_tone","face_preset"]:
+						if profile.get(key) is String and str(profile[key]).length() <= 48:
+							safe_profile[key] = profile[key]
+					result.protected_healer_profile = safe_profile
 				if result.state == "pending" and result.left_cave and not result.active and cavern.get("founding_pending") is bool and cavern.founding_pending:
 					result["founding_pending"] = true
 				var healer: Variant = _position(cavern.get("healer_post", []))
 				if result.active and healer is Vector3 and healer.is_finite():
 					result["healer_post"] = healer
+		var guide_id := _opening_int(cavern.get("guide_unit_id",0),0,0x7fffffff)
+		if guide_id > 0:
+			result.guide_unit_id = guide_id
+			result.guide_warning_complete = cavern.get("guide_warning_complete") is bool and cavern.guide_warning_complete and result.left_cave and result.has("first_camp") and result.first_camp.stage in ["reported","scouted","free"] and not result.first_camp.get("warning_pending",false)
+			result.guide_released = cavern.get("guide_released") is bool and cavern.guide_released and (result.guide_warning_complete or state == "skipped") and not result.get("founding_pending",false)
+		if cavern.get("healer_released") is bool and cavern.healer_released and result.tribesman_taken and result.boss_defeated and result.left_cave and not result.get("founding_pending",false):
+			result.healer_released = true
 		result["story_lessons"] = _opening_ids(cavern.get("story_lessons", []))
 		var post: Variant = _position(cavern.get("guide_post", []))
 		if result.active and post is Vector3 and post.is_finite():
@@ -1202,10 +1235,12 @@ static func _wild_band_position(raw: Variant, source: Resource, region: String) 
 
 
 ## Optional duty belongs to the validated native unit, never an independent reconstructed actor.
-static func _normalize_personal_party(units: Dictionary, guest_id: int) -> void:
+static func _normalize_personal_party(units: Dictionary, guest_id: int, reserved_slots: Array[int] = []) -> void:
 	var candidates: Array = []
 	var counts := {}
 	for unit in units.values():
+		if "--p2-diagnostic" in OS.get_cmdline_user_args() and not str(unit.get("named_companion_key","")).is_empty():
+			print("P2 normalize ",unit.get("unit_name")," order=",unit.get("personal_party_order")," returning=",unit.get("personal_party_returning")," role=",unit.get("role")," cargo=",unit.get("carry_amount")," porter=",unit.get("porter_cargo")," group=",unit.get("travel_group_id")," mount=",unit.get("bonded_mount_id"))
 		if not unit.has("personal_party_order"):
 			unit.erase("personal_party_returning")
 			continue
@@ -1221,10 +1256,12 @@ static func _normalize_personal_party(units: Dictionary, guest_id: int) -> void:
 	candidates.sort_custom(func(a,b): return a.order < b.order)
 	var accepted := 0
 	for row in candidates:
-		if accepted >= 4 or counts.get(row.order,0) != 1:
+		if accepted >= 4 - reserved_slots.size() or counts.get(row.order,0) != 1 or row.order in reserved_slots or (not reserved_slots.is_empty() and row.order > 4):
 			continue
-		row.unit.personal_party_order = accepted + 1
+		row.unit.personal_party_order = row.order if not reserved_slots.is_empty() else accepted + 1
 		row.unit.personal_party_returning = row.returning
+		if "--p2-diagnostic" in OS.get_cmdline_user_args() and not str(row.unit.get("named_companion_key","")).is_empty():
+			print("P2 accepted ",row.unit.unit_name," order=",row.unit.personal_party_order)
 		accepted += 1
 
 

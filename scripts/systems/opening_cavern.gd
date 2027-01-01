@@ -133,6 +133,10 @@ var loot_taken := false
 ## Phase 4, optional in the v5 block: the hired follower's unit id (0 before the hire), a refused dialogue
 ## (the captive can still be asked again before the exit) and the command tutorial's progress.
 var captive_unit_id := 0
+var guide_unit_id := 0
+var guide_released := false
+var healer_released := false
+var guide_warning_complete := false
 var refused := false
 var command_tutorial := COMMAND_NONE
 ## Who spoke when the dialogue opened, for the verifier: "chieftain:<voice>" or "chieftain:silent", then the captive's beat.
@@ -926,6 +930,7 @@ func skip_opening() -> void:
 	GameState.tutorial_harvest_count = maxi(int(GameState.tutorial_harvest_count), 3)
 	GameState.tutorial_ordered = true
 	state = "skipped"
+	preload("res://scripts/core/named_party_companions.gd").on_explicit_skip(self)
 	_apply_seal()
 
 
@@ -1042,12 +1047,20 @@ func serialize() -> Dictionary:
 			block["vow_at"] = CampaignSave.pack_position(Boss.state_of(_boss).center)
 		if story.rescue.stage != "":
 			block["pen_stage"] = story.rescue.stage
+			if not healer_released and not story.rescue.protected_profile.is_empty():
+				block["protected_healer_profile"] = story.rescue.protected_profile.duplicate(true)
 			if active and story.holding and is_instance_valid(story.rescue.member):
 				block["healer_post"] = CampaignSave.pack_position(story.rescue.member.global_position)
 		if GameState.shrines.camp.stage != "":
 			block["first_camp"] = GameState.shrines.camp.pack()
 		if founding_pending:
 			block["founding_pending"] = true
+		if guide_unit_id > 0:
+			block["guide_unit_id"] = guide_unit_id
+			block["guide_released"] = guide_released
+			block["guide_warning_complete"] = guide_warning_complete
+		if healer_released:
+			block["healer_released"] = true
 		block["story_lessons"] = story.lessons.duplicate()
 		if active and story.holding and is_instance_valid(story.companion):
 			block["guide_post"] = CampaignSave.pack_position(story.companion.global_position)
@@ -1094,6 +1107,10 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 	loot_taken = saved.get("loot_taken") == true
 	# Phase 4's keys are optional: an older block has no follower id, no refusal and no tutorial to run.
 	captive_unit_id = maxi(0, int(saved.get("captive_unit_id", 0))) if tribesman_taken else 0
+	guide_unit_id = int(saved.get("guide_unit_id",0))
+	guide_released = saved.get("guide_released") == true
+	guide_warning_complete = saved.get("guide_warning_complete") == true
+	healer_released = saved.get("healer_released") == true
 	refused = saved.get("refused") == true and not tribesman_taken
 	command_tutorial = clampi(int(saved.get("command_tutorial", COMMAND_NONE)), COMMAND_NONE, COMMAND_DONE)
 	if not tribesman_taken:
@@ -1171,6 +1188,10 @@ func reset() -> void:
 	target_struck = false
 	loot_taken = false
 	captive_unit_id = 0
+	guide_unit_id = 0
+	guide_released = false
+	healer_released = false
+	guide_warning_complete = false
 	refused = false
 	command_tutorial = COMMAND_NONE
 	voice_log.clear()
@@ -1659,6 +1680,8 @@ func _bring_follower_out(near: Vector3) -> void:
 
 ## Going back in through the mouth, the follower comes along and stands behind the chieftain.
 func _bring_follower_in(leader: Node3D) -> void:
+	if healer_released:
+		return
 	var follower := follower_unit()
 	if follower == null or not is_instance_valid(leader):
 		return
@@ -1670,6 +1693,8 @@ func _bring_follower_in(leader: Node3D) -> void:
 
 ## After a load: the follower stands behind a chieftain restored inside, or outside by the mouth.
 func _restore_follower(leader: Node3D) -> void:
+	if healer_released:
+		return
 	var follower := follower_unit()
 	if follower == null:
 		return

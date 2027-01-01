@@ -9,6 +9,7 @@ var stage := ""
 var member: CharacterBody3D
 var trail: Array[Vector3] = []
 var elapsed := 0.0
+var protected_profile := {}
 
 
 func check_gate(story) -> void:
@@ -114,6 +115,9 @@ func accept(room) -> bool:
 	room.command_tutorial = room.COMMAND_DONE
 	stage = "party"
 	attach(room.story)
+	preload("res://scripts/core/named_party_companions.gd").accept_healer(room.story)
+	if preload("res://scripts/core/named_party_companions.gd").enabled():
+		protected_profile = profile(member)
 	room.story.give_order(GameData.SquadOrder.FOLLOW)
 	room._play_sfx("ui_click", member.global_position, 0.05, -4.0)
 	GameState.world_history.record(int(GameState.day_count), "recruit", "Barrius of Ugh joined the party in the Waking Hollow.")
@@ -140,9 +144,17 @@ func attach(story) -> void:
 	trail.clear()
 
 
+static func profile(unit) -> Dictionary:
+	return {"base_hp_stat":unit.base_hp_stat,"base_melee_stat":unit.base_melee_stat,"base_ranged_stat":unit.base_ranged_stat,"hp":unit.hp,"morale":unit.morale,"body_variant":unit.body_variant,"skin_tone":unit.skin_tone,"face_preset":unit.face_preset}
+
+
 func restore(story, saved: Dictionary) -> void:
 	var room = story.cavern
 	stage = saved.get("pen_stage", "")
+	protected_profile = saved.get("protected_healer_profile",{}).duplicate(true)
+	if room.healer_released:
+		member = preload("res://scripts/core/named_party_companions.gd").native_member(GameState,room.captive_unit_id,PARTY_ID)
+		return
 	if stage == "listening":
 		stage = ""
 		listen(story)
@@ -161,16 +173,22 @@ func restore(story, saved: Dictionary) -> void:
 
 func spawn_member(story) -> void:
 	var room = story.cavern
-	member = room.Captive.spawn_bound(story, room.CAPTIVE_POINT)
+	var params := protected_profile.duplicate(true)
+	if preload("res://scripts/core/named_party_companions.gd").enabled() and room.captive_unit_id > 0:
+		params["unit_id"] = room.captive_unit_id
+	member = room.Captive.spawn_bound(story, room.CAPTIVE_POINT,params)
 	if room.captive_unit_id <= 0:
 		room.captive_unit_id = member.unit_id
 	member.unit_id = room.captive_unit_id
 	attach(story)
+	preload("res://scripts/core/named_party_companions.gd").accept_healer(story)
 	regroup(story)
 
 
 func regroup(story) -> void:
 	trail.clear()
+	if story.cavern.healer_released:
+		return
 	if not is_instance_valid(member):
 		return
 	var at: Vector3 = story.chief.global_position
@@ -182,7 +200,7 @@ func regroup(story) -> void:
 
 
 func follow(story, delta: float) -> void:
-	if stage != "party":
+	if stage != "party" or story.cavern.healer_released:
 		return
 	if not is_instance_valid(member) or member.is_queued_for_deletion():
 		spawn_member(story)

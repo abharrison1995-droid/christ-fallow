@@ -78,7 +78,7 @@ func _scan(n: Node) -> void:
 			if path.ends_with("human_unit.gd"):
 				# Warm load scans the old Hollow before it is retired. The captive
 				# and personal healer never participate in the live unit index.
-				if c.has_meta("opening_captive") or c.get_meta("party_id", "") == "barrius_of_ugh":
+				if c.has_meta("opening_captive") or c.has_meta("story_party_locked") or c.get_meta("party_id", "") == "barrius_of_ugh":
 					continue
 				register_unit(c)
 				continue

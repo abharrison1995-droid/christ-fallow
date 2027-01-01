@@ -174,6 +174,25 @@ func _story() -> void:
 	_press(KEY_F10)
 	await _steps(10)
 	_check(state.opening_cavern().state == "skipped" and state.opening_cavern().story.beat == "joined", "Skip survives F9/F10 without a replay")
+	if "--named-party-companions-review" in OS.get_cmdline_user_args():
+		var party := preload("res://scripts/core/personal_party_review.gd")
+		var room = state.opening_cavern()
+		_check(party.members(state).size()==2 and not room.guide_released and not room.healer_released,"Explicit skip retains both protected named party actors before founding")
+		var gid: int = room.guide_unit_id
+		var hid: int = room.captive_unit_id
+		# Real constructed native fire in isolated QA fixture; no fabricated warning completion.
+		var home: Vector3 = state.ground_for_overhaul(state.valley_layout.camp_position(0))
+		var fc: Node = state.faction_controllers[0]
+		fc.spawn_building("CAMPFIRE",home)
+		state.factions[0].is_founded=true
+		state.factions[0].camp_position=home
+		await _steps(16)
+		_check(room.guide_released and room.healer_released and not room.guide_warning_complete and party.members(state).size()==2 and state.shrines.camp.stage=="","Explicit opening skip releases existing companions at actual fire without fabricating a warning")
+		_check(state.save_game(),"Save skipped opening with released named party")
+		if not await _cold_continue("after explicit skip and founding"):
+			return
+		room=state.opening_cavern()
+		_check(room.guide_released and room.healer_released and room.story.companion.unit_id==gid and room.follower_unit().unit_id==hid and party.members(state).size()==2,"Cold Continue preserves skipped named actors without duplicates")
 	if await _return_and_new_game("Awaken in the Valley"):
 		_check(not paused and not state.is_world_held() and state.opening_cavern().story == null, "Valley start stays independent")
 

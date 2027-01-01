@@ -44,17 +44,22 @@ static func lineage() -> int:
 
 
 ## The bound captive in the Captive Pen, a child of the interior like Ash Horn.
-static func spawn_bound(host: Node3D, local: Vector3) -> CharacterBody3D:
+static func spawn_bound(host: Node3D, local: Vector3, protected_profile: Dictionary = {}) -> CharacterBody3D:
 	var unit := CharacterBody3D.new()
 	unit.set_script(HumanUnitScript)
 	unit.name = NODE_NAME
 	unit.set_meta(CAPTIVE_META, true)
 	host.add_child(unit)
 	var at := Layout.ORIGIN + Vector3(local.x, Layout.floor_y(Vector2(local.x, local.z)) + 0.04, local.z)
-	unit.setup(_identity({
+	var params := _identity({
 		"faction_id": -1, "original_faction_id": -1, "pos": at, "_preserve_cave_position": true,
 		"feral_state": "wary", "role": GameData.Role.FORAGER, "equipped_weapon_id": "UNARMED", "equipped_armor_id": "NONE",
-	}))
+	})
+	params.merge(protected_profile,true)
+	unit.setup(params)
+	if protected_profile.has("hp"):
+		unit.hp = clampf(float(protected_profile.hp),0.0,unit.max_hp)
+		unit._update_hp_bar()
 	unit.global_position = at
 	_face(unit, Layout.ORIGIN + FACE_POINT)
 	unit.collision_layer = 0

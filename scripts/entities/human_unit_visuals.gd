@@ -68,6 +68,9 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 	else:
 		col = GameState.faction_color(unit.faction_id)
 
+	if unit.named_companion_key == "kou_ugh":
+		col = Color("66784a")
+
 	# The authored rigs put Hand.R on -X while the chieftain faces -Z.
 	# Reflect the visual and its poses together, leaving movement and collision in world axes.
 	var hand_axis := Vector3(-1.0, 1.0, 1.0) if unit.is_leader and unit.faction_id == 0 else Vector3.ONE
@@ -115,7 +118,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 					regional_override = CragBornTrial.regional_body_path(chosen_kit, unit.gender, unit.is_child)
 			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override, unit.is_shaman, attire,
 					unit.skin_tone, unit.face_preset,
-					CragBornTrial.pilot_body(eff_lin, variant, unit.is_leader, unit.unit_id) if unit.faction_id == 0 else ""):
+					CragBornTrial.pilot_body(eff_lin, variant, unit.is_leader, unit.unit_id) if unit.faction_id == 0 and unit.named_companion_key != "kou_ugh" else ""):
 				pilot.name = "SkinnedLineageLeader" if unit.is_leader else ("CragBornTrial" if eff_lin == GameData.Lineage.CRAG_BORN else "SkinnedLineageRig")
 				pilot.set_rig_scale(pilot._base_scale * hand_axis)
 				unit.add_child(pilot)

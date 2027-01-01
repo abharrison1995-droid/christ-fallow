@@ -162,6 +162,7 @@ var _embedded_projectiles: ProjectileImpact
 var _wound_care_remaining := 0.0
 var _wound_recovery_mult := 1.0
 var is_arena_champion: bool = false
+var named_companion_key := ""
 var personal_party_order: int = 0
 var personal_party_returning := false
 var assigned_outpost_id: String = ""
@@ -485,6 +486,7 @@ var _fp_anim_idle_time: float = 0.0
 
 func setup(p_params: Dictionary) -> void:
 	unit_id = int(p_params["unit_id"]) if p_params.has("unit_id") else GameState.allocate_unit_id()
+	named_companion_key = str(p_params.get("named_companion_key",""))
 	faction_id = int(p_params.get("faction_id", 0))
 	original_faction_id = int(p_params.get("original_faction_id", maxi(0, faction_id)))
 	gender = int(p_params.get("gender", GameData.Gender.MALE))
@@ -747,6 +749,12 @@ func _refresh_combat_caches() -> void:
 		_cached_approach_reach = profile.x * _skinned_trial.scale.z
 	else:
 		_cached_approach_reach = 0.0
+
+
+## The authored opening film still owns protected guide animation.
+func update_action(action: String, speed: float, delta: float, jitter: bool) -> void:
+	if is_instance_valid(_skinned_trial):
+		_skinned_trial.update_action(action,speed,delta,jitter)
 
 
 func _rebuild_visual() -> void:
@@ -1596,6 +1604,12 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		violent_death: bool = false, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
 	if is_dead:
 		return
+	# Named companions remain protected from permanent death pending the owner decision.
+	if named_companion_key in ["kou_ugh","barrius_of_ugh"]:
+		if not is_wounded:
+			enter_wounded_state(killer_faction)
+		wounded_timer = maxf(wounded_timer,60.0)
+		return
 	if has_meta("camp_lane") and GameState.shrines.camp.worker_hit(self):
 		return
 	physical_corpse = is_instance_valid(_physical_body) and _physical_body.built
@@ -2209,6 +2223,9 @@ func _physics_process(delta: float) -> void:
 			if not being_rescued:
 				wounded_timer -= sim_dt
 				if wounded_timer <= 0.0:
+					if named_companion_key in ["kou_ugh","barrius_of_ugh"]:
+						wounded_timer = 60.0
+						return
 					if feral_state == "subdued":
 						feral_state = ""
 						_die(null, downed_by_faction)

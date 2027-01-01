@@ -148,6 +148,10 @@ func _story() -> void:
 	await _steps(6)
 	if not _check(room.follower_unit() == actor and actor.unit_name == "Barrius of Ugh" and actor.get_meta("party_id", "") == "barrius_of_ugh", "Same actor joins by stable identity"):
 		return
+	if "--named-party-companions-review" in OS.get_cmdline_user_args():
+		var party := preload("res://scripts/core/personal_party_review.gd")
+		_check(party.members(state).size()==2 and party.assigned(actor) and party.assigned(room.story.companion) and room.story.companion.get("unit_id")>0 and room.story.companion.has_meta("story_party_locked"),"Both named protected native identities are in the party at acceptance")
+		_check(not party.send_home(state,actor) and not party.send_home(state,room.story.companion),"Neither named member can be sent home before required story gates")
 	_check(not room.hire_captive() and not room.open_captive_dialogue(chief) and not room.loot_taken and room._food_held() == 0 and PerkSystem.get_xp(state.factions[0]) == xp, "No repeated hire, XP, food or bundle change")
 	state.rebuild_spatial_systems()
 	_check(not state.spatial_index.query_units_in_radius(actor.global_position, 3.0).has(actor), "Rebuild excludes protected healer")
@@ -163,6 +167,8 @@ func _story() -> void:
 	chief.combat_wounds["bleeding"] = true
 	await _steps(10)
 	_check(room.story.holding and actor.global_position.distance_to(post) < 0.1 and chief.combat_wounds.has("bleeding"), "Hold and care radius")
+	var p2_profile: Array = [actor.unit_id,actor.base_hp_stat,actor.base_melee_stat,actor.base_ranged_stat,actor.appearance_seed,actor.body_variant,actor.face_preset,actor.skin_tone]
+	var p2_guide_id: int = room.guide_unit_id
 	_check(state.save_game() and _saved_block().captive_unit_id == id, "Hold saved")
 	if not await _cold_continue("with the healer"):
 		return
@@ -173,6 +179,10 @@ func _story() -> void:
 	actor = room.follower_unit()
 	if not _check(actor != null and actor.unit_id == id and actor.global_position.distance_to(post) < 0.2 and room.story.holding and not is_instance_valid(room._captive), "One persistent held healer"):
 		return
+	if "--named-party-companions-review" in OS.get_cmdline_user_args():
+		var restored_profile: Array = [actor.unit_id,actor.base_hp_stat,actor.base_melee_stat,actor.base_ranged_stat,actor.appearance_seed,actor.body_variant,actor.face_preset,actor.skin_tone]
+		print("P2 protected profile before=",p2_profile," after=",restored_profile," guide=",p2_guide_id,"/",room.guide_unit_id)
+		_check(p2_profile[0]==restored_profile[0] and is_equal_approx(p2_profile[1],restored_profile[1]) and is_equal_approx(p2_profile[2],restored_profile[2]) and is_equal_approx(p2_profile[3],restored_profile[3]) and p2_profile.slice(4)==restored_profile.slice(4) and room.guide_unit_id==p2_guide_id,"Protected appearance, stats and both original IDs survive cold save (JSON float tolerance)")
 	state.order_for_slot(1, GameData.SquadOrder.FOLLOW)
 	await _steps(120)
 	_check(actor.global_position.distance_to(chief.global_position) < 3.1 and not chief.combat_wounds.has("bleeding"), "Regroup and heal")
@@ -338,12 +348,20 @@ func _verify_founding(button: bool) -> void:
 	pc._try_place_blueprint()
 	pc.exit_build_mode()
 	_check(state.get_faction_buildings(0, "CAMPFIRE", false).size() == 1 and stock.wood == wood - 8 and PerkSystem.get_xp(state.factions[0]) == xp, "Repeat placement cannot charge or reward twice")
+	if "--named-party-companions-review" in OS.get_cmdline_user_args():
+		var party := preload("res://scripts/core/personal_party_review.gd")
+		print("P2 before founded save: members=",party.members(state).map(func(u):return [u.unit_name,u.unit_id,u.personal_party_order])," releases=",room.guide_released,"/",room.healer_released)
+		_check(room.guide_released and room.healer_released and party.members(state).size()==2,"Both actual named actors switch to ordinary party after warning")
 	_check(state.save_game() and not _saved_block().has("founding_pending"), "Save founded settlement")
 	if not await _cold_continue("after founding"):
 		return
 	room = state.opening_cavern()
 	chief = state.get_faction_leader(0)
 	_check(state.factions[0].camp_position.distance_to(home) < 0.1 and state.get_faction_buildings(0, "CAMPFIRE", true).size() == 1 and state.shrines.infestation.fronts.size() == 2, "Chosen home and both reports persist")
+	if "--named-party-companions-review" in OS.get_cmdline_user_args():
+		var party := preload("res://scripts/core/personal_party_review.gd")
+		print("P2 founded restore members=",party.members(state).map(func(u):return [u.unit_name,u.unit_id,u.personal_party_order]))
+		_check(party.members(state).size()==2 and party.assigned(room.story.companion) and party.assigned(room.follower_unit()),"Named members remain in ordinary roster after cold Continue")
 	_check(room.state == "completed" and room.follower_unit() != null and room.story.companion != null and not state.is_paused and PerkSystem.get_xp(state.factions[0]) == xp, "Party intact without repeat lesson or XP")
 	var worker: Node = state.faction_controllers[0].spawn_colonist(chief.global_position, 0, 0, GameData.Role.FORAGER)
 	_check(state.assign_player_role(worker, GameData.Role.BUILDER_CRAFTER) and worker.role == GameData.Role.BUILDER_CRAFTER and guide.recruit_count(state) == 1, "A settlement recruit can take the builder job")

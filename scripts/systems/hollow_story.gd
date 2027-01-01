@@ -1,6 +1,7 @@
 extends Node3D
 ## Only the film runs through pause. The personal follower is outside workforce and squad registries.
 const Rescue = preload("res://scripts/systems/barrius_rescue.gd")
+const Named = preload("res://scripts/core/named_party_companions.gd")
 const DenScene = preload("res://scripts/systems/ash_horn_scene.gd")
 const Rig = preload("res://scripts/entities/crag_born_trial.gd")
 const COMPANION_ID := "kou_ugh"
@@ -60,6 +61,7 @@ func begin(host: Node, actor: Node3D, start: String) -> void:
 		cavern.seal_story_entry()
 	if beat == "joined":
 		_spawn_guide()
+		Named.adopt_guide(self)
 		return
 	if not _lock_camera():
 		_join()
@@ -432,6 +434,9 @@ void fragment() {
 
 
 func _spawn_guide() -> void:
+	if cavern.guide_released:
+		companion = Named.native_member(GameState,cavern.guide_unit_id,"kou_ugh")
+		return
 	companion = _actor(Color("66784a"), "ash_brow")
 	companion.name = "Kou-ugh"
 	companion.set_meta("party_id", COMPANION_ID)
@@ -440,6 +445,8 @@ func _spawn_guide() -> void:
 	companion.global_position = chief.global_position + Vector3(0.75, 0, -1.35)
 	companion.look_at(chief.global_position)
 	companion.update_action("ELDER_IDLE", 0.0, 0.05, false)
+	if beat == "joined":
+		Named.adopt_guide(self)
 	if filming:
 		var fill := OmniLight3D.new()
 		fill.light_color = Color(1.0, 0.82, 0.63)
@@ -465,9 +472,11 @@ func _process(delta: float) -> void:
 			rescue.check_gate(self)
 			if filming:
 				return
-			_follow(delta)
+			if not cavern.guide_released:
+				_follow(delta)
 			rescue.follow(self, delta)
 			_route()
+			Named.tick(self)
 		return
 	if transition_review:
 		_refresh_film_controls()
@@ -568,6 +577,8 @@ func _advance() -> void:
 	if warning_camp != null:
 		warning_camp.warning_pending = false
 		restore()
+		if Named.enabled():
+			cavern.guide_warning_complete = true
 		GameState.push_log("Kou-ugh has marked a tainted camp. Open the map and choose Track camp.", "warning")
 		return
 	if rescue.stage == "listening":
@@ -604,6 +615,7 @@ func _join() -> void:
 	if not is_instance_valid(companion):
 		_spawn_guide()
 	beat = "joined"
+	Named.adopt_guide(self)
 	restore()
 	teach("party")
 
@@ -704,6 +716,9 @@ func restore_party(saved: Dictionary) -> void:
 
 
 func regroup_at_exit() -> void:
+	if cavern.guide_released:
+		rescue.regroup(self)
+		return
 	if not is_instance_valid(companion):
 		_spawn_guide()
 	holding = false
@@ -715,7 +730,7 @@ func regroup_at_exit() -> void:
 
 
 func give_order(order: int) -> bool:
-	if beat != "joined" or order not in [GameData.SquadOrder.FOLLOW, GameData.SquadOrder.HOLD]:
+	if beat != "joined" or (cavern.guide_released and cavern.healer_released) or order not in [GameData.SquadOrder.FOLLOW, GameData.SquadOrder.HOLD]:
 		return false
 	holding = order == GameData.SquadOrder.HOLD
 	regrouping = not holding

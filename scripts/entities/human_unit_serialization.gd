@@ -18,6 +18,8 @@ static func restore_snapshot(unit: CharacterBody3D, snapshot: Dictionary) -> voi
 		unit.personal_party_returning = snapshot.get("personal_party_returning") == true
 		unit.set_meta("party_id", "personal:%d" % unit.unit_id)
 		unit.set_meta("personal_party_duty", true)
+	if "--p2-diagnostic" in OS.get_cmdline_user_args() and not unit.named_companion_key.is_empty():
+		print("P2 native restored ",unit.unit_name," order=",unit.personal_party_order," duty=",unit.has_meta("personal_party_duty"))
 	unit._dusk_eaten_today = int(snapshot.get("dusk_eaten_today", -1))
 	unit._night_morale_today = int(snapshot.get("night_morale_today", -1))
 	unit._leader_blessing_cd = maxf(0.0, float(snapshot.get("leader_blessing_cd", 0.0)))
@@ -205,6 +207,8 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 	if not unit.face_preset.is_empty():
 		snapshot["face_preset"] = unit.face_preset
 	snapshot["appearance_seed"] = unit.appearance_seed
+	if unit.named_companion_key in ["kou_ugh","barrius_of_ugh"]:
+		snapshot["named_companion_key"] = unit.named_companion_key
 	if preload("res://scripts/core/personal_party_review.gd").assigned(unit):
 		snapshot["personal_party_order"] = unit.personal_party_order
 		snapshot["personal_party_returning"] = unit.personal_party_returning
