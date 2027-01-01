@@ -5,6 +5,7 @@ const Data = preload("res://scripts/core/game_data.gd")
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const Perks = preload("res://scripts/core/perk_system.gd")
 const Carry = preload("res://scripts/entities/carry_load.gd")
+const Tools = preload("res://scripts/core/worker_tool_review.gd")
 const KEY := "smith_order_review"
 const FLAG := "--smith-order-review"
 const PROP := "SmithOrderBundle"
@@ -13,6 +14,9 @@ const PHASES := ["fetching","to_bench","working","carrying","inputs_stranded","o
 const TERMINAL := ["delivered","cancelled"]
 const DEPOTS := ["CAMPFIRE","STORAGE_PIT","FORAGER_LODGE"]
 const CARRY_META := "smith_review_carry"
+
+static func recipe_for(key:String)->Dictionary:
+	return Tools.RECIPES.get(key,Data.CRAFT_RECIPES.get(key,{}))
 
 static func enabled() -> bool:
 	return FLAG in OS.get_cmdline_user_args()
@@ -48,8 +52,10 @@ static func valid(raw: Variant) -> bool:
 		return false
 	if not raw.get("phase") is String or not raw.phase in PHASES or not raw.get("recipe") is String:
 		return false
-	var recipe:Dictionary=Data.CRAFT_RECIPES.get(raw.recipe,{})
+	var recipe:Dictionary=recipe_for(raw.recipe)
 	if recipe.get("weapon_bench")!=true:
+		return false
+	if Tools.RECIPES.has(raw.recipe) and (not _integer(raw.get("target")) or int(raw.target)<=0 or not _integer(raw.get("tool_serial")) or int(raw.tool_serial)<=0):
 		return false
 	if not _valid_pos(raw.get("bench")) or not _valid_pos(raw.get("last")):
 		return false
@@ -116,7 +122,7 @@ static func commission(state,item_key: String,bench: Node3D) -> int:
 	var u:=choose(state,bench.global_position)
 	if u==null or _depot(state,bench.global_position)==null:
 		return -1
-	var recipe:Dictionary=Data.CRAFT_RECIPES[item_key]
+	var recipe:Dictionary=recipe_for(item_key)
 	if not state.spend_resources(0,recipe.costs):
 		return 0
 	var next_id:=int(order(state).get("id",0))+1
@@ -125,11 +131,23 @@ static func commission(state,item_key: String,bench: Node3D) -> int:
 	state.push_log("Smith order reserved for "+str(u.unit_name)+". Materials paid; result not yet in stock.","info")
 	return 1
 
+static func commission_service(state,item_key:String,bench:Node3D,target:int,serial:int)->int:
+	if not Tools.enabled() or not Tools.RECIPES.has(item_key) or pending(state) or not can_commission(state,bench):
+		return 0
+	var u:=choose(state,bench.global_position)
+	if not state.spend_resources(0,recipe_for(item_key).costs):
+		return 0
+	var next_id:=int(order(state).get("id",0))+1
+	state.factions[0][KEY]={"id":next_id,"worker":int(u.unit_id),"phase":"fetching","recipe":item_key,"target":target,"tool_serial":serial,"bench":_point(bench.global_position),"last":_point(u.global_position),"work":0.0}
+	state.resources_changed.emit(0)
+	state.push_log("Smith service reserved for worn work tool.","info")
+	return 1
+
 static func status_text(state) -> String:
 	var row:=order(state)
 	if row.is_empty():
 		return "Commission a resident crafter, or craft by hand if no smith and depot are available."
-	var n: String=str(Data.CRAFT_RECIPES[row.recipe].name)
+	var n: String=str(recipe_for(row.recipe).name)
 	var u:=_worker(state,int(row.worker))
 	var name_text:String=str(u.unit_name) if is_instance_valid(u) else "Awaiting smith"
 	var status_label: String = {"fetching":"Collecting reserved materials","to_bench":"Carrying materials to bench","working":"Working at bench","carrying":"Delivering finished item","inputs_stranded":"Materials awaiting recovery","output_stranded":"Finished item awaiting recovery","delivered":"Delivered to tribal stores","cancelled":"Cancelled before pickup"}[row.phase]
@@ -145,9 +163,11 @@ static func cancel(state) -> bool:
 		state.activity_registry.release_unit(int(u.unit_id))
 	row.phase="cancelled"
 	row.worker=0
-	for key in Data.CRAFT_RECIPES[row.recipe].costs:
-		var cost: float=float(Data.CRAFT_RECIPES[row.recipe].costs[key])
+	for key in recipe_for(row.recipe).costs:
+		var cost: float=float(recipe_for(row.recipe).costs[key])
 		state.add_resource(0,key,ceilf(cost) if key in ["wood","stone"] else cost,"REFUND")
+	if Tools.RECIPES.has(row.recipe):
+		Tools.cancelled(state,row)
 	return true
 
 static func _carry(u, yes: bool) -> void:
@@ -165,7 +185,10 @@ static func _steer(u,at: Vector3,reach: float) -> bool:
 	u._face_point(at)
 	return true
 
-static func _finish(state,u,row: Dictionary) -> void:
+static func _finish(state,u,row: Dictionary,depot:Node3D) -> void:
+	var service:=Tools.RECIPES.has(row.recipe)
+	if service and not Tools.delivered(state,row,depot):
+		return
 	# Change state before publishing stock; repeated frames cannot credit twice.
 	row.phase="delivered"
 	row.worker=0
@@ -173,10 +196,11 @@ static func _finish(state,u,row: Dictionary) -> void:
 	state.activity_registry.release_unit(int(u.unit_id))
 	var stock:Dictionary=state.factions[0].stockpile
 	var key:String=row.recipe
-	stock[key]=int(stock.get(key,0))+1
+	if not service:
+		stock[key]=int(stock.get(key,0))+1
 	state.award_xp(0,1.0,"Equipment crafted")
 	state.resources_changed.emit(0)
-	state.push_log("Smith delivered one "+str(Data.CRAFT_RECIPES[key].name)+" to tribal stores.","success")
+	state.push_log("Smith delivered one "+str(recipe_for(key).name)+" to tribal stores.","success")
 
 static func try_work(state,u,delta: float, craft_activity: int) -> bool:
 	if not enabled() or not pending(state):
@@ -214,7 +238,7 @@ static func try_work(state,u,delta: float, craft_activity: int) -> bool:
 		_carry(u,false)
 		row.phase="working"
 		u._is_working_this_frame=true
-		var time:float=float(Data.CRAFT_RECIPES[row.recipe].get("craft_time",3.2))
+		var time:float=float(recipe_for(row.recipe).get("craft_time",3.2))
 		row.work=minf(time,float(row.work)+delta*Perks.get_work_speed_mult(state.factions[0]))
 		if float(row.work)>=time:
 			row.phase="carrying"
@@ -225,7 +249,7 @@ static func try_work(state,u,delta: float, craft_activity: int) -> bool:
 		_carry(u,true)
 		var destination:=_depot(state,u.global_position)
 		if destination!=null and _steer(u,destination.global_position,float(Data.BUILDINGS[destination.building_type].radius)+1.5):
-			_finish(state,u,row)
+			_finish(state,u,row,destination)
 		return true
 	return false
 

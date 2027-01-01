@@ -1036,6 +1036,17 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 			faction["stockpile"][key] = int(faction["stockpile"][key])
 	if faction.has("smith_order_review") and (id!=0 or not preload("res://scripts/core/smith_order_review.gd").valid(faction.smith_order_review)):
 		return false
+	if faction.has("worker_tool_review") and (id!=0 or not preload("res://scripts/core/worker_tool_review.gd").valid(faction.worker_tool_review)):
+		return false
+	if faction.has("smith_order_review") and preload("res://scripts/core/worker_tool_review.gd").RECIPES.has(faction.smith_order_review.recipe):
+		var so:Dictionary=faction.smith_order_review
+		var tool:Dictionary=faction.get("worker_tool_review",{})
+		if tool.is_empty() or int(so.target)!=int(tool.worker):
+			return false
+		if not so.phase in ["delivered","cancelled"] and (int(so.id)!=int(tool.service_id) or int(so.tool_serial)!=int(tool.serial) or not tool.ready.is_empty()):
+			return false
+		if not tool.ready.is_empty() and (so.phase!="delivered" or int(so.id)!=int(tool.ready.id) or str(so.recipe)!=str(tool.ready.kind)):
+			return false
 	for recipe in faction["craft_queue"]:
 		if not GameData.CRAFT_RECIPES.has(recipe):
 			return false

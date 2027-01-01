@@ -126,6 +126,8 @@ static func _run_day_work(u, delta: float) -> void:
 			u._target_node = null
 		return
 
+	if preload("res://scripts/core/worker_tool_review.gd").try_collect(GameState,u):
+		return
 	if u.role == GameData.Role.BUILDER_CRAFTER and preload("res://scripts/core/smith_order_review.gd").try_work(GameState,u,delta,WorkActivity.CRAFT):
 		return
 	if u.role == GameData.Role.BUILDER_CRAFTER and _try_builder_crafter_work(u, delta):
@@ -563,7 +565,7 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 	u._face_point(n_pos)
 	u._is_working_this_frame = true
 	var faction_dict: Dictionary = GameState.factions.get(u.faction_id, {})
-	var gather_spd := float(GameData.LINEAGE_DATA[u.lineage]["gather_mult"]) * PerkSystem.get_work_speed_mult(faction_dict) * NPCBrain.work_speed_multiplier(u)
+	var gather_spd := float(GameData.LINEAGE_DATA[u.lineage]["gather_mult"]) * PerkSystem.get_work_speed_mult(faction_dict) * NPCBrain.work_speed_multiplier(u) * preload("res://scripts/core/worker_tool_review.gd").speed(GameState,u)
 	u._work_timer += delta * gather_spd
 	if u._work_timer >= 3.2:
 		u._work_timer = 0.0
@@ -580,7 +582,7 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 		if (res_out == "stone" or res_out == "flint") and Data.patron_of(GameState.factions[u.faction_id]) == GameData.PatronGod.KRAG_UL:
 			base_yield *= 1.20
 		u._carry_type = res_out
-		u._carry_amount = base_yield
+		u._carry_amount = preload("res://scripts/core/worker_tool_review.gd").completed_work(GameState,u,base_yield)
 		u._target_node = null
 		u._nav_revision = -1
 

@@ -697,7 +697,9 @@ func format_colonist_line(u: Node) -> String:
 	var age_str := " [Child]" if bool(u.get("is_child")) else (" [LEADER]" if bool(u.get("is_leader")) else "")
 	var arena_badges := _unit_arena_badges(u)
 	var gear_str := "Melee %.0f   ·   Ranged %.0f   ·   Morale %.0f%%" % [float(u.get("close_quarters_damage")), float(u.get("ranged_attack_damage")), float(u.get("morale"))]
-	return "%s  ·  %s, %s%s%s     |     %.0f/%.0f HP\n%s" % [str(u.get("unit_name")), g_str, l_str, age_str, arena_badges, float(u.get("hp")), float(u.get("max_hp")), gear_str]
+	var line := "%s  ·  %s, %s%s%s     |     %.0f/%.0f HP\n%s" % [str(u.get("unit_name")), g_str, l_str, age_str, arena_badges, float(u.get("hp")), float(u.get("max_hp")), gear_str]
+	var tool_status:String=preload("res://scripts/core/worker_tool_review.gd").summary(GameState,u)
+	return line if tool_status.is_empty() else line+"\n"+tool_status
 
 
 func _has_open_popup() -> bool:
