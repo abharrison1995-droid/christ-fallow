@@ -603,6 +603,8 @@ func _free_waypoint_beacon() -> void:
 
 
 func _sync_waypoint_beacon(delta: float) -> void:
+	if is_instance_valid(_world_map) and _world_map.camp_waypoint_owned and not GameState.shrines.camp.pending():
+		_world_map.clear_waypoint()
 	var wp: Variant = get_world_waypoint()
 	if not (wp is Vector3) or not GameState.game_active or GameState.campaign_finished:
 		if is_instance_valid(_waypoint_beacon) and _waypoint_beacon.has_method("hide_beacon"):
@@ -933,7 +935,8 @@ func clear_campaign() -> void:
 	close_order_strip()
 	_last_tribe_tab = "COLONY"
 	_free_waypoint_beacon()
-	_world_map.clear_campaign()
+	# On a cold Continue, game_started occurs after native saved camp restore.
+	_world_map.clear_campaign(GameState.shrines.camp.wayfinding_review() and GameState.shrines.camp.track_selected)
 	HUDPanels.sync_waypoint_hud(self)
 	_reset_drawer_views()
 
@@ -951,7 +954,7 @@ func _on_campaign_loaded() -> void:
 	_last_tribe_tab = "COLONY"
 	_free_waypoint_beacon()
 	_overlays.reset()
-	_world_map.clear_campaign()
+	_world_map.clear_campaign(true)
 	HUDPanels.sync_waypoint_hud(self)
 	_raid_panel.hide()
 	_raid_banner_timer = 0.0

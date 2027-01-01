@@ -108,6 +108,8 @@ var _surface: Control
 var _regions: Label
 var _watch: HBoxContainer
 var _camp_track: Button
+var _home_guide: Button
+var camp_waypoint_owned := false
 var _watch_label: Label
 var _patrol: Button
 var _track: Button
@@ -303,6 +305,9 @@ func _ready() -> void:
 	_watch.add_child(_watch_label)
 	_camp_track = Look.button("Track camp", _track_camp)
 	_watch.add_child(_camp_track)
+	_home_guide = Look.button("Home guide", _select_home_guide)
+	_home_guide.hide()
+	_watch.add_child(_home_guide)
 	_track = Look.button("Track shrine [T]", _track_shrine)
 	_watch.add_child(_track)
 	_patrol = Look.button("Patrol [H] · 4 Food", _send_patrol)
@@ -440,14 +445,24 @@ func _refresh_watch() -> void:
 	var route = GameState.shrines.regions
 	_regions.text = route.overview(GameState)
 	_regions.visible = not _regions.text.is_empty()
-	_camp_track.visible = GameState.shrines.camp.pending()
+	var camp = GameState.shrines.camp
+	_camp_track.visible = camp.pending()
+	_home_guide.visible = _camp_track.visible and camp.wayfinding_review()
+	_home_guide.disabled = not camp_waypoint_owned and waypoint == null
+	_home_guide.text = "Home guide" if camp_waypoint_owned else ("Home guide (pin active)" if waypoint is Vector3 else "Home guide (active)")
+	_home_guide.tooltip_text = "Clear only the camp route. A manual waypoint stays selected until cleared."
 	_watch.visible = (_regions.visible or _camp_track.visible or not threat.fronts.is_empty()) and not GameState.is_custom_battle()
 	if not _watch.visible:
 		return
 	var next: String = threat.target(route)
 	_track.text = "Track objective [T]" if _regions.visible else "Track shrine [T]"
 	var only_camp: bool = _camp_track.visible and route.track_id(GameState) == route.CAMP
-	_camp_track.text = "Track camp [T]" if only_camp else "Track camp"
+	var camp_hotkey: bool = only_camp or (camp.pending() and camp.wayfinding_review())
+	_camp_track.text = "Track camp [T]" if camp_hotkey else "Track camp"
+	if camp_hotkey and camp.wayfinding_review():
+		_track.text = "Track objective" if _regions.visible else "Track shrine"
+	if camp.wayfinding_review() and camp_waypoint_owned:
+		_camp_track.text = "Camp tracked" + (" [T]" if camp_hotkey else "")
 	_track.visible = (not route.current().is_empty() and not only_camp) or not next.is_empty()
 	_patrol.visible = not next.is_empty()
 	if next.is_empty():
@@ -468,10 +483,42 @@ func _refresh_watch() -> void:
 	_watch_label.text = "Demon shrine · %s · Pressure %d/3   %s" % [threat.region(GameState, next), threat.fronts[next], detail]
 
 
+func _select_home_guide() -> void:
+	var camp = GameState.shrines.camp
+	if not camp.wayfinding_review() or not camp.pending():
+		return
+	camp.track_selected = false
+	if camp_waypoint_owned:
+		clear_waypoint()
+	_refresh_watch()
+
+
+func restore_opening_route() -> void:
+	var camp = GameState.shrines.camp
+	if camp.wayfinding_review() and camp.pending() and camp.track_selected:
+		set_waypoint(camp.point, true)
+
+
+func opening_waypoint_overrides_guide() -> bool:
+	return GameState.shrines.camp.wayfinding_review() and GameState.shrines.camp.pending() and waypoint is Vector3
+
+
 func _track_camp() -> void:
 	var camp = GameState.shrines.camp
 	if camp.pending():
-		set_waypoint(camp.point)
+		if camp.wayfinding_review() and is_instance_valid(GameState.player_controller):
+			GameState.player_controller.set_auto_travel(false)
+		set_waypoint(camp.point, camp.wayfinding_review())
+		_refresh_watch()
+		if camp.wayfinding_review():
+			var leader := GameState.get_faction_leader(0) as Node3D
+			if is_instance_valid(leader):
+				var span := Vector2(absf(leader.global_position.x - camp.point.x), absf(leader.global_position.z - camp.point.z))
+				var base_ppm := _pixels_per_meter() / _zoom
+				var fit_zoom := minf(15.0, minf(_map_area.size.x * 0.70 / maxf(1.0, span.x) / base_ppm, _map_area.size.y * 0.70 / maxf(1.0, span.y) / base_ppm))
+				_zoom_at(_map_area.size * 0.5, maxf(1.0, fit_zoom) / _zoom)
+				center_on_world((leader.global_position + camp.point) * 0.5)
+				return
 		_zoom_at(_map_area.size * 0.5, maxf(1.0, 15.0 / _zoom))
 		center_on_world(camp.point)
 
@@ -479,6 +526,9 @@ func _track_camp() -> void:
 func _track_shrine() -> void:
 	var route = GameState.shrines.regions
 	var id: String = route.track_id(GameState) if not route.order.is_empty() else GameState.shrines.infestation.target()
+	if GameState.shrines.camp.wayfinding_review() and id == route.CAMP:
+		_track_camp()
+		return
 	if not id.is_empty():
 		var pos: Vector3 = route.waypoint(GameState, id)
 		set_waypoint(pos)
@@ -521,7 +571,7 @@ func close() -> void:
 	hide()
 
 
-func clear_campaign() -> void:
+func clear_campaign(restore_route: bool = false) -> void:
 	_auto_travel_active = false
 	_hovered_camp_fid = -1
 	_pinned_camp_fid = -1
@@ -530,7 +580,9 @@ func clear_campaign() -> void:
 	_squad_hitboxes.clear()
 	if _camp_card != null:
 		_camp_card.hide()
-	clear_waypoint()
+	clear_waypoint(restore_route)
+	if restore_route:
+		restore_opening_route()
 	_reset_view()
 	close()
 
@@ -542,7 +594,7 @@ func center_on_world(point: Vector3) -> void:
 	_clamp_pan()
 
 
-func set_waypoint(point: Variant) -> void:
+func set_waypoint(point: Variant, own_camp: bool = false) -> void:
 	if point == null:
 		clear_waypoint()
 		return
@@ -552,6 +604,10 @@ func set_waypoint(point: Variant) -> void:
 	var half: Vector2 = GameState.valley_layout.ground_size * 0.5
 	var clamped := Vector3(clampf(target.x, -half.x, half.x), 0.0, clampf(target.z, -half.y, half.y))
 	_tracked_objective = ""
+	var camp = GameState.shrines.camp
+	camp_waypoint_owned = own_camp and camp.wayfinding_review() and camp.pending()
+	if camp.wayfinding_review():
+		camp.track_selected = camp_waypoint_owned
 	waypoint = GameState.ground_for_overhaul(clamped)
 	_clear_button.disabled = false
 	if _auto_travel_button != null:
@@ -561,8 +617,11 @@ func set_waypoint(point: Variant) -> void:
 	_surface.queue_redraw()
 
 
-func clear_waypoint() -> void:
+func clear_waypoint(preserve_selection: bool = false) -> void:
 	_tracked_objective = ""
+	camp_waypoint_owned = false
+	if not preserve_selection and GameState.shrines.camp.wayfinding_review():
+		GameState.shrines.camp.track_selected = false
 	var had_waypoint: bool = waypoint != null
 	waypoint = null
 	_route_cache = {}
@@ -628,7 +687,10 @@ func handle_shortcut(event: InputEventKey) -> bool:
 			if not _watch.visible:
 				return false
 			if key == KEY_T:
-				_track_shrine()
+				if GameState.shrines.camp.wayfinding_review() and GameState.shrines.camp.pending():
+					_track_camp()
+				else:
+					_track_shrine()
 			elif not _patrol.disabled:
 				_send_patrol()
 			return true
@@ -1632,7 +1694,7 @@ func _draw_hostile_group_token(screen: Vector2, heading_xz: Vector2, color: Colo
 func _draw_objective_and_leader(ui_scale: float) -> void:
 	var font_sz := maxi(11, roundi(14.0 * ui_scale))
 	var objective := AwakeningGuide.get_objective_target(GameState)
-	if bool(objective.get("active", false)) and bool(objective.get("has_position", false)):
+	if not opening_waypoint_overrides_guide() and bool(objective.get("active", false)) and bool(objective.get("has_position", false)):
 		var obj_pos: Vector3 = objective["position"]
 		var o_screen := world_to_map(obj_pos)
 		if _inside_map(o_screen, 8.0):

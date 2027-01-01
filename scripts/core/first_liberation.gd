@@ -20,6 +20,7 @@ var village: RefCounted
 var contact := ""
 var life := Life.new()
 var warning_pending := false
+var track_selected := false
 var _warning_delay := 0.0
 var stage := ""
 var origin := Vector3.ZERO
@@ -69,6 +70,8 @@ func pack() -> Dictionary:
 	if warning_pending:
 		data.warning_pending = true
 	if pending():
+		if wayfinding_review() and track_selected:
+			data.track_selected = true
 		data.shift_time = life.clock
 		if contact != "":
 			data.contact = contact
@@ -106,10 +109,15 @@ func restore(state, data: Dictionary) -> void:
 	if not bounds.has_point(Vector2(point.x, point.z)):
 		stage = ""
 		return
+	track_selected = wayfinding_review() and pending() and data.get("track_selected") == true
 	var room = state.opening_cavern()
 	road = Road.trace(state.valley_nav, room._emerge_position(), point, true)
 	Road.mount(room, state.valley_nav, road)
 	_mount(state)
+
+
+func wayfinding_review() -> bool:
+	return "--opening-wayfinding-review" in OS.get_cmdline_user_args()
 
 
 func pending() -> bool:
@@ -349,6 +357,7 @@ func finish(state) -> void:
 	if not pending():
 		return
 	stage = "free"
+	track_selected = false
 	village = Recovery.new()
 	warning_pending = false
 	life.clear()

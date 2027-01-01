@@ -6,6 +6,7 @@ const BossHealthBar = preload("res://scripts/ui/boss_health_bar.gd")
 ## HUD panel construction, alignment, and live status refresh helpers for HUDController.
 
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
+const Interaction = preload("res://scripts/entities/player_interaction.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
@@ -923,7 +924,7 @@ static func sync_waypoint_hud(hud: Control) -> void:
 	var leader := GameState.get_faction_leader(0) as Node3D
 	var origin: Vector3 = leader.global_position if is_instance_valid(leader) else GameState.valley_layout.camp_position(0)
 	var dist_m: int = roundi(Vector2(target.x - origin.x, target.z - origin.z).length())
-	hud._waypoint_dist_label.text = "Waypoint: %d m" % dist_m
+	hud._waypoint_dist_label.text = ("Tainted camp: %d m" if hud._world_map.camp_waypoint_owned else "Waypoint: %d m") % dist_m
 	var pc: Node = GameState.player_controller
 	var auto_on: bool = is_instance_valid(pc) and pc.has_method("is_auto_travel_active") and pc.is_auto_travel_active()
 	if hud._auto_travel_hud_label != null:
@@ -1708,8 +1709,21 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 			hud._objective_label.text = "Regroup and return to the tainted camp." if camp.contact == "hostile" else "Prepare before entering the tainted camp."
 			if camp.contact == "deferred":
 				hud._objective_label.text = "Back away from the camp. Return when ready."
+		elif camp.wayfinding_review():
+			if camp.track_selected:
+				hud._objective_label.text = "Follow the marked route to the tainted camp."
+			elif hud._world_map.waypoint is Vector3:
+				hud._objective_label.text = "Waypoint selected. Clear it to resume your home guide."
+			else:
+				hud._objective_label.text = "Prepare your settlement. Track camp on the map [%s] when ready." % Preferences.keybind_text("world_map")
 		else:
 			hud._objective_label.text = "Find the tainted camp. Open the map [%s] and select Track camp." % Preferences.keybind_text("world_map")
+		return
+	# While the early guide owns the task, the top banner must not prescribe a different building.
+	if camp.wayfinding_review() and not GameState.tutorial_completed and not GameState.tutorial_skipped:
+		var step: int = clampi(GameState.tutorial_step, 1, 5)
+		var goals := ["Gather supplies", "Found your home", "Equip and shelter your tribe", "Recruit your first settler", "Roles and commands"]
+		hud._objective_label.text = "Awakening guide: %s (%d/5)" % [goals[step - 1], step]
 		return
 	var route = GameState.shrines.regions
 	if not route.current().is_empty():
@@ -1807,6 +1821,9 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 	var target: Dictionary = AwakeningGuide.get_objective_target(GameState)
 	var live_hint: String = str(target.get("hint", ""))
 	hud._tutorial_title.text = "Awakening Guide (Step %d/5)" % cur
+	if hud._world_map.opening_waypoint_overrides_guide():
+		hud._tutorial_title.text = "Home guide (route paused)"
+		live_hint = "Clear the selected waypoint to resume home guidance."
 	if cur == 1:
 		var gathered: int = mini(int(GameState.tutorial_harvest_count), AwakeningGuide.HARVEST_GOAL)
 		var interact_key: String = Preferences.keybind_text("interact")
@@ -1848,6 +1865,13 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 			check_mark(GameState.tutorial_ordered),
 			"[F1]" if hud._combat_layout_a else "[G]",
 		]
+
+	# Keep the current objective/progress; explain the actual Interact conflict in the early guide.
+	if GameState.shrines.camp.wayfinding_review() and not hud._world_map.opening_waypoint_overrides_guide() and is_instance_valid(GameState.player_controller):
+		var pc: Node = GameState.player_controller
+		var conflict := Interaction.early_gather_conflict(pc, Interaction.get_active_interact_target(pc))
+		if not conflict.is_empty():
+			hud._tutorial_body.text = conflict
 
 
 static func sync_leader_action_hint(hud: Control) -> void:

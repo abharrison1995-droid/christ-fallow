@@ -123,6 +123,24 @@ static func can_harvest_node(_p, node: Node3D) -> bool:
 	return Gathering.can_hand_collect(node, GameState)
 
 
+## Read-only explanation of the native interaction priority during early gathering.
+static func early_gather_conflict(p, target: Dictionary) -> String:
+	if "--opening-wayfinding-review" not in OS.get_cmdline_user_args() or target.get("kind") != "feral" or not is_instance_valid(p.leader_unit) or GameState.resources_container == null:
+		return ""
+	var at: Vector3 = p.leader_unit.global_position
+	for node in GameState.resources_container.get_children():
+		if not is_instance_valid(node) or not node is Node3D:
+			continue
+		var distance: float = at.distance_to(node.global_position)
+		if distance >= Layout.SCAN_RANGE_HARVEST:
+			continue
+		if PlayerGathering.is_player_node(node) and distance > PlayerGathering.MAX_HARVEST_DISTANCE:
+			continue
+		if can_harvest_node(p, node):
+			return "Offer Food to %s takes priority here. Move away from them to gather nearby supplies." % str(target.get("label", "the tribesperson"))
+	return ""
+
+
 ## Single target authority for the floating Interact keycap: returns the exact target, anchor position,
 ## and 1-2 word verb that try_interact_or_harvest(p) will execute right now, or {} if nothing is in reach.
 static func _fallen_spear(p) -> Node3D:

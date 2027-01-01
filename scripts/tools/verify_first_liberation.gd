@@ -27,9 +27,73 @@ func _verify_founding(button: bool) -> void:
 	var map: Control = hud._world_map
 	if not _check(map.visible and map._camp_track.is_visible_in_tree(), "Map offers Track camp"):
 		return
+	var wayfinding: bool = camp.wayfinding_review()
+	if wayfinding:
+		_check(map._home_guide.is_visible_in_tree() and not camp.track_selected and map.waypoint == null and camp.origin.distance_to(fire.global_position) < 0.5, "Home guide defaults to actual founded site")
+		_check(map._home_guide.text.contains("active") and rules.active.is_empty(), "Report does not automatically start a route or fight")
+		if DisplayServer.get_name() != "headless":
+			await _dialogue_shot("o4-home-map")
 	_click_button(map._camp_track)
 	await _steps(6)
 	_check(map.waypoint != null and map.waypoint.distance_to(point) < 0.5, "Map tracks the saved camp")
+	if wayfinding:
+		_check(camp.track_selected and map.camp_waypoint_owned and map.opening_waypoint_overrides_guide() and not state.player_controller.is_auto_travel_active(), "Track camp selects exactly one waypoint without automatic travel")
+		_check(map._inside_map(map.world_to_map(chief.global_position), 8.0) and map._inside_map(map.world_to_map(point), 8.0), "Camp map focus keeps chief and destination in view")
+		if DisplayServer.get_name() != "headless":
+			await _dialogue_shot("o4-track-map")
+			var old_size := root.size
+			var old_scale = preferences.get_value("ui_scale")
+			root.size = Vector2i(1280, 720)
+			preferences.set_value("ui_scale", 1.10)
+			await _steps(15)
+			_check(map._camp_track.is_visible_in_tree() and map._home_guide.is_visible_in_tree() and root.get_visible_rect().encloses(map._home_guide.get_global_rect()), "Route controls fit 1280x720 large UI")
+			await _dialogue_shot("o4-track-map-1280-large")
+			root.size = old_size
+			preferences.set_value("ui_scale", old_scale)
+			await _steps(12)
+		_press(KEY_ESCAPE)
+		await _steps(15)
+		_check(hud.get_waypoint_beacon().visible and not state.player_controller.get_tutorial_beacon().visible and hud._waypoint_dist_label.text.begins_with("Tainted camp:"), "One native waypoint beacon and distance, no competing guide beacon")
+		if DisplayServer.get_name() != "headless":
+			await _dialogue_shot("o4-track-hud")
+		_check(state.save_game() and _saved_block().first_camp.get("track_selected") == true, "Track selection saved in native opening record")
+		var invalid_route := _saved_block()
+		invalid_route.first_camp.track_selected = "true"
+		_check(not CampaignSave._unpack_opening_cavern(invalid_route).first_camp.has("track_selected"), "Malformed route choice falls back to home")
+		if not await _cold_continue("with camp route selected"):
+			return
+		camp = rules.camp
+		chief = state.get_faction_leader(0)
+		hud = state.hud_controller
+		map = hud._world_map
+		_check(camp.track_selected and map.camp_waypoint_owned and map.waypoint is Vector3 and map.waypoint.distance_to(point) < 0.5, "Cold Continue restores the same actual camp waypoint")
+		_press(preferences.get_keybind("world_map"))
+		await _steps(12)
+		_click_button(map._home_guide)
+		await _steps(6)
+		_check(not camp.track_selected and not map.camp_waypoint_owned and map.waypoint == null and not map.opening_waypoint_overrides_guide(), "Home clears only the camp waypoint")
+		var custom_point: Vector3 = state.valley_nav.ground(camp.origin + Vector3.RIGHT * 10.0)
+		map.set_waypoint(custom_point)
+		await _steps(3)
+		_click_button(map._home_guide)
+		_check(not camp.track_selected and map.waypoint is Vector3 and map.waypoint.distance_to(custom_point) < 0.5 and map.opening_waypoint_overrides_guide(), "Home does not erase a manually selected waypoint")
+		map.clear_waypoint()
+		_check(not map.opening_waypoint_overrides_guide(), "Explicit clear restores the home guide")
+		_press(KEY_ESCAPE)
+		await _steps(6)
+		_check(state.save_game() and not _saved_block().first_camp.has("track_selected"), "Home choice saves without fabricated route")
+		if not await _cold_continue("with home guide"):
+			return
+		camp = rules.camp
+		chief = state.get_faction_leader(0)
+		hud = state.hud_controller
+		map = hud._world_map
+		_check(not camp.track_selected and map.waypoint == null, "Cold Continue retains home choice")
+		_press(preferences.get_keybind("world_map"))
+		await _steps(10)
+		_press(KEY_T)
+		await _steps(8)
+		_check(camp.track_selected and map.camp_waypoint_owned and map.waypoint is Vector3 and map.waypoint.distance_to(point) < 0.5, "Map T uses the same native camp tracking action")
 	_press(KEY_ESCAPE)
 	await _steps(6)
 	await _stand(chief, state.valley_nav.ground(point + Vector3.BACK * 18.0))
@@ -262,6 +326,8 @@ func _verify_founding(button: bool) -> void:
 		return
 	camp = rules.camp
 	_check(camp.stage == "free" and camp.point.distance_to(point) < 0.1 and not rules.start(state, camp.ID, state.get_faction_leader(0)), "Cold Continue retains secured site")
+	if wayfinding:
+		_check(not camp.track_selected and state.hud_controller.get_world_waypoint() == null and not state.hud_controller._world_map.camp_waypoint_owned, "Liberated camp cannot restore an obsolete hostile waypoint")
 	_check(state.factions[0].resources.food == food + rules.infestation.COST and state.opening_cavern().follower_unit() != null and state.opening_cavern().story.companion != null, "Reward and party persist")
 
 	village = camp.village

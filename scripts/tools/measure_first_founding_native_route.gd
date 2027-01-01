@@ -255,7 +255,22 @@ func _collect(key: String) -> void:
 		var target: Dictionary = interaction.get_active_interact_target(pc)
 		var matches: bool = target.get("target") == n
 		_event("interact_preflight", {"node": id, "resource": key, "matches": matches,
-			"actual_kind": str(target.get("kind", "")), "actual_label": str(target.get("label", ""))})
+			"actual_kind": str(target.get("kind", "")), "actual_label": str(target.get("label", "")),
+			"wayfinding_conflict_hint": interaction.early_gather_conflict(pc, target)})
+		if "--o4-guide-visual-check" in OS.get_cmdline_user_args():
+			var hint: String = interaction.early_gather_conflict(pc, target)
+			if not hint.is_empty():
+				var hud: Control = state.hud_controller
+				hud._update_tutorial_and_banners()
+				hud._update_objective_banner(state.factions[0])
+				var displayed: bool = hud._tutorial_panel.visible and hud._tutorial_body.text == hint
+				_event("o4_live_guide_hint", {"displayed": displayed, "text": hud._tutorial_body.text, "expected": hint, "guide_step": state.tutorial_step, "objective": hud._objective_label.text})
+				if not displayed or not hud._objective_label.text.begins_with("Awakening guide:"):
+					_fail("O4 native guide or consistent top objective did not show")
+				elif DisplayServer.get_name() != "headless" and not out_dir.is_empty():
+					await RenderingServer.frame_post_draw
+					var name: String = "o4-gather-conflict-" + str(target.get("label", "feral")) + ".png"
+					root.get_texture().get_image().save_png(out_dir.path_join(name))
 		if matches:
 			break
 		n = null
@@ -332,7 +347,8 @@ func _run() -> void:
 		push_error("Navigation or warmup not ready")
 		quit(1)
 		return
-	state.skip_awakening_guide()
+	if "--o4-guide-visual-check" not in OS.get_cmdline_user_args():
+		state.skip_awakening_guide()
 	pc = state.player_controller
 	leader = state.get_faction_leader(0)
 	pc.set_first_person(false)

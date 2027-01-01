@@ -141,6 +141,9 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 		_hide_beacon()
 		return
 
+	if is_instance_valid(GameState.hud_controller) and is_instance_valid(GameState.hud_controller._world_map) and GameState.hud_controller._world_map.opening_waypoint_overrides_guide():
+		_hide_beacon()
+		return
 	var leader_now: Vector3 = (leader as Node3D).global_position if is_instance_valid(leader) else Vector3.ZERO
 	_target_age += delta
 	# A target without a position is never reused. The leader is attached while a new world is still being
