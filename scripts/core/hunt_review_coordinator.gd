@@ -174,6 +174,48 @@ func _make_carcass(kind:String,at:Vector3)->Node3D:
 	# Collision is deliberately not created. Native original dead animal cleans up normally.
 	return parent
 
+func lean_review_enabled()->bool:
+	return enabled() and processing_enabled() and "--earthroot-lean-days-review" in OS.get_cmdline_user_args()
+
+## Existing credited native Food only, unique active owner site, one pending real load.
+func prioritize_pending_provision(fid:int)->bool:
+	if not lean_review_enabled() or not state.factions.has(fid):return false
+	var active:Array=state.settlement_registry.sites.values().filter(func(site):return int(site.owner_faction_id)==fid and site.status=="ACTIVE")
+	if active.size()!=1:return false
+	var demand:float=state.get_daily_food_cost(fid)
+	if demand<=0.0 or float(state.factions[fid].resources.food)>=2.0*demand:return false
+	for row in rows.values():
+		if int(row.owner)==fid and row.site==active[0].id and row.phase!="delivered":
+			var claim:Dictionary=ledger.inspect_claim(row.id,row.site,row.owner)
+			if not claim.is_empty() and claim.state!=Ledger.CLAIMED:return true
+	return false
+
+## Small presentation-only drying strips at existing raw prep location; visible
+## only during the first actual native timed preparation, never spendable food.
+func _lean_strips(row:Dictionary)->void:
+	if not lean_review_enabled():return
+	var existing:Variant=row.get("lean_strips")
+	var active:bool=row.phase=="station" and int(row.get("cook_step",0))==0 and float(row.get("cook_time",0.0))>0.0 and Engine.get_physics_frames()-int(row.get("last_cook_tick",0))<20
+	if not active:
+		if is_instance_valid(existing):existing.hide()
+		return
+	if not is_instance_valid(existing):
+		var frame:=Node3D.new();frame.name="LeanPrepVisual"
+		state.world_node.add_child(frame);frame.global_position=row.position+Vector3(0,0,-.85)
+		var wood:=StandardMaterial3D.new();wood.albedo_color=Color("#5d4630");wood.roughness=.94
+		var meat:=StandardMaterial3D.new();meat.albedo_color=Color("#935b43");meat.roughness=.9
+		for i in 2:
+			var pole:=BoxMesh.new();pole.size=Vector3(.045,.8,.045);pole.material=wood
+			var part:=MeshInstance3D.new();part.mesh=pole;frame.add_child(part);part.position=Vector3(-.35+.7*i,.4,0)
+		var cross:=BoxMesh.new();cross.size=Vector3(.85,.04,.045);cross.material=wood
+		var rail:=MeshInstance3D.new();rail.mesh=cross;frame.add_child(rail);rail.position.y=.78
+		for i in 3:
+			var strip:=BoxMesh.new();strip.size=Vector3(.11,.25,.035);strip.material=meat
+			var piece:=MeshInstance3D.new();piece.mesh=strip;frame.add_child(piece);piece.position=Vector3(-.23+.23*i,.63,0);piece.rotation.z=.12*float(i-1)
+		row["lean_strips"]=frame
+		existing=frame
+	existing.show()
+
 func processing_enabled()->bool:
 	return enabled() and "--earthroot-processing-review" in OS.get_cmdline_user_args()
 
@@ -238,6 +280,8 @@ func _deposit(row:Dictionary)->bool:
 	var credited:Dictionary={}
 	for key in material:credited[key]=float(state.factions[fid].resources[key])-float(before[key])
 	_clear_pose(row.party,fid)
+	var strips:Variant=row.get("lean_strips")
+	if is_instance_valid(strips):strips.queue_free()
 	row.phase="delivered";_event("deposited",{"id":id,"owner":fid,"payload":material,"credited":credited})
 	if is_instance_valid(row.prop):row.prop.queue_free()
 	return true
@@ -274,6 +318,7 @@ func _processing_work(u:Node,row:Dictionary,delta:float)->bool:
 		if cooking and not row.get("at_spit",false):
 			row.at_spit=true;_event("spit_started",{"id":id,"unit":int(u.unit_id),"focus":str(look),"actual":str(u.global_position)})
 		row.cook_time=float(row.get("cook_time",0.0))+delta
+		_lean_strips(row)
 		if not cooking and row.cook_time>=COOK_SECONDS*.5:
 			row.cook_step=1;row.at_spit=false
 			_event("raw_prepared",{"id":id,"unit":int(u.unit_id),"seconds":row.cook_time})
@@ -535,6 +580,7 @@ func reconcile()->void:
 			selected.erase(fid)
 			_event("selection_reconciled",{"owner":fid})
 	for row in rows.values():
+		_lean_strips(row)
 		if row.phase=="delivered":continue
 		_interrupted(row)
 		var available:Array=_eligible_ids(row.owner,row.party)
@@ -566,6 +612,8 @@ func snapshot()->Dictionary:
 func clear_world()->void:
 	for row in rows.values():
 		if is_instance_valid(row.prop):row.prop.queue_free()
+		var strips:Variant=row.get("lean_strips")
+		if is_instance_valid(strips):strips.queue_free()
 	for fid in party.keys():
 		for u in state.get_faction_units(int(fid),true):
 			for tag in ["hunt_review_member","hunt_review_carry","hunt_review_retreat"]:

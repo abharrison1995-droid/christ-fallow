@@ -1,0 +1,257 @@
+[
+  {
+    "bytes": 331065,
+    "sha256": "e715dd0f8ad7894bc9739be04ae91645f3c44c55aaaa275d87061b224354d699",
+    "path": "raw/earthroot-lean-days-board.jpg"
+  },
+  {
+    "bytes": 1274,
+    "sha256": "979fe3be0e6b88f76626f2d07324f221eb4cf07409e57467e50e4d33167f027d",
+    "path": "raw/earthrootlean_01/command.txt"
+  },
+  {
+    "bytes": 4328,
+    "sha256": "936b949156bbf2808843f25cfb2d7648a795df29cbd22446328a1eb004cd851f",
+    "path": "raw/earthrootlean_01/console.log"
+  },
+  {
+    "bytes": 3,
+    "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "path": "raw/earthrootlean_01/exit.txt"
+  },
+  {
+    "bytes": 4275,
+    "sha256": "963cd246e8ca2affb58f100d2beaaa3ee7c52b8373bf11e541de120d67c9f2e2",
+    "path": "raw/earthrootlean_01/godot.log"
+  },
+  {
+    "bytes": 136874,
+    "sha256": "3605ec818b24eb738c264c4d8164ba75b0ccb156ea63c3af79e690c561e9fa24",
+    "path": "raw/earthrootlean_01/lean-delivered.jpg"
+  },
+  {
+    "bytes": 150064,
+    "sha256": "02f7a3f569a3dee6786aa7b8ffc06989c36a6d889fc6438257521454c569c316",
+    "path": "raw/earthrootlean_01/lean-prep.jpg"
+  },
+  {
+    "bytes": 3464,
+    "sha256": "5fb9260b4d89d2f4efad18ccdfdfd13c46694fdbf568c60fbcdf4de6ce10c2c7",
+    "path": "raw/earthrootlean_01/lean-results.json"
+  },
+  {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "path": "raw/earthrootlean_01/stderr.log"
+  },
+  {
+    "bytes": 1294,
+    "sha256": "7d25b22c59c1738ee89b42ac0044551af2441f78d183574ef7d2f7a86a43c478",
+    "path": "raw/earthrootlean_02final/command.txt"
+  },
+  {
+    "bytes": 4389,
+    "sha256": "3f219ac0f12becd0e8be33462dae31285566d0ea3ee7d69fcc22be7fdb310111",
+    "path": "raw/earthrootlean_02final/console.log"
+  },
+  {
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "path": "raw/earthrootlean_02final/exit.txt"
+  },
+  {
+    "bytes": 4335,
+    "sha256": "18e35e740d4fede8257b6ca971a4a1e58a24feef60fd88e85db17b3e90035c82",
+    "path": "raw/earthrootlean_02final/godot.log"
+  },
+  {
+    "bytes": 136092,
+    "sha256": "ad619ab9b1384a14272dec18746a5fced4c1214e0b51fc6041eda5873c995063",
+    "path": "raw/earthrootlean_02final/lean-delivered.jpg"
+  },
+  {
+    "bytes": 173801,
+    "sha256": "9619a74c14509ef27eace117266c67939d6400dfd0c98722bc767abe556a53b1",
+    "path": "raw/earthrootlean_02final/lean-prep-close.jpg"
+  },
+  {
+    "bytes": 150044,
+    "sha256": "49b886ec4e407f88265a5b5418bab3927b713ba8837c0462091382213a0b9c4c",
+    "path": "raw/earthrootlean_02final/lean-prep.jpg"
+  },
+  {
+    "bytes": 3464,
+    "sha256": "af6e0257c32db03c13f328af6cc2ba195f12778c60d6e87b3ea61cb4de5a2cb7",
+    "path": "raw/earthrootlean_02final/lean-results.json"
+  },
+  {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "path": "raw/earthrootlean_02final/stderr.log"
+  },
+  {
+    "bytes": 149983,
+    "sha256": "02f3f1e7529833d1576307ac62f1d7e6324a72538105abde931585443d6ff2f9",
+    "path": "raw/earthrootlean_03coldstation/cold-delivered.jpg"
+  },
+  {
+    "bytes": 1336,
+    "sha256": "5475eea80cbfd8fdea0fbede441f2eea31f35897bef65057614f092e8be5d421",
+    "path": "raw/earthrootlean_03coldstation/command.txt"
+  },
+  {
+    "bytes": 2065,
+    "sha256": "6e397c899f315aac40e4b332b83642af28e32f98f4c6549c6fd0a30e5b675d0d",
+    "path": "raw/earthrootlean_03coldstation/console.log"
+  },
+  {
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "path": "raw/earthrootlean_03coldstation/exit.txt"
+  },
+  {
+    "bytes": 2037,
+    "sha256": "3c1cf5ff815becf2d4af7fcf420dbfbcff1fab0194683df24a26401ab1843213",
+    "path": "raw/earthrootlean_03coldstation/godot.log"
+  },
+  {
+    "bytes": 1534,
+    "sha256": "d899d39f23c8df7dab10683f07785d563e92449e92fe6710d7e7af03606c0431",
+    "path": "raw/earthrootlean_03coldstation/hunt-results.json"
+  },
+  {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "path": "raw/earthrootlean_03coldstation/stderr.log"
+  },
+  {
+    "bytes": 149580,
+    "sha256": "6a5acf2cb613ebf258cf10e44992e7fe87f0a79c59c22a7505c03b932d07028a",
+    "path": "raw/earthrootlean_04coldready/cold-delivered.jpg"
+  },
+  {
+    "bytes": 1326,
+    "sha256": "f1eb3092a59d3b5388ed64218999bfb7cc63e8b0a778316b54342060f3324341",
+    "path": "raw/earthrootlean_04coldready/command.txt"
+  },
+  {
+    "bytes": 1516,
+    "sha256": "6a3bdec57e73011b398e34676c121676cd38074a10935d36cd78cf191b7d2992",
+    "path": "raw/earthrootlean_04coldready/console.log"
+  },
+  {
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "path": "raw/earthrootlean_04coldready/exit.txt"
+  },
+  {
+    "bytes": 1492,
+    "sha256": "3f1063f1bc4c77a14b962df03276ebe64d9304719f52ea444b59939176bb26b0",
+    "path": "raw/earthrootlean_04coldready/godot.log"
+  },
+  {
+    "bytes": 947,
+    "sha256": "a700bcff4e6d7dd6b97dd0a16d28f0140d0a7d74892f69df1b89cf017c0c5ef5",
+    "path": "raw/earthrootlean_04coldready/hunt-results.json"
+  },
+  {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "path": "raw/earthrootlean_04coldready/stderr.log"
+  },
+  {
+    "bytes": 1339,
+    "sha256": "b138e86a20493b2ea25d7e70ffd09dc2a02b88b9069f466829f9533f1af21a6b",
+    "path": "raw/earthrootlean_05coldterminal/command.txt"
+  },
+  {
+    "bytes": 900,
+    "sha256": "9735877cbbaefd817d50978b9abe855d26a6e7fbfc3a0a8a09959c2681f29705",
+    "path": "raw/earthrootlean_05coldterminal/console.log"
+  },
+  {
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "path": "raw/earthrootlean_05coldterminal/exit.txt"
+  },
+  {
+    "bytes": 883,
+    "sha256": "5c07b5c0b541da3257401d746f069e5de4e0eee4c30a5cef1a16bfb8842dc690",
+    "path": "raw/earthrootlean_05coldterminal/godot.log"
+  },
+  {
+    "bytes": 503,
+    "sha256": "05262e225fc82a606bb1ae845fee893caf609d7aa01cadb0c7ec212867dc9e11",
+    "path": "raw/earthrootlean_05coldterminal/hunt-results.json"
+  },
+  {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "path": "raw/earthrootlean_05coldterminal/stderr.log"
+  },
+  {
+    "bytes": 146563,
+    "sha256": "4d75b4d5cc0a9a897a17b90bd1738fbd927f934ec888b198a88ce9733cfd87f1",
+    "path": "raw/earthrootlean_06off/cold-delivered.jpg"
+  },
+  {
+    "bytes": 1116,
+    "sha256": "9e952b313b4f27658d0827e43cdee7153fe11df01dac1da2c2e21fb388524901",
+    "path": "raw/earthrootlean_06off/command.txt"
+  },
+  {
+    "bytes": 2068,
+    "sha256": "9944cdf5f63887443765b43725bac1e54535553d5459f2df5dbf57e8db12e74f",
+    "path": "raw/earthrootlean_06off/console.log"
+  },
+  {
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "path": "raw/earthrootlean_06off/exit.txt"
+  },
+  {
+    "bytes": 2040,
+    "sha256": "1e19708b33c9128b60db6cdc3cbb1f9cc34218fe022abd084ba6b76bd2e1af1d",
+    "path": "raw/earthrootlean_06off/godot.log"
+  },
+  {
+    "bytes": 1534,
+    "sha256": "3f776ed418bf7f7337d852118e5b83a468adda0f68559bfd5ffc453ce677f59e",
+    "path": "raw/earthrootlean_06off/hunt-results.json"
+  },
+  {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "path": "raw/earthrootlean_06off/stderr.log"
+  },
+  {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "path": "raw/lean-import01.stderr.log"
+  },
+  {
+    "bytes": 278099,
+    "sha256": "a84953ab35c62b561ce8b4b9f5bde1542b51dd7ebf7e1e14384bc8fc5c3c117a",
+    "path": "raw/lean-import01.stdout.log"
+  },
+  {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "path": "raw/lean-wrapper01.stderr.log"
+  },
+  {
+    "bytes": 39,
+    "sha256": "fca4b33d685b9d1dd3db787107226a0471440ac4885ba830daa0235fa38aad91",
+    "path": "raw/lean-wrapper01.stdout.log"
+  },
+  {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "path": "raw/lean-wrapper02.stderr.log"
+  },
+  {
+    "bytes": 160,
+    "sha256": "f240685cac2db48bc2cd79ca9dbaf2a1dd0a9be8e302e27820b230ac44641679",
+    "path": "raw/lean-wrapper02.stdout.log"
+  }
+]

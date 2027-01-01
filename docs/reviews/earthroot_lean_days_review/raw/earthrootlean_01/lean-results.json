@@ -1,0 +1,221 @@
+{
+	"checks": 29,
+	"events": [
+		{
+			"kind": "cargo_restored",
+			"rows": 1,
+			"source_next": 2,
+			"tick": 1322
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 1333,
+			"unit": 225
+		},
+		{
+			"after": 0.0,
+			"before": 20.4,
+			"day": 1,
+			"kind": "native_ration",
+			"owner": 0,
+			"paid": 20.4,
+			"required": 34.0,
+			"tick": 1484
+		},
+		{
+			"after": 454.0,
+			"before": 467.0,
+			"day": 1,
+			"kind": "native_ration",
+			"owner": 7,
+			"paid": 13.0,
+			"required": 13.0,
+			"tick": 1484
+		},
+		{
+			"after": 238.0,
+			"before": 244.0,
+			"day": 1,
+			"kind": "native_ration",
+			"owner": 8,
+			"paid": 6.0,
+			"required": 6.0,
+			"tick": 1484
+		},
+		{
+			"id": 1,
+			"kind": "cook_reset",
+			"partial_seconds": 0.0666666666666667,
+			"tick": 1487
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 1631,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "raw_prepared",
+			"seconds": 3.03333333333333,
+			"tick": 1811,
+			"unit": 225
+		},
+		{
+			"actual": "(210.4101, 367.4547, -2770.025)",
+			"focus": "(207.9816, 367.1874, -2771.16)",
+			"id": 1,
+			"kind": "spit_started",
+			"tick": 1841,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "cooked",
+			"output": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"seconds": 6.03333333333332,
+			"tick": 2019,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 2021,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 2195
+		},
+		{
+			"credited": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"tick": 2195
+		},
+		{
+			"after": 1.0,
+			"before": 35.0,
+			"day": 2,
+			"kind": "native_ration",
+			"owner": 0,
+			"paid": 34.0,
+			"required": 34.0,
+			"tick": 2316
+		},
+		{
+			"after": 441.0,
+			"before": 454.0,
+			"day": 2,
+			"kind": "native_ration",
+			"owner": 7,
+			"paid": 13.0,
+			"required": 13.0,
+			"tick": 2316
+		},
+		{
+			"after": 237.0,
+			"before": 243.0,
+			"day": 2,
+			"kind": "native_ration",
+			"owner": 8,
+			"paid": 6.0,
+			"required": 6.0,
+			"tick": 2316
+		}
+	],
+	"failures": 1,
+	"herd": [
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 1,
+			"species": "BOAR",
+			"tick": 1331
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 2,
+			"species": "BOAR",
+			"tick": 1331
+		},
+		{
+			"cost": 6.0,
+			"kind": "lean_optional_breed_deferred",
+			"species": "BOAR",
+			"tick": 1331
+		}
+	],
+	"observed": [
+		{
+			"first_ration": [
+				{
+					"after": 0.0,
+					"before": 20.4,
+					"day": 1,
+					"kind": "native_ration",
+					"owner": 0,
+					"paid": 20.4,
+					"required": 34.0,
+					"tick": 1484
+				}
+			],
+			"stock": {
+				"band": 0,
+				"due": 34.0,
+				"food": 0.0,
+				"site": "site_5",
+				"valid": true
+			}
+		},
+		{
+			"original": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"second_ration": [
+				{
+					"after": 1.0,
+					"before": 35.0,
+					"day": 2,
+					"kind": "native_ration",
+					"owner": 0,
+					"paid": 34.0,
+					"required": 34.0,
+					"tick": 2316
+				}
+			],
+			"stock": {
+				"band": 1,
+				"due": 34.0,
+				"food": 1.0,
+				"site": "site_5",
+				"valid": true
+			}
+		}
+	]
+}

@@ -1,0 +1,24 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in actual generated native preparation source
+PASS Fresh isolated native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2821 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1324 }
+PASS Actual title Continue
+PASS Native world and original raw claim ready
+PASS Native cold Continue restored hunt coordinator
+PASS Exact one original claim on cold Continue
+PASS Original source serial, payload and required carrier count retained
+PASS Actual restoration event recorded
+PASS Intermediate cargo restored without discarding material
+COLD CARGO tick=0 phase=ready location=(210.0403, 367.3886, -2771.155)
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 1335 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 1525 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 1525 }
+PASS Restored physical cargo reaches own store
+PASS Restored native cargo credited once and exact
+PASS Repeat credit rejected after restored delivery
+PASS Cold ready cargo not cooked again
+PASS Native terminal save after recovered cargo
+EARTHROOT HUNT CONTINUE checks=14 failures=0

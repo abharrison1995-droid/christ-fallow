@@ -1,0 +1,28 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated hunt fixture only
+PASS Fresh isolated generated settlement save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2839 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1363 }
+HUNT REVIEW { "id": 1, "unit": 225, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 1365 }
+PASS Native title Continue launches actual hunt setting
+PASS Native game and nav ready
+PASS Native cold Continue restored hunt coordinator
+PASS Exact one original claim on cold Continue
+PASS Original source serial, payload and required carrier count retained
+PASS Actual restoration event recorded
+PASS Intermediate cargo restored without discarding material
+COLD CARGO tick=0 phase=station location=(210.6178, 367.44, -2771.357)
+HUNT REVIEW { "id": 1, "unit": 225, "seconds": 3.03333333333333, &"kind": "raw_prepared", &"tick": 1545 }
+HUNT REVIEW { "id": 1, "unit": 225, "focus": "(207.9816, 367.1874, -2771.16)", "actual": "(210.4594, 367.4588, -2770.055)", &"kind": "spit_started", &"tick": 1559 }
+HUNT REVIEW { "id": 1, "seconds": 6.03333333333332, "unit": 225, "output": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, &"kind": "cooked", &"tick": 1737 }
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 1739 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 1913 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, "credited": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, &"kind": "deposited", &"tick": 1913 }
+PASS Restored physical cargo reaches own store
+PASS Restored native cargo credited once and exact
+PASS Repeat credit rejected after restored delivery
+PASS Cold station resumes cooking once
+PASS Native terminal save after recovered cargo
+EARTHROOT HUNT CONTINUE checks=14 failures=0

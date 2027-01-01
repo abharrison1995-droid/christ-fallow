@@ -78,6 +78,9 @@ func can_fund_tame()->bool:
 
 ## Native mandatory feed has already run. Only optional breeding is deferred.
 func allow_optional_breeding(species_name:String,cost:float)->bool:
+	if is_instance_valid(hunt) and hunt.prioritize_pending_provision(0):
+		_event("lean_optional_breed_deferred",{"species":species_name,"cost":cost})
+		return false
 	if not provisions_enabled():return true
 	var daily:float=state.get_daily_food_cost(0)
 	var before:float=state.factions[0].resources.food
@@ -86,6 +89,7 @@ func allow_optional_breeding(species_name:String,cost:float)->bool:
 	return yes
 
 func _try_select()->void:
+	if is_instance_valid(hunt) and hunt.prioritize_pending_provision(0):return
 	if _capture_hazard_active():return
 	if not capture_enabled or is_instance_valid(target) or Engine.get_physics_frames()<next_capture:return
 	if not _can_add_capture():return
@@ -224,6 +228,9 @@ func try_work(u:Node,_delta:float)->bool:
 		u._steer_toward(at,u.move_speed*(.62 if stalking else .88),true);return true
 	u.velocity.x=0.0;u.velocity.z=0.0;u._face_point(at)
 	if target._tame_cooldown>0.0:return true
+	if is_instance_valid(hunt) and hunt.prioritize_pending_provision(0):
+		_event("lean_optional_offer_deferred",{"handler":handler_id,"species":species})
+		_clear_target();return false
 	if not can_fund_tame():
 		if provisions_enabled():_event("provision_tame_refused",{"before":float(state.factions[0].resources.food),"daily":state.get_daily_food_cost(0),"reserve":_reserve_food(),"cost":Farming.TAME_COST,"handler":handler_id})
 		_clear_target();return false

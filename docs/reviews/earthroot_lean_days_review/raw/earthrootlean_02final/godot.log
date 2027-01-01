@@ -1,0 +1,54 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in actual generated native preparation source
+PASS Fresh isolated native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2610 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1354 }
+PASS Actual title Continue
+PASS Native world and original raw claim ready
+PASS Exact one original existing raw meal claim
+PASS Native original station claim not spendable
+PASS Controlled native stock is below two days, above one
+PASS Unique native credited stock band and actual pending work priority
+PASS Actual native secondary fixture pen ground
+PASS Native stock staged above capture reserve but below two-day stock
+PASS Actual otherwise-affordable eligible capture while lean pending meal
+PASS Actual optional capture deferred in favor of pending meal
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 1, &"kind": "native_pen_cost", &"tick": 1363 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 2, &"kind": "native_pen_cost", &"tick": 1363 }
+HUSBANDRY REVIEW { "species": "BOAR", "cost": 6.0, &"kind": "lean_optional_breed_deferred", &"tick": 1363 }
+PASS Native optional birth deferred while mandatory feeding runs
+PASS Controlled actual reserve below one day
+PASS Native low stock excludes pending meal
+HUNT REVIEW { "id": 1, "unit": 225, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 1365 }
+PASS Actual temporary drying presentation only during native prep
+PASS Actual native dusk transition observed before sampling
+PASS Native dusk interrupts unfinished preparation
+PASS Temporary strips hidden while native work interrupted
+PASS No additional dusk meal charge before midnight
+HUNT REVIEW { "owner": 0, "day": 1, "before": 20.4, "after": 0.0, "required": 34.0, "paid": 20.4, &"kind": "native_ration", &"tick": 1519 }
+HUNT REVIEW { "owner": 7, "day": 1, "before": 467.0, "after": 454.0, "required": 13.0, "paid": 13.0, &"kind": "native_ration", &"tick": 1519 }
+HUNT REVIEW { "owner": 8, "day": 1, "before": 244.0, "after": 238.0, "required": 6.0, "paid": 6.0, &"kind": "native_ration", &"tick": 1519 }
+PASS Actual native midnight one ration event
+PASS Actual native exact paid Food deduction
+PASS Actual lean first ration shortfall before pending meal
+PASS Unfinished meal credited zero through first ration
+HUNT REVIEW { "id": 1, "partial_seconds": 0.06666666666667, &"kind": "cook_reset", &"tick": 1521 }
+HUNT REVIEW { "id": 1, "unit": 225, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 1641 }
+HUNT REVIEW { "id": 1, "unit": 225, "seconds": 3.03333333333333, &"kind": "raw_prepared", &"tick": 1821 }
+HUNT REVIEW { "id": 1, "unit": 225, "focus": "(207.9816, 367.1874, -2771.16)", "actual": "(210.6538, 367.4773, -2770.112)", &"kind": "spit_started", &"tick": 1845 }
+HUNT REVIEW { "id": 1, "seconds": 6.03333333333332, "unit": 225, "output": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, &"kind": "cooked", &"tick": 2023 }
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 2025 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 2201 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, "credited": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, &"kind": "deposited", &"tick": 2201 }
+PASS Native work resumes next day and physical meal delivered
+PASS Exactly one original Food/Hide/Bone payload, no shelf-life bonus
+PASS Priority clears after terminal original meal
+HUNT REVIEW { "owner": 0, "day": 2, "before": 35.0, "after": 1.0, "required": 34.0, "paid": 34.0, &"kind": "native_ration", &"tick": 2322 }
+HUNT REVIEW { "owner": 7, "day": 2, "before": 454.0, "after": 441.0, "required": 13.0, "paid": 13.0, &"kind": "native_ration", &"tick": 2322 }
+HUNT REVIEW { "owner": 8, "day": 2, "before": 243.0, "after": 237.0, "required": 6.0, "paid": 6.0, &"kind": "native_ration", &"tick": 2322 }
+PASS Actual native midnight one ration event
+PASS Actual native exact paid Food deduction
+PASS Native two-day terminal save
+EARTHROOT LEAN DAYS checks=30 failures=0
