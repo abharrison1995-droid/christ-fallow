@@ -1,0 +1,397 @@
+[
+  {
+    "path": "raw/earthroot-polity-board.jpg",
+    "bytes": 275423,
+    "sha256": "85d4cb923baa7ba9ba59c60754b4eac880899cc18ea871fba133ee2189529f6f"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_01terms/command.txt",
+    "bytes": 1186,
+    "sha256": "9954ecd7f57956c120a1d1f172543be6228712fb22fd666494176e84e4952bb4"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_01terms/console.log",
+    "bytes": 6054,
+    "sha256": "16ecc4df0aea89e1481295010af276ef11e6fd660e7a12db08cd320ef74acd02"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_01terms/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_01terms/godot.log",
+    "bytes": 6006,
+    "sha256": "95e38adc4f0c7c6ad9267efdcbb9c086eb1666562ba54769c18503adff7773d0"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_01terms/polity-7.jpg",
+    "bytes": 131458,
+    "sha256": "b216bd1f6fbd4e53e075fba3c9833aee24c66f3279efb713a7b47d819194e067"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_01terms/polity-8.jpg",
+    "bytes": 106326,
+    "sha256": "ffb9e8c1774ad4a5e2949749e57fecb899264a3d40c3e5f354dbb7c17ba21689"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_01terms/polity-result.json",
+    "bytes": 6610,
+    "sha256": "7c79a147c9680b676fee08a5fd6139a2e78d8483696069c9616611a59197415a"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_01terms/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_02cold/command.txt",
+    "bytes": 1209,
+    "sha256": "8b3cf2662a6b2c4842140df6911e3406edaed069c609b5f53a7d13eeb2151254"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_02cold/console.log",
+    "bytes": 4208,
+    "sha256": "26206ba9b3a45a57f44b70ceb5742e1f3b94e78f9b2befd96cdea2b05f1a6aae"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_02cold/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_02cold/godot.log",
+    "bytes": 4176,
+    "sha256": "829bf79ad846a236634cd8f2f7cc47c490d262c6e46efc5d150b468a50feebbd"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_02cold/polity-result.json",
+    "bytes": 5540,
+    "sha256": "9715a6762b896ee253407e12f1ef8f3135e69608c5e9f8a3bef8d4741404ef43"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_02cold/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_03independent/command.txt",
+    "bytes": 1243,
+    "sha256": "dbe4737b73e8a86f8960b581dd3a4c1848e44df02c34ade6f92ba54ea0367d0c"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_03independent/console.log",
+    "bytes": 4042,
+    "sha256": "f46c9069cce6761077620aa9870c4a0eb91346abb38e1dbe5f5e23e821228bd0"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_03independent/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_03independent/godot.log",
+    "bytes": 4013,
+    "sha256": "51d0638e84c923dd09e320d1b23c1092eef17b46eaa9e2e66d5b14184ff92992"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_03independent/polity-result.json",
+    "bytes": 5525,
+    "sha256": "d20648bc1b8c8bd7988c5bcd205e0a427d5a82a5ee0d499fca9508e8760aa479"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_03independent/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_04custody/command.txt",
+    "bytes": 1326,
+    "sha256": "ce2ff72c697a497b637c8fdacc5be5a918c7150b292f47ac0694133066227590"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_04custody/console.log",
+    "bytes": 3216,
+    "sha256": "03e5bc32aede808fe11575ecbf95f63b35ec8cc8fb7e04f2f85651b9f44070d7"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_04custody/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_04custody/godot.log",
+    "bytes": 3189,
+    "sha256": "f2de1a2a926117e661a097d46c37a35b482ae93917f267e4a2b8d8dfacaa5e94"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_04custody/polity-result.json",
+    "bytes": 3869,
+    "sha256": "cf53179d51e55e5221409307eb06c79494e2d796360c6d0dc75d59d651a57c14"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_04custody/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_05gate/command.txt",
+    "bytes": 1209,
+    "sha256": "216faee499cdb4f2e6e2012d8270ababebf393ee1fe6bd3ea701cdf207039bc7"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_05gate/console.log",
+    "bytes": 741,
+    "sha256": "c3f97e90628449e1bb0a742deefe99f3397a314fd0e8651e00568662300494c8"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_05gate/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_05gate/godot.log",
+    "bytes": 727,
+    "sha256": "e6641404084b5bf424657bb2af82893d405299e2e81fee65f45cd739221872ad"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_05gate/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_06off/command.txt",
+    "bytes": 1176,
+    "sha256": "9b019ae681539df4f06274830182695ecbc79eaed17f3b93d140a47716b774d2"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_06off/console.log",
+    "bytes": 260,
+    "sha256": "8efa7985653f1022a4a3360927934f346cba68a0a75f5a911b9eeebe770d58d1"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_06off/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_06off/godot.log",
+    "bytes": 255,
+    "sha256": "49a57566a0b23aa48d103cad5ace349160b9ffdb94c77cd3ca647cb537eabfc3"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_06off/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_07finalterms/command.txt",
+    "bytes": 1206,
+    "sha256": "bce6a35cf0ace3990a12d818d313dab2f97f43db596e198ff0fd11b5150a5ea9"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_07finalterms/console.log",
+    "bytes": 6404,
+    "sha256": "cc209dc12baf7c8bdbbde4710537151010313efacdff63bb687b85a68a0192f2"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_07finalterms/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_07finalterms/godot.log",
+    "bytes": 6356,
+    "sha256": "2c1652582450d54d8f9074419574e28bf2e638aef71c00e06e4fb2cf8890c3f8"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_07finalterms/polity-7.jpg",
+    "bytes": 131405,
+    "sha256": "d155ab8ba92ebd7e11e801562dabed66b021677a656d44ca9aa77609dec3fa86"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_07finalterms/polity-8.jpg",
+    "bytes": 106443,
+    "sha256": "095b56ea1c70d1066fcedb398184fd5f3db9a3627ce08af8314ecb77953ccc70"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_07finalterms/polity-result.json",
+    "bytes": 7440,
+    "sha256": "4f56275d740524d1e9b8017cda489766afa4d7ea8bd77608d9efb670c04d8af3"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_07finalterms/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_08finalcold/command.txt",
+    "bytes": 1234,
+    "sha256": "b5e17167ac14d558e4583a5dfca37f6872a509b6aab862cfe0c8645b21c22cf4"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_08finalcold/console.log",
+    "bytes": 4558,
+    "sha256": "7160b945e93d4abb61f64c8ac9927d73bf29e9a755a5cf164094b901909dc8bc"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_08finalcold/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_08finalcold/godot.log",
+    "bytes": 4526,
+    "sha256": "cfce80f6d4721be4311eb3d11b9f182476ad7a8e7e6d9c51e4d8059e84f8bf0c"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_08finalcold/polity-result.json",
+    "bytes": 6370,
+    "sha256": "845e127ef97523d579334df19de9afe7d59ed1a8ec657d63d238bba0b7a4ff5b"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_08finalcold/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_09finalindependent/command.txt",
+    "bytes": 1268,
+    "sha256": "5386c1a6e8ba974d98229ef36e05ea83f5d0f8e684dd3681396244cce2566e28"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_09finalindependent/console.log",
+    "bytes": 4392,
+    "sha256": "83546b42540985a5917475e690349242e2483ef583fc305b0bd076cc3f3e8c39"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_09finalindependent/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_09finalindependent/godot.log",
+    "bytes": 4363,
+    "sha256": "e640ca2921dd8839454306e1a43905836e21dccf38db7a0761362d7836e33ba6"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_09finalindependent/polity-result.json",
+    "bytes": 6355,
+    "sha256": "9d67a83d9b2b26a69cc391a8df476f2da77a578e009ea0a29e2d92de0ad93897"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_09finalindependent/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_10finalcustody/command.txt",
+    "bytes": 1346,
+    "sha256": "bb40557aa15319f5be5247cd3a087f3314791dc3b7dec76d466f7f0fc965121e"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_10finalcustody/console.log",
+    "bytes": 3522,
+    "sha256": "bac4ef1afcfb35fc459f9e0ddf5ad7d30d0a9d96ee0d90040cea8b54f38281f1"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_10finalcustody/exit.txt",
+    "bytes": 3,
+    "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_10finalcustody/godot.log",
+    "bytes": 3494,
+    "sha256": "abe49e0a4269b252c88f7cbd995f1c1ea2fba3a375eb1131c86e532cb014ba45"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_10finalcustody/polity-result.json",
+    "bytes": 4433,
+    "sha256": "22644ef98590a1e52d471087eaa867623eb7869268dfefe32a3ee54585a6e3fc"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_10finalcustody/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_11finalgate/command.txt",
+    "bytes": 1234,
+    "sha256": "00de7d1229618d0d382e6b50e356216c37bf1be73683c0e206e5b5d333f2f088"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_11finalgate/console.log",
+    "bytes": 802,
+    "sha256": "b030f35e731d52a9c953dfcdd8672f5489cc11c5edf78790d279a39caacae834"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_11finalgate/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_11finalgate/godot.log",
+    "bytes": 787,
+    "sha256": "eeb0fdb048a711bdb877ca4524e673072b9fb51b7491c9fa87415e0e4d011e35"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_11finalgate/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_12finaloff/command.txt",
+    "bytes": 1201,
+    "sha256": "04befb4ef896e2900fa1ca508cb300aa4b17fc5d4a935b27c02c3772aebb5ff4"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_12finaloff/console.log",
+    "bytes": 260,
+    "sha256": "8efa7985653f1022a4a3360927934f346cba68a0a75f5a911b9eeebe770d58d1"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_12finaloff/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_12finaloff/godot.log",
+    "bytes": 255,
+    "sha256": "49a57566a0b23aa48d103cad5ace349160b9ffdb94c77cd3ca647cb537eabfc3"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_12finaloff/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_13finalcustody/command.txt",
+    "bytes": 1343,
+    "sha256": "f4deea8467358df4085cc40847bd105dca3821742e97fad80f33bf2821604ab5"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_13finalcustody/console.log",
+    "bytes": 4032,
+    "sha256": "887565d92edc7980caca05cf837d7504d4c32e6c72c0fab2288e8a3e3821f010"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_13finalcustody/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_13finalcustody/godot.log",
+    "bytes": 4003,
+    "sha256": "c4b627ebbb260ed6005c089095fc8fe62d3f031ca732e1f35eb0a1edcd46fe94"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_13finalcustody/polity-result.json",
+    "bytes": 4769,
+    "sha256": "4b8c752b44b494a6e3c4afb48f9c60e7b71807238d02d7a87a90c041cfa52d5e"
+  },
+  {
+    "path": "raw/earthrootraidcamps_r5_13finalcustody/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

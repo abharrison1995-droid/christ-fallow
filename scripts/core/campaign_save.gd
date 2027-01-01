@@ -492,6 +492,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 			if not point.is_finite() or point.distance_to(factions[int(row.owner)].camp_position)>2000.0:return {}
 		save["earthroot_hunt_review"]=envelope
 	if not preload("res://scripts/core/raid_loot_envelope.gd").validate(save):return {}
+	if not preload("res://scripts/core/earthroot_polity_envelope.gd").validate(save):return {}
 	_retire_pits(save.buildings, factions)
 	for colony in save.get("colony_simulation", {}).values():
 		_retire_pits(colony.buildings, factions)
