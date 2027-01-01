@@ -2005,6 +2005,7 @@ func equip_unit_armor(unit: Node, armor_id: String) -> bool:
 	if not _exchange_gear(0, adef, GameData.ARMOR_DEFS.get(unit.equipped_armor_id, {})):
 		return false
 	unit.equip_loadout("__KEEP__", armor_id)
+	preload("res://scripts/core/army_upkeep_review.gd").bind_issued(self,unit,armor_id)
 	resources_changed.emit(0)
 	if armor_id == "NONE":
 		push_log("Unequipped armor from %s." % str(unit.get("unit_name")), "info")

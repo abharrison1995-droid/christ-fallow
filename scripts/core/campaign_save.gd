@@ -1047,6 +1047,8 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 			return false
 		if not tool.ready.is_empty() and (so.phase!="delivered" or int(so.id)!=int(tool.ready.id) or str(so.recipe)!=str(tool.ready.kind)):
 			return false
+	if faction.has("army_upkeep_review") and (id!=0 or not preload("res://scripts/core/army_upkeep_review.gd").valid(faction.army_upkeep_review)):
+		return false
 	for recipe in faction["craft_queue"]:
 		if not GameData.CRAFT_RECIPES.has(recipe):
 			return false

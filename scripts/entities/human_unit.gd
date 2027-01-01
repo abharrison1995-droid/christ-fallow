@@ -1342,6 +1342,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		GameState.arena_state_changed.emit()
 		return
 	hp -= mitigated
+	preload("res://scripts/core/army_upkeep_review.gd").accepted_contact(GameState,self,attacker,attacker_faction,amount,mitigated,damage_type,hit_zone,hit)
 	if hp > 0.0 and damage_type >= 0 and not ArenaRules.is_in_bout(self):
 		_record_combat_wound(damage_type, hit_zone, mitigated)
 	_update_hp_bar()

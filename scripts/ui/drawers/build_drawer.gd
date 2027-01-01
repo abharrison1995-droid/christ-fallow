@@ -295,6 +295,20 @@ func build_content() -> void:
 			options[key] = button
 			list.add_child(button)
 	select_building.call(_selected_building, false)
+	var upkeep=preload("res://scripts/core/army_upkeep_review.gd")
+	if upkeep.enabled():
+		var damaged:Node3D=upkeep.nearby_repair(GameState)
+		if damaged!=null:
+			var quote:Dictionary=upkeep.building_quote(GameState,damaged,GameState.commander(1))
+			var cost_parts:=PackedStringArray()
+			for k in quote.costs:
+				cost_parts.append("%d %s"%[quote.costs[k],Data.resource_label(k)])
+			var repair_btn:=Look.button("Repair %s (+%d HP) • %s"%[Data.BUILDINGS[damaged.building_type].name,quote.amount,", ".join(cost_parts)],func():
+				upkeep.repair_building(GameState,damaged)
+				refresh())
+			repair_btn.disabled=not quote.can_pay
+			tag(repair_btn,"army:repair")
+			detail.add_child(repair_btn)
 
 
 func update_live_values() -> void:

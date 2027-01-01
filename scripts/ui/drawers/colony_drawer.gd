@@ -586,6 +586,15 @@ func _populate_colony_roster(units: Array) -> void:
 			tag(upgrade.get_node("UpgradeGear"), "upgrade-gear:%d" % u.unit_id)
 		_roster_rows[u.unit_id] = {"label": info_lbl, "unit": u, "wounds": wound_icon, "upgrade": upgrade}
 
+		var upkeep=preload("res://scripts/core/army_upkeep_review.gd")
+		if upkeep.applies(GameState,u):
+			var service_btn:=Look.button("Service armour (1 Hide, 1 Fiber)",func():
+				upkeep.repair_gear(GameState,u)
+				refresh())
+			tag(service_btn,"army:service:"+str(u.unit_id))
+			var quote:Dictionary=upkeep.gear_quote(GameState,u)
+			service_btn.disabled=quote.is_empty() or not quote.get("can_pay",false)
+			card_body.add_child(service_btn)
 		var unit_ref: Node = u
 		var insp_btn := Button.new()
 		insp_btn.text = "Inspect"
@@ -699,7 +708,10 @@ func format_colonist_line(u: Node) -> String:
 	var gear_str := "Melee %.0f   ·   Ranged %.0f   ·   Morale %.0f%%" % [float(u.get("close_quarters_damage")), float(u.get("ranged_attack_damage")), float(u.get("morale"))]
 	var line := "%s  ·  %s, %s%s%s     |     %.0f/%.0f HP\n%s" % [str(u.get("unit_name")), g_str, l_str, age_str, arena_badges, float(u.get("hp")), float(u.get("max_hp")), gear_str]
 	var tool_status:String=preload("res://scripts/core/worker_tool_review.gd").summary(GameState,u)
-	return line if tool_status.is_empty() else line+"\n"+tool_status
+	if not tool_status.is_empty():
+		line+="\n"+tool_status
+	var readiness:String=preload("res://scripts/core/army_upkeep_review.gd").summary(GameState,u)
+	return line if readiness.is_empty() else line+"\n"+readiness
 
 
 func _has_open_popup() -> bool:
