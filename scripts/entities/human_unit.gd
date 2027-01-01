@@ -165,6 +165,11 @@ var is_arena_champion: bool = false
 var named_companion_key := ""
 var personal_party_order: int = 0
 var personal_party_returning := false
+var party_combat_mode := "PACIFIST"
+var party_tactical_order := "FOLLOW"
+var party_order_target: Node3D
+var party_order_point := Vector3.INF
+var party_threat_cd := 0.0
 var assigned_outpost_id: String = ""
 var _porter_cargo: Dictionary = {}
 var _porter_returning: bool = false

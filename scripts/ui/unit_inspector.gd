@@ -10,6 +10,7 @@ const Generations = preload("res://scripts/core/generations_system.gd")
 const GearControls = preload("res://scripts/ui/equipment_controls.gd")
 const Portraits = preload("res://scripts/ui/villager_portraits.gd")
 const Party = preload("res://scripts/core/personal_party_review.gd")
+const PartyOrders = preload("res://scripts/core/personal_party_orders.gd")
 
 var _inspected_unit: Node = null
 var _insp_portrait: TextureRect = null
@@ -24,6 +25,21 @@ var _insp_stats_lbl: Label = null
 var _insp_role_opt: OptionButton = null
 var _party_button: Button
 var _party_status: Label
+var _tactic_panel: VBoxContainer
+var _tactic_scope: OptionButton
+var _tactic_mode: OptionButton
+var _tactic_hint: Label
+var _tactic_targets: OptionButton
+var _tactic_confirm: Button
+var _tactic_cancel: Button
+var _tactic_hold: Button
+var _tactic_follow: Button
+var _tactic_move: Button
+var _tactic_attack: Button
+var _tactic_commands: HBoxContainer
+var _tactic_confirm_row: HBoxContainer
+var _tactic_candidates: Array=[]
+var _tactic_owner: int=0
 var _transfer: Button
 var _insp_consecrate_btn: Button
 var _insp_cls_opt: OptionButton = null
@@ -171,6 +187,7 @@ func _ready() -> void:
 	_body_vb.add_child(_party_button)
 	_body_vb.move_child(_party_status, 3)
 	_body_vb.move_child(_party_button, 4)
+	_build_party_tactics()
 	var role_row := HBoxContainer.new()
 	role_row.add_theme_constant_override("separation", 6)
 	_body_vb.add_child(role_row)
@@ -316,6 +333,8 @@ func inspect_unit(u: Node) -> void:
 	if u == null or not is_instance_valid(u):
 		return
 	_inspected_unit = u
+	if is_instance_valid(_tactic_targets):
+		_cancel_tactical_selection()
 	_weapon_sig = []
 	_armor_sig = []
 	if _scroll != null:
@@ -395,6 +414,12 @@ func update_live_values() -> void:
 		status_col = Color(0.95, 0.72, 0.35)
 	elif Party.assigned(u):
 		status_txt = "Returning to settlement" if u.personal_party_returning else "Following Chieftain"
+		if PartyOrders.enabled() and not u.personal_party_returning and not u.has_meta("story_party_locked"):
+			match u.party_tactical_order:
+				"HOLD": status_txt = "Holding position"
+				"MOVE": status_txt = "Moving to map pin"
+				"REGROUP": status_txt = "Regrouping with Chieftain"
+				"ATTACK": status_txt = "Attacking "+PartyOrders.target_name(u.party_order_target)
 		status_col = Color(0.76, 0.90, 0.68)
 	elif int(u.get("role")) == GameData.Role.TRAINEE:
 		status_txt = "Drilling at the Training Hall"
@@ -536,6 +561,7 @@ func update_live_values() -> void:
 			_party_button.text = "Join personal party"
 			_party_button.disabled = not reason.is_empty()
 			_party_button.tooltip_text = reason if not reason.is_empty() else "Follow the Chieftain; keep current role, possessions and home."
+	_refresh_party_tactics(u)
 	var editable := GameState.can_assign_player_role(u)
 	_insp_syncing = true
 	_insp_role_opt.visible = editable
@@ -733,7 +759,147 @@ func close() -> void:
 		var focused := vp.gui_get_focus_owner()
 		if focused != null and (focused == self or is_ancestor_of(focused)):
 			focused.release_focus()
+	if is_instance_valid(_tactic_targets):
+		_cancel_tactical_selection()
 	hide()
 	_inspected_unit = null
 	_weapon_sig = []
 	_armor_sig = []
+
+
+func _tactical_scope() -> Array:
+	if not is_instance_valid(_inspected_unit):
+		return []
+	return Party.members(GameState) if _tactic_scope.selected==1 else [_inspected_unit]
+
+
+func _tactical_order(order:String, point:Vector3=Vector3.INF, target:Node3D=null) -> void:
+	if not PartyOrders.command(GameState,_tactical_scope(),order,point,target):
+		_tactic_hint.text="Order unavailable. Check the selected members."
+	else:
+		_tactic_hint.text="Order issued: "+order.capitalize()
+	_cancel_tactical_selection()
+	update_live_values()
+
+
+func _build_party_tactics() -> void:
+	_tactic_panel=VBoxContainer.new()
+	_tactic_panel.name="PersonalPartyOrders"
+	_tactic_panel.add_theme_constant_override("separation",5)
+	_body_vb.add_child(_tactic_panel)
+	_body_vb.move_child(_tactic_panel,5)
+	_tactic_panel.hide()
+	_tactic_scope=OptionButton.new()
+	_tactic_scope.add_item("This companion")
+	_tactic_scope.add_item("Entire party")
+	_tactic_scope.item_selected.connect(func(_idx): _cancel_tactical_selection(); update_live_values())
+	_tactic_panel.add_child(_tactic_scope)
+	_tactic_mode=OptionButton.new()
+	_tactic_mode.add_item("Pacifist - stay alongside")
+	_tactic_mode.add_item("Defend - protect party")
+	_tactic_mode.add_item("Mixed - choose behaviour")
+	_tactic_mode.set_item_disabled(2,true)
+	_tactic_mode.item_selected.connect(func(idx):
+		if PartyOrders.set_mode(GameState,_tactical_scope(),"DEFEND" if idx==1 else "PACIFIST"):
+			_tactic_hint.text="Behaviour updated."
+		else:
+			_tactic_hint.text="Wait until the selected members finish recovering."
+		_cancel_tactical_selection()
+		update_live_values())
+	_tactic_panel.add_child(_tactic_mode)
+	_tactic_commands=HBoxContainer.new()
+	_tactic_panel.add_child(_tactic_commands)
+	_tactic_hold=Look.button("Hold",func(): _tactical_order("HOLD"))
+	_tactic_follow=Look.button("Regroup",func(): _tactical_order("FOLLOW"))
+	_tactic_hold.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_tactic_follow.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_tactic_commands.add_child(_tactic_hold)
+	_tactic_commands.add_child(_tactic_follow)
+	_tactic_move=Look.button("Move to map pin",func():
+		var pin:Variant=GameState.hud_controller.get_world_waypoint()
+		if pin is Vector3:
+			_tactical_order("MOVE",pin))
+	_tactic_panel.add_child(_tactic_move)
+	_tactic_attack=Look.button("Choose hostile target",func():
+		_tactic_candidates=PartyOrders.target_candidates(GameState,_inspected_unit)
+		_tactic_targets.clear()
+		_tactic_targets.add_item("Select a target")
+		var chief=GameState.get_faction_leader(0)
+		for target in _tactic_candidates:
+			_tactic_targets.add_item("%s (%.0f m)"%[PartyOrders.target_name(target),target.global_position.distance_to(chief.global_position)])
+		_tactic_targets.selected=0
+		_tactic_hint.text="Select a hostile, then confirm." if not _tactic_candidates.is_empty() else "No suitable hostile targets nearby."
+		_tactic_commands.hide()
+		_tactic_move.hide()
+		_tactic_attack.hide()
+		_tactic_targets.show()
+		_tactic_confirm_row.show()
+		_tactic_confirm.disabled=true
+		_tactic_targets.grab_focus()
+		_scroll.ensure_control_visible.call_deferred(_tactic_confirm_row))
+	_tactic_panel.add_child(_tactic_attack)
+	_tactic_targets=OptionButton.new()
+	_tactic_targets.fit_to_longest_item=false
+	_tactic_targets.clip_text=true
+	_tactic_targets.item_selected.connect(func(idx):_tactic_confirm.disabled=idx<=0)
+	_tactic_panel.add_child(_tactic_targets)
+	_tactic_confirm_row=HBoxContainer.new()
+	_tactic_panel.add_child(_tactic_confirm_row)
+	_tactic_confirm=Look.button("Confirm attack",func():
+		var idx:=_tactic_targets.selected-1
+		if idx>=0 and idx<_tactic_candidates.size() and is_instance_valid(_tactic_candidates[idx]):
+			_tactical_order("ATTACK",Vector3.INF,_tactic_candidates[idx]))
+	_tactic_confirm.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_tactic_confirm_row.add_child(_tactic_confirm)
+	_tactic_cancel=Look.button("Cancel",func():_cancel_tactical_selection())
+	_tactic_cancel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_tactic_confirm_row.add_child(_tactic_cancel)
+	_tactic_hint=Look.label("",&"QuietLabel",14)
+	_tactic_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_tactic_panel.add_child(_tactic_hint)
+	_cancel_tactical_selection()
+
+
+func _cancel_tactical_selection() -> void:
+	_tactic_targets.hide()
+	_tactic_confirm_row.hide()
+	_tactic_commands.show()
+	_tactic_move.show()
+	_tactic_attack.show()
+	_tactic_candidates.clear()
+
+
+func _refresh_party_tactics(u) -> void:
+	if not is_instance_valid(_tactic_panel):
+		return
+	_tactic_panel.visible=PartyOrders.enabled() and Party.assigned(u) and not u.has_meta("story_party_locked")
+	if not _tactic_panel.visible:
+		_cancel_tactical_selection()
+		return
+	if _tactic_owner!=u.unit_id:
+		_tactic_scope.selected=0
+		_tactic_owner=u.unit_id
+		_cancel_tactical_selection()
+		_tactic_hint.text=""
+	var members:=_tactical_scope()
+	var ready:=not members.is_empty() and members.all(func(m):return PartyOrders.ready(GameState,m))
+	var defend:=not members.is_empty() and members.all(func(m):return m.party_combat_mode=="DEFEND")
+	var mixed:=not defend and members.any(func(m):return m.party_combat_mode=="DEFEND")
+	_tactic_mode.select(2 if mixed else (1 if defend else 0))
+	_tactic_mode.disabled=not ready
+	var can_exit:=not members.is_empty() and members.all(func(m):return PartyOrders.available(GameState,m))
+	_tactic_hold.disabled=not can_exit
+	_tactic_follow.disabled=not can_exit
+	_tactic_hold.tooltip_text="Finish any committed action, then hold."
+	_tactic_follow.tooltip_text="Finish any committed action, then regroup."
+	_tactic_attack.disabled=not ready or not defend
+	_tactic_confirm.disabled=not ready or not defend or _tactic_targets.selected<=0
+	_tactic_attack.tooltip_text="Switch the selected members to Defend first." if not defend else "Choose and confirm one hostile target."
+	var pin: Variant=GameState.hud_controller.get_world_waypoint()
+	_tactic_move.disabled=not ready or not pin is Vector3
+	_tactic_move.tooltip_text="Place a waypoint nearby on the world map."
+	var status:String=str(u.party_tactical_order).capitalize()
+	if u.party_tactical_order=="ATTACK":
+		status+=": "+PartyOrders.target_name(u.party_order_target)
+	_party_status.text+="
+"+u.party_combat_mode.capitalize()+" / "+status

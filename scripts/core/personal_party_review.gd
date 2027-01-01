@@ -94,6 +94,10 @@ static func invite(state, u) -> bool:
 static func clear(u) -> void:
 	u.personal_party_order = 0
 	u.personal_party_returning = false
+	u.party_combat_mode = "PACIFIST"
+	u.party_tactical_order = "FOLLOW"
+	u.party_order_target = null
+	u.party_order_point = Vector3.INF
 	if u.has_meta("personal_party_duty"):
 		u.remove_meta("personal_party_duty")
 	if str(u.get_meta("party_id", "")).begins_with("personal:"):
@@ -114,9 +118,12 @@ static func home(state, u) -> Node3D:
 	return best
 
 static func send_home(state, u) -> bool:
-	if not assigned(u) or u.has_meta("story_party_locked") or state.is_world_held() or u.is_dead or u.is_wounded or u.is_out_of_commission() or u.personal_party_returning or u.is_staggered() or u.npc_mobility_active() or u._npc_melee_swing != null or not is_instance_valid(home(state,u)):
+	if not assigned(u) or u.has_meta("story_party_locked") or state.is_world_held() or u.is_dead or u.is_wounded or u.is_out_of_commission() or u.personal_party_returning or u.is_staggered() or u.npc_mobility_active() or u._npc_melee_swing != null or u._ranged_aim_remaining > 0.0 or not is_instance_valid(home(state,u)):
 		return false
 	u.personal_party_returning = true
+	u.party_tactical_order = "FOLLOW"
+	u.party_order_target = null
+	u.party_order_point = Vector3.INF
 	u.clear_combat_target()
 	return true
 
@@ -126,6 +133,8 @@ static func think(state, u, _delta: float) -> bool:
 	if u.faction_id != 0 or u.is_revolting or u.is_leader or u.is_player_controlled:
 		clear(u)
 		return false
+	if preload("res://scripts/core/personal_party_orders.gd").think(state,u,_delta):
+		return true
 	var target: Vector3
 	var radius := 2.8
 	if u.personal_party_returning:

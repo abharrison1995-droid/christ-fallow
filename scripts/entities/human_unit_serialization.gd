@@ -18,6 +18,8 @@ static func restore_snapshot(unit: CharacterBody3D, snapshot: Dictionary) -> voi
 		unit.personal_party_returning = snapshot.get("personal_party_returning") == true
 		unit.set_meta("party_id", "personal:%d" % unit.unit_id)
 		unit.set_meta("personal_party_duty", true)
+		if "--personal-party-orders-review" in OS.get_cmdline_user_args() and snapshot.get("party_combat_mode") == "DEFEND":
+			unit.party_combat_mode = "DEFEND"
 	if "--p2-diagnostic" in OS.get_cmdline_user_args() and not unit.named_companion_key.is_empty():
 		print("P2 native restored ",unit.unit_name," order=",unit.personal_party_order," duty=",unit.has_meta("personal_party_duty"))
 	unit._dusk_eaten_today = int(snapshot.get("dusk_eaten_today", -1))
@@ -212,4 +214,6 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 	if preload("res://scripts/core/personal_party_review.gd").assigned(unit):
 		snapshot["personal_party_order"] = unit.personal_party_order
 		snapshot["personal_party_returning"] = unit.personal_party_returning
+		if "--personal-party-orders-review" in OS.get_cmdline_user_args():
+			snapshot["party_combat_mode"] = unit.party_combat_mode
 	return snapshot
