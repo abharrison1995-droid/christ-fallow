@@ -1,0 +1,119 @@
+{
+	"checks": 21,
+	"events": [
+		{
+			"actor": 217,
+			"amount": 5.0,
+			"cause": "prior_native_wounded_escort",
+			"group": 2,
+			"home": 7,
+			"hp": 5.26,
+			"kind": "loot_recovery_drop",
+			"leg": "back",
+			"op": 1.0,
+			"position": [
+				322.372802734375,
+				357.485015869141,
+				-2902.16162109375
+			],
+			"target": 8,
+			"tick": 1285,
+			"wounded": true
+		},
+		{
+			"group": 2,
+			"home": 7,
+			"kind": "loot_recovery_stranded",
+			"leg": "back",
+			"op": 1.0,
+			"target": 8,
+			"tick": 1285,
+			"why": "authority_or_treaty"
+		},
+		{
+			"group": 2,
+			"home": 7,
+			"kind": "raid_route_proven",
+			"leg": "back",
+			"points": 3,
+			"target": 8,
+			"tick": 1301
+		}
+	],
+	"failures": 0,
+	"receipt": {
+		"amount": 5.0,
+		"carrier": 218.0,
+		"delivered_day": 0.0,
+		"escort": 217.0,
+		"group": 2.0,
+		"home": 7.0,
+		"home_access": [
+			486.15087890625,
+			359.644134521484,
+			-2710.333984375
+		],
+		"home_pit": [
+			486.15087890625,
+			359.677093505859,
+			-2713.03393554688
+		],
+		"home_token": "raid_pit_site_5_1",
+		"id": 1.0,
+		"members": [
+			217,
+			218,
+			219
+		],
+		"observed_day": 2.0,
+		"origin_camp": [
+			499.133239746094,
+			357.800598144531,
+			-2712.35693359375
+		],
+		"origin_revision": 1.0,
+		"origin_site": "site_5",
+		"phase": "held",
+		"position": [
+			322.372802734375,
+			357.485015869141,
+			-2902.16162109375
+		],
+		"purpose": "food",
+		"recovery": {
+			"actor": 217,
+			"candidate": 0,
+			"candidate_escort": 0,
+			"cause": "prior_native_wounded_escort",
+			"drops": 1,
+			"elapsed": 0.0,
+			"hp": 5.26,
+			"last_carrier": 218,
+			"last_escort": 217,
+			"position": [
+				322.372802734375,
+				357.485015869141,
+				-2902.16162109375
+			],
+			"recoveries": 0,
+			"status": "stranded",
+			"version": 1,
+			"wounded": true
+		},
+		"seized_day": 2.0,
+		"target_revision": 1.0,
+		"target_site": "site_6",
+		"victim": 8.0,
+		"victim_access": [
+			305.772094726563,
+			354.087585449219,
+			-2922.11352539063
+		],
+		"victim_pit": [
+			303.072082519531,
+			354.120544433594,
+			-2922.11352539063
+		],
+		"victim_token": "raid_pit_site_6_1"
+	}
+}

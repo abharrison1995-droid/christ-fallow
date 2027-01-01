@@ -214,7 +214,7 @@ func step(state: Node, dt: float) -> void:
 			continue
 		var review:bool=RaidReview.marked(g)
 		if review:
-			if LootReview.step(state,g):continue
+			if LootReview.step(state,g,dt):continue
 			_drop_lost_members(state,g)
 			if g.live_ids.is_empty():
 				if nav!=null and int(g.get("route_req_id",-1))>=0:nav.cancel_path(int(g.route_req_id))

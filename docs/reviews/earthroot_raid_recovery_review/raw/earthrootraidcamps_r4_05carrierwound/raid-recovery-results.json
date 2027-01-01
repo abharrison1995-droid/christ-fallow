@@ -1,0 +1,107 @@
+{
+	"checks": 28,
+	"events": [
+		{
+			"actual": "(307.8264, 354.0533, -2922.156)",
+			"carrier": 219,
+			"enemy": 220,
+			"group": 2,
+			"home": 7,
+			"initial": "(315.172, 355.2524, -2915.215)",
+			"kind": "recovery_fixture_native_interceptor",
+			"leg": "back",
+			"start_hp": 122.640681768886,
+			"target": 8,
+			"tick": 1332
+		},
+		{
+			"group": 2,
+			"home": 7,
+			"kind": "raid_route_proven",
+			"leg": "back",
+			"points": 3,
+			"target": 8,
+			"tick": 1354
+		},
+		{
+			"after": 5.0,
+			"before": 0.0,
+			"carrier": 219.0,
+			"distance": 3.04243540763855,
+			"group": 2,
+			"home": 7,
+			"kind": "loot_delivered",
+			"leg": "back",
+			"nonprod_after": 5.0,
+			"nonprod_before": 0.0,
+			"op": 1.0,
+			"production_after": 0.0,
+			"production_before": 0.0,
+			"target": 8,
+			"tick": 5210
+		}
+	],
+	"evidence": {
+		"carrier_start_hp": 122.640681768886,
+		"damage_seen": false,
+		"delivered": true,
+		"dropped": false,
+		"recovered": false
+	},
+	"failures": 4,
+	"receipt": {
+		"amount": 5.0,
+		"carrier": 219.0,
+		"delivered_day": 2,
+		"escort": 218.0,
+		"group": 2.0,
+		"home": 7.0,
+		"home_access": [
+			486.15087890625,
+			359.644134521484,
+			-2710.333984375
+		],
+		"home_pit": [
+			486.15087890625,
+			359.677093505859,
+			-2713.03393554688
+		],
+		"home_token": "raid_pit_site_5_1",
+		"id": 1.0,
+		"members": [
+			217,
+			218,
+			219
+		],
+		"observed_day": 2.0,
+		"origin_camp": [
+			499.133239746094,
+			357.800598144531,
+			-2712.35693359375
+		],
+		"origin_revision": 1.0,
+		"origin_site": "site_5",
+		"phase": "delivered",
+		"position": [
+			485.923675537109,
+			359.671966552734,
+			-2710.0
+		],
+		"purpose": "food",
+		"seized_day": 2.0,
+		"target_revision": 1.0,
+		"target_site": "site_6",
+		"victim": 8.0,
+		"victim_access": [
+			305.772094726563,
+			354.087585449219,
+			-2922.11352539063
+		],
+		"victim_pit": [
+			303.072082519531,
+			354.120544433594,
+			-2922.11352539063
+		],
+		"victim_token": "raid_pit_site_6_1"
+	}
+}

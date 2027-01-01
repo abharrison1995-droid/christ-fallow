@@ -5,7 +5,7 @@ var receipt_at_load:Dictionary={}
 func _run()->void:
 	out=_arg("--out-dir","")
 	var source:=_arg("--raid-cold-source","")
-	if not _check(Harness.isolated_user_data() and Loot.enabled() and source.is_absolute_path() and source.contains("earthrootraidcamps_r3_") and FileAccess.file_exists(source),"Actual isolated R3 terminal native source"):quit(1);return
+	if not _check(Harness.isolated_user_data() and Loot.enabled() and source.is_absolute_path() and (source.contains("earthrootraidcamps_r3_") or source.contains("earthrootraidcamps_r4_")) and FileAccess.file_exists(source),"Actual isolated R3 terminal native source"):quit(1);return
 	state=root.get_node("GameState");housing=load("res://scripts/core/housing_system.gd")
 	state.set_meta("household_review_enabled",true)
 	var raw:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(source))
@@ -21,6 +21,8 @@ func _run()->void:
 	var r:Dictionary=packet.get("records",{}).get(str(int(expected.id)),{})
 	_check(not r.is_empty() and r.phase=="delivered" and float(r.amount)==5.0 and int(r.carrier)==int(expected.carrier) and int(r.group)==int(expected.group) and int(r.delivered_day)==int(expected.delivered_day),"Native exact terminal identity preserved")
 	_check(not receipt_at_load.is_empty() and receipt_at_load.records[str(int(expected.id))].phase=="delivered","Native load signal retains already settled receipt")
+	if expected.has("recovery"):
+		_check(r.has("recovery") and int(r.recovery.drops)==int(expected.recovery.drops) and int(r.recovery.recoveries)==int(expected.recovery.recoveries) and r.recovery.status=="terminal","Actual native terminal recovery history retained")
 	var before:float=state.factions[int(r.home)].resources.food
 	var production:float=state.daily_report.get_daily_production(int(r.home)).food
 	var nonprod:float=state.daily_report._ensure_faction(int(r.home)).non_prod_in.food

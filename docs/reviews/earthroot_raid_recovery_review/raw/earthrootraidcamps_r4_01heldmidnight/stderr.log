@@ -1,0 +1,4 @@
+SCRIPT ERROR: Parse Error: Cannot infer the type of "dropped" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://scripts/tools/verify_earthroot_raid_recovery.gd:83)
+ERROR: Failed to load script "res://scripts/tools/verify_earthroot_raid_recovery.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)

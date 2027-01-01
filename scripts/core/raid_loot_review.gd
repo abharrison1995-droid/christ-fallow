@@ -3,6 +3,7 @@ extends RefCounted
 const Raid=preload("res://scripts/core/raid_review_rules.gd")
 const Carry=preload("res://scripts/entities/carry_load.gd")
 const FLAG="--earthroot-raid-loot-review"
+const RECOVERY_FLAG="--earthroot-raid-loot-recovery"
 const META="earthroot_raid_loot"
 const PROPS="earthroot_raid_loot_props"
 const AMOUNT=5.0
@@ -10,6 +11,9 @@ const REACH=3.2
 
 static func enabled()->bool:
 	return FLAG in OS.get_cmdline_user_args() and Raid.FLAG in OS.get_cmdline_user_args()
+
+static func recovery_enabled()->bool:
+	return enabled() and RECOVERY_FLAG in OS.get_cmdline_user_args()
 
 static func packet(state:Node)->Dictionary:
 	return state.get_meta(META,{}) if is_instance_valid(state) else {}
@@ -93,7 +97,7 @@ static func authority(state:Node,r:Dictionary,home_side:bool)->Node3D:
 static func member(state:Node,g:Dictionary,uid:int)->Node3D:
 	if uid<=0 or uid not in g.live_ids:return null
 	var u:Node3D=state.travelling_groups._unit(state,uid)
-	if not is_instance_valid(u) or u.is_dead or u.is_wounded or u.is_child or u.is_leader or int(u.faction_id)!=int(g.home_fid) or int(u.travel_group_id)!=int(g.id):return null
+	if not is_instance_valid(u) or u.is_dead or u.is_wounded or u.is_child or u.is_leader or int(u.role)!=Raid.Data.Role.WARRIOR or int(u.faction_id)!=int(g.home_fid) or int(u.travel_group_id)!=int(g.id):return null
 	return u
 
 static func free_actor(u:Node3D)->bool:
@@ -155,18 +159,30 @@ static func deliver(state:Node,g:Dictionary,r:Dictionary,u:Node3D)->bool:
 	var native_production:float=state.daily_report.get_daily_production(fid).food
 	var before_nonprod:float=state.daily_report._ensure_faction(fid).non_prod_in.food
 	r.phase="delivered";r.delivered_day=int(state.day_count);r.position=pack(u.global_position)
+	if r.has("recovery"):r.recovery.status="terminal"
 	state.add_resource(fid,"food",AMOUNT,"LOOT")
 	Raid.log_event(state,"loot_delivered",g,{"op":r.id,"carrier":r.carrier,"distance":u.global_position.distance_to(authority(state,r,true).global_position),"before":before,"after":state.factions[fid].resources.food,"production_before":native_production,"production_after":state.daily_report.get_daily_production(fid).food,"nonprod_before":before_nonprod,"nonprod_after":state.daily_report._ensure_faction(fid).non_prod_in.food})
 	_clear_prop(state,r)
 	return true
 
-static func step(state:Node,g:Dictionary)->bool:
+static func step(state:Node,g:Dictionary,dt:float=.25)->bool:
 	var r:Dictionary=record(state,g)
 	if r.is_empty():return false
+	if recovery_enabled() and r.phase=="held":
+		return recovery_step(state,g,r,dt)
 	if r.phase=="carried":
 		var u:Node3D=member(state,g,int(r.carrier));var escort:Node3D=member(state,g,int(r.escort))
-		if not is_instance_valid(u) or not is_instance_valid(escort) or not is_instance_valid(authority(state,r,true)) or not is_instance_valid(authority(state,r,false)) or not state.is_hostile(int(r.home),int(r.victim)) or state.has_truce(int(r.home),int(r.victim)):
-			r.phase="held";Raid.log_event(state,"loot_held",g,{"op":r.id,"position":r.position,"amount":r.amount});_sync_prop(state,r,null)
+		var invalid:bool=not is_instance_valid(u) or not is_instance_valid(escort) or not is_instance_valid(authority(state,r,true)) or not is_instance_valid(authority(state,r,false)) or not state.is_hostile(int(r.home),int(r.victim)) or state.has_truce(int(r.home),int(r.victim))
+		var low_carrier:bool=recovery_enabled() and is_instance_valid(u) and float(u.hp)<float(u.max_hp)*.22
+		if invalid or low_carrier:
+			if recovery_enabled():
+				var raw_carrier:Node3D=state.travelling_groups._unit(state,int(r.carrier))
+				var raw_escort:Node3D=state.travelling_groups._unit(state,int(r.escort))
+				var cause:String="carrier_low_health" if low_carrier else "carrier_unavailable" if not is_instance_valid(u) else "escort_unavailable" if not is_instance_valid(escort) else "authority_or_treaty"
+				var injured:Node3D=raw_carrier if cause.begins_with("carrier") else raw_escort if cause.begins_with("escort") else null
+				if is_instance_valid(raw_carrier):r.position=pack(raw_carrier.global_position)
+				r.phase="held";note_drop(state,g,r,cause,injured)
+			else:r.phase="held";Raid.log_event(state,"loot_held",g,{"op":r.id,"position":r.position,"amount":r.amount});_sync_prop(state,r,null)
 		else:
 			r.position=pack(u.global_position);_sync_prop(state,r,u);deliver(state,g,r,u)
 	elif r.phase in ["planned","approach"]:
@@ -194,6 +210,17 @@ static func regroup_escort(state:Node,g:Dictionary,r:Dictionary,carrier:Node3D)-
 
 static func approach_steer(state:Node,u:Node3D,g:Dictionary)->bool:
 	var r:Dictionary=record(state,g)
+	if recovery_enabled() and r.get("phase","")=="held" and r.has("recovery"):
+		var rec:Dictionary=r.recovery
+		if rec.status!="seeking" or int(u.unit_id) not in [int(rec.candidate),int(rec.candidate_escort)] or not free_actor(u):return false
+		if is_instance_valid(u._find_nearest_enemy_unit(3.2)):return false
+		var goal:Vector3=vec(r.position)
+		if int(u.unit_id)==int(rec.candidate_escort):
+			var direction:Vector3=u.global_position-goal;direction.y=0
+			goal+=direction.normalized()*2.2 if direction.length_squared()>.01 else Vector3.RIGHT*2.2
+		if u.global_position.distance_to(goal)>.6:u._steer_toward(goal,u.move_speed,true)
+		else:u.velocity.x=0;u.velocity.z=0
+		return true
 	if r.get("phase","")!="approach" or not g.get("raiding_engaged",false) or not free_actor(u):return false
 	if not is_instance_valid(authority(state,r,false)) or not state.is_hostile(int(r.home),int(r.victim)):return false
 	if int(u.unit_id)==int(r.carrier):
@@ -213,33 +240,109 @@ static func approach_steer(state:Node,u:Node3D,g:Dictionary)->bool:
 
 static func escort_fights(state:Node,u:Node3D,g:Dictionary)->bool:
 	var r:Dictionary=record(state,g)
-	return r.get("phase","")=="carried" and int(r.get("escort",0))==int(u.unit_id) and float(u.hp)>=float(u.max_hp)*.22 and not u._retreating_to_heal and not u._routing and not u.is_wounded
+	var eligible:bool=float(u.hp)>=float(u.max_hp)*.22 and not u._retreating_to_heal and not u._routing and not u.is_wounded
+	if recovery_enabled() and r.get("phase","")=="held" and r.has("recovery") and r.recovery.status=="seeking":return int(r.recovery.candidate_escort)==int(u.unit_id) and eligible
+	return r.get("phase","")=="carried" and int(r.get("escort",0))==int(u.unit_id) and eligible
 
 static func terminal(state:Node,g:Dictionary)->void:
 	var r:Dictionary=record(state,g)
 	if r.is_empty():return
 	if r.phase in ["planned","approach"]:r.phase="empty"
 	elif r.phase=="carried":
-		r.phase="held";Raid.log_event(state,"loot_held",g,{"op":r.id,"position":r.position,"amount":r.amount});_sync_prop(state,r,null)
+		r.phase="held"
+		if recovery_enabled():
+			note_drop(state,g,r,"group_ended",null)
+			r.recovery.status="stranded"
+		else:Raid.log_event(state,"loot_held",g,{"op":r.id,"position":r.position,"amount":r.amount});_sync_prop(state,r,null)
+	elif recovery_enabled() and r.phase=="held" and r.has("recovery"):
+		r.recovery.status="stranded"
+
+static func note_drop(state:Node,g:Dictionary,r:Dictionary,cause:String,injured:Node3D)->void:
+	var old:Dictionary=r.get("recovery",{})
+	var hp:float=float(injured.hp) if is_instance_valid(injured) else -1.0
+	var wounded:bool=bool(injured.is_wounded) if is_instance_valid(injured) else false
+	r.recovery={"version":1,"drops":int(old.get("drops",0))+1,"recoveries":int(old.get("recoveries",0)),"last_carrier":int(r.carrier),"last_escort":int(r.escort),"candidate":0,"candidate_escort":0,"status":"seeking","elapsed":0.0,"cause":cause,"position":r.position.duplicate(),"actor":int(injured.unit_id) if is_instance_valid(injured) else 0,"hp":hp,"wounded":wounded}
+	Raid.log_event(state,"loot_recovery_drop",g,{"op":r.id,"cause":cause,"actor":r.recovery.actor,"hp":hp,"wounded":wounded,"position":r.position,"amount":r.amount})
+	_sync_prop(state,r,null)
+
+static func recovery_eligible(u:Node3D)->bool:
+	return is_instance_valid(u) and not u.is_dead and not u.is_wounded and not u.is_leader and not u.is_child and int(u.role)==Raid.Data.Role.WARRIOR and not u._mounted and not u._routing and not u._retreating_to_heal and float(u.hp)>=float(u.max_hp)*.45
+
+static func recovery_reason(state:Node,g:Dictionary,r:Dictionary,u:Node3D,e:Node3D)->String:
+	if r.phase!="held" or not r.has("recovery") or r.recovery.status!="seeking" or float(r.amount)!=AMOUNT:return "phase"
+	if not state.is_hostile(int(r.home),int(r.victim)) or state.has_truce(int(r.home),int(r.victim)) or not is_instance_valid(authority(state,r,true)) or not is_instance_valid(authority(state,r,false)):return "authority"
+	if not recovery_eligible(u) or not recovery_eligible(e) or not free_actor(u) or not is_instance_valid(e) or u==e:return "party"
+	if int(u.unit_id)!=int(r.recovery.candidate) or int(e.unit_id)!=int(r.recovery.candidate_escort) or member(state,g,int(u.unit_id))!=u or member(state,g,int(e.unit_id))!=e:return "identity"
+	var pos:Vector3=vec(r.position)
+	if u.global_position.distance_to(pos)>1.8 or e.global_position.distance_to(pos)>4.0:return "contact"
+	if is_instance_valid(u._find_nearest_enemy_unit(3.2)):return "threat"
+	return ""
+
+static func recover(state:Node,g:Dictionary,r:Dictionary,u:Node3D,e:Node3D)->bool:
+	if not recovery_reason(state,g,r,u,e).is_empty():return false
+	var a:int=int(r.home);var b:int=int(r.victim)
+	var before_a:float=state.factions[a].resources.food;var before_b:float=state.factions[b].resources.food
+	var pos:Vector3=vec(r.position);var rec:Dictionary=r.recovery
+	r.carrier=int(u.unit_id);r.escort=int(e.unit_id);r.phase="carried";r.position=pack(u.global_position)
+	rec.recoveries=int(rec.recoveries)+1;rec.status="recovered"
+	Raid.log_event(state,"loot_recovered",g,{"op":r.id,"carrier":r.carrier,"escort":r.escort,"carrier_distance":u.global_position.distance_to(pos),"escort_distance":e.global_position.distance_to(pos),"amount":r.amount,"home_before":before_a,"home_after":state.factions[a].resources.food,"victim_before":before_b,"victim_after":state.factions[b].resources.food})
+	_sync_prop(state,r,u)
+	var ids:Array=g.live_ids;ids.erase(int(r.carrier));ids.push_front(int(r.carrier))
+	g.origin_pos=vec(r.home_access);g.review_route_hold=false
+	state.travelling_groups._flip_to_return_leg(state,g)
+	return true
+
+static func recovery_step(state:Node,g:Dictionary,r:Dictionary,dt:float)->bool:
+	if not r.has("recovery"):
+		var e:Node3D=state.travelling_groups._unit(state,int(r.escort))
+		var u:Node3D=state.travelling_groups._unit(state,int(r.carrier))
+		var injured:Node3D=e if is_instance_valid(e) and e.is_wounded else u if is_instance_valid(u) and u.is_wounded else null
+		note_drop(state,g,r,"prior_native_wounded_escort" if injured==e and is_instance_valid(e) else "prior_native_held",injured)
+	var rec:Dictionary=r.recovery
+	if rec.status!="seeking":return false
+	if state.get_meta("earthroot_recovery_inspect",false):
+		# Isolated viewing pause holds native travel targets at actual positions.
+		for actor in state.travelling_groups.live_members(state,g):actor.travel_target=actor.global_position
+		return true
+	if not state.is_hostile(int(r.home),int(r.victim)) or state.has_truce(int(r.home),int(r.victim)) or not is_instance_valid(authority(state,r,true)) or not is_instance_valid(authority(state,r,false)):
+		rec.status="stranded";Raid.log_event(state,"loot_recovery_stranded",g,{"op":r.id,"why":"authority_or_treaty"});return false
+	state.travelling_groups._drop_lost_members(state,g)
+	var pos:Vector3=vec(r.position)
+	var candidates:Array=state.travelling_groups.live_members(state,g).filter(func(u):return int(u.unit_id) in r.members and recovery_eligible(u))
+	if candidates.size()<2:
+		rec.status="stranded";Raid.log_event(state,"loot_recovery_stranded",g,{"op":r.id,"why":"eligible_party"});return false
+	var u:Node3D=member(state,g,int(rec.candidate));var e:Node3D=member(state,g,int(rec.candidate_escort))
+	if not recovery_eligible(u) or not recovery_eligible(e) or u==e:
+		candidates.sort_custom(func(a,b):return a.global_position.distance_squared_to(pos)<b.global_position.distance_squared_to(pos))
+		u=candidates[0];e=candidates[1];rec.candidate=int(u.unit_id);rec.candidate_escort=int(e.unit_id)
+		var nav:RefCounted=state.get_overhaul_navigation()
+		if nav!=null and int(g.get("route_req_id",-1))>=0:nav.cancel_path(int(g.route_req_id));g.route_req_id=-1
+		Raid.log_event(state,"loot_recovery_selected",g,{"op":r.id,"carrier":rec.candidate,"escort":rec.candidate_escort,"position":r.position})
+	u.travel_target=pos;e.travel_target=pos
+	if recover(state,g,r,u,e):return true
+	rec.elapsed=float(rec.elapsed)+maxf(0.0,dt)
+	if float(rec.elapsed)>35.0:
+		rec.status="stranded";Raid.log_event(state,"loot_recovery_stranded",g,{"op":r.id,"why":"contact_timeout"});return false
+	return true
 
 static func _clear_prop(state:Node,r:Dictionary)->void:
 	var props:Dictionary=state.get_meta(PROPS,{})
-	var n:Variant=props.get(str(r.id))
+	var n:Variant=props.get(str(int(r.id)))
 	if is_instance_valid(n):
 		var par:Node=n.get_parent()
 		if is_instance_valid(par) and par.has_meta("raid_review_carry"):par.remove_meta("raid_review_carry")
 		n.queue_free()
-	props.erase(str(r.id));state.set_meta(PROPS,props)
+	props.erase(str(int(r.id)));state.set_meta(PROPS,props)
 
 static func _sync_prop(state:Node,r:Dictionary,u:Node3D)->void:
 	var props:Dictionary=state.get_meta(PROPS,{})
-	var n:Variant=props.get(str(r.id))
+	var n:Variant=props.get(str(int(r.id)))
 	var parent:Node= u if is_instance_valid(u) else state.world_node
 	if not is_instance_valid(parent):return
 	if not is_instance_valid(n) or n.get_parent()!=parent:
 		_clear_prop(state,r)
 		n=Carry.build("food");n.name="RaidLootBundle_%d"%int(r.id);parent.add_child(n)
-		props[str(r.id)]=n;state.set_meta(PROPS,props)
+		props[str(int(r.id))]=n;state.set_meta(PROPS,props)
 	if is_instance_valid(u):
 		u.set_meta("raid_review_carry",true);n.position=Carry.HOLD
 	else:n.global_position=vec(r.position)+Vector3.UP*.13

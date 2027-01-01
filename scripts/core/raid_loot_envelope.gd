@@ -44,7 +44,10 @@ static func validate(save:Dictionary)->bool:
 	var seen_groups:Dictionary={};var seen_ops:Dictionary={};var referenced_tokens:Dictionary={};var referenced_sites:Dictionary={}
 	for key in packet.records:
 		var r:Variant=packet.records[key]
-		if not r is Dictionary or r.size()!=FIELDS.size() or not r.has_all(FIELDS):return false
+		if not r is Dictionary or not r.has_all(FIELDS):return false
+		if r.has("recovery"):
+			if "--earthroot-raid-loot-recovery" not in OS.get_cmdline_user_args() or r.size()!=FIELDS.size()+1:return false
+		elif r.size()!=FIELDS.size():return false
 		if not _integer(r.id,1,int(packet.next_op)-1) or str(int(r.id))!=str(key) or seen_ops.has(int(r.id)):return false
 		seen_ops[int(r.id)]=true
 		if not _integer(r.group,1) or seen_groups.has(int(r.group)) or not _integer(r.home,7) or not _integer(r.victim,7) or int(r.home)==int(r.victim):return false
@@ -70,6 +73,23 @@ static func validate(save:Dictionary)->bool:
 		if typeof(r.amount) not in [TYPE_FLOAT,TYPE_INT] or float(r.amount)!=(5.0 if picked else 0.0):return false
 		if r.phase in ["approach","carried","delivered","held"]:
 			if int(r.carrier) not in ids or int(r.escort) not in ids or int(r.carrier)==int(r.escort):return false
+		if r.has("recovery"):
+			var rec:Variant=r.recovery
+			var fields:Array=["version","drops","recoveries","last_carrier","last_escort","candidate","candidate_escort","status","elapsed","cause","position","actor","hp","wounded"]
+			if not rec is Dictionary or rec.size()!=fields.size() or not rec.has_all(fields):return false
+			if not _integer(rec.version,1,1) or not _integer(rec.drops,1) or not _integer(rec.recoveries,0,int(rec.drops)) or not picked:return false
+			if int(rec.last_carrier) not in ids or int(rec.last_escort) not in ids or int(rec.last_carrier)==int(rec.last_escort):return false
+			if not _integer(rec.candidate,0) or not _integer(rec.candidate_escort,0) or not _integer(rec.actor,0):return false
+			if (int(rec.candidate)==0)!=(int(rec.candidate_escort)==0):return false
+			if int(rec.candidate)!=0 and (int(rec.candidate) not in ids or int(rec.candidate_escort) not in ids or int(rec.candidate)==int(rec.candidate_escort)):return false
+			if int(rec.actor)!=0 and int(rec.actor) not in ids:return false
+			if typeof(rec.elapsed) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(rec.elapsed)) or float(rec.elapsed)<0.0 or float(rec.elapsed)>36.0:return false
+			if rec.cause not in ["prior_native_wounded_escort","prior_native_held","carrier_low_health","carrier_unavailable","escort_unavailable","authority_or_treaty","group_ended"] or not _vec(rec.position).is_finite() or typeof(rec.hp) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(rec.hp)) or not rec.wounded is bool:return false
+			if r.phase=="held":
+				if rec.status not in ["seeking","stranded"] or int(rec.recoveries)>=int(rec.drops) or _vec(rec.position).distance_to(_vec(r.position))>.05:return false
+			elif r.phase in ["carried","delivered"]:
+				if rec.status not in ["recovered","terminal"] or int(rec.recoveries)!=int(rec.drops) or int(rec.candidate)!=int(r.carrier) or int(rec.candidate_escort)!=int(r.escort):return false
+				if r.phase=="delivered" and rec.status!="terminal":return false
 		if picked:
 			if int(r.seized_day)<int(r.observed_day) or int(r.seized_day)>int(save.day_count):return false
 		elif int(r.seized_day)!=0:return false

@@ -1,0 +1,202 @@
+{
+	"checks": 35,
+	"events": [
+		{
+			"actor": 217,
+			"amount": 5.0,
+			"cause": "prior_native_wounded_escort",
+			"group": 2,
+			"home": 7,
+			"hp": 5.24,
+			"kind": "loot_recovery_drop",
+			"leg": "back",
+			"op": 1.0,
+			"position": [
+				322.372802734375,
+				357.485015869141,
+				-2902.16162109375
+			],
+			"target": 8,
+			"tick": 1270,
+			"wounded": true
+		},
+		{
+			"carrier": 218,
+			"escort": 219,
+			"group": 2,
+			"home": 7,
+			"kind": "loot_recovery_selected",
+			"leg": "back",
+			"op": 1.0,
+			"position": [
+				322.372802734375,
+				357.485015869141,
+				-2902.16162109375
+			],
+			"target": 8,
+			"tick": 1270
+		},
+		{
+			"amount": 5.0,
+			"carrier": 218,
+			"carrier_distance": 0.186896368861198,
+			"escort": 219,
+			"escort_distance": 0.745028138160706,
+			"group": 2,
+			"home": 7,
+			"home_after": 0.0,
+			"home_before": 0.0,
+			"kind": "loot_recovered",
+			"leg": "back",
+			"op": 1.0,
+			"target": 8,
+			"tick": 1270,
+			"victim_after": 142.0,
+			"victim_before": 142.0
+		},
+		{
+			"group": 2,
+			"home": 7,
+			"kind": "raid_route_proven",
+			"leg": "back",
+			"points": 3,
+			"target": 8,
+			"tick": 1302
+		},
+		{
+			"after": 5.0,
+			"before": 0.0,
+			"carrier": 218,
+			"distance": 3.14508247375488,
+			"group": 2,
+			"home": 7,
+			"kind": "loot_delivered",
+			"leg": "back",
+			"nonprod_after": 5.0,
+			"nonprod_before": 0.0,
+			"op": 1.0,
+			"production_after": 0.0,
+			"production_before": 0.0,
+			"target": 8,
+			"tick": 4022
+		},
+		{
+			"cargo": {},
+			"group": 2,
+			"home": 7,
+			"kind": "raid_empty_actual_return",
+			"leg": "back",
+			"live": [
+				218,
+				219
+			],
+			"target": 8,
+			"tick": 4022
+		}
+	],
+	"evidence": {
+		"carrier_start_hp": 91.1967640688757,
+		"damage_seen": false,
+		"delivered": true,
+		"dropped": true,
+		"recovered": true
+	},
+	"failures": 1,
+	"rations": [
+		{
+			"after": 0.0,
+			"before": 0.0,
+			"day": 2,
+			"kind": "native_ration",
+			"owner": 7,
+			"paid": 0.0,
+			"required": 7.0,
+			"tick": 1267
+		},
+		{
+			"after": 142.0,
+			"before": 147.0,
+			"day": 2,
+			"kind": "native_ration",
+			"owner": 8,
+			"paid": 5.0,
+			"required": 5.0,
+			"tick": 1267
+		}
+	],
+	"receipt": {
+		"amount": 5.0,
+		"carrier": 218,
+		"delivered_day": 3,
+		"escort": 219,
+		"group": 2.0,
+		"home": 7.0,
+		"home_access": [
+			486.15087890625,
+			359.644134521484,
+			-2710.333984375
+		],
+		"home_pit": [
+			486.15087890625,
+			359.677093505859,
+			-2713.03393554688
+		],
+		"home_token": "raid_pit_site_5_1",
+		"id": 1.0,
+		"members": [
+			217,
+			218,
+			219
+		],
+		"observed_day": 2.0,
+		"origin_camp": [
+			499.133239746094,
+			357.800598144531,
+			-2712.35693359375
+		],
+		"origin_revision": 1.0,
+		"origin_site": "site_5",
+		"phase": "delivered",
+		"position": [
+			485.273681640625,
+			359.763397216797,
+			-2710.01489257813
+		],
+		"purpose": "food",
+		"recovery": {
+			"actor": 217,
+			"candidate": 218,
+			"candidate_escort": 219,
+			"cause": "prior_native_wounded_escort",
+			"drops": 1,
+			"elapsed": 0.0,
+			"hp": 5.24,
+			"last_carrier": 218,
+			"last_escort": 217,
+			"position": [
+				322.372802734375,
+				357.485015869141,
+				-2902.16162109375
+			],
+			"recoveries": 1,
+			"status": "terminal",
+			"version": 1,
+			"wounded": true
+		},
+		"seized_day": 2.0,
+		"target_revision": 1.0,
+		"target_site": "site_6",
+		"victim": 8.0,
+		"victim_access": [
+			305.772094726563,
+			354.087585449219,
+			-2922.11352539063
+		],
+		"victim_pit": [
+			303.072082519531,
+			354.120544433594,
+			-2922.11352539063
+		],
+		"victim_token": "raid_pit_site_6_1"
+	}
+}
