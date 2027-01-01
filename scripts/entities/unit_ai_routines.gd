@@ -137,6 +137,8 @@ static func _run_day_work(u, delta: float) -> void:
 	if u.role == GameData.Role.SHAMAN:
 		_run_shaman_work(u, camp, delta)
 		return
+	if u.role == GameData.Role.HUNTER and "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review"):
+		if GameState.get_meta("earthroot_husbandry_review").try_work(u,delta):return
 	if u.role == GameData.Role.HUNTER and "--earthroot-hunt-review" in OS.get_cmdline_user_args():
 		var review:Variant=GameState.get_meta("earthroot_hunt_review") if GameState.has_meta("earthroot_hunt_review") else null
 		if review!=null and review.try_work(u,delta):return
@@ -802,6 +804,9 @@ static func find_nearest_prey(u, max_dist: float) -> Node:
 	for w in _wildlife_near(origin, max_dist):
 		if not is_instance_valid(w) or w.is_dead or ArenaRules.is_opponent(w):
 			continue
+		if "--earthroot-husbandry-review" in OS.get_cmdline_user_args():
+			if w.has_meta("review_capture_target"):continue
+			if GameState.has_meta("earthroot_husbandry_review") and GameState.get_meta("earthroot_husbandry_review").should_preserve(w):continue
 		var at: String = w.animal_type
 		if w.owner_faction < 0 and (at == "DEER" or at == "BOAR"):
 			var d2: float = origin.distance_squared_to((w as Node3D).global_position)

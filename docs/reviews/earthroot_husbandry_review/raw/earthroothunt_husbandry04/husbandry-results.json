@@ -1,0 +1,112 @@
+{
+	"checks": 18,
+	"events": [
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(238.4639, 370.1559, -2767.229)",
+			"tick": 1488,
+			"type": "BOAR"
+		},
+		{
+			"after": 364.25,
+			"assigned_pen": "(236.1345, 369.6852, -2775.922)",
+			"before": 372.25,
+			"handler": 232,
+			"id": 1,
+			"kind": "native_tame",
+			"owner": 0,
+			"paid": 8.0,
+			"success": true,
+			"tick": 1848
+		},
+		{
+			"handler": 232,
+			"id": 1,
+			"kind": "pen_arrival",
+			"position": "(232.3055, 369.4126, -2774.859)",
+			"tick": 1902
+		},
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(238.4639, 370.1559, -2767.229)",
+			"tick": 2053,
+			"type": "BOAR"
+		},
+		{
+			"after": 356.25,
+			"assigned_pen": "<null>",
+			"before": 364.25,
+			"handler": 232,
+			"id": 0,
+			"kind": "native_tame",
+			"owner": -1,
+			"paid": 8.0,
+			"success": false,
+			"tick": 2190
+		},
+		{
+			"handler": 232,
+			"kind": "handler_lost",
+			"tick": 2810
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 1,
+			"species": "BOAR",
+			"tick": 8539
+		},
+		{
+			"after": 384.25,
+			"before": 386.25,
+			"kind": "pen_tick",
+			"new": [
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(236.8932, 369.7546, -2775.775)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"old": [
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(236.8932, 369.7546, -2775.775)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"paid": 2.0,
+			"tick": 8539
+		}
+	],
+	"failures": 3,
+	"herd": [
+		{
+			"bonded": 0,
+			"feeds": 1,
+			"id": 1,
+			"inside": true,
+			"maturity": 0.0,
+			"owner": 0,
+			"pos": "(235.8822, 369.6838, -2775.54)",
+			"rider": 0,
+			"type": "BOAR"
+		}
+	],
+	"hunt": [],
+	"ledger": "{\"claims\":[],\"next_id\":1,\"version\":1}"
+}

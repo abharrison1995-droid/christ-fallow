@@ -1,0 +1,20 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated husbandry fixture only
+PASS Fresh isolated generated campaign save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2646 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1308 }
+PASS Native title Continue for husbandry
+PASS Native world and navigation ready
+PASS Native pen restored after cold Continue
+PASS Exact native owned herd count on cold Continue
+PASS Native livestock 1 ID, pen, owner, species, maturity retained
+PASS Native livestock 2 ID, pen, owner, species, maturity retained
+PASS Native livestock 4 ID, pen, owner, species, maturity retained
+PASS Native livestock 5 ID, pen, owner, species, maturity retained
+PASS Terminal pen food claim restored
+PASS Exact one terminal pen food claim restored
+PASS Exact terminal native pen yield retained and cannot be duplicated
+PASS No new credit after cold terminal herd save
+EARTHROOT HUSBANDRY CONTINUE checks=14 failures=0

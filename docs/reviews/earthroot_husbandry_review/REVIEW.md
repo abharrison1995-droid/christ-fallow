@@ -1,0 +1,38 @@
+# Earthroot native capture, breeding and surplus food chain — EN4
+**Conditional GO for the isolated pilot.** Base `c16678efaaf2c31a0962cb563f3b6cc9a260d987` (published EN3). Branch `little-steve/earthroot-husbandry-review`. No overhaul edit/merge, no live campaign activation, no changes to original combat, mount training, animal speeds, taming chance or food balance.
+
+## Native capture and herd life
+- Canonical boar and deer are review candidates, not regional archetype replacements. A Native HUNTER worker selects eligible healthy, unowned, non-scenario wildlife near the actual owned pen, reserves a local food buffer, approaches with native steering, uses existing deer crouch/stealth and native 4.2m interaction range, and calls the original tame authority. Each real attempt costs 8 Food; failed rolls can anger prey or drive it away and are never forced successful. Same native nearest-available-pen rule and assigned owner/pen confirmed. A local capture reservation prevents ordinary hunt selection racing capture; native defensive threats are not disabled.
+- Full boar run (05): first actual attempt rejected and cost 8, with a real failed target/loss and one fresh native wild candidate supplied by the isolated QA fixture. Two subsequent real offers succeeded, each costing 8, ids 1 and 2. Native animals walked to the actual pen. No positive-case ownership injection, forced RNG, timer mutation or direct HP change. Deer control (10) succeeded using existing crouch and native food offer, id 1, actual pen arrival. Deer breeding not tested.
+- Actual native pen timer paid two 2-feed debits plus 6 breeding cost (10 total), giving real juvenile id 3 with 300s native maturity. Additional native paid births 4 and 5 (original timer/capacity unchanged). QA clock was accelerated 4x only during waiting for genuine feed/maturity, not by direct timer state or changing nominal game balance.
+- Native mature eligible surplus adult 3 was chosen by the original pen harvest, retained adults 1/2 and young 4/5, and its null-killer native death hooked only an explicitly requested, exact pen-origin claim. Two real members 218 and 232 hauled the boar. Food/hide/bone immediate delta zero; real raw prep and roasting at hearth, then prepared bundle and physical delivery to actual storage, exact 30 Food / 10 Hide / 7.5 Bone once. Other slaughter, kills and player mount rules unchanged.
+- Mid-juvenile and terminal snapshots with actual data passed cold title Continue, exact owner, species, assigned pen and stable livestock IDs, preserved maturity, and terminal claim plus no repeat payout. Review-only lifecycle reconciliation checks lost handlers/cargo even without a worker callback; release, replacement and mixed-pen handling still need wider native qualification.
+- Native pen is deliberately a completed, dry-site QA fixture, not a newly qualified building construction loop. Existing pen capacity, feed and mount-training systems are used. Native visuals automatically give some trained adults saddles; existing pen is visually crowded. No saddle/pen mesh, new feed art or bespoke capture animation changed.
+
+## Actual tests
+Godot 4.8 Forward+ Vulkan, generated EN1 Earthroot seed 3012, isolated Windows QA user-data. Full actual native world and controls; test fixture supplied real wild boar/deer where needed; no forced positive capture, birth or maturity.
+
+| Case | Result | Notes |
+|---|---:|---|
+| 01 | stopped diagnostic | Deer spooked and fled, no successful capture |
+| 02 | 14/18 | first actual BOAR captured, second lost before tame; native feed observed |
+| 03 | stopped compile diagnostic | native dependency preloaded too early; replaced with runtime loaded entity wrapper |
+| 04 | 15/18 | second BOAR offer really failed, 8 paid, handler lost; no fake retry |
+| 05 | 31/31 | full native boar life cycle, native rejected roll then two successes, genuine birth/maturity, native surplus/food and save |
+| 06youngcold | 10/10 | actual young snapshot, ids 1/2/3 and immature young retained |
+| 07terminalcold | 14/14 | actual terminal snapshot, ids 1/2/4/5, exact original terminal claim, no extra credit |
+| 08negative | 22/22 | cold actual young save plus explicit staged negative checks: no young harvest, no food feed/tame, full pen tame denial, bonded/ridden protection, unowned/young review rejection and no material or claim |
+| 09off | 11/12 | EN3 no-husbandry positive fixture interrupted when same-owner non-unit finisher was unqualified (existing strict provenance); no deferred claim; retained negative |
+| 10deer | 12/12 | native one deer capture and exact pen arrival; no breeding |
+| 11offrepeat | 29/29 | repeated EN3 no-husbandry native food cycle |
+
+Selected EN4 native full 31/31, cold 24/24, cold+staged safety 22/22 (includes its own cold checks), deer capture-only 12/12. Independent repeated existing EN3 no-husbandry full food-cycle 29/29 with original native meal/rations. Earlier attempts are genuine failures/diagnostics, never recast as passing. Raw assets, logs, screenshots and Luna's static code audit are alongside this report; SHA-256 manifest verifies actual bytes. No campaign saves included.
+
+## Reproduce
+Generate original EN1 isolated fixture per its review; then use `tools/run-case.ps1` and `res://scripts/tools/verify_earthroot_husbandry_review.gd` with unique QA ID, `--earthroot-settlement-network --earthroot-hunt-review --earthroot-processing-review --earthroot-husbandry-review --herd-species=BOAR --source-save=<generated EN1 save>`. Native full run uses 4x fixture time only for waiting. For actual cold source use `husbandry-young.json` (young or negative) or preceding native terminal generated campaign save (terminal), switch to `--husbandry-resume=young|terminal|negative`. Negative cases intentionally construct a full pen and stage bonded/rider fields solely in disposable QA, never saved or used as positive evidence. For deer capture-only use `--herd-species=DEER --husbandry-capture-only`. EN3 regression use its existing script and flags but **omit** husbandry flag. Shared runner protects local GPU.
+
+## Remaining gates
+- Native boar full lifecycle and individual deer capture, capital fixture only. Rival/other settlements, simultaneous multi-pen, dynamic handler death / whole carrier-party loss and rescue/cleanup, alternate regional wildlife, boar/deer repeated outcomes, long-term food supply and full pen physical clearance need further qualification. Existing native pen capacity is tight and default trained mount visuals retained; purpose-built livestock art or larger pens would require separate review. No absolute FPS claim.
+- Lifecycle additions are strongly opt-in; cold captures do not persist temporary pursuit metadata, living animal ownership does. Native ledger remains exactly-once for registered pen-source cargo. More mixed pens and owner situations require matched tests; source inspection alone is not a pass.
+- Actual dairy/lactation absent: no animal sex, milk resource or specialized milking motion in native code. Held explicitly instead of granting arbitrary extra raw food. Possible future species-specific dam/offspring/care model must preserve feed and ration balance. No changes to existing mount costs or seats.
+- Big Steve should qualify and integrate reviewed candidate independently. Preserve earlier EN1–EN3, main-PC integration, title/audio and physical combat. Rollback by excluding this branch/flags; do not reload review cargo saves as ordinary campaign saves. Next requested job: six reversible tainted / possessed settlement tier views and actual liberation recovery, then approved living-settlement improvements.

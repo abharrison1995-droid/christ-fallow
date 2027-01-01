@@ -543,6 +543,11 @@ func is_protected_from(faction_id: int) -> bool:
 	return Husbandry.is_protected_from(self, faction_id)
 
 
+## Review-only query of the same native nearest-available-home authority.
+func review_nearest_husbandry_pen(faction_id:int)->Node:
+	return Husbandry._nearest_available_pen(self,faction_id)
+
+
 func attempt_tame(leader: Node3D) -> bool:
 	return not is_raiding and Husbandry.attempt_tame(self, leader)
 

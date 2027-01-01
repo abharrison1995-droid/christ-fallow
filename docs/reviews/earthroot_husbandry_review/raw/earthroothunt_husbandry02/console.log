@@ -1,0 +1,47 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated husbandry fixture only
+PASS Fresh isolated generated campaign save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2757 ms
+PASS Native title Continue for husbandry
+PASS Native world and navigation ready
+PASS Clear dry actual pen fixture site
+PASS Native constructed owned test pen (fixture placement)
+PASS Clear native wild BOAR 1 fixture
+PASS Real unowned healthy BOAR 1
+HERD DIAGNOSTIC tick=0 target=none handler=0 herd=0
+HUSBANDRY REVIEW { "handler": 232, "type": "BOAR", "position": "(238.4639, 370.1559, -2767.229)", &"kind": "capture_selected", &"tick": 1268 }
+HUSBANDRY REVIEW { "success": true, "handler": 232, "paid": 8.0, "id": 1, "owner": 0, "before": 372.25, "after": 364.25, &"kind": "native_tame", &"tick": 1776 }
+HUSBANDRY REVIEW { "handler": 232, "id": 1, "position": "(237.1103, 369.601, -2779.766)", &"kind": "pen_arrival", &"tick": 1848 }
+PASS Native NPC paid and tamed BOAR 1
+PASS Every actual tame roll charged existing cost exactly once
+PASS Native animal actually walked into its pen 1
+PASS Actual herd grows through capture, no ownership injection
+PASS Clear native wild BOAR 2 fixture
+PASS Real unowned healthy BOAR 2
+HERD DIAGNOSTIC tick=0 target=none handler=0 herd=1
+HUSBANDRY REVIEW { "handler": 232, "type": "BOAR", "position": "(236.6445, 369.8514, -2772.534)", &"kind": "capture_selected", &"tick": 1968 }
+HUSBANDRY REVIEW { "handler": 232, &"kind": "capture_lost", &"tick": 2285 }
+HERD DIAGNOSTIC tick=600 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=1200 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=1800 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=2400 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=3000 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=3600 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=4200 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=4800 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=5400 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=6000 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=6600 target=none handler=0 herd=1
+HUSBANDRY REVIEW { "before": 394.25, "after": 392.25, "paid": 2.0, "old": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 0, "owner": 0, "pos": "(236.397, 369.6978, -2776.174)", "inside": true, "bonded": 0, "rider": 0 }], "new": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 1, "owner": 0, "pos": "(236.397, 369.6978, -2776.174)", "inside": true, "bonded": 0, "rider": 0 }], &"kind": "pen_tick", &"tick": 8468 }
+HERD DIAGNOSTIC tick=7200 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=7800 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=8400 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=9000 target=none handler=0 herd=1
+HERD DIAGNOSTIC tick=9600 target=none handler=0 herd=1
+FAIL Native NPC paid and tamed BOAR 2
+FAIL Every actual tame roll charged existing cost exactly once
+FAIL Native animal actually walked into its pen 2
+FAIL Actual herd grows through capture, no ownership injection
+EARTHROOT HUSBANDRY checks=18 failures=4

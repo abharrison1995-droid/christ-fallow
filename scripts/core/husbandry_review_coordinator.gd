@@ -1,0 +1,141 @@
+extends RefCounted
+## EN4 opt-in native NPC taming and pen observation. Existing native chance,
+## costs, pen capacity, routing, feeding, reproduction and death are authoritative.
+const Farming = preload("res://scripts/core/farming_rules.gd")
+const Layout = preload("res://scripts/core/world_layout.gd")
+const Perks = preload("res://scripts/core/perk_system.gd")
+const Upkeep = preload("res://scripts/core/colony_upkeep.gd")
+var state:Node
+var hunt:RefCounted
+var pen:Node3D
+var target:Node3D
+var handler_id:=0
+var capture_enabled:=false
+var species: String = "BOAR"
+var auto_harvest:=false
+var harvest_requested:=false
+var events:Array=[]
+var next_capture:=0
+var harvested_once:=false
+
+func setup(game_state:Node,hunt_review:RefCounted,home:Node3D)->void:
+	state=game_state;hunt=hunt_review;pen=home
+
+func enabled()->bool:
+	return is_instance_valid(state) and "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and is_instance_valid(pen) and pen.is_constructed and not pen.is_destroyed and pen.building_type=="ANIMAL_PEN" and int(pen.faction_id)==0
+
+func _event(kind:String,extra:Dictionary={}) -> void:
+	var e:=extra.duplicate(true);e.kind=kind;e.tick=Engine.get_physics_frames();events.append(e)
+	print("HUSBANDRY REVIEW ",e)
+
+func _eligible(u:Node)->bool:
+	return int(u.faction_id)==0 and int(u.role)==GameData.Role.HUNTER and not u.is_dead and not u.is_wounded and not u.is_child and not u.is_leader and not u._mounted and float(u.hp)>=float(u.max_hp)*.45 and float(u._carry_amount)<=0.0 and not u.has_meta("hunt_review_member")
+
+func herd_snapshot()->Array:
+	if not is_instance_valid(pen):return []
+	return pen.get_herd().map(func(a):return {"id":int(a.livestock_id),"type":str(a.animal_type),"maturity":float(a.maturity_remaining),"feeds":int(a.training_feeds),"owner":int(a.owner_faction),"pos":str(a.global_position),"inside":a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS,"bonded":int(a.bonded_rider_id),"rider":int(a.rider_unit_id)})
+
+func note_pen_tick(before:float,herd_before:Array)->void:
+	if not enabled():return
+	var after:float=state.factions[0].resources.food
+	var herd_after:Array=herd_snapshot()
+	if herd_before.is_empty() and herd_after.is_empty():return
+	_event("pen_tick",{"before":before,"after":after,"paid":before-after,"old":herd_before,"new":herd_after})
+	if herd_after.size()>herd_before.size():
+		var old_ids:Array=herd_before.map(func(a):return int(a.id))
+		_event("native_birth",{"new":herd_after.filter(func(a):return int(a.id) not in old_ids),"paid":before-after})
+
+func _can_select(a:Node)->bool:
+	return is_instance_valid(a) and not a.is_dead and not a.is_boss and not a.is_raiding and not a.is_arena_opponent and a.owner_faction<0 and a.animal_type==species and float(a.hp)>=float(a.max_hp)*.75 and not is_instance_valid(a._target_unit) and str(a.regional_species).is_empty() and a.cave_actor_id.is_empty() and not a.has_meta("shrine_opponent") and not a.has_meta("opening_foe") and not a.has_meta("review_hunt_source_token") and not a.has_meta("review_capture_target") and a.global_position.distance_to(pen.global_position)<=30.0 and a.review_nearest_husbandry_pen(0)==pen
+
+func _clear_target()->void:
+	for u in state.get_faction_units(0,true):
+		if int(u.unit_id)==handler_id:u.is_crouching=false
+	if is_instance_valid(target) and target.has_meta("review_capture_target"):target.remove_meta("review_capture_target")
+	target=null;handler_id=0;next_capture=Engine.get_physics_frames()+120
+
+func clear_world()->void:
+	_clear_target();capture_enabled=false;auto_harvest=false;harvest_requested=false
+
+func _reserve_food()->float:
+	return Upkeep.food_required(state.factions[0],state.get_faction_units(0,true),Upkeep.trained_mounts(state,0))+float(pen.get_herd().size()+1)*Farming.FEED_COST+Farming.BREED_COST
+
+func _try_select()->void:
+	if not capture_enabled or is_instance_valid(target) or Engine.get_physics_frames()<next_capture:return
+	if pen.get_herd().size()>=mini(2,Farming.PEN_CAPACITY+Perks.get_pen_extra_capacity(state.factions[0])):return
+	if float(state.factions[0].resources.food)<Farming.TAME_COST+_reserve_food():return
+	var prey:Array=state.wildlife_container.get_children().filter(func(a):return _can_select(a))
+	if prey.is_empty():return
+	prey.sort_custom(func(a,b):return a.global_position.distance_squared_to(pen.global_position)<b.global_position.distance_squared_to(pen.global_position))
+	var chosen:Node3D=prey[0]
+	var workers:Array=state.get_faction_units(0,true).filter(func(u):return _eligible(u))
+	if workers.is_empty():return
+	workers.sort_custom(func(a,b):return a.global_position.distance_squared_to(chosen.global_position)<b.global_position.distance_squared_to(chosen.global_position))
+	target=chosen;handler_id=int(workers[0].unit_id);target.set_meta("review_capture_target",true)
+	_event("capture_selected",{"handler":handler_id,"type":str(target.animal_type),"position":str(target.global_position)})
+
+## Runs from the review game-state tick, independent of an eligible worker.
+func reconcile()->void:
+	if not enabled():return
+	if is_instance_valid(target):
+		if target.is_dead or (target.owner_faction<0 and target.global_position.distance_to(pen.global_position)>55.0):
+			_event("capture_lost",{"handler":handler_id,"dead":target.is_dead,"hp":float(target.hp),"distance":target.global_position.distance_to(pen.global_position),"position":str(target.global_position)})
+			_clear_target()
+		elif not state.get_faction_units(0,true).any(func(u):return int(u.unit_id)==handler_id and _eligible(u)):
+			var former:Array=state.units_container.get_children().filter(func(a):return int(a.get("unit_id"))==handler_id) if is_instance_valid(state.units_container) else []
+			_event("handler_lost",{"handler":handler_id,"hp":float(former[0].hp) if not former.is_empty() else -1.0,"wounded":bool(former[0].is_wounded) if not former.is_empty() else false,"target_hp":float(target.hp)});_clear_target()
+	_try_select()
+
+## Reserve exactly the selected candidate. Before native selection, prevent a
+## nearby ordinary hunger hunt racing the current capture demand.
+func should_preserve(animal:Node)->bool:
+	return enabled() and capture_enabled and (animal==target or (not is_instance_valid(target) and pen.get_herd().size()<2 and _can_select(animal) and float(state.factions[0].resources.food)>=Farming.TAME_COST+_reserve_food()))
+
+func note_pen_cost(kind:String,species_name:String,amount:float,livestock:int=0)->void:
+	if enabled():_event("native_pen_cost",{"cost_kind":kind,"species":species_name,"amount":amount,"livestock":livestock})
+
+func request_harvest()->bool:
+	if not enabled() or harvested_once:return false
+	harvest_requested=true
+	var accepted:bool=pen.harvest_surplus_livestock()
+	harvest_requested=false
+	if accepted:
+		harvested_once=true;_event("native_harvest",{"herd_remaining":herd_snapshot().size(),"herd":herd_snapshot()})
+	return accepted
+
+func try_work(u:Node,_delta:float)->bool:
+	if not enabled() or not _eligible(u):return false
+	reconcile()
+	if auto_harvest and not harvested_once and not is_instance_valid(target):
+		var adults:Array=pen.get_herd().filter(func(a):return a.animal_type==species and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS)
+		if adults.size()>=3:request_harvest()
+	_try_select()
+	if not is_instance_valid(target) or int(u.unit_id)!=handler_id:return false
+	if target.is_dead or (target.owner_faction<0 and target.global_position.distance_to(pen.global_position)>55.0):
+		_event("capture_lost",{"handler":handler_id,"dead":target.is_dead,"hp":float(target.hp),"distance":target.global_position.distance_to(pen.global_position)});_clear_target();return false
+	if target.owner_faction==0:
+		if not target.pen_position.is_equal_approx(pen.global_position):_event("wrong_pen",{"handler":handler_id,"id":target.livestock_id});_clear_target();return false
+		if target.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS:
+			_event("pen_arrival",{"handler":handler_id,"id":int(target.livestock_id),"position":str(target.global_position)})
+			_clear_target();return false
+		u.is_crouching=false
+		if u.global_position.distance_to(target.global_position)>4.0:u._steer_toward(target.global_position,u.move_speed*.7,true)
+		else:u.velocity.x=0.0;u.velocity.z=0.0;u._face_point(target.global_position)
+		return true
+	if target.owner_faction>=0:_clear_target();return false
+	var at:Vector3=target.global_position
+	var dist:float=u.global_position.distance_to(at)
+	# Reuse native deer stealth detection; don't change the animal's flee rules.
+	var stalking:bool=species=="DEER" and dist<20.0 and float(target._flee_timer)<=0.0
+	u.is_crouching=stalking
+	if dist>Layout.SCAN_RANGE_LIVESTOCK*.97:
+		u._steer_toward(at,u.move_speed*(.62 if stalking else .88),true);return true
+	u.velocity.x=0.0;u.velocity.z=0.0;u._face_point(at)
+	if target._tame_cooldown>0.0:return true
+	if float(state.factions[0].resources.food)<Farming.TAME_COST+_reserve_food() or target.review_nearest_husbandry_pen(0)!=pen or target.has_meta("review_hunt_source_token"):_clear_target();return false
+	var before:float=state.factions[0].resources.food
+	u.village_emote="RELAX_GESTURE";u.village_emote_seconds=.9
+	var success:bool=target.attempt_tame(u)
+	var after:float=state.factions[0].resources.food
+	_event("native_tame",{"success":success,"handler":handler_id,"paid":before-after,"id":int(target.livestock_id),"owner":int(target.owner_faction),"assigned_pen":str(target.pen_position),"before":before,"after":after})
+	return true

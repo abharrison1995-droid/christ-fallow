@@ -1,0 +1,567 @@
+{
+  "base": "c16678efaaf2c31a0962cb563f3b6cc9a260d987",
+  "branch": "little-steve/earthroot-husbandry-review",
+  "hash_basis": "staged Git blobs; raw verified byte-identical",
+  "files": [
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/.gitattributes",
+      "bytes": 19,
+      "sha256": "de649f498d42f6721e54ec550c5c1583fa0cb41ccc31af24b54ddf35ce97318d"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroot-husbandry-board.jpg",
+      "bytes": 319735,
+      "sha256": "215e0d8882f47af7fe7720fe68412b95dd6cf6fc4a3b949459560f63d4115a4d"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry01/capture-1-approach.jpg",
+      "bytes": 133746,
+      "sha256": "29899336a9ab64ad2a4b63b78ac0a5e16a742b13b659338012b03d4b52ff4d6f"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry01/command.txt",
+      "bytes": 1144,
+      "sha256": "b48e7191c3045fabd47e3f068df7c9647fa1038d90c2f0e4413e9a71da590dda"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry01/console.log",
+      "bytes": 1624,
+      "sha256": "0c9e08107833cf44d0d7ea94528d261b459b61a22653fb26495242ed22309995"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry01/exit.txt",
+      "bytes": 4,
+      "sha256": "186a919b8c7cb84aebf4e53c70cd1cc028a93a1d183ee29dd6e10cd18a714577"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry01/pen-open.jpg",
+      "bytes": 136956,
+      "sha256": "1b06fce5e92cb7124f9f08e3bdcfc1c7a77f118838188e9a41bcb3961fc5914f"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry01/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/capture-1-approach.jpg",
+      "bytes": 133594,
+      "sha256": "dd24bbd994bf8dcabafaa36cdbb4f86f39aa480486decc98b51c1596382fdc9c"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/capture-1-arrived.jpg",
+      "bytes": 138490,
+      "sha256": "fa2850415fbe54e04cd52c9392b84ce7c0f95750996c5296f91694cff85ef4da"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/capture-1-offer.jpg",
+      "bytes": 138027,
+      "sha256": "f4409a163462f81f40bcd743e527ca1e528e5ee1382af2b60e6f76e94f39fa71"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/capture-2-approach.jpg",
+      "bytes": 137936,
+      "sha256": "93d2afda14277899a191a589f04c437a73dcdf8f8328b21b5b8b8c9699dca269"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/capture-2-arrived.jpg",
+      "bytes": 137754,
+      "sha256": "1abecaad89476f5faa82f61d340f48233cf06221a757647a1f02e495343266c4"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/command.txt",
+      "bytes": 1166,
+      "sha256": "e14ab7fc0e928b503d83dedf5d5bb674a8180935e7c3aecd85fad0a629f4e831"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/console.log",
+      "bytes": 3205,
+      "sha256": "370972ea91af738275482f27e44dd0929818ccc21528043e53cf2617b6e30848"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/husbandry-results.json",
+      "bytes": 1531,
+      "sha256": "b76d8d11b9981f38814083a44ce612b1dd4466d9099c51b97c5ebf6e21667c7e"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/pen-open.jpg",
+      "bytes": 136950,
+      "sha256": "7e07267c8a0ab1e08c2daabcbbbd2648aaa42e1a2c460c30176e62b65bdb715f"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry02/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry03/command.txt",
+      "bytes": 1166,
+      "sha256": "560585306d86b2455dd1d36e828b8f6931330a7f8420546bdd783d8d4c47b00a"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry03/console.log",
+      "bytes": 621,
+      "sha256": "ea27a91dd4cbd39e981978b89587538cef9a066fa3bdf2162d0204772662e1c9"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry03/exit.txt",
+      "bytes": 4,
+      "sha256": "186a919b8c7cb84aebf4e53c70cd1cc028a93a1d183ee29dd6e10cd18a714577"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry03/pen-open.jpg",
+      "bytes": 136939,
+      "sha256": "1d08aa5c84a59739b018256f9e878539ef9de54b403077ff14d8af0ba6a7236b"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry03/stderr.log",
+      "bytes": 3819008,
+      "sha256": "6b6bdb4a45755dd31d020abf8f29bc2ce1d3e244dff15687451b0c20904cd13a"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/capture-1-approach.jpg",
+      "bytes": 133023,
+      "sha256": "88b5e81af7a303ecc36e3bdada452d67170b990ed086293db86d1f7dddc30e16"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/capture-1-arrived.jpg",
+      "bytes": 138861,
+      "sha256": "469010b88d933a87c5e329649e39efc1298166697bb99ed8789d70c06a94c603"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/capture-1-offer.jpg",
+      "bytes": 134361,
+      "sha256": "f15e04ce253c41d1d9c0d5d05085941a7c77ff5de40210646c635598f3981cbe"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/capture-2-approach.jpg",
+      "bytes": 134258,
+      "sha256": "ca09070c51407808d24f97f1231fbda25a5e918b3102681f1e3283a2784f85a9"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/capture-2-arrived.jpg",
+      "bytes": 139998,
+      "sha256": "7efad31ccc5adbfe8bb806cab99536a6b1369cb0c2293d2c9456e36e7d8a997d"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/capture-2-offer.jpg",
+      "bytes": 143052,
+      "sha256": "7fadea64c2d5013bb588b31d38b79eda01d1d0994714f53ee562b2cc6a1efb21"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/command.txt",
+      "bytes": 1166,
+      "sha256": "960622d912e767e3265bd212a23cba1c8cbab48f241a093901229730287e16b6"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/console.log",
+      "bytes": 3705,
+      "sha256": "ee3c1e527e8c5116a3829922e85a78e312bef4c940c024a4c191d223def6133c"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/husbandry-results.json",
+      "bytes": 1930,
+      "sha256": "51fd9b9ea0c762177de2eab5f217ee99943a046a330166bd5312adfbb3b0de65"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/pen-open.jpg",
+      "bytes": 136950,
+      "sha256": "08132cba693c6ec7d7700066ef117ea4ab5c967bd00c0da673ef14d22ec6e56d"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry04/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/capture-1-approach.jpg",
+      "bytes": 133015,
+      "sha256": "9ec2999da064bf89922d75282e0d1d8915dcecd1925b22b3ec74e4156b7af5b2"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/capture-1-arrived.jpg",
+      "bytes": 139830,
+      "sha256": "085ee1f142e7782d5a6aad9f6ed5daa6fda225406bc236e3ecd74cc052c24fad"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/capture-1-offer.jpg",
+      "bytes": 141819,
+      "sha256": "43e4f481feb5c2e96c18dc978e05464b5c7b3b7ed8ded11e84737c920bc283a1"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/capture-2-approach.jpg",
+      "bytes": 134302,
+      "sha256": "d85951915ff9a1df58579a658fc3cb86a45a04cd48d4430f39d81d8ad6b03e01"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/capture-2-arrived.jpg",
+      "bytes": 137605,
+      "sha256": "ef0d011d4bb9ed3ac376787076af2a510bda38d67ae8cfed22ea817ec1ab77f5"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/capture-2-offer.jpg",
+      "bytes": 139813,
+      "sha256": "bf182c90a0d0f8231b4e7253b05ab6f157fe3b650bf701623629367c00c42b76"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/command.txt",
+      "bytes": 1166,
+      "sha256": "ab1c85e6da91f26144b208d5e2803bde8df498e9ed8cf7c35873e2a39298752e"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/console.log",
+      "bytes": 12904,
+      "sha256": "018f1e31d7239b1529af41ad5946e17b032eac457824a6951676ecf29d98ac73"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/harvest-bundle-close.jpg",
+      "bytes": 151961,
+      "sha256": "9a017b53c3afa84302cccfdd694b5971c2444a27166c7ef32ce29a070ca4e682"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/harvest-carried-close.jpg",
+      "bytes": 131489,
+      "sha256": "ddabc6325f1a4b03c9ada5aef6b28465ea20fee45f90dcb6fbc9dc8802ca0fe6"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/harvest-prep-close.jpg",
+      "bytes": 144306,
+      "sha256": "dab5282f980a694e81a4c539d2621e66df56546aa949deb32c1856d61641804a"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/herd-after-harvest.jpg",
+      "bytes": 139214,
+      "sha256": "764120e9723bbf9212295af2d802a216faf98b12d307b2bc21ca69c547589455"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/husbandry-results.json",
+      "bytes": 13192,
+      "sha256": "17d6a77f70f717e0c47f58a9f60e444f60c66bad4989314b348812e46230b26c"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/native-birth.jpg",
+      "bytes": 138177,
+      "sha256": "7e5c5aa19ba08d99f976401d25c0f4b8170d9c91a4916c3a512444e9f98e689b"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/native-maturity.jpg",
+      "bytes": 138896,
+      "sha256": "ff75270b184aafe936eee6097eb7167f1854250320a0b22683db917acb34e19a"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/pen-open.jpg",
+      "bytes": 136950,
+      "sha256": "8c3a3f174678c559e1b1b1cc55adb044215ed0b96b42c1420bd9d5647b7b1898"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry05/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry06youngcold/cold-herd-close.jpg",
+      "bytes": 140991,
+      "sha256": "f7ef44262b7a6d54d65549671a661c8f484e0f13c63e35afcc846e8d2f047bcd"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry06youngcold/cold-herd-overhead.jpg",
+      "bytes": 143172,
+      "sha256": "edbb0916b188de031cb6948b43d920065ea28a36f6c6dec89555ba821960a9c2"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry06youngcold/command.txt",
+      "bytes": 1214,
+      "sha256": "96935557680c8f88bba644ad76673e453a5b30b10f4bd097450e75e47d5e6c28"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry06youngcold/console.log",
+      "bytes": 873,
+      "sha256": "726392dae07a877b0377d4a3b5c1c3fc936b82af58e3ae2f75807011a6fc0d5e"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry06youngcold/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry06youngcold/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry07terminalcold/cold-herd-close.jpg",
+      "bytes": 155011,
+      "sha256": "2467f430f0d8106ea26b61d0cce38674cef096536f10612f3fc27b2f05591a42"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry07terminalcold/cold-herd-overhead.jpg",
+      "bytes": 140293,
+      "sha256": "f8ea2ca77cf59b3da96ca263aae495dde6f9f794f23873238d5a857436aa2b40"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry07terminalcold/command.txt",
+      "bytes": 1232,
+      "sha256": "88c570eae98fb1f7d0883fcbf7a57aff68b67c6c2a71941de4ceb6396c2d9c0c"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry07terminalcold/console.log",
+      "bytes": 1114,
+      "sha256": "e6358f3941550e5f9eff4e233021b037e45876653f1c62e175bfadf70be4b2d8"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry07terminalcold/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry07terminalcold/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry08negative/cold-herd-close.jpg",
+      "bytes": 141216,
+      "sha256": "2e9ac73df728568a0b86a4d1dcc450942817742081d06f1d5355088a3fdd1f84"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry08negative/cold-herd-overhead.jpg",
+      "bytes": 143157,
+      "sha256": "b58536e638a8fa6c9d43b5dc9f616a1d3febd49b4b36572f3dc85a057a279173"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry08negative/command.txt",
+      "bytes": 1213,
+      "sha256": "6b47cc7fc0fd85481a380c54a459928d2be9455e086c3fd8666293daf0ec3754"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry08negative/console.log",
+      "bytes": 1635,
+      "sha256": "9c15fbdb8e7e675484dea6f218264b4aaebc3ae8475a898e84694585fc3404ff"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry08negative/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry08negative/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry09off/BOAR-hit.jpg",
+      "bytes": 136379,
+      "sha256": "e6a28fa36e5da0bd7e154d10839e2bcdb551780e6e218f10c31aa844a0285954"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry09off/BOAR-selected.jpg",
+      "bytes": 140980,
+      "sha256": "969d141317f8971fe4d5fc9361069b65cd8a5dd6e2cb6f6b6ebfc4b6ef75beb0"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry09off/command.txt",
+      "bytes": 1183,
+      "sha256": "7f451b09bc7b535748810cb390b3bdcae7e448378cb0683cc926d5c14d597fd1"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry09off/console.log",
+      "bytes": 3049,
+      "sha256": "71ea1349b13461cf1de2919955c317f01430e00bae9aabd37b0392c6dc8a60df"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry09off/exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry09off/hunt-results.json",
+      "bytes": 1559,
+      "sha256": "f8a58e2a631517029d3dcd04945de9b232d206f3e8938f812f890553ce80ff4a"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry09off/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry10deer/capture-1-approach.jpg",
+      "bytes": 133046,
+      "sha256": "4832bbce39a438faa6160eb386a8985591491590cdfc7dbfc702b6263b1ee08e"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry10deer/capture-1-arrived.jpg",
+      "bytes": 138090,
+      "sha256": "21993842faf36283ebb61012fa9023538b79ec6032662035358235c76ea92b6b"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry10deer/capture-1-offer.jpg",
+      "bytes": 140353,
+      "sha256": "b9b551035bddc5993cc09c83ab81f09bb9998e76db22d1e7e60a7ee5635d3fdd"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry10deer/command.txt",
+      "bytes": 1209,
+      "sha256": "bf59080423eee36cd64d419332d8f7abf0841fd01728006d47d704c54139a6f4"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry10deer/console.log",
+      "bytes": 1416,
+      "sha256": "0b743b4bfc918a55219cf03b0bf1f21fb04fccb7478b7335e92ed5f8decbe4e0"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry10deer/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry10deer/husbandry-results.json",
+      "bytes": 822,
+      "sha256": "7236d6d24d3145d70964dc78acae520b4ac6b6796837f2229ed8539d2d22632a"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry10deer/pen-open.jpg",
+      "bytes": 136976,
+      "sha256": "7ea4a252efbfd782f68a05d29dccc8649f6990d2d2f80ca4d7a9a77dcf2124f2"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry10deer/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/BOAR-carried.jpg",
+      "bytes": 136974,
+      "sha256": "2d27837f5e60ebe4e76e11d20c724d1d4222ff6abda291c543fc7e2b635524bc"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/BOAR-cooking-close.jpg",
+      "bytes": 151987,
+      "sha256": "8a9ebb804550e0d71616dfa0b4c26678d784edec825822a42850316696c047d1"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/BOAR-delivered.jpg",
+      "bytes": 132437,
+      "sha256": "bc6cb7142212e330d98e391598c97256c2c9e0d89557cc05c81037340abd081c"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/BOAR-hit.jpg",
+      "bytes": 133201,
+      "sha256": "e82c79080cfda0e956cbacd5fb9d19bb8a6d63af54b4da695499ec0669f86f51"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/BOAR-prepared-close.jpg",
+      "bytes": 136394,
+      "sha256": "48d61578564eab299a575aaa0be7943cad0944090e9f6fe38de02053dbad7fc9"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/BOAR-ready.jpg",
+      "bytes": 138085,
+      "sha256": "f1a250df7515aae6248506c4d7e906d5850bf06092d4c833fcf3080a116fd4de"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/BOAR-selected.jpg",
+      "bytes": 141019,
+      "sha256": "f7bf861800e21f5455de589e28158fc2247b1df26bcd8894bf41f2c9ced5bdf4"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/BOAR-spit-close.jpg",
+      "bytes": 148692,
+      "sha256": "cb94d63b42cee8261c47353055ccceff9b72825be6d5bedb86b7f4035b9f8505"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/BOAR-station.jpg",
+      "bytes": 140482,
+      "sha256": "4621959f880c19594a2190c55a2ac151d2f72f94927893262858bd3e4acfff51"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/command.txt",
+      "bytes": 1207,
+      "sha256": "e6a21c5d9ebf49f3ab3bad94d4845623f4f6fcea3a7d048f0d8bc42245491db3"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/communal-meal.jpg",
+      "bytes": 119756,
+      "sha256": "4a6705c9242e659a7fa46c9627f64c83423ef9fd1bb142f98c4beebde951ce47"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/console.log",
+      "bytes": 6731,
+      "sha256": "57328bdb777e1cf768e669ff81fab4f5d6b6d17d2e5698400da3a97f2f88ac79"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/hunt-results.json",
+      "bytes": 5210,
+      "sha256": "b2e715a288d2d5fecaf60c98156650641889705ddfc063af1296b61c304337e0"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/earthroothunt_husbandry11offrepeat/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/raw/helper-husbandry-audit.md",
+      "bytes": 6132,
+      "sha256": "20e42798d8800cb580c20152b090a106dbca20af91595fb78e00f8586a30f9ec"
+    },
+    {
+      "path": "docs/reviews/earthroot_husbandry_review/REVIEW.md",
+      "bytes": 7648,
+      "sha256": "a80557a712f92752f1d547e05b63a6e83791029c8cb23967f467adf059947953"
+    },
+    {
+      "path": "scripts/core/game_state.gd",
+      "bytes": 109263,
+      "sha256": "e3515eecdd8a40c5faba30d1e015884c0a9c65d206801aa5a11c816cae914666"
+    },
+    {
+      "path": "scripts/core/hunt_review_coordinator.gd",
+      "bytes": 31782,
+      "sha256": "555911ff3484275737838cb3dbb171d409ce006c6d8a8ff1e3be1fa85e84c2ea"
+    },
+    {
+      "path": "scripts/core/husbandry_review_coordinator.gd",
+      "bytes": 9547,
+      "sha256": "5a462f2f4e54e2957a56dccde507cbc5c22651c90eed02ba1348a88944d802eb"
+    },
+    {
+      "path": "scripts/entities/building_entity.gd",
+      "bytes": 50313,
+      "sha256": "29b5c5bf20bde74737c024a52054cb7ded194b2dfc924815d63123f39d6fbb26"
+    },
+    {
+      "path": "scripts/entities/unit_ai_routines.gd",
+      "bytes": 39064,
+      "sha256": "6539eed660091da127c98d000866efccd3940c54309dedcd133f43d354afdb6f"
+    },
+    {
+      "path": "scripts/entities/wildlife_entity.gd",
+      "bytes": 59836,
+      "sha256": "62e5b184571c50f5362dd33e51022b881944a72c2c9bd911de4260009d0dd417"
+    },
+    {
+      "path": "scripts/tools/verify_earthroot_husbandry_review.gd",
+      "bytes": 18722,
+      "sha256": "455cd1fe4b29d620cdf190a75a0a47aa39908f0d785881b5ce6548edb898b922"
+    }
+  ]
+}

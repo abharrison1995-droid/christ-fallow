@@ -391,6 +391,9 @@ func _physics_process(delta: float) -> void:
 	if not game_active or is_paused or campaign_finished:
 		return
 	physical_tiers.step(self, delta)
+	if "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and Engine.get_physics_frames()%15==0:
+		if has_meta("earthroot_husbandry_review"):get_meta("earthroot_husbandry_review").reconcile()
+		if has_meta("earthroot_hunt_review"):get_meta("earthroot_hunt_review").reconcile()
 
 
 func _process(delta: float) -> void:
@@ -823,6 +826,9 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	if not _use_campaign_world():
 		return false
 	lineage = ChieftainProfile.command_line_lineage(OS.get_cmdline_user_args(), lineage)
+	if has_meta("earthroot_husbandry_review"):
+		get_meta("earthroot_husbandry_review").clear_world()
+		remove_meta("earthroot_husbandry_review")
 	if has_meta("earthroot_hunt_review"):
 		get_meta("earthroot_hunt_review").clear_world()
 		remove_meta("earthroot_hunt_review")
@@ -2528,6 +2534,9 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		arena_intro.finish()
 	_reset_festival()
 	reset_ammo()
+	if has_meta("earthroot_husbandry_review"):
+		get_meta("earthroot_husbandry_review").clear_world()
+		remove_meta("earthroot_husbandry_review")
 	if has_meta("earthroot_hunt_review"):
 		get_meta("earthroot_hunt_review").clear_world()
 		remove_meta("earthroot_hunt_review")
@@ -2699,6 +2708,10 @@ func is_chieftain_trial_active() -> bool:
 
 
 func end_campaign() -> void:
+	if has_meta("earthroot_husbandry_review"):
+		get_meta("earthroot_husbandry_review").clear_world();remove_meta("earthroot_husbandry_review")
+	if has_meta("earthroot_hunt_review"):
+		get_meta("earthroot_hunt_review").clear_world();remove_meta("earthroot_hunt_review")
 	if is_instance_valid(raid_parley_cutscene):
 		raid_parley_cutscene.finish()
 	if is_instance_valid(arena_intro):

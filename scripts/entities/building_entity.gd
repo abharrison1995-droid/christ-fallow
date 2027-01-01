@@ -796,7 +796,14 @@ func _physics_process(delta: float) -> void:
 		_pen_clock += delta
 		if _pen_clock >= Farming.PEN_INTERVAL:
 			_pen_clock = fmod(_pen_clock, Farming.PEN_INTERVAL)
-			_feed_and_breed()
+			if "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review") and self==GameState.get_meta("earthroot_husbandry_review").pen:
+				var pilot:Variant=GameState.get_meta("earthroot_husbandry_review")
+				var before:float=GameState.factions[faction_id].resources.food
+				var herd_before:Array=pilot.herd_snapshot()
+				_feed_and_breed()
+				pilot.note_pen_tick(before,herd_before)
+			else:
+				_feed_and_breed()
 	elif _fishing_worker != null:
 		_tick_fishing_reservation(delta)
 	elif building_type == "OUTPOST" and damage_stage < 3:
@@ -1078,6 +1085,8 @@ func _feed_and_breed() -> void:
 			trained_pairs[species] = trained
 			continue
 		if GameState.spend_resources(faction_id, {"food": Farming.FEED_COST}):
+			if "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review") and GameState.get_meta("earthroot_husbandry_review").pen==self:
+				GameState.get_meta("earthroot_husbandry_review").note_pen_cost("feed",species,Farming.FEED_COST,animal.livestock_id)
 			animal.feed_livestock()
 			if animal.maturity_remaining <= 0.0:
 				fed_adults[species] = int(fed_adults.get(species, 0)) + 1
@@ -1095,6 +1104,8 @@ func _feed_and_breed() -> void:
 		var cost := Farming.BREED_COST + float(needs_feed) * Farming.FEED_COST
 		var trained: Array = trained_pairs.get(species, [])
 		if trained.size() >= needs_feed and GameState.spend_resources(faction_id, {"food": cost}):
+			if "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review") and GameState.get_meta("earthroot_husbandry_review").pen==self:
+				GameState.get_meta("earthroot_husbandry_review").note_pen_cost("breed_and_pair_feed",species,cost)
 			for i in range(needs_feed):
 				trained[i].feed_livestock()
 			var offspring: Node = GameState.world_node._spawn_animal(species, global_position + Vector3(0.7, 0.0, 0.7))
@@ -1116,6 +1127,11 @@ func harvest_surplus_livestock() -> bool:
 			stock.append(animal)
 			adults[species] = stock
 			if stock.size() >= 3:
+				if "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review"):
+					var pilot:Variant=GameState.get_meta("earthroot_husbandry_review")
+					if pilot.harvest_requested and pilot.pen==self:
+						if species!=pilot.species:continue
+						if not pilot.hunt.register_pen_harvest(animal,self):return false
 				animal.harvest_livestock()
 				return true
 	return false

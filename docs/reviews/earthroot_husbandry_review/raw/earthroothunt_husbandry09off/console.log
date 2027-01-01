@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated hunt fixture only
+PASS Fresh isolated generated settlement save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2661 ms
+PASS Native title Continue launches actual hunt setting
+PASS Native game and nav ready
+PASS Two real native hunters available
+PASS Selected native hunters have emptied old loads
+PASS BOAR clear native prey fixture ground
+PASS BOAR real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "BOAR", "party": [232, 225], &"kind": "selected", &"tick": 1305 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "party": [232, 225], &"kind": "auto_selection", &"tick": 1305 }
+PASS Native work ticks autonomously selected prey
+PASS Native choice provenance
+HUNT DIAGNOSTIC BOAR tick=0 prey=(237.815, 370.4406, -2739.958) hp=85.0 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(185.1652, 364.3966, -2790.855)", "role": 1, "activity": 4 }, { "id": 232, "hp": 122.007324788257, "pos": "(197.496, 365.8911, -2783.209)", "role": 1, "activity": 4 }]
+HUNT DIAGNOSTIC BOAR tick=600 prey=(236.6317, 370.3251, -2735.651) hp=85.0 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(224.552, 369.2188, -2754.479)", "role": 1, "activity": 4 }, { "id": 232, "hp": 122.007324788257, "pos": "(229.3704, 369.744, -2743.789)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 10.6285695279284, &"kind": "party_native_hit", &"tick": 1915 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 16.5812421381281, &"kind": "party_native_hit", &"tick": 1995 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 4.57680561670525, &"kind": "party_native_hit", &"tick": 2338 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 4.50645738482146, &"kind": "party_native_hit", &"tick": 2345 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 4.57680561670525, &"kind": "party_native_hit", &"tick": 2402 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 4.50645738482146, &"kind": "party_native_hit", &"tick": 2409 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 4.50645738482146, &"kind": "party_native_hit", &"tick": 2475 }
+HUNT DIAGNOSTIC BOAR tick=1200 prey=(206.9071, 367.1721, -2766.882) hp=6.51988439904538 members=[{ "id": 225, "hp": 97.8213936920257, "pos": "(208.1266, 367.2484, -2768.012)", "role": 1, "activity": 10 }, { "id": 232, "hp": 113.707324788257, "pos": "(209.3753, 367.402, -2767.787)", "role": 1, "activity": 10 }]
+HUNT REVIEW { "source": "review_hunt_1", "faction": 0, "killer": -1, &"kind": "unqualified_death", &"tick": 2558 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", &"kind": "selection_lost", &"tick": 2559 }
+PASS BOAR actual native HP change from hunter combat
+FAIL BOAR one native death claim
+EARTHROOT HUNT checks=12 failures=1

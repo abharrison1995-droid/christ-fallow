@@ -38,7 +38,7 @@ func select_prey(fid:int,animal:Node,ids:Array,required:int)->bool:
 	if fid not in state.get_meta("earthroot_review_owners",[]):return false
 	for row in rows.values():
 		if row.owner==fid and row.phase!="delivered":return false
-	if animal.has_meta("review_hunt_source_token") or animal.is_dead or animal.is_boss or animal.is_raiding or animal.is_arena_opponent or animal.owner_faction>=0 or animal.has_meta("shrine_opponent") or animal.has_meta("opening_foe") or not animal.cave_actor_id.is_empty():return false
+	if animal.has_meta("review_hunt_source_token") or animal.has_meta("review_capture_target") or animal.is_dead or animal.is_boss or animal.is_raiding or animal.is_arena_opponent or animal.owner_faction>=0 or animal.has_meta("shrine_opponent") or animal.has_meta("opening_foe") or not animal.cave_actor_id.is_empty():return false
 	if str(animal.animal_type) not in ["DEER","BOAR"] or not str(animal.regional_species).is_empty():return false
 	var site:String=state.settlement_registry.site_for_faction(fid)
 	if processing_enabled():
@@ -62,6 +62,32 @@ func target_for(u:Node)->Node:
 
 ## Must be called exactly at the real death material credit path. True means
 ## material payload belongs to ledger, so native instant payout is suppressed.
+## Dedicated review owner path only for the actual selected native surplus
+## adult in a constructed pen. The native pen still chooses and kills the animal.
+func register_pen_harvest(animal:Node,pen:Node3D)->bool:
+	if not processing_enabled() or "--earthroot-husbandry-review" not in OS.get_cmdline_user_args() or not is_instance_valid(animal) or not is_instance_valid(pen):return false
+	var fid:int=pen.faction_id
+	if fid!=0 or selected.has(fid) or pen.building_type!="ANIMAL_PEN" or not pen.is_constructed or animal.owner_faction!=fid or animal.is_dead or animal.animal_type not in ["DEER","BOAR"] or not str(animal.regional_species).is_empty():return false
+	if animal.maturity_remaining>0.0 or animal.rider_unit_id!=0 or animal.bonded_rider_id!=0 or not animal in pen.get_herd() or animal.global_position.distance_to(pen.global_position)>4.0:return false
+	var adults:Array=pen.get_herd().filter(func(a):return a.animal_type==animal.animal_type and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and a.global_position.distance_to(pen.global_position)<=4.0)
+	if adults.size()<3:return false
+	for row in rows.values():
+		if row.owner==fid and row.phase!="delivered":return false
+	var ids:Array=state.get_faction_units(fid,true).map(func(u):return int(u.unit_id))
+	var eligible:Array=_units(fid,ids)
+	var required:int=2 if animal.animal_type=="BOAR" else 1
+	if eligible.size()<required:return false
+	eligible.sort_custom(func(a,b):return a.global_position.distance_squared_to(animal.global_position)<b.global_position.distance_squared_to(animal.global_position))
+	var group:Array=eligible.slice(0,mini(2,eligible.size())).map(func(u):return int(u.unit_id))
+	var site:String=state.settlement_registry.site_for_faction(fid)
+	if site.is_empty() or not is_instance_valid(_hearth(fid)) or not is_instance_valid(_station(fid)):return false
+	var token:="review_hunt_%d"%serial;serial+=1
+	party[fid]=group;selected[fid]={"animal":animal,"token":token,"site":site,"required":required,"type":str(animal.animal_type),"party_damage":{},"pen_harvest":true}
+	animal.set_meta("review_hunt_source_token",token)
+	for u in _units(fid,group):u.set_meta("hunt_review_member",true)
+	_event("pen_harvest_selected",{"owner":fid,"source":token,"livestock":int(animal.livestock_id),"party":group})
+	return true
+
 func note_native_hit(animal:Node,attacker:Node,fid:int,applied:float)->void:
 	if not enabled() or applied<=0.0 or not is_instance_valid(attacker) or not selected.has(fid):return
 	var who:Variant=attacker.get("unit_id")
@@ -73,19 +99,22 @@ func note_native_hit(animal:Node,attacker:Node,fid:int,applied:float)->void:
 	_event("party_native_hit",{"source":h.token,"unit":int(who),"damage":applied})
 
 func claim_native_death(animal:Node,killer:Node,fid:int,payload:Dictionary)->bool:
-	if not enabled() or not is_instance_valid(animal) or not is_instance_valid(killer):return false
+	if not enabled() or not is_instance_valid(animal):return false
 	if animal.has_meta("review_hunt_paid_claim"):return true
 	if not selected.has(fid):return false
 	var h:Dictionary=selected[fid]
 	if h.animal!=animal or animal.get_meta("review_hunt_source_token","")!=h.token:return false
-	var who:Variant=killer.get("unit_id")
-	if who==null or h.party_damage.is_empty():
-		_event("unqualified_death",{"source":h.token,"faction":fid,"killer":int(who) if who!=null else -1})
-		return false
-	# A resident may finish a selected prey while defending the village. Only
-	# accept same-owner finishes if actual selected hunters already dealt damage.
-	var assisted:bool=int(who) not in party.get(fid,[])
-	_event("native_finish",{"source":h.token,"killer":int(who),"assisted":assisted,"contributors":h.party_damage.duplicate(true)})
+	if h.get("pen_harvest",false):
+		if is_instance_valid(killer) or animal.owner_faction!=fid:return false
+		_event("native_pen_finish",{"source":h.token,"livestock":int(animal.livestock_id),"owner":fid})
+	else:
+		if not is_instance_valid(killer):return false
+		var who:Variant=killer.get("unit_id")
+		if who==null or h.party_damage.is_empty():
+			_event("unqualified_death",{"source":h.token,"faction":fid,"killer":int(who) if who!=null else -1})
+			return false
+		var assisted:bool=int(who) not in party.get(fid,[])
+		_event("native_finish",{"source":h.token,"killer":int(who),"assisted":assisted,"contributors":h.party_damage.duplicate(true)})
 	var claim:int=ledger.acquire(h.token,h.site,fid,payload,h.required)
 	if claim<1:return false
 	animal.set_meta("review_hunt_paid_claim",claim)
@@ -315,7 +344,7 @@ func _maybe_auto_select(fid:int)->void:
 	var available:Array=_units(fid,all).filter(func(u):return u.global_position.distance_to(camp)<=100.0)
 	if available.is_empty():return
 	var prey:Array=state.wildlife_container.get_children().filter(func(a):
-		return not a.is_dead and not a.is_boss and not a.is_raiding and not a.is_arena_opponent and a.owner_faction<0 and a.cave_actor_id.is_empty() and str(a.regional_species).is_empty() and str(a.animal_type) in ["DEER","BOAR"] and not a.has_meta("review_hunt_source_token") and a.global_position.distance_to(camp)<=55.0)
+		return not a.is_dead and not a.is_boss and not a.is_raiding and not a.is_arena_opponent and a.owner_faction<0 and a.cave_actor_id.is_empty() and str(a.regional_species).is_empty() and str(a.animal_type) in ["DEER","BOAR"] and not a.has_meta("review_hunt_source_token") and not a.has_meta("review_capture_target") and a.global_position.distance_to(camp)<=55.0)
 	prey.sort_custom(func(a,b):return a.global_position.distance_squared_to(camp)<b.global_position.distance_squared_to(camp))
 	for animal in prey:
 		var required:int=2 if animal.animal_type=="BOAR" else 1
@@ -443,6 +472,32 @@ func try_work(u:Node,_delta:float)->bool:
 		return true
 	return false
 
+
+## Called by the extra husbandry-review world tick. Recover stranded reservations
+## without depending on an eligible member reaching its normal work routine.
+func reconcile()->void:
+	if not enabled():return
+	for fid in selected.keys():
+		var h:Dictionary=selected[fid]
+		if not is_instance_valid(h.animal) or h.animal.is_dead or _eligible_ids(int(fid),party.get(fid,[])).is_empty():
+			if is_instance_valid(h.animal) and h.animal.has_meta("review_hunt_source_token"):h.animal.remove_meta("review_hunt_source_token")
+			selected.erase(fid)
+			_event("selection_reconciled",{"owner":fid})
+	for row in rows.values():
+		if row.phase=="delivered":continue
+		_interrupted(row)
+		var available:Array=_eligible_ids(row.owner,row.party)
+		if available.size()<int(row.required):
+			var all:Array=state.get_faction_units(row.owner,true).map(func(u):return int(u.unit_id))
+			for worker in _units(row.owner,all):
+				if int(worker.unit_id) in row.party:continue
+				row.party.append(int(worker.unit_id));worker.set_meta("hunt_review_member",true)
+				available.append(int(worker.unit_id))
+				if available.size()>=int(row.required):break
+			party[row.owner]=row.party.duplicate()
+		if row.phase=="ready" and row.get("ready_held",false) and int(row.get("ready_carrier",0)) not in available:
+			_clear_pose(row.party,row.owner);row.ready_carrier=0;row.ready_held=false
+			if is_instance_valid(row.prop):row.prop.global_position=row.position+Vector3.UP*.12
 
 ## Save snapshots preserve cargo and terminal history, not an unnumbered live
 ## prey's pursuit; after a reload active cargo returns to its ground position.

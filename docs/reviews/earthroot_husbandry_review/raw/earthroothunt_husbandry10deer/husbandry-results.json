@@ -1,0 +1,47 @@
+{
+	"checks": 12,
+	"events": [
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(238.4639, 370.1559, -2767.229)",
+			"tick": 1462,
+			"type": "DEER"
+		},
+		{
+			"after": 364.25,
+			"assigned_pen": "(236.1345, 369.6852, -2775.922)",
+			"before": 372.25,
+			"handler": 232,
+			"id": 1,
+			"kind": "native_tame",
+			"owner": 0,
+			"paid": 8.0,
+			"success": true,
+			"tick": 1904
+		},
+		{
+			"handler": 232,
+			"id": 1,
+			"kind": "pen_arrival",
+			"position": "(232.7782, 369.3301, -2777.897)",
+			"tick": 1926
+		}
+	],
+	"failures": 0,
+	"herd": [
+		{
+			"bonded": 0,
+			"feeds": 0,
+			"id": 1,
+			"inside": true,
+			"maturity": 0.0,
+			"owner": 0,
+			"pos": "(232.8256, 369.3354, -2777.869)",
+			"rider": 0,
+			"type": "DEER"
+		}
+	],
+	"hunt": [],
+	"ledger": "{\"claims\":[],\"next_id\":1,\"version\":1}"
+}

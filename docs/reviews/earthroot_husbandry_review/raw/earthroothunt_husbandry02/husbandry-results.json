@@ -1,0 +1,91 @@
+{
+	"checks": 18,
+	"events": [
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(238.4639, 370.1559, -2767.229)",
+			"tick": 1268,
+			"type": "BOAR"
+		},
+		{
+			"after": 364.25,
+			"before": 372.25,
+			"handler": 232,
+			"id": 1,
+			"kind": "native_tame",
+			"owner": 0,
+			"paid": 8.0,
+			"success": true,
+			"tick": 1776
+		},
+		{
+			"handler": 232,
+			"id": 1,
+			"kind": "pen_arrival",
+			"position": "(237.1103, 369.601, -2779.766)",
+			"tick": 1848
+		},
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(236.6445, 369.8514, -2772.534)",
+			"tick": 1968,
+			"type": "BOAR"
+		},
+		{
+			"handler": 232,
+			"kind": "capture_lost",
+			"tick": 2285
+		},
+		{
+			"after": 392.25,
+			"before": 394.25,
+			"kind": "pen_tick",
+			"new": [
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(236.397, 369.6978, -2776.174)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"old": [
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(236.397, 369.6978, -2776.174)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"paid": 2.0,
+			"tick": 8468
+		}
+	],
+	"failures": 4,
+	"herd": [
+		{
+			"bonded": 0,
+			"feeds": 1,
+			"id": 1,
+			"inside": true,
+			"maturity": 0.0,
+			"owner": 0,
+			"pos": "(236.6485, 369.7149, -2776.234)",
+			"rider": 0,
+			"type": "BOAR"
+		}
+	],
+	"hunt": [],
+	"ledger": "{\"claims\":[],\"next_id\":1,\"version\":1}"
+}

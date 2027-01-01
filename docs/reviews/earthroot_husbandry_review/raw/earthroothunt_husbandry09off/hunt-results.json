@@ -1,0 +1,91 @@
+{
+	"checks": 12,
+	"events": [
+		{
+			"kind": "selected",
+			"owner": 0,
+			"party": [
+				232,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1305,
+			"type": "BOAR"
+		},
+		{
+			"kind": "auto_selection",
+			"owner": 0,
+			"party": [
+				232,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1305
+		},
+		{
+			"damage": 10.6285695279284,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 1915,
+			"unit": 232
+		},
+		{
+			"damage": 16.5812421381281,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 1995,
+			"unit": 225
+		},
+		{
+			"damage": 4.57680561670525,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2338,
+			"unit": 232
+		},
+		{
+			"damage": 4.50645738482146,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2345,
+			"unit": 225
+		},
+		{
+			"damage": 4.57680561670525,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2402,
+			"unit": 232
+		},
+		{
+			"damage": 4.50645738482146,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2409,
+			"unit": 225
+		},
+		{
+			"damage": 4.50645738482146,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2475,
+			"unit": 225
+		},
+		{
+			"faction": 0,
+			"killer": -1,
+			"kind": "unqualified_death",
+			"source": "review_hunt_1",
+			"tick": 2558
+		},
+		{
+			"kind": "selection_lost",
+			"owner": 0,
+			"source": "review_hunt_1",
+			"tick": 2559
+		}
+	],
+	"failures": 1,
+	"ledger": "{\"claims\":[],\"next_id\":1,\"version\":1}",
+	"results": []
+}

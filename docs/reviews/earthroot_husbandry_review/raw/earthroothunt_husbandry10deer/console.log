@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated husbandry fixture only
+PASS Fresh isolated generated campaign save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2710 ms
+PASS Native title Continue for husbandry
+PASS Native world and navigation ready
+PASS Clear dry actual pen fixture site
+PASS Native constructed owned test pen (fixture placement)
+PASS Clear native wild DEER 1 fixture
+PASS Real unowned healthy DEER 1
+HUSBANDRY REVIEW { "handler": 232, "type": "DEER", "position": "(238.4639, 370.1559, -2767.229)", &"kind": "capture_selected", &"tick": 1462 }
+HERD DIAGNOSTIC tick=0 target=(238.4639, 370.1579, -2767.229) handler=232 herd=0
+HUSBANDRY REVIEW { "success": true, "handler": 232, "paid": 8.0, "id": 1, "owner": 0, "assigned_pen": "(236.1345, 369.6852, -2775.922)", "before": 372.25, "after": 364.25, &"kind": "native_tame", &"tick": 1904 }
+HUSBANDRY REVIEW { "handler": 232, "id": 1, "position": "(232.7782, 369.3301, -2777.897)", &"kind": "pen_arrival", &"tick": 1926 }
+PASS Native NPC paid and tamed DEER 1
+PASS Every actual tame roll charged existing cost exactly once
+PASS Native exact tamed ID actually walked into its assigned pen 1
+PASS Actual herd grows through capture, no ownership injection
+EARTHROOT HUSBANDRY checks=12 failures=0
