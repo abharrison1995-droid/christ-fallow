@@ -1,0 +1,1879 @@
+{
+	"checks": 51,
+	"events": [
+		{
+			"defenders": [
+				{
+					"distance": 65.1422729492188,
+					"id": 224
+				},
+				{
+					"distance": 71.1721725463867,
+					"id": 225
+				}
+			],
+			"destination": "(-88.46762, 303.9124, -2823.95)",
+			"group": 1,
+			"kind": "loot_fixture_guards_actual_scout",
+			"tick": 1992
+		},
+		{
+			"group": 2,
+			"home": 7,
+			"kind": "raid_live_launch",
+			"leg": "out",
+			"members": [
+				217,
+				218,
+				219
+			],
+			"route_pending": true,
+			"target": 8,
+			"tick": 1992
+		},
+		{
+			"group": 2,
+			"home": 7,
+			"home_access": "(486.1509, 359.6441, -2710.334)",
+			"kind": "loot_operation_planned",
+			"leg": "out",
+			"members": [
+				217,
+				218,
+				219
+			],
+			"op": 1,
+			"target": 8,
+			"tick": 1992,
+			"victim_access": "(305.7721, 354.0876, -2922.114)"
+		},
+		{
+			"group": 2,
+			"home": 7,
+			"kind": "raid_route_proven",
+			"leg": "out",
+			"points": 3,
+			"target": 8,
+			"tick": 1997
+		},
+		{
+			"group": 2,
+			"home": 7,
+			"kind": "raid_engagement",
+			"leg": "out",
+			"live": [
+				217,
+				218,
+				219
+			],
+			"positions": [
+				"(322.2139, 360.4453, -2884.565)",
+				"(327.1575, 361.2528, -2878.504)",
+				"(330.1122, 361.6559, -2875.277)"
+			],
+			"target": 8,
+			"tick": 4589
+		},
+		{
+			"carrier": 218,
+			"escort": 219,
+			"group": 2,
+			"home": 7,
+			"kind": "loot_approach",
+			"leg": "out",
+			"op": 1,
+			"target": 8,
+			"tick": 4605
+		},
+		{
+			"escort": 217,
+			"former": 219,
+			"group": 2,
+			"home": 7,
+			"kind": "loot_escort_reassigned",
+			"leg": "out",
+			"op": 1,
+			"target": 8,
+			"tick": 5917
+		},
+		{
+			"after": 147.0,
+			"amount": 5.0,
+			"before": 152.0,
+			"carrier": 218,
+			"distance": 2.69340229034424,
+			"escort": 217,
+			"group": 2,
+			"home": 7,
+			"home_after": 0.0,
+			"home_before": 0.0,
+			"kind": "loot_seized",
+			"leg": "out",
+			"op": 1,
+			"target": 8,
+			"tick": 5997
+		},
+		{
+			"group": 2,
+			"home": 7,
+			"kind": "raid_route_proven",
+			"leg": "back",
+			"points": 3,
+			"target": 8,
+			"tick": 6013
+		},
+		{
+			"amount": 5.0,
+			"group": 2,
+			"home": 7,
+			"kind": "loot_held",
+			"leg": "back",
+			"op": 1,
+			"position": [
+				322.372802734375,
+				357.485015869141,
+				-2902.16162109375
+			],
+			"target": 8,
+			"tick": 6957
+		}
+	],
+	"evidence": {
+		"actual_delivery": false,
+		"actual_pickup": true,
+		"receipt": {
+			"amount": 5.0,
+			"carrier": 218,
+			"delivered_day": 0,
+			"escort": 217,
+			"group": 2,
+			"home": 7,
+			"home_access": [
+				486.15087890625,
+				359.644134521484,
+				-2710.333984375
+			],
+			"home_pit": [
+				486.15087890625,
+				359.677093505859,
+				-2713.03393554688
+			],
+			"home_token": "raid_pit_site_5_1",
+			"id": 1,
+			"members": [
+				217,
+				218,
+				219
+			],
+			"observed_day": 2,
+			"origin_camp": [
+				499.133239746094,
+				357.800598144531,
+				-2712.35693359375
+			],
+			"origin_revision": 1,
+			"origin_site": "site_5",
+			"phase": "held",
+			"position": [
+				322.372802734375,
+				357.485015869141,
+				-2902.16162109375
+			],
+			"purpose": "food",
+			"seized_day": 2,
+			"target_revision": 1,
+			"target_site": "site_6",
+			"victim": 8,
+			"victim_access": [
+				305.772094726563,
+				354.087585449219,
+				-2922.11352539063
+			],
+			"victim_pit": [
+				303.072082519531,
+				354.120544433594,
+				-2922.11352539063
+			],
+			"victim_token": "raid_pit_site_6_1"
+		},
+		"started_carried": false,
+		"trace": [
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 0
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 60
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 120
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 180
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 240
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 300
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 360
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 420
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 480
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 540
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 600
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 660
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 720
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 780
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 840
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 900
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 960
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1020
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1080
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1140
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1200
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1260
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1320
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1380
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1440
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1500
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1560
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1620
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1680
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1740
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1800
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1860
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1920
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 1980
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2040
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2100
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2160
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2220
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2280
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2340
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2400
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2460
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2520
+			},
+			{
+				"amount": 0.0,
+				"carrier": 0,
+				"carrier_hp": -1.0,
+				"carrier_pos": "",
+				"escort": 0,
+				"escort_distance": -1.0,
+				"escort_hp": -1.0,
+				"escort_pos": "",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "planned",
+				"reason": "",
+				"target_distance": -1.0,
+				"tick": 2580
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 150.532496104148,
+				"carrier_pos": "(325.0329, 360.8439, -2881.543)",
+				"escort": 219,
+				"escort_distance": 4.93936395645142,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(328.0639, 361.3566, -2877.677)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 46.6205062866211,
+				"tick": 2640
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 150.532496104148,
+				"carrier_pos": "(322.0057, 360.1896, -2886.2)",
+				"escort": 219,
+				"escort_distance": 4.92540454864502,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(324.7589, 360.7533, -2882.156)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 41.0495338439941,
+				"tick": 2700
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 150.532496104148,
+				"carrier_pos": "(318.8984, 359.5093, -2890.822)",
+				"escort": 219,
+				"escort_distance": 4.93177604675293,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(321.5884, 360.1121, -2886.733)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 35.477725982666,
+				"tick": 2760
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 150.532496104148,
+				"carrier_pos": "(315.7911, 358.8059, -2895.444)",
+				"escort": 219,
+				"escort_distance": 4.94426012039185,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(318.3452, 359.4474, -2891.259)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 29.9167156219482,
+				"tick": 2820
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 147.775497570656,
+				"carrier_pos": "(312.7118, 358.0749, -2899.992)",
+				"escort": 219,
+				"escort_distance": 4.86960506439209,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(315.3405, 358.7304, -2895.946)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 24.4522972106934,
+				"tick": 2880
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 145.018499037165,
+				"carrier_pos": "(309.6242, 357.3271, -2904.572)",
+				"escort": 219,
+				"escort_distance": 4.82529926300049,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(312.275, 357.98, -2900.594)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 18.997594833374,
+				"tick": 2940
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 140.261500503673,
+				"carrier_pos": "(306.9012, 356.7932, -2907.737)",
+				"escort": 219,
+				"escort_distance": 3.71792101860046,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(308.8098, 357.3334, -2904.592)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "carrier",
+				"target_distance": 15.1162757873535,
+				"tick": 3000
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 132.902752336809,
+				"carrier_pos": "(306.9793, 356.7758, -2907.715)",
+				"escort": 219,
+				"escort_distance": 1.89170217514038,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(306.8682, 357.136, -2905.862)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "carrier",
+				"target_distance": 15.153377532959,
+				"tick": 3060
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 126.145753803317,
+				"carrier_pos": "(307.1059, 356.7809, -2907.676)",
+				"escort": 219,
+				"escort_distance": 1.86434149742126,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(306.8682, 357.136, -2905.862)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "carrier",
+				"target_distance": 15.2244348526001,
+				"tick": 3120
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 116.787005636452,
+				"carrier_pos": "(307.2375, 356.787, -2907.636)",
+				"escort": 219,
+				"escort_distance": 1.84620010852814,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(306.8682, 357.136, -2905.862)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "carrier",
+				"target_distance": 15.2985439300537,
+				"tick": 3180
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 114.787005636452,
+				"carrier_pos": "(307.3066, 356.7915, -2907.606)",
+				"escort": 219,
+				"escort_distance": 1.83134460449219,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(306.8682, 357.136, -2905.862)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "carrier",
+				"target_distance": 15.3471508026123,
+				"tick": 3240
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 107.428257469588,
+				"carrier_pos": "(307.3333, 356.8022, -2907.542)",
+				"escort": 219,
+				"escort_distance": 1.77551662921906,
+				"escort_hp": 136.911677369361,
+				"escort_pos": "(306.8682, 357.136, -2905.862)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 15.4166145324707,
+				"tick": 3300
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 104.671258936096,
+				"carrier_pos": "(306.3156, 356.8276, -2907.475)",
+				"escort": 219,
+				"escort_distance": 1.04845297336578,
+				"escort_hp": 134.911677369361,
+				"escort_pos": "(305.9448, 357.0084, -2906.511)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 15.2356634140015,
+				"tick": 3360
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 99.3125107692318,
+				"carrier_pos": "(306.3157, 356.8276, -2907.475)",
+				"escort": 219,
+				"escort_distance": 1.02853953838348,
+				"escort_hp": 132.911677369361,
+				"escort_pos": "(306.031, 357.0084, -2906.503)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 15.2359180450439,
+				"tick": 3420
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 93.9537626023673,
+				"carrier_pos": "(306.3157, 356.8276, -2907.475)",
+				"escort": 219,
+				"escort_distance": 1.01740086078644,
+				"escort_hp": 130.911677369361,
+				"escort_pos": "(306.1171, 357.0103, -2906.494)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 15.2359180450439,
+				"tick": 3480
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(307.6695, 356.0991, -2911.366)",
+				"escort": 219,
+				"escort_distance": 2.9657998085022,
+				"escort_hp": 130.911677369361,
+				"escort_pos": "(309.9078, 356.4314, -2909.448)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 11.8560695648193,
+				"tick": 3540
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(306.7012, 355.0927, -2916.852)",
+				"escort": 219,
+				"escort_distance": 8.34540843963623,
+				"escort_hp": 125.552929202497,
+				"escort_pos": "(314.0956, 355.6731, -2913.026)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "contact",
+				"target_distance": 6.46560430526733,
+				"tick": 3600
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(305.7649, 354.0797, -2922.155)",
+				"escort": 219,
+				"escort_distance": 13.4156932830811,
+				"escort_hp": 125.552929202497,
+				"escort_pos": "(317.1816, 355.2178, -2915.202)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "escort",
+				"target_distance": 2.69340229034424,
+				"tick": 3660
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(305.7649, 354.0797, -2922.155)",
+				"escort": 219,
+				"escort_distance": 14.6833820343018,
+				"escort_hp": 120.194181035632,
+				"escort_pos": "(319.4029, 354.8585, -2916.77)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "escort",
+				"target_distance": 2.69340229034424,
+				"tick": 3720
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(305.7649, 354.0797, -2922.155)",
+				"escort": 219,
+				"escort_distance": 16.2002830505371,
+				"escort_hp": 114.835432868768,
+				"escort_pos": "(321.4773, 354.5182, -2918.233)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "escort",
+				"target_distance": 2.69340229034424,
+				"tick": 3780
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(305.7649, 354.0797, -2922.155)",
+				"escort": 219,
+				"escort_distance": 17.8837890625,
+				"escort_hp": 109.476684701903,
+				"escort_pos": "(323.4708, 354.1911, -2919.641)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "escort",
+				"target_distance": 2.69340229034424,
+				"tick": 3840
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(305.7649, 354.0797, -2922.155)",
+				"escort": 219,
+				"escort_distance": 20.814905166626,
+				"escort_hp": 104.117936535039,
+				"escort_pos": "(326.5738, 353.643, -2921.914)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "escort",
+				"target_distance": 2.69340229034424,
+				"tick": 3900
+			},
+			{
+				"amount": 0.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(305.7649, 354.0797, -2922.155)",
+				"escort": 217,
+				"escort_distance": 15.1432676315308,
+				"escort_hp": 145.330150079839,
+				"escort_pos": "(317.1643, 355.757, -2912.328)",
+				"leg": "out",
+				"members": [
+					217,
+					218,
+					219
+				],
+				"phase": "approach",
+				"reason": "escort",
+				"target_distance": 2.69340229034424,
+				"tick": 3960
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(305.7649, 354.0797, -2922.155)",
+				"escort": 217,
+				"escort_distance": 11.5485649108887,
+				"escort_hp": 145.330150079839,
+				"escort_pos": "(315.3329, 355.1423, -2915.775)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 2.69340229034424,
+				"tick": 4020
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(309.3227, 354.8609, -2917.87)",
+				"escort": 217,
+				"escort_distance": 10.7787733078003,
+				"escort_hp": 145.330150079839,
+				"escort_pos": "(320.0612, 354.4667, -2918.713)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 7.59125709533691,
+				"tick": 4080
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(312.8814, 355.6098, -2913.585)",
+				"escort": 217,
+				"escort_distance": 9.64329051971436,
+				"escort_hp": 145.330150079839,
+				"escort_pos": "(320.6916, 354.3748, -2919.105)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 13.0832843780518,
+				"tick": 4140
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(316.4401, 356.3362, -2909.301)",
+				"escort": 217,
+				"escort_distance": 10.865065574646,
+				"escort_hp": 145.330150079839,
+				"escort_pos": "(320.6916, 354.3748, -2919.105)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 18.6490039825439,
+				"tick": 4200
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(320.0001, 357.0335, -2905.017)",
+				"escort": 217,
+				"escort_distance": 14.7406101226807,
+				"escort_hp": 145.330150079839,
+				"escort_pos": "(321.2432, 354.2943, -2919.448)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 24.2347431182861,
+				"tick": 4260
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.5861968994141,
+				"escort_hp": 129.446224127175,
+				"escort_pos": "(321.1879, 354.2823, -2919.413)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4320
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.5625095367432,
+				"escort_hp": 113.562298174512,
+				"escort_pos": "(321.1454, 354.289, -2919.387)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4380
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.5625095367432,
+				"escort_hp": 113.562298174512,
+				"escort_pos": "(321.1454, 354.289, -2919.387)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4440
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.5385761260986,
+				"escort_hp": 97.678372221848,
+				"escort_pos": "(321.1024, 354.2939, -2919.361)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4500
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.5148792266846,
+				"escort_hp": 81.7944462691845,
+				"escort_pos": "(321.0595, 354.3008, -2919.334)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4560
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.4913349151611,
+				"escort_hp": 65.9105203165209,
+				"escort_pos": "(321.0162, 354.3076, -2919.308)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4620
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.7910556793213,
+				"escort_hp": 50.0265943638573,
+				"escort_pos": "(321.5171, 354.2309, -2919.632)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4680
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.7851505279541,
+				"escort_hp": 34.1426684111937,
+				"escort_pos": "(321.5068, 354.2331, -2919.625)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4740
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.7660312652588,
+				"escort_hp": 34.1426684111937,
+				"escort_pos": "(321.474, 354.2378, -2919.605)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4800
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.7411441802979,
+				"escort_hp": 18.2587424585302,
+				"escort_pos": "(321.4305, 354.2446, -2919.579)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4860
+			},
+			{
+				"amount": 5.0,
+				"carrier": 218,
+				"carrier_hp": 91.1967640688757,
+				"carrier_pos": "(322.3728, 357.485, -2902.162)",
+				"escort": 217,
+				"escort_distance": 17.7153358459473,
+				"escort_hp": 2.3748165058666,
+				"escort_pos": "(321.3855, 354.2511, -2919.551)",
+				"leg": "back",
+				"members": [
+					218,
+					217,
+					219
+				],
+				"phase": "carried",
+				"reason": "",
+				"target_distance": 27.962760925293,
+				"tick": 4920
+			}
+		]
+	},
+	"failures": 2,
+	"food_end": {
+		"7": 0.0,
+		"8": 147.0
+	},
+	"food_start": {
+		"7": 0.0,
+		"8": 132.0
+	},
+	"pair": {
+		"attacker": 7,
+		"defender": 8,
+		"origin_site": "site_5",
+		"target_site": "site_6"
+	},
+	"trace": []
+}

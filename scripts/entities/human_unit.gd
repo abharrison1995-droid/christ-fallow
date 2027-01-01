@@ -2531,11 +2531,16 @@ func _process_tribal_ai(delta: float) -> void:
 
 	if travel_group_id >= 0 and not is_leader and not is_arena_combatant:
 		var retreating_raid := false
+		var escort_duty:=false
 		if GameState.travelling_groups != null:
 			var tg_dict: Dictionary = GameState.travelling_groups.groups.get(travel_group_id, {})
+			if "--earthroot-raid-loot-review" in OS.get_cmdline_user_args() and tg_dict.has("review_loot_op"):
+				var loot:Script=load("res://scripts/core/raid_loot_review.gd")
+				if loot.approach_steer(GameState,self,tg_dict):return
+				escort_duty=loot.escort_fights(GameState,self,tg_dict)
 			retreating_raid = not tg_dict.is_empty() and (tg_dict.get("kind") == "raid" and tg_dict.get("leg") == "back" \
 				or GameState.travelling_groups.needs_parley(GameState, tg_dict))
-		if retreating_raid:
+		if retreating_raid and not escort_duty:
 			_steer_toward(travel_target, move_speed, true)
 			return
 		var road_enemy: Node = UnitCombatAI._committed_charge_target(self, null) if (_mounted and is_warrior_mode) else null

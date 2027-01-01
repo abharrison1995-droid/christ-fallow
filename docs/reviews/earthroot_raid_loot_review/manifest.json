@@ -1,0 +1,532 @@
+[
+  {
+    "sha256": "9eebccbe24cc0640e62237223075ae8f210615a1a80b3b90fe81ecc29e7a1a7f",
+    "bytes": 358397,
+    "path": "raw/earthroot-raid-loot-board.jpg"
+  },
+  {
+    "sha256": "2983e601b8bdf40b86dd11af6d6318de202edff5df9d5ada56f74392fca0d06c",
+    "bytes": 1237,
+    "path": "raw/earthrootraidcamps_r3_01natural/command.txt"
+  },
+  {
+    "sha256": "2536c5ccbafae818e32b93269769518b994a5a861c5eefd0acc56ba43483c1ae",
+    "bytes": 4389,
+    "path": "raw/earthrootraidcamps_r3_01natural/console.log"
+  },
+  {
+    "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_01natural/exit.txt"
+  },
+  {
+    "sha256": "44195fcab9ef452dcedeaf211ad5a62f35e581626529309225174a11e3ef29e7",
+    "bytes": 4326,
+    "path": "raw/earthrootraidcamps_r3_01natural/godot.log"
+  },
+  {
+    "sha256": "083be98711182b78ade89a869f29d9d3e6e463ab29068b754edb8bb7df3f23e3",
+    "bytes": 162295,
+    "path": "raw/earthrootraidcamps_r3_01natural/raid-depart.jpg"
+  },
+  {
+    "sha256": "5d1586e6257899c40983f2c848ac2c04e680c2641e81e419a8f5ce006d65f2ff",
+    "bytes": 41150,
+    "path": "raw/earthrootraidcamps_r3_01natural/raid-expedition-results.json"
+  },
+  {
+    "sha256": "986a0d2693620900ac84ad6c26d9cd0e7fb75accbc72e6871fec9f46b8d88c58",
+    "bytes": 127569,
+    "path": "raw/earthrootraidcamps_r3_01natural/raid-loot-approach.jpg"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_01natural/stderr.log"
+  },
+  {
+    "sha256": "33768d914c504f2808a430528fe470c85af512acd1a31153ff837d6566fc59db",
+    "bytes": 1276,
+    "path": "raw/earthrootraidcamps_r3_02favourable/command.txt"
+  },
+  {
+    "sha256": "253ffe81ec62849578570f639a6fb200ea9d169942935c992af2e4648ee26369",
+    "bytes": 4778,
+    "path": "raw/earthrootraidcamps_r3_02favourable/console.log"
+  },
+  {
+    "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_02favourable/exit.txt"
+  },
+  {
+    "sha256": "b6c84b32e33f237719194d49e99fcf68d44aa2145ca991ac8b3769e52a4860ff",
+    "bytes": 4711,
+    "path": "raw/earthrootraidcamps_r3_02favourable/godot.log"
+  },
+  {
+    "sha256": "f1e6e47ae491f9e7c745fd358ba274a673fb49f429effc1959516fab8bef6b70",
+    "bytes": 157093,
+    "path": "raw/earthrootraidcamps_r3_02favourable/raid-depart.jpg"
+  },
+  {
+    "sha256": "7ce816d749ab79b20074c6a7a62c6a5086502ae1a426a7639f141db3ef9b14b4",
+    "bytes": 48566,
+    "path": "raw/earthrootraidcamps_r3_02favourable/raid-expedition-results.json"
+  },
+  {
+    "sha256": "6b1484275639984b685af6cef37697bda3cb0249f768628ab08b1033703f851e",
+    "bytes": 125474,
+    "path": "raw/earthrootraidcamps_r3_02favourable/raid-loot-approach.jpg"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_02favourable/stderr.log"
+  },
+  {
+    "sha256": "a52a18c0910e9a3aac4846f771b927a1ca41fd0e309196e71f4a34f38bfd5bdb",
+    "bytes": 1264,
+    "path": "raw/earthrootraidcamps_r3_03regroup/command.txt"
+  },
+  {
+    "sha256": "3e015440864e9c48e9250c4c551b65279a3724bdd0c43303909993974f427454",
+    "bytes": 5477,
+    "path": "raw/earthrootraidcamps_r3_03regroup/console.log"
+  },
+  {
+    "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_03regroup/exit.txt"
+  },
+  {
+    "sha256": "80d430f843c0791f011dd46587aa988e9c6bb0512d9472b91f44985a52edf8f7",
+    "bytes": 5403,
+    "path": "raw/earthrootraidcamps_r3_03regroup/godot.log"
+  },
+  {
+    "sha256": "2ce2d1368a12553ffe53f782de598a01892c556cb095f985fba5a78a72e6144b",
+    "bytes": 159203,
+    "path": "raw/earthrootraidcamps_r3_03regroup/raid-depart.jpg"
+  },
+  {
+    "sha256": "48d27d188ec6680dab6cdd921a09b797adac6171c3ddd860c8c0ebb55a1ac352",
+    "bytes": 36797,
+    "path": "raw/earthrootraidcamps_r3_03regroup/raid-expedition-results.json"
+  },
+  {
+    "sha256": "c10021867670a1879b912ce08a12643e9f0550e397f5bd9b01eee0e9baec33c9",
+    "bytes": 126055,
+    "path": "raw/earthrootraidcamps_r3_03regroup/raid-loot-approach.jpg"
+  },
+  {
+    "sha256": "c38301a6cdd4b712e8ae0b07028c45d73a35a8e80e906d8e005ad1d6c884cc13",
+    "bytes": 121062,
+    "path": "raw/earthrootraidcamps_r3_03regroup/raid-loot-picked-up.jpg"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_03regroup/stderr.log"
+  },
+  {
+    "sha256": "2500de6eeecba929c9f69e72bbfb21912011a63e7dd2ad5470fceb7475705a61",
+    "bytes": 1264,
+    "path": "raw/earthrootraidcamps_r3_04retreat/command.txt"
+  },
+  {
+    "sha256": "8286c03ef589bd0903772df3f9a77b8046b3b02d5bfdc3edc65de6c0c8757c66",
+    "bytes": 5750,
+    "path": "raw/earthrootraidcamps_r3_04retreat/console.log"
+  },
+  {
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_04retreat/exit.txt"
+  },
+  {
+    "sha256": "8e307bea78d0d31512c14730c215b1fcd665dd8a00bb5f8e92835c9cf527dc4f",
+    "bytes": 5673,
+    "path": "raw/earthrootraidcamps_r3_04retreat/godot.log"
+  },
+  {
+    "sha256": "a001ccd45cee3b2c82f71fbd1763d1141ad1b021c94dcb241709dc2511442c1a",
+    "bytes": 157069,
+    "path": "raw/earthrootraidcamps_r3_04retreat/raid-depart.jpg"
+  },
+  {
+    "sha256": "0724dce943e9a199d6bbcb178bfaeeedc296a935fae97288883823c405ac0f7e",
+    "bytes": 57678,
+    "path": "raw/earthrootraidcamps_r3_04retreat/raid-expedition-results.json"
+  },
+  {
+    "sha256": "0e6d452bdf31cb5e28d2c024198c94baee66fdf5ee2c38893c5b97163e557a10",
+    "bytes": 124478,
+    "path": "raw/earthrootraidcamps_r3_04retreat/raid-loot-approach.jpg"
+  },
+  {
+    "sha256": "454b6fdf5eec36657a3427240f124e7cdd2a345d5a9af7fe9860e166c6cbd0a6",
+    "bytes": 158149,
+    "path": "raw/earthrootraidcamps_r3_04retreat/raid-loot-delivered.jpg"
+  },
+  {
+    "sha256": "de217703e9712316cedde1bb2a0c3cab3a39475e952a03c2740947ddb0c6a4d0",
+    "bytes": 117760,
+    "path": "raw/earthrootraidcamps_r3_04retreat/raid-loot-picked-up.jpg"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_04retreat/stderr.log"
+  },
+  {
+    "sha256": "88e29d0371f041844d345700f61339343ac53cb940264a325aae42efb0051611",
+    "bytes": 1249,
+    "path": "raw/earthrootraidcamps_r3_05coldcarried/command.txt"
+  },
+  {
+    "sha256": "c6272c47bb71c0cfc14e40831dbe10ee9b804c78a792fc4274c588049b814870",
+    "bytes": 2522,
+    "path": "raw/earthrootraidcamps_r3_05coldcarried/console.log"
+  },
+  {
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_05coldcarried/exit.txt"
+  },
+  {
+    "sha256": "b10fdbcb35e1d95cc48e8d312aed93934e6327147afe21ad8e73486c864680e3",
+    "bytes": 2483,
+    "path": "raw/earthrootraidcamps_r3_05coldcarried/godot.log"
+  },
+  {
+    "sha256": "3908af065cd366780566964906a8fa03b72ad9a17cca136730fc139098204d6f",
+    "bytes": 31026,
+    "path": "raw/earthrootraidcamps_r3_05coldcarried/raid-expedition-results.json"
+  },
+  {
+    "sha256": "f8c49b89bbb247b1c3043d0e950eec6bca8b23feab81c1e18c0d8dcb0c29a50e",
+    "bytes": 131333,
+    "path": "raw/earthrootraidcamps_r3_05coldcarried/raid-loot-carried-home.jpg"
+  },
+  {
+    "sha256": "84f993788fe6aa77d5bdcf135bc775eb4c5c6f6c590725c92f85ea8a71c6d178",
+    "bytes": 118445,
+    "path": "raw/earthrootraidcamps_r3_05coldcarried/raid-loot-cold-carrier.jpg"
+  },
+  {
+    "sha256": "ba70b8b2ce39af987ef2d6b5bcd999469d912e73b66bca5a1b6a21e4c42aaeaf",
+    "bytes": 160255,
+    "path": "raw/earthrootraidcamps_r3_05coldcarried/raid-loot-delivered.jpg"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_05coldcarried/stderr.log"
+  },
+  {
+    "sha256": "0eec5c373044dfe3ed56910fba6a61c3f0cb0d6df88f8f8612120bf94aa3348f",
+    "bytes": 1255,
+    "path": "raw/earthrootraidcamps_r3_06terminal/command.txt"
+  },
+  {
+    "sha256": "1eedad84343c02d253dc9766ca03f4b0ae4b2ca89390f15922dde1978a259179",
+    "bytes": 1546,
+    "path": "raw/earthrootraidcamps_r3_06terminal/console.log"
+  },
+  {
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_06terminal/exit.txt"
+  },
+  {
+    "sha256": "08b99d707f9e70215013baa14f70afc8684b186f98136350a4ffa220e7716df0",
+    "bytes": 1517,
+    "path": "raw/earthrootraidcamps_r3_06terminal/godot.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_06terminal/stderr.log"
+  },
+  {
+    "sha256": "299286341c3bc6174958888390eb6a30e7779aa7b8a15d615db87153802706e2",
+    "bytes": 1280,
+    "path": "raw/earthrootraidcamps_r3_07terminalrepeat/command.txt"
+  },
+  {
+    "sha256": "3e1758da819917281737eead845b0821e907f7dac9246651e115bcfd3aa1a37b",
+    "bytes": 1546,
+    "path": "raw/earthrootraidcamps_r3_07terminalrepeat/console.log"
+  },
+  {
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_07terminalrepeat/exit.txt"
+  },
+  {
+    "sha256": "b78abb35c1d9344b6ebc9c2844721c990ed1067ae0b45aee7c47c4f26f406693",
+    "bytes": 1517,
+    "path": "raw/earthrootraidcamps_r3_07terminalrepeat/godot.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_07terminalrepeat/stderr.log"
+  },
+  {
+    "sha256": "679325a833e3b873dd290990bb3410c54846c3bf3bbe7d9a2f07ed1db581db0e",
+    "bytes": 1224,
+    "path": "raw/earthrootraidcamps_r3_08savegate/command.txt"
+  },
+  {
+    "sha256": "07ac993a406091f59f92216656398f30dc23c9f13898d344f90eb69f31a0b184",
+    "bytes": 927,
+    "path": "raw/earthrootraidcamps_r3_08savegate/console.log"
+  },
+  {
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_08savegate/exit.txt"
+  },
+  {
+    "sha256": "5081b1b7b2f7eeb7fd792026700300bb1d6d39b359b2d37be8ca5ead97113086",
+    "bytes": 908,
+    "path": "raw/earthrootraidcamps_r3_08savegate/godot.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_08savegate/stderr.log"
+  },
+  {
+    "sha256": "eea24d72c3d20fef51d6791102820594ce3fccd07bd99fc8790ad4ac90d6bb5a",
+    "bytes": 1241,
+    "path": "raw/earthrootraidcamps_r3_09bterminaloff/command.txt"
+  },
+  {
+    "sha256": "1e5150ff012a3a4e498dab90d5fc66aa443884e2f30b385e23c5b53225bbb8e8",
+    "bytes": 408,
+    "path": "raw/earthrootraidcamps_r3_09bterminaloff/console.log"
+  },
+  {
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_09bterminaloff/exit.txt"
+  },
+  {
+    "sha256": "5cf7387ae88d9b316a1e28546ae2ccfac65863ec45b2ad9388f2b8de5aa7ad1e",
+    "bytes": 400,
+    "path": "raw/earthrootraidcamps_r3_09bterminaloff/godot.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_09bterminaloff/stderr.log"
+  },
+  {
+    "sha256": "6e71c8c455a0b021ee720f9f790b501971c955dca77862bca41de40324c8d84f",
+    "bytes": 1189,
+    "path": "raw/earthrootraidcamps_r3_09flagoff/command.txt"
+  },
+  {
+    "sha256": "1e5150ff012a3a4e498dab90d5fc66aa443884e2f30b385e23c5b53225bbb8e8",
+    "bytes": 408,
+    "path": "raw/earthrootraidcamps_r3_09flagoff/console.log"
+  },
+  {
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_09flagoff/exit.txt"
+  },
+  {
+    "sha256": "5cf7387ae88d9b316a1e28546ae2ccfac65863ec45b2ad9388f2b8de5aa7ad1e",
+    "bytes": 400,
+    "path": "raw/earthrootraidcamps_r3_09flagoff/godot.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_09flagoff/stderr.log"
+  },
+  {
+    "sha256": "067819a70af9fb2a137ff889fe7097ff560394e9bb9f0b7ccbe0af72f4cd5a9e",
+    "bytes": 1283,
+    "path": "raw/earthrootraidcamps_r3_10reverse/command.txt"
+  },
+  {
+    "sha256": "63f31cc63d419a4c4eb73aafed59439d1a51ca785c600e28a69911366a58a3e3",
+    "bytes": 5391,
+    "path": "raw/earthrootraidcamps_r3_10reverse/console.log"
+  },
+  {
+    "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_10reverse/exit.txt"
+  },
+  {
+    "sha256": "cab0bd0c2df112370c8e8a445b486f2b0cb7393d75292d4610c0ad9117033b04",
+    "bytes": 5317,
+    "path": "raw/earthrootraidcamps_r3_10reverse/godot.log"
+  },
+  {
+    "sha256": "71f0b59d953bd8f9027cb840f8f8d67e8c030a75ec38ea54269641dacd124da5",
+    "bytes": 128229,
+    "path": "raw/earthrootraidcamps_r3_10reverse/raid-depart.jpg"
+  },
+  {
+    "sha256": "f57abe74c2e9f351f1c30d202dcb4d1ab890321caa4ca8a22c3b41add422b287",
+    "bytes": 29062,
+    "path": "raw/earthrootraidcamps_r3_10reverse/raid-expedition-results.json"
+  },
+  {
+    "sha256": "e0ae3f2d8bf9e7188bca75b94cd8dc73ed9b5cb33cebd9e5af13b7fe5beadef5",
+    "bytes": 146747,
+    "path": "raw/earthrootraidcamps_r3_10reverse/raid-loot-approach.jpg"
+  },
+  {
+    "sha256": "76aaefc867f78ba9e0e6f95def064eccbd705d429f7f87777219ceafbd1a7e72",
+    "bytes": 149405,
+    "path": "raw/earthrootraidcamps_r3_10reverse/raid-loot-carried-home.jpg"
+  },
+  {
+    "sha256": "af600afef09298d8f8c4754ac9aab9f844ed80be22808c7c2eef9858037038c1",
+    "bytes": 148651,
+    "path": "raw/earthrootraidcamps_r3_10reverse/raid-loot-held.jpg"
+  },
+  {
+    "sha256": "16f182880e07179ddc5c18bf742606010d182cacf4647cee7e9034fac9985d96",
+    "bytes": 154013,
+    "path": "raw/earthrootraidcamps_r3_10reverse/raid-loot-picked-up.jpg"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_10reverse/stderr.log"
+  },
+  {
+    "sha256": "fa6313a186d8557b1c611d671d267ffb4fc8a402100ffa8d8b78eb0509317967",
+    "bytes": 1245,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/command.txt"
+  },
+  {
+    "sha256": "8a1ccdac20295bb617ede15cd4623540a7690a7bd065fc62b541f40fa711a19c",
+    "bytes": 5102,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/console.log"
+  },
+  {
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "bytes": 3,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/exit.txt"
+  },
+  {
+    "sha256": "75554274000b85f2351550834d135f1c1869445398f93d8e8370a13af18191c7",
+    "bytes": 5031,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/godot.log"
+  },
+  {
+    "sha256": "c556c81b345fcda60b74147859877e47d023b3de32bbfcdcdc51d1df84ff5f13",
+    "bytes": 158260,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/raid-depart.jpg"
+  },
+  {
+    "sha256": "a53b9744b5486a508016db77b43e8ffa70eaba8a80f0368c1aad862110ec7581",
+    "bytes": 125647,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/raid-engagement.jpg"
+  },
+  {
+    "sha256": "a3b75412bbd51df83873d8b235eaa6b1a4e4747b2e44c69a424d4d8a3e2a5af5",
+    "bytes": 50334,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/raid-expedition-results.json"
+  },
+  {
+    "sha256": "e7fb3dee17fe5026400f9c08734de1a3f144aeb82a21654f1d8ef16be25c733d",
+    "bytes": 111253,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/raid-return.jpg"
+  },
+  {
+    "sha256": "62d13fa95b74a5f86965906a5c5b85e9e37b0673deb926e06c9ed6654e6799f2",
+    "bytes": 159178,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/raid-terminal.jpg"
+  },
+  {
+    "sha256": "1b2d4c6b8eb1d8f52b6d17fc261c50b31c8aa11ac8758062f0b9e545b7ad4154",
+    "bytes": 158513,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/raid-travel.jpg"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/earthrootraidcamps_r3_11offcontrol/stderr.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/raid-loot-import01.stderr.log"
+  },
+  {
+    "sha256": "f9f05250f154876cd92542d871c8cc75f22f7315f6168f3e7b66d930ef0c2573",
+    "bytes": 179408,
+    "path": "raw/raid-loot-import01.stdout.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/raid-loot-wrapper01.stderr.log"
+  },
+  {
+    "sha256": "f9b97e2478bd37b14e73fe087769380487ce64180165b178cd61d799ec6df357",
+    "bytes": 55,
+    "path": "raw/raid-loot-wrapper01.stdout.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/raid-loot-wrapper02.stderr.log"
+  },
+  {
+    "sha256": "dcc69f81bf2aa6ec6701a9ef49e2e13ca108f5d40a195e4896ba56908f1aa34d",
+    "bytes": 43,
+    "path": "raw/raid-loot-wrapper02.stdout.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/raid-loot-wrapper03.stderr.log"
+  },
+  {
+    "sha256": "ffeef037965d1ac593263ac7fbc08e4b95d5b1e7f59ca511cd7b40d992bacda5",
+    "bytes": 40,
+    "path": "raw/raid-loot-wrapper03.stdout.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/raid-loot-wrapper04.stderr.log"
+  },
+  {
+    "sha256": "555e72e5d89ec4c41ac850053df02d5d1d1be397a1d9cfd4bf31df4ca0c84ba9",
+    "bytes": 40,
+    "path": "raw/raid-loot-wrapper04.stdout.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/raid-loot-wrapper05.stderr.log"
+  },
+  {
+    "sha256": "a7eca99d740cb7cff3ae3d928231fc31a5ecab18c8904f06a09e23ce290d52d6",
+    "bytes": 298,
+    "path": "raw/raid-loot-wrapper05.stdout.log"
+  },
+  {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "path": "raw/raid-loot-wrapper11.stderr.log"
+  },
+  {
+    "sha256": "ca2c211dd53e4c0d8ee9a5129f4bea06ae3543139bdf635b854621a146d06cd1",
+    "bytes": 43,
+    "path": "raw/raid-loot-wrapper11.stdout.log"
+  }
+]

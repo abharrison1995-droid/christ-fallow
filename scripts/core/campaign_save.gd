@@ -491,6 +491,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 			var point:=Vector3(float(row.position[0]),float(row.position[1]),float(row.position[2]))
 			if not point.is_finite() or point.distance_to(factions[int(row.owner)].camp_position)>2000.0:return {}
 		save["earthroot_hunt_review"]=envelope
+	if not preload("res://scripts/core/raid_loot_envelope.gd").validate(save):return {}
 	_retire_pits(save.buildings, factions)
 	for colony in save.get("colony_simulation", {}).values():
 		_retire_pits(colony.buildings, factions)
@@ -1425,6 +1426,7 @@ static func _unpack_travelling_groups(save: Dictionary, seen_unit_ids: Dictionar
 		var gd: Dictionary = g
 		if not gd["kind"] in ["raid", "porter", "tribute", "scout", "trade"]:
 			return false
+		if gd.has("review_loot_op") and ("--earthroot-raid-loot-review" not in OS.get_cmdline_user_args() or not gd.has("review_empty_raid")):return false
 		if gd.has("review_empty_raid"):
 			if gd.review_empty_raid!=true or "--earthroot-empty-raid-review" not in OS.get_cmdline_user_args() or gd.kind!="raid" or gd.state!="live" or int(gd.home_fid)<7 or int(gd.target_fid)<7 or gd.home_fid==gd.target_fid:return false
 			if not _matches(gd,{"review_origin_site":TYPE_STRING,"review_target_site":TYPE_STRING}):return false

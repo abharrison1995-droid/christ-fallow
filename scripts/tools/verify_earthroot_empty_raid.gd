@@ -25,6 +25,8 @@ func _run()->void:
 		var f:Dictionary=raw_source.factions[k]
 		if f.name=="Tribal Camp A":home=int(k)
 		elif f.name=="Tribal Camp B":target=int(k)
+	if _arg("--raid-reverse","")=="1":
+		var original:int=home;home=target;target=original
 	if not _check(home>=7 and target>=7 and home!=target,"Exact two existing native owners"):quit(1);return
 	var osite:String="";var tsite:String=""
 	for site in raw_source.settlement_registry.sites.values():
@@ -88,6 +90,8 @@ func _truce_negative()->void:
 	_check(state.has_truce(home,target),"Truce not overwritten")
 	fc.set_process(false)
 
+func _prepare_extra_fixture()->bool:return true
+
 func _new_expedition()->void:
 	var fc:Node=state.faction_controllers[home]
 	state.bandit_grace_remaining=1000.0
@@ -113,6 +117,7 @@ func _new_expedition()->void:
 		Harness.place_unit(state,guard,camp+Vector3(6,0,0))
 		_check(Raid.eligible(state,home,target).why=="home_threat","Actual hostile guard staged within native home danger radius blocks dispatch")
 		Harness.place_unit(state,guard,original)
+	if not await _prepare_extra_fixture():return
 	var old:float=state.factions[home].resources.food
 	_check(state.spend_resources(home,{"food":old}),"Native isolated food shortage staged using existing spend")
 	var criterion:Dictionary=Raid.eligible(state,home,target)

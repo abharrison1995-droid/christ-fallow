@@ -828,6 +828,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	if not _use_campaign_world():
 		return false
 	lineage = ChieftainProfile.command_line_lineage(OS.get_cmdline_user_args(), lineage)
+	if has_meta("earthroot_raid_loot"):load("res://scripts/core/raid_loot_review.gd").clear(self)
 	if has_meta("earthroot_husbandry_review"):
 		get_meta("earthroot_husbandry_review").clear_world()
 		remove_meta("earthroot_husbandry_review")
@@ -2500,6 +2501,9 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 			push_log("Hunt review cargo snapshot invalid; save refused.","danger")
 			return false
 		save_payload["earthroot_hunt_review"]=hunt_packet
+	if has_meta("earthroot_raid_loot"):
+		if "--earthroot-raid-loot-review" not in OS.get_cmdline_user_args():return false
+		save_payload["earthroot_raid_loot"]=load("res://scripts/core/raid_loot_review.gd").snapshot(self)
 	if not CampaignStorage.write_snapshot(path, save_payload):
 		push_log("Failed to save game to %s" % path, "danger")
 		return false
@@ -2536,6 +2540,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		arena_intro.finish()
 	_reset_festival()
 	reset_ammo()
+	if has_meta("earthroot_raid_loot"):load("res://scripts/core/raid_loot_review.gd").clear(self)
 	if has_meta("earthroot_husbandry_review"):
 		get_meta("earthroot_husbandry_review").clear_world()
 		remove_meta("earthroot_husbandry_review")
@@ -2545,6 +2550,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	_apply_campaign_snapshot(parsed)
 
 	world_node.restore_from_save(parsed, starting_campaign)
+	if parsed.has("earthroot_raid_loot"):load("res://scripts/core/raid_loot_review.gd").restore(self,parsed.earthroot_raid_loot)
 	if "--earthroot-hunt-review" in OS.get_cmdline_user_args() and parsed.has("earthroot_hunt_review"):
 		var review:RefCounted=preload("res://scripts/core/hunt_review_coordinator.gd").new()
 		review.setup(self)
@@ -2710,6 +2716,7 @@ func is_chieftain_trial_active() -> bool:
 
 
 func end_campaign() -> void:
+	if has_meta("earthroot_raid_loot"):load("res://scripts/core/raid_loot_review.gd").clear(self)
 	if has_meta("earthroot_husbandry_review"):
 		get_meta("earthroot_husbandry_review").clear_world();remove_meta("earthroot_husbandry_review")
 	if has_meta("earthroot_hunt_review"):

@@ -1,0 +1,74 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated isolated R1/R2 source only
+PASS Exact two existing native owners
+PASS Actual generated two-camp source
+PASS Two exact native owner IDs in source
+PASS Fresh native isolated slot
+PASS Native title recognizes fixture
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2614 ms
+HUNT REVIEW { "rows": 0, "source_next": 1, &"kind": "cargo_restored", &"tick": 1262 }
+R1 COLD native notification success Campaign loaded (Day 2).
+PASS Actual title Continue
+PASS Actual campaign active and native load signal
+PASS Exact native resident identities retained owner 7
+PASS Native homes/pit and unique site authority retained
+PASS Exact native active site and saved credited Food at load
+PASS Exact native resident identities retained owner 8
+PASS Native homes/pit and unique site authority retained
+PASS Exact native active site and saved credited Food at load
+EARTHROOT RAID CAMPS COLD checks=14 failures=0
+PASS Native neutral relation staged
+PASS Peace blocks review dispatch
+PASS Reverse and unrelated dispatch not in pilot
+PASS Native allied relation staged
+PASS Allied relation blocks dispatch
+PASS Native tributary relation staged for rejection only
+PASS Tributary relation blocks dispatch
+PASS Existing native war state explicitly established in fixture
+PASS Normal native raid grace blocks
+PASS Native cooldown blocks
+PASS Adequate food blocks
+PASS Actual hostile guard staged within native home danger radius blocks dispatch
+PASS Controlled favorable fixture uses two original B guards, no replacement spawn
+PASS Actual distant scout destination, not teleport
+PASS Controlled native scout assignment for two existing defenders
+EMPTY RAID REVIEW { "group": 1, "defenders": [{ "id": 224, "distance": 65.1422729492188 }, { "id": 225, "distance": 71.1721725463867 }], "destination": "(-88.46762, 303.9124, -2823.95)", "kind": "loot_fixture_guards_actual_scout", "tick": 1992 }
+PASS Both original guards physically depart on actual native scout duty
+PASS Native isolated food shortage staged using existing spend
+PASS Actual eligible shortage and existing resident fighters: { "why": "", "food": 0.0, "due": 8.0, "fighters": [218, 219] }
+PASS Native target ranking picks exact scoped hostile neighbor
+EMPTY RAID REVIEW { "members": [217, 218, 219], "route_pending": true, "kind": "raid_live_launch", "tick": 1992, "group": 2, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "op": 1, "home_access": "(486.1509, 359.6441, -2710.334)", "victim_access": "(305.7721, 354.0876, -2922.114)", "members": [217, 218, 219], "kind": "loot_operation_planned", "tick": 1992, "group": 2, "home": 7, "target": 8, "leg": "out" }
+R1 COLD native notification info Tribal Camp A is marching on Tribal Camp B!
+PASS Native rival strategy launches actual live expedition without direct launch call
+PASS Native residents, live expedition, empty cargo
+PASS Native workers remain at home
+R1 COLD native notification success Campaign saved (Day 2).
+PASS Actual generated in-flight native group snapshot
+PASS Native parser accepts marked in-flight save
+PASS Actual native raid has one bound loot operation
+PASS Actual native receipt exists before transfer
+EMPTY RAID REVIEW { "points": 3, "kind": "raid_route_proven", "tick": 1997, "group": 2, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "live": [217, 218, 219], "positions": ["(322.2139, 360.4453, -2884.565)", "(327.1575, 361.2528, -2878.504)", "(330.1122, 361.6559, -2875.277)"], "kind": "raid_engagement", "tick": 4589, "group": 2, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "op": 1, "carrier": 218, "escort": 219, "kind": "loot_approach", "tick": 4605, "group": 2, "home": 7, "target": 8, "leg": "out" }
+PASS Remote actual carrier cannot debit
+EMPTY RAID REVIEW { "op": 1, "former": 219, "escort": 217, "kind": "loot_escort_reassigned", "tick": 5917, "group": 2, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "op": 1, "carrier": 218, "escort": 217, "distance": 2.69340229034424, "before": 152.0, "after": 147.0, "home_before": 0.0, "home_after": 0.0, "amount": 5.0, "kind": "loot_seized", "tick": 5997, "group": 2, "home": 7, "target": 8, "leg": "out" }
+PASS Actual physical carrier displays one separate bundle
+PASS One pending nonspendable exact receipt; native generic cargo empty
+PASS Duplicate debit and wrong carrier delivery rejected
+R1 COLD native notification success Campaign saved (Day 2).
+PASS Actual carried receipt native snapshot accepted
+EMPTY RAID REVIEW { "points": 3, "kind": "raid_route_proven", "tick": 6013, "group": 2, "home": 7, "target": 8, "leg": "back" }
+EMPTY RAID REVIEW { "op": 1, "position": [322.372802734375, 357.485015869141, -2902.16162109375], "amount": 5.0, "kind": "loot_held", "tick": 6957, "group": 2, "home": 7, "target": 8, "leg": "back" }
+PASS Actual one physical victim debit, never assumed
+PASS Exact native victim debit at actual pit; no remote home credit
+PASS Physical remote and duplicate negative tests
+FAIL One actual home pit delivery
+FAIL Native raid completes after physical delivery
+R1 COLD native notification success Campaign saved (Day 2).
+PASS Actual terminal native receipt save
+LOOT REVIEW OBSERVED held carrier 218 escort 217 pickup true delivered false
+EARTHROOT EMPTY RAID checks=51 failures=2

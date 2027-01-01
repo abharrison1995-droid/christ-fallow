@@ -79,6 +79,7 @@ func abandon_settlement(state: Node, faction_id: int) -> String:
 		return ""
 	var fdata: Dictionary = state.factions[faction_id]
 	var site: Dictionary = sites[sid]
+	if site.has("review_raid_revision"):site.review_raid_revision=int(site.review_raid_revision)+1
 	site["owner_faction_id"] = -1
 	site["status"] = STATUS_ABANDONED
 	site["abandoned_day"] = int(state.day_count)
@@ -120,6 +121,7 @@ func reclaim_site(state: Node, settlement_id: String, new_faction_id: int) -> bo
 	if state == null or not sites.has(settlement_id) or not state.factions.has(new_faction_id):
 		return false
 	var site: Dictionary = sites[settlement_id]
+	if site.has("review_raid_revision"):site.review_raid_revision=int(site.review_raid_revision)+1
 	site["owner_faction_id"] = new_faction_id
 	site["status"] = STATUS_ACTIVE
 	site["salvage_claimed"] = false
@@ -159,6 +161,7 @@ func serialize() -> Dictionary:
 			"salvage_claimed": bool(s.get("salvage_claimed", false)),
 			"previous_tribe_name": str(s.get("previous_tribe_name", "")),
 		}
+		if s.has("review_raid_revision"):packed_sites[sid].review_raid_revision=int(s.review_raid_revision)
 	return {"next_site_num": _next_site_num, "sites": packed_sites}
 
 
@@ -189,3 +192,4 @@ func restore(data: Variant, state: Node = null) -> void:
 				"salvage_claimed": bool(s.get("salvage_claimed", false)),
 				"previous_tribe_name": str(s.get("previous_tribe_name", "")),
 			}
+			if s.has("review_raid_revision"):sites[str(sid)].review_raid_revision=int(s.review_raid_revision)

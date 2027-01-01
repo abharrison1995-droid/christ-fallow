@@ -1305,6 +1305,8 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 	crop_tended = snapshot.get("crop_tended") == true
 	_pen_clock = float(snapshot.get("pen_clock", 0.0))
 	review_preferred_breed_species=str(snapshot.get("review_preferred_breed_species","")) if building_type=="ANIMAL_PEN" and faction_id==0 else ""
+	if has_meta("review_raid_pit"):remove_meta("review_raid_pit")
+	if "--earthroot-raid-loot-review" in OS.get_cmdline_user_args() and building_type=="STORAGE_PIT" and snapshot.has("review_raid_pit"):set_meta("review_raid_pit",str(snapshot.review_raid_pit))
 	outpost_site_id = str(snapshot.get("outpost_site_id", ""))
 	outpost_storage.clear()
 	var saved_storage: Variant = snapshot.get("outpost_storage", {})
@@ -1340,6 +1342,7 @@ func serialize() -> Dictionary:
 		"build_progress": build_progress,
 		"hp": hp,
 	}
+	if building_type=="STORAGE_PIT" and has_meta("review_raid_pit") and "--earthroot-raid-loot-review" in OS.get_cmdline_user_args():snapshot["review_raid_pit"]=str(get_meta("review_raid_pit"))
 	if is_persistent_ruin:
 		snapshot["is_persistent_ruin"] = true
 		snapshot["settlement_id"] = settlement_id

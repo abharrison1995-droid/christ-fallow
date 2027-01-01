@@ -6,6 +6,7 @@ const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const RaidReview = preload("res://scripts/core/raid_review_rules.gd")
+const LootReview=preload("res://scripts/core/raid_loot_review.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
 const AirRoutes = preload("res://scripts/core/air_routes.gd")
 const Records = preload("res://scripts/core/mounted_records.gd")
@@ -81,6 +82,10 @@ func launch_group(
 	var start_live := (home_fid == 0) or _near(origin, sources, DETAIL_ENTER_M)
 	var review:bool=kind=="raid" and RaidReview.review_pair(state,home_fid,target_fid)
 	if review and (not start_live or not clean_cargo.is_empty() or not clean_return_cargo.is_empty() or air_route):return -1
+	var loot_info:Dictionary={}
+	if review and LootReview.enabled():
+		loot_info=LootReview.preflight(state,home_fid,target_fid)
+		if loot_info.is_empty():return -1
 	var live_ids: Array[int] = []
 	var snaps: Array = []
 
@@ -163,6 +168,7 @@ func launch_group(
 		g["review_origin_site"]=str(pair.origin_site)
 		g["review_target_site"]=str(pair.target_site)
 		RaidReview.log_event(state,"raid_live_launch",g,{"members":live_ids.duplicate(),"route_pending":int(g.route_req_id)>=0})
+		if not loot_info.is_empty():LootReview.bind_group(state,g,loot_info)
 		if int(g.route_req_id)<0:RaidReview.log_event(state,"raid_route_proven",g,{"points":g.route.size(),"direct_native":true})
 	groups[id] = g
 	if air_route:
@@ -208,6 +214,7 @@ func step(state: Node, dt: float) -> void:
 			continue
 		var review:bool=RaidReview.marked(g)
 		if review:
+			if LootReview.step(state,g):continue
 			_drop_lost_members(state,g)
 			if g.live_ids.is_empty():
 				if nav!=null and int(g.get("route_req_id",-1))>=0:nav.cancel_path(int(g.route_req_id))
@@ -301,6 +308,7 @@ func step(state: Node, dt: float) -> void:
 		# A live parley starts at the actual camp perimeter, even if a detour projects to the end of the route.
 		if review or (g["state"] == "live" and needs_parley(state, g)):
 			projected_arrival = false
+		if review and LootReview.requires_delivery(state,g):arrived=false;projected_arrival=false
 		if g.get("parley_pending") == true or arrived or projected_arrival:
 			_arrive(state, g)
 			if is_instance_valid(state.raid_parley_cutscene):
@@ -717,6 +725,7 @@ func _disband(state: Node, g: Dictionary) -> void:
 
 
 func _finish(state: Node, g: Dictionary) -> void:
+	if RaidReview.marked(g):LootReview.terminal(state,g)
 	# The exchanged mount belongs to the rival even if its escort is lost on the way home.
 	if g.has("tribute_mount") and state.factions.has(int(g["home_fid"])):
 		var camp: Vector3 = state.factions[int(g["home_fid"])]["camp_position"]
