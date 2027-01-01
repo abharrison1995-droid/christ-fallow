@@ -1,0 +1,36 @@
+{
+	"checks": 29,
+	"events": [
+		{
+			"group": 1,
+			"home": 7,
+			"kind": "raid_live_launch",
+			"leg": "out",
+			"members": [
+				217,
+				218,
+				219
+			],
+			"route_pending": true,
+			"target": 8,
+			"tick": 1296
+		}
+	],
+	"evidence": {},
+	"failures": 0,
+	"food_end": {
+		"7": 0.0,
+		"8": 127.0
+	},
+	"food_start": {
+		"7": 0.0,
+		"8": 127.0
+	},
+	"pair": {
+		"attacker": 7,
+		"defender": 8,
+		"origin_site": "site_5",
+		"target_site": "site_6"
+	},
+	"trace": []
+}

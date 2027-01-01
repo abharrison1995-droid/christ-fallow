@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated isolated native checkpoint only
+PASS Actual marked expedition in original native save
+PASS Actual marked native checkpoint accepted with exact flag
+PASS Reject actual source mutation ["review_origin_site", "not_a_site"]
+PASS Reject actual source mutation ["review_target_site", "site_5"]
+PASS Reject actual source mutation ["state", "abstract"]
+PASS Reject actual source mutation ["review_empty_raid", false]
+PASS Reject actual source mutation ["review_route_hold", "true"]
+PASS Reject actual source mutation ["cargo", { "food": 1.0 }]
+PASS Reject actual source mutation ["live_ids", [217.0, 217.0]]
+PASS Reject actual source mutation ["live_ids", [999999]]
+PASS Reject actual source mutation ["home_fid", 0]
+EARTHROOT RAID SAVE GATE checks=12 failures=0

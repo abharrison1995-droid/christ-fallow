@@ -5,6 +5,7 @@ extends RefCounted
 const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+const RaidReview = preload("res://scripts/core/raid_review_rules.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
 const AirRoutes = preload("res://scripts/core/air_routes.gd")
 const Records = preload("res://scripts/core/mounted_records.gd")
@@ -78,6 +79,8 @@ func launch_group(
 
 	var sources := _detail_sources(state)
 	var start_live := (home_fid == 0) or _near(origin, sources, DETAIL_ENTER_M)
+	var review:bool=kind=="raid" and RaidReview.review_pair(state,home_fid,target_fid)
+	if review and (not start_live or not clean_cargo.is_empty() or not clean_return_cargo.is_empty() or air_route):return -1
 	var live_ids: Array[int] = []
 	var snaps: Array = []
 
@@ -122,7 +125,7 @@ func launch_group(
 		live_ids.clear()
 
 	var route_start := origin
-	if kind == "trade" and group_state == "live":
+	if (kind == "trade" or review) and group_state == "live":
 		route_start = (_unit(state, live_ids[0]) as Node3D).global_position
 	var route_info := AirRoutes.route(route_start, destination) if air_route else _build_route(state, route_start, destination)
 	var nav = state.get_overhaul_navigation()
@@ -154,6 +157,13 @@ func launch_group(
 		"finished": false,
 	}
 	g["speed"] = _compute_speed(state, g)
+	if review:
+		var pair:Dictionary=RaidReview.configured(state)
+		g["review_empty_raid"]=true
+		g["review_origin_site"]=str(pair.origin_site)
+		g["review_target_site"]=str(pair.target_site)
+		RaidReview.log_event(state,"raid_live_launch",g,{"members":live_ids.duplicate(),"route_pending":int(g.route_req_id)>=0})
+		if int(g.route_req_id)<0:RaidReview.log_event(state,"raid_route_proven",g,{"points":g.route.size(),"direct_native":true})
 	groups[id] = g
 	if air_route:
 		AirRoutes.begin(state, self, g)
@@ -196,6 +206,24 @@ func step(state: Node, dt: float) -> void:
 		var g: Dictionary = groups[id]
 		if g.get("finished") == true:
 			continue
+		var review:bool=RaidReview.marked(g)
+		if review:
+			_drop_lost_members(state,g)
+			if g.live_ids.is_empty():
+				if nav!=null and int(g.get("route_req_id",-1))>=0:nav.cancel_path(int(g.route_req_id))
+				_on_group_lost(state,g);_finish(state,g);continue
+			if g.get("review_route_hold",false):continue
+		if review and g.get("review_route_restore_pending",false):
+			if nav==null or not nav.is_ready():continue
+			var crew:Array=live_members(state,g)
+			if crew.is_empty():_finish(state,g);continue
+			g.review_route_restore_pending=false
+			_route_trade_from_carrier(state,g)
+			if int(g.route_req_id)<0:RaidReview.log_event(state,"raid_route_proven",g,{"points":g.route.size(),"direct_native":true,"restored":true})
+		if review and g.leg=="out" and not g.get("raiding_engaged",false) and (not state.is_hostile(int(g.home_fid),int(g.target_fid)) or state.has_truce(int(g.home_fid),int(g.target_fid))):
+			RaidReview.log_event(state,"raid_empty_turnback",g,{"why":"peace_or_truce"})
+			_flip_to_return_leg(state,g)
+			continue
 
 		if dt > 0.0 and g["state"] == "abstract":
 			_advance_abstract_wounds(state, g, dt)
@@ -213,7 +241,7 @@ func step(state: Node, dt: float) -> void:
 					_finish(state, g)
 					continue
 			var reply: Variant = nav.take_path(int(g["route_req_id"]))
-			if reply == null and g["kind"] == "trade":
+			if reply == null and (g["kind"] == "trade" or review):
 				continue
 			if reply != null:
 				g["route_req_id"] = -1
@@ -224,6 +252,14 @@ func step(state: Node, dt: float) -> void:
 					if pts.is_empty() or Vector2(pts[-1].x - trade_dest.x, pts[-1].z - trade_dest.z).length() > ARRIVAL_TOLERANCE_M:
 						_on_trade_route_unreachable(state, g)
 						continue
+				if review:
+					var raid_dest:Vector3=g.target_pos if g.leg=="out" else g.origin_pos
+					if pts.is_empty() or Vector2(pts[-1].x-raid_dest.x,pts[-1].z-raid_dest.z).length()>ARRIVAL_TOLERANCE_M:
+						RaidReview.log_event(state,"raid_route_blocked",g,{"actual_live":g.live_ids.duplicate()})
+						if g.leg=="out" and _all_live_near_xz(state,g,g.origin_pos,ARRIVAL_TOLERANCE_M):_disband(state,g)
+						else:g.review_route_hold=true;_assign_live_targets(state,g)
+						continue
+					RaidReview.log_event(state,"raid_route_proven",g,{"points":pts.size()})
 				if not pts.is_empty():
 					var first: Array = g["route"][0]
 					var from_p := Vector3(float(first[0]), 0.0, float(first[1]))
@@ -258,12 +294,12 @@ func step(state: Node, dt: float) -> void:
 				arrived = _any_live_near_xz(state, g, leg_dest, RAID_ENGAGE_RADIUS_M)
 			else:
 				arrived = _all_live_near_xz(state, g, leg_dest, ARRIVAL_TOLERANCE_M)
-			if not arrived and int(g["home_fid"]) != 0 and not _near(position_of(g), sources, DETAIL_EXIT_M):
+			if not review and not arrived and int(g["home_fid"]) != 0 and not _near(position_of(g), sources, DETAIL_EXIT_M):
 				dematerialize(state, g)
 
 		var projected_arrival := float(g["progress_m"]) >= maxf(0.0, float(g["route_len"]) - ARRIVAL_TOLERANCE_M)
 		# A live parley starts at the actual camp perimeter, even if a detour projects to the end of the route.
-		if g["state"] == "live" and needs_parley(state, g):
+		if review or (g["state"] == "live" and needs_parley(state, g)):
 			projected_arrival = false
 		if g.get("parley_pending") == true or arrived or projected_arrival:
 			_arrive(state, g)
@@ -413,6 +449,7 @@ func _tick_live_raid_engagement(state: Node, g: Dictionary, dt: float) -> void:
 	var tf := int(g["target_fid"])
 	var target_pos: Vector3 = g["target_pos"]
 	var keep_fighting: bool = (not bool(state.has_truce(hf, tf))) and float(g["raid_elapsed"]) < RAID_MAX_DURATION_S
+	if RaidReview.marked(g) and not state.is_hostile(hf,tf):keep_fighting=false
 	if keep_fighting:
 		var any_active := false
 		for uid in g["live_ids"]:
@@ -422,6 +459,7 @@ func _tick_live_raid_engagement(state: Node, g: Dictionary, dt: float) -> void:
 				break
 		keep_fighting = any_active
 	if not keep_fighting:
+		if RaidReview.marked(g):RaidReview.log_event(state,"raid_empty_retreat",g,{"survivors":g.live_ids.duplicate()})
 		g["raiding_engaged"] = false
 		for uid in g["live_ids"]:
 			var u := _unit(state, int(uid))
@@ -446,6 +484,7 @@ func live_members(state: Node, g: Dictionary) -> Array[Node3D]:
 
 
 func engage_live_raid(state: Node, g: Dictionary) -> void:
+	if RaidReview.marked(g):RaidReview.log_event(state,"raid_engagement",g,{"live":g.live_ids.duplicate(),"positions":live_members(state,g).map(func(u):return str(u.global_position))})
 	g["raiding_engaged"] = true
 	g["raid_elapsed"] = 0.0
 	for unit: Node3D in live_members(state, g):
@@ -505,6 +544,9 @@ func _arrive(state: Node, g: Dictionary) -> void:
 				# The battle needs one form of the defenders, so finish a staged release first.
 				_colony_sim.finish_release(state, tf)
 			if _colony_sim != null and _colony_sim.has_method("is_simplified") and _colony_sim.is_simplified(tf):
+				if RaidReview.marked(g):
+					RaidReview.log_event(state,"raid_empty_turnback",g,{"why":"defender_not_live"})
+					_flip_to_return_leg(state,g);return
 				_colony_sim.resolve_abstract_battle(state, g, tf)
 				if (g["members"] as Array).is_empty() and (g["live_ids"] as Array).is_empty():
 					_finish(state, g)
@@ -546,10 +588,12 @@ func _arrive(state: Node, g: Dictionary) -> void:
 					state.award_milestone_xp(0, "trade:%d" % tf_id, 20.0, "Tribal trade")
 				else:
 					state.push_log("Trade porter brought back the unspent payment (%s)." % ", ".join(ret_parts), "info")
+	if RaidReview.marked(g):RaidReview.log_event(state,"raid_empty_actual_return",g,{"live":g.live_ids.duplicate(),"cargo":g.cargo.duplicate(true)})
 	_disband(state, g)
 
 
 func _on_group_lost(state: Node, g: Dictionary) -> void:
+	if RaidReview.marked(g):RaidReview.log_event(state,"raid_group_lost_empty",g,{"cargo":g.cargo.duplicate(true)})
 	if str(g["kind"]) != "trade":
 		return
 	var tf := int(g["target_fid"])
@@ -597,8 +641,9 @@ func _flip_to_return_leg(state: Node, g: Dictionary) -> void:
 	if int(g.get("route_req_id", -1)) >= 0 and nav != null:
 		nav.cancel_path(int(g["route_req_id"]))
 		g["route_req_id"] = -1
-	if g["kind"] == "trade":
+	if g["kind"] == "trade" or RaidReview.marked(g):
 		_route_trade_from_carrier(state, g)
+		if RaidReview.marked(g) and int(g.route_req_id)<0:RaidReview.log_event(state,"raid_route_proven",g,{"points":g.route.size(),"direct_native":true})
 		return
 	var r: Array = (g["route"] as Array).duplicate(true)
 	r.reverse()
@@ -698,7 +743,7 @@ func _drop_lost_members(state: Node, g: Dictionary) -> void:
 
 
 func _assign_live_targets(state: Node, g: Dictionary, reset_route: bool = false) -> void:
-	if g["kind"] == "trade" and int(g.get("route_req_id", -1)) >= 0:
+	if (g["kind"] == "trade" and int(g.get("route_req_id", -1)) >= 0) or (RaidReview.marked(g) and (int(g.get("route_req_id",-1))>=0 or g.get("review_route_hold",false) or g.get("review_route_restore_pending",false))):
 		for uid in g["live_ids"]:
 			var carrier := _unit(state, int(uid)) as Node3D
 			if carrier != null:
@@ -912,6 +957,7 @@ func serialize() -> Dictionary:
 		g["members"] = packed_members
 		if g["kind"] == "trade":
 			g["route_pending"] = int(g["route_req_id"]) >= 0
+		if RaidReview.marked(g):g["review_route_restore_pending"]=int(g.get("route_req_id",-1))>=0 or g.get("review_route_restore_pending",false)
 		g.erase("route_revision")
 		g["route_req_id"] = -1
 		out_groups[str(id)] = g
@@ -944,7 +990,10 @@ func restore(data: Dictionary, state: Node) -> void:
 				ids.append(int(uid))
 		g["live_ids"] = ids
 		g["route_revision"] = int(nav.revision) if nav != null else -1
-		if g["kind"] == "trade" and g.get("route_pending") == true:
+		if RaidReview.marked(g):
+			if not g.get("raiding_engaged",false) and not g.get("review_route_hold",false):
+				g.review_route_restore_pending=true
+		elif g["kind"] == "trade" and g.get("route_pending") == true:
 			_route_trade_from_carrier(state, g)
 		elif g.get("air_route") != true and int(g.get("route_req_id", -1)) < 0 and (g["route"] as Array).size() <= 2:
 			var from_p: Vector3 = g["origin_pos"] if g["leg"] == "out" else g["target_pos"]

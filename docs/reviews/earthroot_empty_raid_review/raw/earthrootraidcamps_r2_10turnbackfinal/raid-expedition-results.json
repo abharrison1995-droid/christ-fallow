@@ -1,0 +1,72 @@
+{
+	"checks": 40,
+	"events": [
+		{
+			"group": 1,
+			"home": 7,
+			"kind": "raid_live_launch",
+			"leg": "out",
+			"members": [
+				217,
+				218,
+				219
+			],
+			"route_pending": true,
+			"target": 8,
+			"tick": 1267
+		},
+		{
+			"group": 1,
+			"home": 7,
+			"kind": "raid_route_proven",
+			"leg": "out",
+			"points": 1,
+			"target": 8,
+			"tick": 1273
+		},
+		{
+			"group": 1,
+			"home": 7,
+			"kind": "raid_route_proven",
+			"leg": "back",
+			"points": 3,
+			"target": 8,
+			"tick": 1577
+		},
+		{
+			"cargo": {},
+			"group": 1,
+			"home": 7,
+			"kind": "raid_empty_actual_return",
+			"leg": "back",
+			"live": [
+				217,
+				218,
+				219
+			],
+			"target": 8,
+			"tick": 1913
+		}
+	],
+	"evidence": {
+		"actual_departure": true,
+		"finished": true,
+		"truce_started": true
+	},
+	"failures": 0,
+	"food_end": {
+		"7": 5.0,
+		"8": 132.0
+	},
+	"food_start": {
+		"7": 0.0,
+		"8": 127.0
+	},
+	"pair": {
+		"attacker": 7,
+		"defender": 8,
+		"origin_site": "site_5",
+		"target_site": "site_6"
+	},
+	"trace": []
+}

@@ -6,6 +6,7 @@ const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const RivalRules = preload("res://scripts/core/rival_colony_rules.gd")
+const RaidReview = preload("res://scripts/core/raid_review_rules.gd")
 const ScoutAutopilot = preload("res://scripts/entities/scout_autopilot.gd")
 const RivalMounts = preload("res://scripts/core/rival_mounts.gd")
 const COLONY_PROJECTS := ["FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER", "SKY_ROOST"]
@@ -470,13 +471,21 @@ func _run_rival_leader_ai() -> void:
 			GameState.push_log("%s warns your tribe: 'Guard your palisades — war approaches!'" % fdata["leader_name"], "warning")
 
 	# 5. AI-vs-AI & Player Diplomacy + Distinct Personality Raids & Scouts
-	if not home_under_attack and not GameState.is_raid_grace_active() and _scout_cooldown <= 0.0:
+	if not RaidReview.scoped(GameState,faction_id) and not home_under_attack and not GameState.is_raid_grace_active() and _scout_cooldown <= 0.0:
 		if _try_dispatch_rival_scout(warriors, camp):
 			_scout_cooldown = randf_range(80.0, 120.0)
 	if _raid_cooldown > 0.0 or home_under_attack or GameState.is_raid_grace_active() or warriors.size() < 2 or has_active_raid:
 		return
 
 	var personality: int = int(fdata["ai_personality"])
+	if RaidReview.scoped(GameState,faction_id):
+		var pair:Dictionary=RaidReview.configured(GameState)
+		var wanted:int=int(pair.get("defender",-1))
+		var eligibility:Dictionary=RaidReview.eligible(GameState,faction_id,wanted)
+		if str(eligibility.why).is_empty():
+			var selected:int=RivalRules.pick_ai_target(GameState,faction_id,personality,[wanted])
+			if selected==wanted:launch_raid_against(selected)
+		return
 	var target_fid := _pick_ai_target(personality)
 	if target_fid >= 0:
 		if GameState.get_diplomatic_state(faction_id, target_fid) != GameData.DiplomaticState.AT_WAR \
@@ -622,6 +631,8 @@ func _pick_ai_target(personality: int) -> int:
 
 
 func launch_raid_against(target_fid: int) -> void:
+	var review:bool=RaidReview.scoped(GameState,faction_id)
+	if review and not str(RaidReview.eligible(GameState,faction_id,target_fid).why).is_empty():return
 	if GameState.colony_simulation.is_simplified(faction_id):
 		GameState.colony_simulation.launch_raid(GameState, faction_id, target_fid)
 		return
@@ -638,11 +649,18 @@ func launch_raid_against(target_fid: int) -> void:
 	if raiders.is_empty():
 		return
 
+	if review:
+		raiders=RaidReview.available_fighters(GameState,faction_id).slice(0,5)
 	var launched := false
+	var group_id:int=-1
 	if GameState.travelling_groups != null:
 		var origin: Vector3 = GameState.factions[faction_id]["camp_position"]
-		launched = GameState.travelling_groups.launch_group(
-			GameState, "raid", faction_id, raiders, origin, target_camp, target_fid) >= 0
+		group_id=GameState.travelling_groups.launch_group(
+			GameState, "raid", faction_id, raiders, origin, target_camp, target_fid)
+		launched=group_id>=0
+	if review:
+		if not launched:return
+		restart_raid_cooldown()
 	if not launched:
 		for u in raiders:
 			u.is_raiding = true

@@ -1,0 +1,56 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated isolated R1/R2 source only
+PASS Exact two existing native owners
+PASS Actual generated two-camp source
+PASS Two exact native owner IDs in source
+PASS Fresh native isolated slot
+PASS Native title recognizes fixture
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2584 ms
+HUNT REVIEW { "rows": 0, "source_next": 1, &"kind": "cargo_restored", &"tick": 1305 }
+R1 COLD native notification success Campaign loaded (Day 2).
+PASS Actual title Continue
+PASS Actual campaign active and native load signal
+PASS Exact native resident identities retained owner 7
+PASS Native homes/pit and unique site authority retained
+PASS Exact native active site and saved credited Food at load
+PASS Exact native resident identities retained owner 8
+PASS Native homes/pit and unique site authority retained
+PASS Exact native active site and saved credited Food at load
+EARTHROOT RAID CAMPS COLD checks=14 failures=0
+PASS Native neutral relation staged
+PASS Peace blocks review dispatch
+PASS Reverse and unrelated dispatch not in pilot
+PASS Existing native war state explicitly established in fixture
+PASS Normal native raid grace blocks
+PASS Native cooldown blocks
+PASS Adequate food blocks
+PASS Native isolated food shortage staged using existing spend
+PASS Actual eligible shortage and existing resident fighters: { "why": "", "food": 0.0, "due": 8.0, "fighters": [218, 219] }
+PASS Native target ranking picks exact scoped hostile neighbor
+EMPTY RAID REVIEW { "members": [217, 218, 219], "route_pending": true, "kind": "raid_live_launch", "tick": 1314, "group": 1, "home": 7, "target": 8, "leg": "out" }
+R1 COLD native notification info Tribal Camp A is marching on Tribal Camp B!
+PASS Native rival strategy launches actual live expedition without direct launch call
+PASS Native residents, live expedition, empty cargo
+PASS Native workers remain at home
+R1 COLD native notification success Campaign saved (Day 2).
+PASS Actual generated in-flight native group snapshot
+PASS Native parser accepts marked in-flight save
+PASS Native candidate group exists for observation
+EMPTY RAID REVIEW { "points": 1, "kind": "raid_route_proven", "tick": 1320, "group": 1, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "live": [217, 218, 219], "positions": ["(330.1891, 361.5708, -2875.842)", "(321.113, 360.5212, -2884.256)", "(322.6824, 360.7044, -2882.86)"], "kind": "raid_engagement", "tick": 3944, "group": 1, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "survivors": [217], "kind": "raid_empty_retreat", "tick": 6520, "group": 1, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "points": 3, "kind": "raid_route_proven", "tick": 6536, "group": 1, "home": 7, "target": 8, "leg": "back" }
+EMPTY RAID REVIEW { "live": [217], "cargo": {  }, "kind": "raid_empty_actual_return", "tick": 9256, "group": 1, "home": 7, "target": 8, "leg": "back" }
+EMPTY RAID OBSERVED { "departed": true, "engaged": true, "returning": true, "finished": true, "actual_hp_loss": true, "members_lost": true }
+PASS Actual resident travelled beyond camp
+PASS Actual native arrival and engagement
+PASS Actual native fight injury or member loss
+PASS Actual expedition terminal, not a simulated arrival
+PASS No cargo or generic trade credit
+PASS Surviving original IDs no longer in completed expedition
+R1 COLD native notification success Campaign saved (Day 2).
+PASS Actual native post-expedition save
+PASS Native parser accepts terminal group save
+EARTHROOT EMPTY RAID checks=38 failures=0

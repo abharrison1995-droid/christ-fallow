@@ -1,0 +1,46 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated isolated R1/R2 source only
+PASS Exact two existing native owners
+PASS Actual generated two-camp source
+PASS Two exact native owner IDs in source
+PASS Fresh native isolated slot
+PASS Native title recognizes fixture
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2600 ms
+HUNT REVIEW { "rows": 0, "source_next": 1, &"kind": "cargo_restored", &"tick": 1278 }
+R1 COLD native notification success Campaign loaded (Day 2).
+PASS Actual title Continue
+PASS Actual campaign active and native load signal
+PASS Exact native resident identities retained owner 7
+PASS Native homes/pit and unique site authority retained
+PASS Exact native active site and saved credited Food at load
+PASS Exact native resident identities retained owner 8
+PASS Native homes/pit and unique site authority retained
+PASS Exact native active site and saved credited Food at load
+EARTHROOT RAID CAMPS COLD checks=14 failures=0
+PASS Original actual marked live expedition in source
+R2 COLD actual snapshot group=1 loaded=[217, 218, 219] saved=[217, 218, 219] leg=out expected=out
+PASS Exact native group identity, members and leg at cold load
+PASS Cold remains empty without payout
+PASS Native candidate group exists for observation
+EMPTY RAID REVIEW { "points": 1, "kind": "raid_route_proven", "tick": 1309, "group": 1, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "live": [217, 218, 219], "positions": ["(329.1445, 361.3113, -2877.757)", "(321.9931, 360.3079, -2885.465)", "(326.8958, 360.9872, -2880.276)"], "kind": "raid_engagement", "tick": 3885, "group": 1, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "survivors": [217], "kind": "raid_empty_retreat", "tick": 6541, "group": 1, "home": 7, "target": 8, "leg": "out" }
+EMPTY RAID REVIEW { "points": 3, "kind": "raid_route_proven", "tick": 6557, "group": 1, "home": 7, "target": 8, "leg": "back" }
+EMPTY RAID REVIEW { "live": [217], "cargo": {  }, "kind": "raid_empty_actual_return", "tick": 9293, "group": 1, "home": 7, "target": 8, "leg": "back" }
+EMPTY RAID OBSERVED { "departed": true, "engaged": true, "returning": true, "finished": true, "actual_hp_loss": true, "members_lost": true, "defender_injury": { "id": 222, "before": 125.922634249977, "after": 112.101884162873, "tick": 2325 }, "civilian_threat": { "id": 221, "threat": 218, "distance": 7.21936655044556, "tick": 2505 } }
+PASS Actual resident travelled beyond camp
+PASS Actual native arrival and engagement
+PASS Actual native fight injury or member loss
+PASS Actual defender HP loss: { "id": 222, "before": 125.922634249977, "after": 112.101884162873, "tick": 2325 }
+PASS Actual civilian native threat response: { "id": 221, "threat": 218, "distance": 7.21936655044556, "tick": 2505 }
+PASS Actual expedition terminal, not a simulated arrival
+PASS Exactly one actual survivor arrival event
+PASS No native generic delivery credited to review group
+PASS No cargo or generic trade credit
+PASS Surviving original IDs no longer in completed expedition
+R1 COLD native notification success Campaign saved (Day 2).
+PASS Actual native post-expedition save
+PASS Native parser accepts terminal group save
+EARTHROOT EMPTY RAID checks=30 failures=0

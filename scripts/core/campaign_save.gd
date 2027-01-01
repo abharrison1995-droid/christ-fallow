@@ -1425,6 +1425,25 @@ static func _unpack_travelling_groups(save: Dictionary, seen_unit_ids: Dictionar
 		var gd: Dictionary = g
 		if not gd["kind"] in ["raid", "porter", "tribute", "scout", "trade"]:
 			return false
+		if gd.has("review_empty_raid"):
+			if gd.review_empty_raid!=true or "--earthroot-empty-raid-review" not in OS.get_cmdline_user_args() or gd.kind!="raid" or gd.state!="live" or int(gd.home_fid)<7 or int(gd.target_fid)<7 or gd.home_fid==gd.target_fid:return false
+			if not _matches(gd,{"review_origin_site":TYPE_STRING,"review_target_site":TYPE_STRING}):return false
+			if not gd.get("return_cargo",{}) is Dictionary or not (gd.cargo as Dictionary).is_empty() or not (gd.get("return_cargo",{}) as Dictionary).is_empty():return false
+			if not _matches(gd,{"review_route_hold":TYPE_BOOL,"review_route_restore_pending":TYPE_BOOL},false):return false
+			if not (gd.members as Array).is_empty() or gd.get("air_route",false)==true:return false
+			if not gd.finished:
+				var review_ids:Dictionary={}
+				for raw_id in gd.live_ids:
+					if typeof(raw_id) not in [TYPE_FLOAT,TYPE_INT] or float(raw_id)!=float(int(raw_id)) or int(raw_id)<=0 or review_ids.has(int(raw_id)):return false
+					review_ids[int(raw_id)]=true
+					var actors:Array=save.units.filter(func(u):return int(u.get("unit_id",-1))==int(raw_id) and int(u.get("faction_id",-1))==int(gd.home_fid))
+					if actors.size()!=1 or actors[0].get("is_dead",false) or int(actors[0].get("travel_group_id",-1))!=int(gd.id):return false
+				if review_ids.is_empty():return false
+			var review_sites:Variant=save.get("settlement_registry",{}).get("sites",{})
+			if not review_sites is Dictionary or not review_sites.has(gd.review_origin_site) or not review_sites.has(gd.review_target_site):return false
+			var raid_a:Variant=review_sites[gd.review_origin_site];var raid_b:Variant=review_sites[gd.review_target_site]
+			if not raid_a is Dictionary or not raid_b is Dictionary or int(raid_a.get("owner_faction_id",-1))!=int(gd.home_fid) or int(raid_b.get("owner_faction_id",-1))!=int(gd.target_fid) or raid_a.get("status")!="ACTIVE" or raid_b.get("status")!="ACTIVE":return false
+
 		if not _matches(gd, {"return_cargo": TYPE_DICTIONARY, "return_delivered": TYPE_BOOL,
 				"trade_exchanged": TYPE_BOOL, "route_pending": TYPE_BOOL, "parley_done": TYPE_BOOL,
 				"parley_pending": TYPE_BOOL, "tribute_mount": TYPE_DICTIONARY}, false):

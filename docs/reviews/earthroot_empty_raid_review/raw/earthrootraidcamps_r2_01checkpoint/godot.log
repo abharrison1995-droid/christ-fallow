@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+SCRIPT ERROR: Compile Error: Identifier not found: GameState
+   at: GDScript::reload (res://scripts/entities/scout_autopilot.gd:80)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://scripts/core/raid_review_rules.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://scripts/tools/verify_earthroot_empty_raid.gd:0)
+ERROR: Failed to load script "res://scripts/tools/verify_earthroot_empty_raid.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+PASS Generated isolated R1/R2 source only
+PASS Exact two existing native owners
+PASS Actual generated two-camp source
+PASS Two exact native owner IDs in source
+PASS Fresh native isolated slot
+PASS Native title recognizes fixture

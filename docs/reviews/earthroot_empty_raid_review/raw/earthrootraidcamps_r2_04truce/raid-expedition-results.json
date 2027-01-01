@@ -1,0 +1,18 @@
+{
+	"checks": 21,
+	"events": [],
+	"evidence": {},
+	"failures": 0,
+	"food_end": {
+		"7": 5.0,
+		"8": 132.0
+	},
+	"food_start": {},
+	"pair": {
+		"attacker": 7,
+		"defender": 8,
+		"origin_site": "site_5",
+		"target_site": "site_6"
+	},
+	"trace": []
+}
