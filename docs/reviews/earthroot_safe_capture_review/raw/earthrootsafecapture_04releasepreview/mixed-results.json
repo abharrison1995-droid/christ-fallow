@@ -1,0 +1,60 @@
+{
+	"checks": 8,
+	"events": [],
+	"failures": 0,
+	"hunt": [
+		{
+			"kind": "cargo_restored",
+			"rows": 1,
+			"source_next": 2,
+			"tick": 1282
+		}
+	],
+	"observed": [
+		{
+			"native_identity_gate": "wild save validation rejects owned livestock ID; no native release transition",
+			"release_preview": [
+				{
+					"can_release": false,
+					"eligible_before_identity_gate": true,
+					"exclusions": [],
+					"hold": "native wild identity/save transition not yet qualified",
+					"id": 1,
+					"species": "BOAR"
+				},
+				{
+					"can_release": false,
+					"eligible_before_identity_gate": true,
+					"exclusions": [],
+					"hold": "native wild identity/save transition not yet qualified",
+					"id": 2,
+					"species": "DEER"
+				},
+				{
+					"can_release": false,
+					"eligible_before_identity_gate": true,
+					"exclusions": [],
+					"hold": "native wild identity/save transition not yet qualified",
+					"id": 3,
+					"species": "DEER"
+				},
+				{
+					"can_release": false,
+					"eligible_before_identity_gate": true,
+					"exclusions": [],
+					"hold": "native wild identity/save transition not yet qualified",
+					"id": 4,
+					"species": "BOAR"
+				},
+				{
+					"can_release": false,
+					"eligible_before_identity_gate": true,
+					"exclusions": [],
+					"hold": "native wild identity/save transition not yet qualified",
+					"id": 5,
+					"species": "DEER"
+				}
+			]
+		}
+	]
+}

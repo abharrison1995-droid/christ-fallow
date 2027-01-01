@@ -17,7 +17,7 @@ func _loaded_mixed()->void:
 func _run()->void:
 	out=_arg("--out-dir","")
 	var source:=_arg("--source-save","")
-	if not _check(Harness.isolated_user_data() and ("--earthroot-mixed-herd-review" in OS.get_cmdline_user_args() or "--mixed-off-cold" in OS.get_cmdline_user_args()) and (source.contains("earthrootnet_01") or source.contains("earthrootmixed_")) and FileAccess.file_exists(source),"Opt-in generated mixed herd source only"):quit(1);return
+	if not _check(Harness.isolated_user_data() and ("--earthroot-mixed-herd-review" in OS.get_cmdline_user_args() or "--mixed-off-cold" in OS.get_cmdline_user_args()) and (source.contains("earthrootnet_01") or source.contains("earthrootmixed_") or source.contains("earthrootsafecapture_") or source.contains("earthrootprovisions_")) and FileAccess.file_exists(source),"Opt-in generated mixed herd source only"):quit(1);return
 	var raw:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(source))
 	state=root.get_node("GameState")
 	state.set_meta("household_review_enabled",true);state.set_meta("earthroot_review_owners",[0,7,8])

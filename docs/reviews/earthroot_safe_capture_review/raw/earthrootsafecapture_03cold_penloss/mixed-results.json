@@ -1,0 +1,19 @@
+{
+	"checks": 7,
+	"events": [],
+	"failures": 0,
+	"hunt": [
+		{
+			"kind": "cargo_restored",
+			"rows": 0,
+			"source_next": 1,
+			"tick": 1302
+		}
+	],
+	"observed": [
+		{
+			"actual_after": 372.25,
+			"native_food": 372.25
+		}
+	]
+}

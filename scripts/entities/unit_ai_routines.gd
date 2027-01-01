@@ -960,11 +960,15 @@ static func respond_to_civilian_threat(u, enemy: Node) -> bool:
 		var at_camp: bool = u.global_position.distance_to(shelter) <= 6.0
 		var was_hit_by_threat: bool = (u._self_defense_timer > 0.0 and u._self_defense_target == threat)
 		if dist_t <= 2.35 or (was_hit_by_threat and dist_t <= 4.2) or (at_camp and dist_t <= 4.5):
+			if "--earthroot-safe-capture-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review"):
+				GameState.get_meta("earthroot_husbandry_review").cancel_capture_on_threat(u,threat)
 			if "--earthroot-civilian-shelter-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_hunt_review"):
 				GameState.get_meta("earthroot_hunt_review").shelter_prepared(u,threat,false)
 			u._engage_unarmed_self_defense(threat)
 			return true
 		elif dist_t < 8.5 and not u._porter_returning:
+			if "--earthroot-safe-capture-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review"):
+				GameState.get_meta("earthroot_husbandry_review").cancel_capture_on_threat(u,threat)
 			if "--earthroot-civilian-shelter-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_hunt_review") and GameState.get_meta("earthroot_hunt_review").shelter_prepared(u,threat,true):
 				return true
 			u._steer_toward(shelter, u.move_speed * 1.1)

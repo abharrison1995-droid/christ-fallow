@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated mixed herd source only
+PASS Fresh isolated native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2880 ms
+PASS Actual title Continue
+PASS Native world/nav ready
+PASS Independent capture safety flag
+PASS Dry real safety test pen location
+PASS Actual native empty pen
+PASS Actual healthy wild native candidate and funded reserve
+HUSBANDRY REVIEW { "handler": 232, "type": "DEER", "position": "(241.1345, 370.0628, -2775.922)", &"kind": "capture_selected", &"tick": 1326 }
+PASS Actual native capture selected, no offer yet
+PASS Real native selected handler
+PASS Actual clear hostile approach position
+PASS Genuine native hostile actor, no forced damage
+HUSBANDRY REVIEW { "handler": 232, "type": "DEER", "food": 372.25, "target": "(241.1345, 370.0649, -2775.922)", &"kind": "capture_cancelled_danger", &"tick": 1334 }
+PASS Native danger branch cancels before any paid offer
+PASS Original wild reservation and handler released
+PASS Cancellation event has no debit or refund
+PASS Native actual danger cancellation save
+PASS Actual second distinct wild fixture
+HUSBANDRY REVIEW { "handler": 232, "type": "DEER", "position": "(238.1345, 369.8426, -2775.922)", &"kind": "capture_selected", &"tick": 1515 }
+PASS Actual native approach selected prior to pen loss
+HUSBANDRY REVIEW { "handler": 232, "owner": -1, "food": 372.25, &"kind": "capture_cancelled_pen", &"tick": 1515 }
+PASS Native destroyed pen cancels before offer
+PASS Destroyed pen disables stale handler and reservation
+PASS Native pen actually removed from constructed owner list
+PASS Native cancellation terminal save
+EARTHROOT MIXED HERDS checks=22 failures=0

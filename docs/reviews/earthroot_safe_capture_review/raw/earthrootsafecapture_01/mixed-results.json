@@ -1,0 +1,64 @@
+{
+	"checks": 22,
+	"events": [
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(241.1345, 370.0628, -2775.922)",
+			"tick": 1326,
+			"type": "DEER"
+		},
+		{
+			"food": 372.25,
+			"handler": 232,
+			"kind": "capture_cancelled_danger",
+			"target": "(241.1345, 370.0649, -2775.922)",
+			"tick": 1334,
+			"type": "DEER"
+		},
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(238.1345, 369.8426, -2775.922)",
+			"tick": 1515,
+			"type": "DEER"
+		},
+		{
+			"food": 372.25,
+			"handler": 232,
+			"kind": "capture_cancelled_pen",
+			"owner": -1,
+			"tick": 1515
+		}
+	],
+	"failures": 0,
+	"hunt": [],
+	"observed": [
+		[
+			{
+				"danger": [
+					{
+						"food": 372.25,
+						"handler": 232,
+						"kind": "capture_cancelled_danger",
+						"target": "(241.1345, 370.0649, -2775.922)",
+						"tick": 1334,
+						"type": "DEER"
+					}
+				],
+				"stock_before": 372.25
+			},
+			{
+				"pen_loss": [
+					{
+						"food": 372.25,
+						"handler": 232,
+						"kind": "capture_cancelled_pen",
+						"owner": -1,
+						"tick": 1515
+					}
+				]
+			}
+		]
+	]
+}

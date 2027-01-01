@@ -17,6 +17,8 @@ var harvest_requested:=false
 var events:Array=[]
 var next_capture:=0
 var harvested_once:=false
+var paused_capture_threat:Node3D
+var paused_capture_handler:int=0
 var preferred_breed_species:String:
 	get:
 		return str(pen.review_preferred_breed_species) if is_instance_valid(pen) else ""
@@ -61,6 +63,7 @@ func _clear_target()->void:
 
 func clear_world()->void:
 	_clear_target();capture_enabled=false;auto_harvest=false;harvest_requested=false
+	paused_capture_threat=null;paused_capture_handler=0
 
 func provisions_enabled()->bool:
 	return enabled() and "--earthroot-provisions-review" in OS.get_cmdline_user_args()
@@ -83,6 +86,7 @@ func allow_optional_breeding(species_name:String,cost:float)->bool:
 	return yes
 
 func _try_select()->void:
+	if _capture_hazard_active():return
 	if not capture_enabled or is_instance_valid(target) or Engine.get_physics_frames()<next_capture:return
 	if not _can_add_capture():return
 	if not can_fund_tame():return
@@ -97,7 +101,29 @@ func _try_select()->void:
 	_event("capture_selected",{"handler":handler_id,"type":str(target.animal_type),"position":str(target.global_position)})
 
 ## Runs from the review game-state tick, independent of an eligible worker.
+func capture_safety_enabled()->bool:
+	return is_instance_valid(state) and "--earthroot-safe-capture-review" in OS.get_cmdline_user_args() and "--earthroot-husbandry-review" in OS.get_cmdline_user_args()
+
+func _capture_hazard_active()->bool:
+	if not capture_safety_enabled() or not is_instance_valid(paused_capture_threat) or paused_capture_threat.get("is_dead")==true:return false
+	for u in state.get_faction_units(0,true):
+		if int(u.unit_id)==paused_capture_handler:return u.global_position.distance_to(paused_capture_threat.global_position)<8.5
+	return false
+
+func cancel_capture_on_threat(u:Node,threat:Node)->void:
+	if not capture_safety_enabled() or not is_instance_valid(target) or target.owner_faction>=0 or int(u.unit_id)!=handler_id or not is_instance_valid(threat):return
+	paused_capture_handler=handler_id
+	paused_capture_threat=threat as Node3D
+	_event("capture_cancelled_danger",{"handler":handler_id,"type":str(target.animal_type),"food":float(state.factions[0].resources.food),"target":str(target.global_position)})
+	_clear_target() # no refund; only the next unspent offer cancelled
+
 func reconcile()->void:
+	if capture_safety_enabled() and not enabled():
+		if is_instance_valid(target):
+			_event("capture_cancelled_pen",{"handler":handler_id,"owner":int(target.owner_faction),"food":float(state.factions[0].resources.food)})
+			_clear_target()
+		capture_enabled=false
+		return
 	if not enabled():return
 	if is_instance_valid(target):
 		if target.is_dead or (target.owner_faction<0 and target.global_position.distance_to(pen.global_position)>55.0):
@@ -111,7 +137,7 @@ func reconcile()->void:
 ## Reserve exactly the selected candidate. Before native selection, prevent a
 ## nearby ordinary hunger hunt racing the current capture demand.
 func should_preserve(animal:Node)->bool:
-	return enabled() and capture_enabled and (animal==target or (not is_instance_valid(target) and (_can_add_capture() if mixed_herd_enabled() else pen.get_herd().size()<2) and _can_select(animal) and can_fund_tame()))
+	return enabled() and capture_enabled and not _capture_hazard_active() and (animal==target or (not is_instance_valid(target) and (_can_add_capture() if mixed_herd_enabled() else pen.get_herd().size()<2) and _can_select(animal) and can_fund_tame()))
 
 func note_pen_cost(kind:String,species_name:String,amount:float,livestock:int=0)->void:
 	if enabled():_event("native_pen_cost",{"cost_kind":kind,"species":species_name,"amount":amount,"livestock":livestock})
@@ -208,3 +234,18 @@ func try_work(u:Node,_delta:float)->bool:
 	var after:float=state.factions[0].resources.food
 	_event("native_tame",{"success":success,"handler":handler_id,"paid":before-after,"id":int(target.livestock_id),"owner":int(target.owner_faction),"assigned_pen":str(target.pen_position),"before":before,"after":after})
 	return true
+
+func release_review_preview()->Array:
+	var preview:Array=[]
+	if not capture_safety_enabled() or not enabled():return preview
+	for a in pen.get_herd():
+		var exclusions:Array=[]
+		if a.owner_faction!=0 or a.is_dead or a.animal_type not in ["DEER","BOAR"] or not str(a.regional_species).is_empty():exclusions.append("noncanonical_owner_or_species")
+		if a.maturity_remaining>0.0:exclusions.append("juvenile")
+		if float(a.hp)<float(a.max_hp)*.75 or int(a.missed_rations)>=Farming.MISSED_RATION_LIMIT:exclusions.append("unhealthy")
+		if a.rider_unit_id!=0:exclusions.append("ridden")
+		if a.bonded_rider_id!=0:exclusions.append("bonded")
+		if a.has_meta("review_hunt_source_token") or a.has_meta("review_capture_target"):exclusions.append("active_custody")
+		if a.global_position.distance_to(pen.global_position)>Farming.PEN_RADIUS:exclusions.append("outside_pen")
+		preview.append({"id":int(a.livestock_id),"species":str(a.animal_type),"exclusions":exclusions,"eligible_before_identity_gate":exclusions.is_empty(),"can_release":false,"hold":"native wild identity/save transition not yet qualified"})
+	return preview
