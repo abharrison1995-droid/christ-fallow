@@ -1,0 +1,217 @@
+{
+	"checks": 13,
+	"events": [
+		{
+			"kind": "selected",
+			"owner": 0,
+			"party": [
+				232,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1283,
+			"type": "BOAR"
+		},
+		{
+			"kind": "auto_selection",
+			"owner": 0,
+			"party": [
+				232,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1283
+		},
+		{
+			"damage": 10.6285695279284,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 1724,
+			"unit": 232
+		},
+		{
+			"damage": 16.5812421381281,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 1803,
+			"unit": 225
+		},
+		{
+			"damage": 4.57680561670525,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2030,
+			"unit": 232
+		},
+		{
+			"damage": 4.57680561670525,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2096,
+			"unit": 232
+		},
+		{
+			"damage": 13.2649937105025,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2116,
+			"unit": 225
+		},
+		{
+			"assisted": false,
+			"contributors": {
+				"225": 29.8462358486306,
+				"232": 19.7821807613389
+			},
+			"killer": 225,
+			"kind": "native_finish",
+			"source": "review_hunt_1",
+			"tick": 2116
+		},
+		{
+			"before": {
+				"bone": 65.0,
+				"faith": 5.0,
+				"fiber": 87.0,
+				"flint": 100.0,
+				"food": 372.25,
+				"hide": 65.0,
+				"obsidian": 0.0,
+				"stone": 100.0,
+				"wood": 120.0
+			},
+			"id": 1,
+			"kind": "native_death_claim",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"position": "(208.6687, 367.3258, -2768.059)",
+			"tick": 2116
+		},
+		{
+			"delta": {
+				"bone": 0.0,
+				"food": 0.0,
+				"hide": 0.0
+			},
+			"id": 1,
+			"kind": "native_deferred",
+			"tick": 2116
+		},
+		{
+			"group": [
+				225,
+				232
+			],
+			"id": 1,
+			"kind": "reserved",
+			"tick": 2117
+		},
+		{
+			"group": [
+				225,
+				232
+			],
+			"id": 1,
+			"kind": "picked_up",
+			"tick": 2212
+		},
+		{
+			"id": 1,
+			"kind": "arrived",
+			"owner": 0,
+			"store": "(209.1345, 367.1646, -2775.922)",
+			"tick": 2245
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "raw_hearth",
+			"owner": 0,
+			"position": "(210.6178, 367.44, -2771.357)",
+			"tick": 2245
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 2271,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "raw_prepared",
+			"seconds": 3.03333333333333,
+			"tick": 2451,
+			"unit": 225
+		},
+		{
+			"actual": "(210.0403, 367.3886, -2771.155)",
+			"focus": "(207.9816, 367.1874, -2771.16)",
+			"id": 1,
+			"kind": "spit_started",
+			"tick": 2453,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "cooked",
+			"output": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"seconds": 6.03333333333332,
+			"tick": 2631,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 2633,
+			"unit": 225
+		}
+	],
+	"failures": 0,
+	"ledger": "{\"claims\":[{\"carriers\":[],\"converted\":false,\"delivered\":null,\"faction\":0,\"id\":1,\"input\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"output\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"required\":2,\"site\":\"site_5\",\"source\":\"review_hunt_1\",\"state\":\"ready\"}],\"next_id\":2,\"version\":1}",
+	"results": [
+		{
+			"actual_hit": true,
+			"captured": {
+				"carried": true,
+				"carry_tick": 930,
+				"cooking_close": true,
+				"pickup": true,
+				"prepared_close": true,
+				"ready": true,
+				"spit_close": true,
+				"station": true
+			},
+			"claim": {
+				"carriers": [],
+				"converted": false,
+				"delivered": null,
+				"faction": 0,
+				"id": 1,
+				"input": {
+					"bone": 7.5,
+					"food": 30.0,
+					"hide": 10.0
+				},
+				"output": {
+					"bone": 7.5,
+					"food": 30.0,
+					"hide": 10.0
+				},
+				"required": 2,
+				"site": "site_5",
+				"source": "review_hunt_1",
+				"state": "ready"
+			},
+			"kind": "BOAR"
+		}
+	]
+}

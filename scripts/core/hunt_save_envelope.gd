@@ -45,7 +45,7 @@ static func _source_id(value: Variant) -> int:
 
 ## Returns a new canonical dictionary, or {} on any failure. Never mutates value.
 ## Row id is the numeric N in review_hunt_N, independent of the ledger claim id.
-static func validate(value: Variant) -> Dictionary:
+static func validate(value: Variant, allow_processing: bool = false) -> Dictionary:
 	if typeof(value) != TYPE_DICTIONARY:
 		return {}
 	var envelope: Dictionary = value
@@ -75,8 +75,10 @@ static func validate(value: Variant) -> Dictionary:
 		var source_id := _source_id(claim.source)
 		if source_id < 1 or source_id >= next_source or by_source.has(source_id):
 			return {}
-		if claim.state not in [Ledger.ACQUIRED, Ledger.CARRIED, Ledger.CLAIMED]:
+		if claim.state not in [Ledger.ACQUIRED, Ledger.CARRIED, Ledger.CLAIMED] and not (allow_processing and claim.state in [Ledger.STATION,Ledger.READY]):
 			return {}
+		if allow_processing and claim.output!=null and not Ledger._same_payload(claim.input,claim.output):
+			return {} # this EN3 review explicitly allows only identity preparation
 		var owner := int(claim.faction)
 		if claim.state != Ledger.CLAIMED:
 			if active_owners.has(owner):
@@ -134,8 +136,8 @@ static func validate(value: Variant) -> Dictionary:
 
 
 ## Parse untrusted JSON without silently accepting duplicate object keys.
-static func validate_json(raw: String) -> Dictionary:
+static func validate_json(raw: String, allow_processing: bool = false) -> Dictionary:
 	var parser := JSON.new()
 	if parser.parse(raw) != OK or not Ledger._unique_json_keys(raw):
 		return {}
-	return validate(parser.data)
+	return validate(parser.data,allow_processing)

@@ -1,0 +1,287 @@
+{
+	"checks": 31,
+	"events": [
+		{
+			"kind": "selected",
+			"owner": 0,
+			"party": [
+				232,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1280,
+			"type": "BOAR"
+		},
+		{
+			"kind": "auto_selection",
+			"owner": 0,
+			"party": [
+				232,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1280
+		},
+		{
+			"damage": 10.6285695279284,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 1740,
+			"unit": 232
+		},
+		{
+			"damage": 13.2857119099105,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 1793,
+			"unit": 232
+		},
+		{
+			"damage": 13.2649937105025,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 1836,
+			"unit": 225
+		},
+		{
+			"damage": 4.57680561670525,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2086,
+			"unit": 232
+		},
+		{
+			"damage": 4.57680561670525,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2150,
+			"unit": 232
+		},
+		{
+			"damage": 4.57680561670525,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2210,
+			"unit": 232
+		},
+		{
+			"damage": 16.5812421381281,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2217,
+			"unit": 225
+		},
+		{
+			"assisted": false,
+			"contributors": {
+				"225": 29.8462358486306,
+				"232": 37.6446982879546
+			},
+			"killer": 225,
+			"kind": "native_finish",
+			"source": "review_hunt_1",
+			"tick": 2217
+		},
+		{
+			"before": {
+				"bone": 65.0,
+				"faith": 5.0,
+				"fiber": 87.0,
+				"flint": 100.0,
+				"food": 372.25,
+				"hide": 65.0,
+				"obsidian": 0.0,
+				"stone": 100.0,
+				"wood": 130.0
+			},
+			"id": 1,
+			"kind": "native_death_claim",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"position": "(208.6338, 367.3626, -2766.395)",
+			"tick": 2217
+		},
+		{
+			"delta": {
+				"bone": 0.0,
+				"food": 0.0,
+				"hide": 0.0
+			},
+			"id": 1,
+			"kind": "native_deferred",
+			"tick": 2217
+		},
+		{
+			"group": [
+				225,
+				232
+			],
+			"id": 1,
+			"kind": "reserved",
+			"tick": 2218
+		},
+		{
+			"group": [
+				225,
+				232
+			],
+			"id": 1,
+			"kind": "picked_up",
+			"tick": 2312
+		},
+		{
+			"id": 1,
+			"kind": "arrived",
+			"owner": 0,
+			"store": "(209.1345, 367.1646, -2775.922)",
+			"tick": 2351
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "raw_hearth",
+			"owner": 0,
+			"position": "(210.6178, 367.44, -2771.357)",
+			"tick": 2351
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 2379,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "cook_reset",
+			"partial_seconds": 1.23333333333333,
+			"tick": 2633
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 2747,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "cooked",
+			"output": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"seconds": 6.03333333333332,
+			"tick": 3107,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 3125,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 3299
+		},
+		{
+			"credited": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"tick": 3299
+		},
+		{
+			"after": 393.25,
+			"before": 427.25,
+			"day": 1,
+			"kind": "native_ration",
+			"owner": 0,
+			"paid": 34.0,
+			"required": 34.0,
+			"tick": 3766
+		},
+		{
+			"after": 454.0,
+			"before": 467.0,
+			"day": 1,
+			"kind": "native_ration",
+			"owner": 7,
+			"paid": 13.0,
+			"required": 13.0,
+			"tick": 3766
+		},
+		{
+			"after": 218.0,
+			"before": 224.0,
+			"day": 1,
+			"kind": "native_ration",
+			"owner": 8,
+			"paid": 6.0,
+			"required": 6.0,
+			"tick": 3766
+		}
+	],
+	"failures": 0,
+	"ledger": "{\"claims\":[{\"carriers\":[],\"converted\":false,\"delivered\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"faction\":0,\"id\":1,\"input\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"output\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"required\":2,\"site\":\"site_5\",\"source\":\"review_hunt_1\",\"state\":\"claimed\"}],\"next_id\":2,\"version\":1}",
+	"results": [
+		{
+			"actual_hit": true,
+			"captured": {
+				"carried": true,
+				"carry_tick": 1050,
+				"cooking_close": true,
+				"delivered": true,
+				"interrupted_cook": true,
+				"pickup": true,
+				"prepared_close": true,
+				"ready": true,
+				"station": true
+			},
+			"claim": {
+				"carriers": [],
+				"converted": false,
+				"delivered": {
+					"bone": 7.5,
+					"food": 30.0,
+					"hide": 10.0
+				},
+				"faction": 0,
+				"id": 1,
+				"input": {
+					"bone": 7.5,
+					"food": 30.0,
+					"hide": 10.0
+				},
+				"output": {
+					"bone": 7.5,
+					"food": 30.0,
+					"hide": 10.0
+				},
+				"required": 2,
+				"site": "site_5",
+				"source": "review_hunt_1",
+				"state": "claimed"
+			},
+			"kind": "BOAR"
+		}
+	]
+}

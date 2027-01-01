@@ -1,0 +1,42 @@
+{
+	"checks": 14,
+	"events": [
+		{
+			"kind": "cargo_restored",
+			"rows": 1,
+			"source_next": 2,
+			"tick": 1265
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 1267,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 1457
+		},
+		{
+			"credited": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"tick": 1457
+		}
+	],
+	"failures": 0,
+	"ledger": "{\"claims\":[{\"carriers\":[],\"converted\":false,\"delivered\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"faction\":0,\"id\":1,\"input\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"output\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"required\":2,\"site\":\"site_5\",\"source\":\"review_hunt_1\",\"state\":\"claimed\"}],\"next_id\":2,\"version\":1}"
+}

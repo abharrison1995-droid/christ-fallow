@@ -1,0 +1,67 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated hunt fixture only
+PASS Fresh isolated generated settlement save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2444 ms
+PASS Native title Continue launches actual hunt setting
+PASS Native game and nav ready
+PASS Two real native hunters available
+PASS Selected native hunters have emptied old loads
+PASS BOAR clear native prey fixture ground
+PASS BOAR real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "BOAR", "party": [232, 225], &"kind": "selected", &"tick": 1272 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "party": [232, 225], &"kind": "auto_selection", &"tick": 1272 }
+PASS Native work ticks autonomously selected prey
+PASS Native choice provenance
+HUNT DIAGNOSTIC BOAR tick=0 prey=(237.815, 370.4406, -2739.958) hp=85.0 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(185.1652, 364.3966, -2790.855)", "role": 1, "activity": 4 }, { "id": 232, "hp": 122.007324788257, "pos": "(197.496, 365.8911, -2783.209)", "role": 1, "activity": 4 }]
+HUNT DIAGNOSTIC BOAR tick=600 prey=(232.5112, 369.9764, -2734.51) hp=85.0 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(223.134, 369.0857, -2754.033)", "role": 1, "activity": 4 }, { "id": 232, "hp": 122.007324788257, "pos": "(228.9844, 369.7031, -2744.522)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 10.6285695279284, &"kind": "party_native_hit", &"tick": 1892 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 16.5812421381281, &"kind": "party_native_hit", &"tick": 1965 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 4.57680561670525, &"kind": "party_native_hit", &"tick": 2294 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 4.57680561670525, &"kind": "party_native_hit", &"tick": 2360 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 4.57680561670525, &"kind": "party_native_hit", &"tick": 2428 }
+HUNT REVIEW { "source": "review_hunt_1", "killer": 237, "assisted": true, "contributors": { 232: 24.3589863780441, 225: 16.5812421381281 }, &"kind": "native_finish", &"tick": 2435 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "position": "(209.2425, 367.3959, -2767.589)", "before": { "bone": 65.0, "faith": 5.0, "fiber": 87.0, "flint": 100.0, "food": 372.25, "hide": 65.0, "obsidian": 0.0, "stone": 100.0, "wood": 125.0 }, &"kind": "native_death_claim", &"tick": 2435 }
+HUNT REVIEW { "id": 1, "delta": { "food": 0.0, "hide": 0.0, "bone": 0.0 }, &"kind": "native_deferred", &"tick": 2435 }
+HUNT REVIEW { "id": 1, "group": [225, 232], &"kind": "reserved", &"tick": 2437 }
+HUNT REVIEW { "id": 1, "group": [225, 232], &"kind": "picked_up", &"tick": 2437 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.1345, 367.1646, -2775.922)", &"kind": "arrived", &"tick": 2461 }
+HUNT REVIEW { "id": 1, "owner": 0, "position": "(210.6178, 367.44, -2771.357)", "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "raw_hearth", &"tick": 2461 }
+HUNT DIAGNOSTIC BOAR tick=1200 prey=(209.2425, 367.3959, -2767.589) hp=-0.09628633918101 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(209.8606, 367.3727, -2771.088)", "role": 1, "activity": 0 }, { "id": 232, "hp": 113.707324788257, "pos": "(209.2396, 367.343, -2769.755)", "role": 1, "activity": 0 }]
+HUNT REVIEW { "id": 1, "unit": 225, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 2495 }
+PASS Native dusk interruption stops actual preparation
+HUNT REVIEW { "id": 1, "partial_seconds": 1.16666666666667, &"kind": "cook_reset", &"tick": 2745 }
+HUNT REVIEW { "id": 1, "unit": 225, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 2861 }
+HUNT REVIEW { "id": 1, "unit": 225, "seconds": 3.03333333333333, &"kind": "raw_prepared", &"tick": 3041 }
+HUNT REVIEW { "id": 1, "unit": 225, "focus": "(207.9816, 367.1874, -2771.16)", "actual": "(210.6566, 367.4769, -2770.134)", &"kind": "spit_started", &"tick": 3079 }
+HUNT DIAGNOSTIC BOAR tick=1800 prey=gone hp=-1 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(210.6566, 367.4769, -2770.134)", "role": 1, "activity": 3 }, { "id": 232, "hp": 122.007324788257, "pos": "(213.3902, 367.6228, -2774.538)", "role": 1, "activity": 0 }]
+HUNT REVIEW { "id": 1, "seconds": 6.03333333333332, "unit": 225, "output": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "cooked", &"tick": 3257 }
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 3259 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 3435 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 3435 }
+PASS BOAR actual native HP change from hunter combat
+PASS BOAR one native death claim
+PASS BOAR real selected party damage and actual native finish
+PASS BOAR correct shared carrier requirement
+PASS BOAR no native early material credit
+PASS BOAR actual native party delivers to own storage
+PASS BOAR material amounts credited exactly once
+PASS BOAR real hearth work and prepared cargo stages
+PASS BOAR one timed identity preparation, all materials conserved
+PASS BOAR no store credit until after cooking and physical delivery
+PASS BOAR actual cooking and prepared carrying sampled
+PASS Interrupted cooking restarts rather than double-processing
+PASS BOAR repeat deposit rejected
+PASS Actual resident eating at own hearth during native dusk
+FOOD MEAL { "id": 232, "activity": "RELAX_EAT", "day": 1, "hunger": 99.684266666662 }
+PASS No extra daily ration payment during visual meal before midnight
+HUNT REVIEW { "owner": 0, "day": 1, "before": 427.25, "after": 393.25, "required": 34.0, "paid": 34.0, &"kind": "native_ration", &"tick": 3910 }
+HUNT REVIEW { "owner": 7, "day": 1, "before": 467.0, "after": 454.0, "required": 13.0, "paid": 13.0, &"kind": "native_ration", &"tick": 3910 }
+HUNT REVIEW { "owner": 8, "day": 1, "before": 224.0, "after": 218.0, "required": 6.0, "paid": 6.0, &"kind": "native_ration", &"tick": 3910 }
+PASS Actual native midnight settled one day
+PASS Owner 0 exact one fully funded native daily food ration
+PASS Owner 7 exact one fully funded native daily food ration
+PASS Owner 8 exact one fully funded native daily food ration
+PASS No repeat daily ration in same day
+EARTHROOT HUNT checks=31 failures=0

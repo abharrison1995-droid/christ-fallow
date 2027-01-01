@@ -1,0 +1,41 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated hunt fixture only
+PASS Fresh isolated generated settlement save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2752 ms
+PASS Native title Continue launches actual hunt setting
+PASS Native game and nav ready
+PASS Two real native hunters available
+PASS Selected native hunters have emptied old loads
+PASS BOAR clear native prey fixture ground
+PASS BOAR real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "BOAR", "party": [232, 225], &"kind": "selected", &"tick": 1280 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "party": [232, 225], &"kind": "auto_selection", &"tick": 1280 }
+PASS Native work ticks autonomously selected prey
+PASS Native choice provenance
+HUNT DIAGNOSTIC BOAR tick=0 prey=(237.815, 370.4406, -2739.958) hp=85.0 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(185.1652, 364.3966, -2790.855)", "role": 1, "activity": 4 }, { "id": 232, "hp": 122.007324788257, "pos": "(197.496, 365.8911, -2783.209)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 10.6285695279284, &"kind": "party_native_hit", &"tick": 1790 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 16.5812421381281, &"kind": "party_native_hit", &"tick": 1881 }
+HUNT DIAGNOSTIC BOAR tick=600 prey=(229.6576, 369.7171, -2753.886) hp=57.7901883339435 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(220.9061, 368.8615, -2754.029)", "role": 1, "activity": 4 }, { "id": 232, "hp": 122.007324788257, "pos": "(223.1573, 369.0881, -2754.021)", "role": 1, "activity": 10 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 4.57680561670525, &"kind": "party_native_hit", &"tick": 2126 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 13.2649937105025, &"kind": "party_native_hit", &"tick": 2171 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 4.57680561670525, &"kind": "party_native_hit", &"tick": 2192 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 13.2649937105025, &"kind": "party_native_hit", &"tick": 2236 }
+HUNT REVIEW { "source": "review_hunt_1", "killer": 218, "assisted": true, "contributors": { 232: 19.7821807613389, 225: 43.1112295591331 }, &"kind": "native_finish", &"tick": 2255 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "position": "(209.2611, 367.4139, -2766.977)", "before": { "bone": 65.0, "faith": 5.0, "fiber": 87.0, "flint": 100.0, "food": 372.25, "hide": 65.0, "obsidian": 0.0, "stone": 100.0, "wood": 130.0 }, &"kind": "native_death_claim", &"tick": 2255 }
+HUNT REVIEW { "id": 1, "delta": { "food": 0.0, "hide": 0.0, "bone": 0.0 }, &"kind": "native_deferred", &"tick": 2255 }
+HUNT REVIEW { "id": 1, "group": [225, 232], &"kind": "reserved", &"tick": 2256 }
+HUNT REVIEW { "id": 1, "group": [225, 232], &"kind": "picked_up", &"tick": 2350 }
+HUNT DIAGNOSTIC BOAR tick=1200 prey=(209.2611, 367.4139, -2766.977) hp=-7.3534227792077 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(209.7766, 367.549, -2762.634)", "role": 1, "activity": 0 }, { "id": 232, "hp": 113.707324788257, "pos": "(208.7369, 367.4563, -2761.703)", "role": 1, "activity": 0 }]
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "arrived", &"tick": 2544 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 2544 }
+PASS BOAR actual native HP change from hunter combat
+PASS BOAR one native death claim
+PASS BOAR real selected party damage and actual native finish
+PASS BOAR correct shared carrier requirement
+PASS BOAR no native early material credit
+PASS BOAR actual native party delivers to own storage
+PASS BOAR material amounts credited exactly once
+PASS BOAR repeat deposit rejected
+EARTHROOT HUNT checks=18 failures=0

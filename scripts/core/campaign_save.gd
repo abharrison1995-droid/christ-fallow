@@ -480,7 +480,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 	# it without its flag rather than silently losing undelivered cargo.
 	if save.has("earthroot_hunt_review"):
 		if "--earthroot-hunt-review" not in OS.get_cmdline_user_args():return {}
-		var envelope:Dictionary=preload("res://scripts/core/hunt_save_envelope.gd").validate(save["earthroot_hunt_review"])
+		var envelope:Dictionary=preload("res://scripts/core/hunt_save_envelope.gd").validate(save["earthroot_hunt_review"],"--earthroot-processing-review" in OS.get_cmdline_user_args())
 		if envelope.is_empty():return {}
 		var sites:Variant=save.get("settlement_registry",{}).get("sites",{})
 		if not sites is Dictionary:return {}

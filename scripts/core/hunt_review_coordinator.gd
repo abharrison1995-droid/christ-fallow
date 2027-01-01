@@ -3,6 +3,9 @@ extends RefCounted
 ## No combat/damage authority; actual wildlife death calls claim_native_death.
 const Ledger = preload("res://scripts/core/hunt_claim_ledger.gd")
 const Envelope = preload("res://scripts/core/hunt_save_envelope.gd")
+const CargoVisual = preload("res://scripts/entities/carry_load.gd")
+const COOK_SECONDS := 6.0
+const NATIVE_WORK_CRAFT := 3 # UnitAIRoutines.WorkActivity.CRAFT
 var ledger:Ledger=Ledger.new()
 var state:Node
 var party:Dictionary={}
@@ -38,6 +41,11 @@ func select_prey(fid:int,animal:Node,ids:Array,required:int)->bool:
 	if animal.has_meta("review_hunt_source_token") or animal.is_dead or animal.is_boss or animal.is_raiding or animal.is_arena_opponent or animal.owner_faction>=0 or animal.has_meta("shrine_opponent") or animal.has_meta("opening_foe") or not animal.cave_actor_id.is_empty():return false
 	if str(animal.animal_type) not in ["DEER","BOAR"] or not str(animal.regional_species).is_empty():return false
 	var site:String=state.settlement_registry.site_for_faction(fid)
+	if processing_enabled():
+		var hearth:Node3D=_hearth(fid)
+		if not is_instance_valid(hearth):return false
+		var prep:Vector3=_prep_site(hearth)
+		if not prep.is_finite() or not (_cook_site(hearth,prep).position as Vector3).is_finite():return false
 	if site.is_empty() or required<1 or ids.size()<required or _eligible_ids(fid,ids).size()!=ids.size():return false
 	if animal.global_position.distance_to(state.factions[fid].camp_position)>55.0:return false
 	var token:="review_hunt_%d"%serial;serial+=1
@@ -126,6 +134,144 @@ func _make_carcass(kind:String,at:Vector3)->Node3D:
 		litter.hide()
 	# Collision is deliberately not created. Native original dead animal cleans up normally.
 	return parent
+
+func processing_enabled()->bool:
+	return enabled() and "--earthroot-processing-review" in OS.get_cmdline_user_args()
+
+func _hearth(fid:int)->Node3D:
+	var fires:Array=state.get_faction_buildings(fid,"CAMPFIRE",true)
+	return fires[0] if not fires.is_empty() else null
+
+## Choose a real dry, unobstructed prep point adjacent to the existing hearth
+## dressing. Do not park a carcass across the roast-spit or social seats.
+func _prep_site(hearth:Node3D)->Vector3:
+	var props:Variant=hearth.get("_settlement_props")
+	var dressing:Array=props.get_children() if is_instance_valid(props) else []
+	var roast:Vector3=hearth.global_position
+	if is_instance_valid(props) and is_instance_valid(props.get_node_or_null("roast_spit")):roast=props.get_node("roast_spit").global_position
+	var best:=Vector3.INF
+	var best_score:=INF
+	for radius in [4.8,5.5,6.2,6.8]:
+		for i in 20:
+			var angle:=TAU*float(i)/20.0
+			var pos:Vector3=state.ground_for_overhaul(hearth.global_position+Vector3(cos(angle),0,sin(angle))*radius)
+			if not pos.is_finite() or not state.world_node.footprint_obstruction(pos,1.0).is_empty():continue
+			if state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(pos)):continue
+			if dressing.any(func(d):return d is Node3D and d.global_position.distance_to(pos)<float(d.get_meta("dressing_radius",.8))+1.15):continue
+			var score:float=pos.distance_to(roast)+.3*radius
+			if score<best_score:best_score=score;best=pos
+	return best
+
+func _cook_site(hearth:Node3D,raw:Vector3)->Dictionary:
+	var props:Variant=hearth.get("_settlement_props")
+	var roast:Node3D=props.get_node_or_null("roast_spit") if is_instance_valid(props) else null
+	var focus:Vector3=roast.global_position if is_instance_valid(roast) else hearth.global_position
+	var dressing:Array=props.get_children() if is_instance_valid(props) else []
+	var best:=Vector3.INF;var score:=INF
+	for radius in ([1.45,1.8,2.1] if is_instance_valid(roast) else [3.0,3.4]):
+		for i in 16:
+			var angle:=TAU*float(i)/16.0
+			var at:Vector3=state.ground_for_overhaul(focus+Vector3(cos(angle),0,sin(angle))*radius)
+			if not at.is_finite() or not state.world_node.footprint_obstruction(at,.45).is_empty() or state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(at)):continue
+			if dressing.any(func(d):return d is Node3D and d.global_position.distance_to(at)<float(d.get_meta("dressing_radius",.8))+.4):continue
+			var cost:float=at.distance_to(raw)+radius*.35
+			if cost<score:score=cost;best=at
+	return {"position":best,"focus":focus}
+
+func _bundle(at:Vector3)->Node3D:
+	# Use existing native wrapped cargo geometry, not a fake new resource.
+	var node:Node3D=CargoVisual.build("bundle")
+	node.name="PreparedHuntBundle"
+	state.world_node.add_child(node);node.global_position=at+Vector3.UP*.12
+	return node
+
+## Observer of the actual synchronous daily debit; no extra payment.
+func note_ration(fid:int,before:float,after:float,required:float,paid:float)->void:
+	if processing_enabled() and fid in state.get_meta("earthroot_review_owners",[]):
+		_event("native_ration",{"owner":fid,"day":int(state.day_count)-1,"before":before,"after":after,"required":required,"paid":paid})
+
+func _deposit(row:Dictionary)->bool:
+	var id:int=row.id;var fid:int=row.owner
+	var material:Dictionary=ledger.claim_deposit(id,row.site,fid)
+	if material.is_empty():return false
+	var before:Dictionary=state.factions[fid].resources.duplicate(true)
+	for key in material:state.add_resource(fid,key,float(material[key]))
+	var credited:Dictionary={}
+	for key in material:credited[key]=float(state.factions[fid].resources[key])-float(before[key])
+	_clear_pose(row.party,fid)
+	row.phase="delivered";_event("deposited",{"id":id,"owner":fid,"payload":material,"credited":credited})
+	if is_instance_valid(row.prop):row.prop.queue_free()
+	return true
+
+func _processing_work(u:Node,row:Dictionary,delta:float)->bool:
+	var fid:int=row.owner;var id:int=row.id
+	var available:Array=_eligible_ids(fid,row.party)
+	if row.phase=="station":
+		var hearth:Node3D=_hearth(fid)
+		if not is_instance_valid(hearth):return true
+		if int(row.get("cook",0)) not in available:
+			row.cook=int(available[0]) if not available.is_empty() else 0
+			row.cook_time=0.0;row.cook_step=0
+		if int(u.unit_id)!=int(row.cook):u.velocity.x=0.0;u.velocity.z=0.0;return true
+		var tick:int=Engine.get_physics_frames()
+		if tick-int(row.get("last_cook_tick",tick))>90 and float(row.get("cook_time",0.0))>0.0:
+			_event("cook_reset",{"id":id,"partial_seconds":row.cook_time});row.cook_time=0.0;row.cook_step=0
+		row.last_cook_tick=tick
+		var at:Vector3=row.position
+		var toward:Vector3=at-hearth.global_position;toward.y=0.0
+		var target:Vector3=state.ground_for_overhaul(at+(toward.normalized() if toward.length()>.1 else Vector3.RIGHT)*.95)
+		var look:Vector3=at
+		var cooking:bool=int(row.get("cook_step",0))==1
+		if cooking:
+			if not row.has("spit_site"):row.spit_site=_cook_site(hearth,at)
+			target=row.spit_site.position;look=row.spit_site.focus
+		if not target.is_finite():return true
+		u.is_crouching=false
+		if u.global_position.distance_to(target)>1.20:
+			u._steer_toward(target,u.move_speed*.7,true);return true
+		u.velocity.x=0.0;u.velocity.z=0.0;u._face_point(look)
+		u._is_working_this_frame=true;u._work_activity=NATIVE_WORK_CRAFT
+		if float(row.get("cook_time",0.0))<=0.0:_event("cook_started",{"id":id,"unit":int(u.unit_id),"hearth":str(hearth.global_position)})
+		if cooking and not row.get("at_spit",false):
+			row.at_spit=true;_event("spit_started",{"id":id,"unit":int(u.unit_id),"focus":str(look),"actual":str(u.global_position)})
+		row.cook_time=float(row.get("cook_time",0.0))+delta
+		if not cooking and row.cook_time>=COOK_SECONDS*.5:
+			row.cook_step=1;row.at_spit=false
+			_event("raw_prepared",{"id":id,"unit":int(u.unit_id),"seconds":row.cook_time})
+			return true
+		if cooking and row.cook_time>=COOK_SECONDS and ledger.process_claim(id,row.site,fid):
+			# 1:1 review conversion; no food stock until actual store.
+			if is_instance_valid(row.prop):row.prop.hide();row.prop.queue_free()
+			row.position=state.ground_for_overhaul(u.global_position)
+			if not row.position.is_finite():row.position=u.global_position
+			row.prop=_bundle(row.position);row.phase="ready";row.ready_carrier=0;row.ready_held=false
+			_event("cooked",{"id":id,"seconds":row.cook_time,"unit":int(u.unit_id),"output":ledger.preview_deposit(id,row.site,fid)})
+		return true
+	if row.phase=="ready":
+		var store:Node3D=_station(fid)
+		if not is_instance_valid(store):return true
+		if int(row.get("ready_carrier",0)) not in available:
+			_clear_pose(row.party,fid)
+			row.ready_carrier=int(available[0]) if not available.is_empty() else 0
+			row.ready_held=false
+			if is_instance_valid(row.prop):row.prop.global_position=row.position+Vector3.UP*.12
+		if int(u.unit_id)!=int(row.ready_carrier):u.velocity.x=0.0;u.velocity.z=0.0;return true
+		u.is_crouching=false
+		if not row.get("ready_held",false):
+			if u.global_position.distance_to(row.position)>1.4:u._steer_toward(row.position,u.move_speed*.7,true);return true
+			row.ready_held=true;u.set_meta("hunt_review_carry",true)
+			_event("prepared_picked_up",{"id":id,"unit":int(u.unit_id)})
+		row.position=u.global_position
+		if is_instance_valid(row.prop):
+			row.prop.global_position=(u as Node3D).to_global(Vector3(0,.98,-.34))
+			row.prop.rotation.y=u.rotation.y
+		if u.global_position.distance_to(store.global_position)>3.4:u._steer_toward(store.global_position,u.move_speed*.75,true)
+		else:
+			u.velocity.x=0.0;u.velocity.z=0.0
+			_event("prepared_arrived",{"id":id,"owner":fid,"store":str(store.global_position)})
+			_deposit(row)
+		return true
+	return false
 
 func _station(fid:int)->Node3D:
 	var candidates:Array=state.get_faction_buildings(fid,"STORAGE_PIT",true)
@@ -217,6 +363,7 @@ func try_work(u:Node,_delta:float)->bool:
 		u.remove_meta("hunt_review_member")
 		return false
 	_interrupted(row)
+	if processing_enabled() and row.phase in ["station","ready"]:return _processing_work(u,row,_delta)
 	var id:int=row.id
 	var position:Vector3=row.position
 	var ids:Array=party.get(fid,[])
@@ -248,20 +395,25 @@ func try_work(u:Node,_delta:float)->bool:
 				_event("picked_up",{"id":id,"group":row.carriers})
 		return true
 	if row.phase=="carried":
-		var store:Node3D=_station(fid)
+		var store:Node3D=_hearth(fid) if processing_enabled() else _station(fid)
 		if not is_instance_valid(store):
 			ledger.release(id,row.site,fid);_clear_pose(row.carriers,fid);row.phase="pickup";row.carriers=[];return true
-		var toward:Vector3=store.global_position-position;toward.y=0.0
+		var destination:Vector3=store.global_position
+		if processing_enabled():
+			if not row.has("prep_point"):row.prep_point=_prep_site(store)
+			if not (row.prep_point as Vector3).is_finite():return true
+			destination=row.prep_point
+		var toward:Vector3=destination-position;toward.y=0.0
 		var side:=toward.normalized().cross(Vector3.UP) if toward.length()>0.2 else Vector3.RIGHT
-		var target:Vector3=store.global_position+side*(row.carriers.find(int(u.unit_id))-.5*(row.carriers.size()-1))*1.3
+		var target:Vector3=destination+side*(row.carriers.find(int(u.unit_id))-.5*(row.carriers.size()-1))*1.3
 		u.is_crouching=false
 		var wait_for_partner:=false
 		for member in group_units:
-			if member!=u and u.global_position.distance_to(member.global_position)>1.9 and u.global_position.distance_to(store.global_position)<member.global_position.distance_to(store.global_position):
+			if member!=u and u.global_position.distance_to(member.global_position)>1.9 and u.global_position.distance_to(destination)<member.global_position.distance_to(destination):
 				wait_for_partner=true
 		if wait_for_partner:u.velocity.x=0.0;u.velocity.z=0.0
-		elif u.global_position.distance_to(target)>3.6:u._steer_toward(target,u.move_speed*.55,true)
-		else:u.velocity.x=0.0;u.velocity.z=0.0;u._face_point(store.global_position)
+		elif u.global_position.distance_to(target)>(1.45 if processing_enabled() else 3.6):u._steer_toward(target,u.move_speed*.55,true)
+		else:u.velocity.x=0.0;u.velocity.z=0.0;u._face_point(destination)
 		var midpoint:=Vector3.ZERO
 		for member in group_units:midpoint+=member.global_position
 		midpoint/=float(group_units.size());row.position=midpoint
@@ -273,20 +425,21 @@ func try_work(u:Node,_delta:float)->bool:
 			var facing:Vector3=(group_units[1] as Node3D).global_position-(group_units[0] as Node3D).global_position if group_units.size()>1 else (group_units[0] as Node3D).global_transform.basis.x
 			facing.y=0.0
 			if facing.length_squared()>.1:row.prop.look_at(hands+facing,Vector3.UP)
-		if group_units.all(func(member):return member.global_position.distance_to(store.global_position)<4.8):
+		if group_units.all(func(member):return member.global_position.distance_to(destination)<(2.15 if processing_enabled() else 4.8)):
 			if ledger.arrive(id,row.site,fid,_eligible_ids(fid,row.carriers)):
 				_clear_pose(row.carriers,fid);row.carriers=[];row.phase="station"
 				_event("arrived",{"id":id,"owner":fid,"store":str(store.global_position)})
-				# EN2 transport only. EN3 replaces the identity conversion with timed
-				# physical processing/cooking at own hearth then store delivery.
-				if ledger.process_claim(id,row.site,fid):
-					var material:Dictionary=ledger.claim_deposit(id,row.site,fid)
-					var before:Dictionary=state.factions[fid].resources.duplicate(true)
-					for key in material:state.add_resource(fid,key,float(material[key]))
-					var credited:Dictionary={}
-					for key in material:credited[key]=float(state.factions[fid].resources[key])-float(before[key])
-					row.phase="delivered";_event("deposited",{"id":id,"owner":fid,"payload":material,"credited":credited})
-					if is_instance_valid(row.prop):row.prop.queue_free()
+				if processing_enabled():
+					row.position=destination
+					if not row.position.is_finite():row.position=midpoint
+					row.cook=0;row.cook_time=0.0
+					if is_instance_valid(row.prop):
+						row.prop.global_position=row.position
+						var litter:Node3D=row.prop.get_node_or_null("CarryLitter")
+						if litter!=null:litter.hide()
+					_event("raw_hearth",{"id":id,"owner":fid,"position":str(row.position),"hearth":str(store.global_position)})
+				elif ledger.process_claim(id,row.site,fid):
+					_deposit(row)
 		return true
 	return false
 
@@ -300,7 +453,7 @@ func snapshot()->Dictionary:
 		var n:int=str(claim.source).trim_prefix("review_hunt_").to_int()
 		var at:Vector3=row.position
 		packed.append({"id":n,"owner":int(row.owner),"site":str(row.site),"type":str(row.type),"position":[at.x,at.y,at.z],"party":row.party.duplicate()})
-	return Envelope.validate({"version":1,"next_source":serial,"ledger":ledger.to_json(),"rows":packed})
+	return Envelope.validate({"version":1,"next_source":serial,"ledger":ledger.to_json(),"rows":packed},processing_enabled())
 
 func clear_world()->void:
 	for row in rows.values():
@@ -316,7 +469,7 @@ func clear_world()->void:
 ## Campaign unpack already checked the structure and ownership. Revalidate,
 ## release old reservations and recompute ground props; never credit on load.
 func restore_snapshot(raw:Dictionary)->bool:
-	var packet:Dictionary=Envelope.validate(raw)
+	var packet:Dictionary=Envelope.validate(raw,processing_enabled())
 	if packet.is_empty() or not ledger.restore_json(packet.ledger):return false
 	serial=int(packet.next_source)
 	var claims:Array=JSON.parse_string(ledger.to_json()).claims
@@ -335,10 +488,10 @@ func restore_snapshot(raw:Dictionary)->bool:
 		if not terminal:
 			var grounded:Vector3=state.ground_for_overhaul(at)
 			if grounded.is_finite():at=grounded
-			prop=_make_carcass(str(item.type),at)
+			prop=_bundle(at) if claim.state==Ledger.READY else _make_carcass(str(item.type),at)
 			party[owner]=item.party.duplicate()
 			for u in state.get_faction_units(owner,true):
 				if int(u.unit_id) in item.party:u.set_meta("hunt_review_member",true)
-		rows[id]={"id":id,"owner":owner,"site":site,"type":str(item.type),"position":at,"prop":prop,"phase":"delivered" if terminal else "pickup","carriers":[],"required":int(claim.required),"party":item.party.duplicate(),"native_visual":null}
+		rows[id]={"id":id,"owner":owner,"site":site,"type":str(item.type),"position":at,"prop":prop,"phase":"delivered" if terminal else ("station" if claim.state==Ledger.STATION else ("ready" if claim.state==Ledger.READY else "pickup")),"carriers":[],"required":int(claim.required),"party":item.party.duplicate(),"native_visual":null}
 	_event("cargo_restored",{"rows":rows.size(),"source_next":serial})
 	return true

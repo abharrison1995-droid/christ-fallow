@@ -50,7 +50,8 @@ func _run()->void:
 	var wanted:=_arg("--hunt-kind","")
 	for animal_type in (["DEER","BOAR"] if wanted.is_empty() else [wanted]):
 		await _hunt_case(animal_type,group,1 if animal_type=="DEER" else 2)
-		if failures>0 or "--hunt-stop-mid" in OS.get_cmdline_user_args():break
+		if failures>0 or "--hunt-stop-mid" in OS.get_cmdline_user_args() or not _arg("--hunt-save-phase","").is_empty():break
+	if failures==0 and "--hunt-food-cycle" in OS.get_cmdline_user_args():await _food_cycle()
 	var file:=FileAccess.open(out.path_join("hunt-results.json"),FileAccess.WRITE)
 	if file!=null:file.store_string(JSON.stringify({"checks":checks,"failures":failures,"results":results,"events":hunt.events,"ledger":hunt.ledger.to_json()},"\t"))
 	print("EARTHROOT HUNT checks=",checks," failures=",failures)
@@ -121,6 +122,30 @@ func _hunt_case(kind:String,group:Array,required:int)->void:
 			if not captured.has(phase):
 				captured[phase]=true
 				await _capture_hunt(row.position,"HUNT | "+kind+" â€” "+phase.to_upper(),kind+"-"+phase)
+			if phase=="station" and float(row.get("cook_time",0.0))>1.0 and not captured.has("cooking_close"):
+				captured.cooking_close=true
+				await _capture_hunt(row.prop.global_position,"FOOD | Raw carcass at hearth, native work pose",kind+"-cooking-close")
+			if phase=="station" and row.get("at_spit",false) and float(row.get("cook_time",0.0))>3.5 and not captured.has("spit_close"):
+				captured.spit_close=true
+				await _capture_hunt(row.spit_site.focus,"FOOD | Native worker at roasting spit",kind+"-spit-close")
+			if phase=="station" and float(row.get("cook_time",0.0))>1.0 and "--hunt-interrupt-cook" in OS.get_cmdline_user_args() and not captured.has("interrupted_cook"):
+				captured.interrupted_cook=true
+				var partial:float=row.cook_time
+				state.time_of_day=18.3;state.current_phase=state.get_schedule_phase(18.3)
+				for pause_tick in 180:await physics_frame
+				_check(row.phase=="station" and is_equal_approx(float(row.cook_time),partial),"Native dusk interruption stops actual preparation")
+				state.time_of_day=10.0;state.current_phase=state.get_schedule_phase(10.0)
+			if phase=="ready" and row.get("ready_held",false) and not captured.has("prepared_close"):
+				captured.prepared_close=true
+				await _capture_hunt(row.prop.global_position,"FOOD | Wrapped prepared supplies in transit",kind+"-prepared-close")
+			if (phase=="station" and captured.has("cooking_close") or phase=="ready" and captured.has("prepared_close")) and _arg("--hunt-save-phase","")==phase:
+				var pending:Dictionary=hunt.ledger.inspect_claim(row.id,row.site,row.owner)
+				_check(pending.state==phase,"Actual "+phase+" cargo prior to save")
+				_check(state.save_game(),"Native intermediate processing campaign save")
+				var checked:Dictionary=state.read_campaign_save()
+				_check(checked.has("data") and checked.data.has("earthroot_hunt_review"),"Native save accepts intermediate processing envelope")
+				results.append({"kind":kind,"claim":pending,"captured":captured,"actual_hit":actual_hit})
+				return
 			if phase=="carried" and captured.get("carried_close",false)==false and tick>=int(captured.get("carry_tick",tick))+90:
 				captured["carried_close"]=true
 				await _capture_hunt(row.prop.global_position,"HUNT | "+kind+" - shared load close",kind+"-carried-close")
@@ -155,6 +180,15 @@ func _hunt_case(kind:String,group:Array,required:int)->void:
 	_check(claim.state=="claimed",kind+" actual native party delivers to own storage")
 	var matched:Array=hunt.events.slice(first_event).filter(func(e):return e.kind=="deposited" and int(e.id)==int(rows[0].id))
 	_check(matched.size()==1 and matched[0].payload==matched[0].credited,kind+" material amounts credited exactly once")
+	if hunt.processing_enabled():
+		var phases:Array=hunt.events.slice(first_event).filter(func(e):return e.kind in ["raw_hearth","cook_started","raw_prepared","spit_started","cooked","prepared_picked_up","prepared_arrived","deposited"])
+		var names:Array=phases.map(func(e):return str(e.kind))
+		var cooked:Array=phases.filter(func(e):return e.kind=="cooked")
+		_check(names.has("raw_hearth") and names.has("cook_started") and names.has("raw_prepared") and names.has("spit_started") and names.has("cooked") and names.has("prepared_picked_up") and names.has("prepared_arrived") and names.back()=="deposited",kind+" real hearth work and prepared cargo stages")
+		_check(cooked.size()==1 and float(cooked[0].seconds)>=Hunt.COOK_SECONDS and cooked[0].output==claim.input,kind+" one timed identity preparation, all materials conserved")
+		_check(names.find("raw_hearth")<names.find("cooked") and names.find("cooked")<names.find("prepared_arrived") and names.find("prepared_arrived")<names.find("deposited"),kind+" no store credit until after cooking and physical delivery")
+		_check(captured.has("cooking_close") and captured.has("spit_close") and captured.has("prepared_close"),kind+" actual cooking and prepared carrying sampled")
+		if "--hunt-interrupt-cook" in OS.get_cmdline_user_args():_check(hunt.events.any(func(e):return e.kind=="cook_reset"),"Interrupted cooking restarts rather than double-processing")
 	_check(hunt.ledger.claim_deposit(rows[0].id,rows[0].site,rows[0].owner).is_empty(),kind+" repeat deposit rejected")
 	results.append({"kind":kind,"claim":claim,"captured":captured,"actual_hit":actual_hit})
 
@@ -191,7 +225,7 @@ func _resume_saved_hunt(raw:Dictionary,mode:String)->void:
 					print("HUNT HEAL before=",before," after=",patient.hp," max=",patient.max_hp)
 					await _capture_hunt(patient.global_position,"HUNT | Injured hunter recovers at hearth","hunter-healed")
 	else:
-		_check(original.state=="carried" and actual.state in ["acquired","carried","claimed"],"Mid-carry restored without discarding material")
+		_check(original.state in ["carried","station","ready"] and actual.state in ["acquired","carried","station","ready","claimed"],"Intermediate cargo restored without discarding material")
 		for tick in 14400:
 			await physics_frame
 			if row.phase=="delivered":break
@@ -200,8 +234,41 @@ func _resume_saved_hunt(raw:Dictionary,mode:String)->void:
 		var deposits:Array=hunt.events.filter(func(e):return e.kind=="deposited" and int(e.id)==id)
 		_check(deposits.size()==1 and deposits[0].payload==deposits[0].credited and deposits[0].payload==original.input,"Restored native cargo credited once and exact")
 		_check(hunt.ledger.claim_deposit(id,row.site,row.owner).is_empty(),"Repeat credit rejected after restored delivery")
+		if original.state=="station":_check(hunt.events.filter(func(e):return e.kind=="cooked").size()==1,"Cold station resumes cooking once")
+		if original.state=="ready":_check(not hunt.events.any(func(e):return e.kind=="cooked"),"Cold ready cargo not cooked again")
 		await _capture_hunt(row.position,"HUNT | Cold Continue delivered","cold-delivered")
 		_check(state.save_game(),"Native terminal save after recovered cargo")
 	var file:=FileAccess.open(out.path_join("hunt-results.json"),FileAccess.WRITE)
 	if file!=null:file.store_string(JSON.stringify({"checks":checks,"failures":failures,"events":hunt.events,"ledger":hunt.ledger.to_json()},"\t"))
 	print("EARTHROOT HUNT CONTINUE checks=",checks," failures=",failures)
+
+
+func _food_cycle()->void:
+	var capital:Vector3=state.factions[0].camp_position
+	state.time_of_day=18.3;state.current_phase=state.get_schedule_phase(18.3)
+	var meal:Node=null
+	var original_day:int=state.day_count
+	for tick in 5400:
+		await physics_frame
+		for actor in state.get_faction_units(0,true):
+			if actor.relax_activity=="RELAX_EAT" and actor.global_position.distance_to(capital)<6.5 and actor._dusk_eaten_today==original_day and Vector2(actor.velocity.x,actor.velocity.z).length()<.2:
+				meal=actor;break
+		if is_instance_valid(meal):break
+	_check(is_instance_valid(meal),"Actual resident eating at own hearth during native dusk")
+	if is_instance_valid(meal):
+		await _capture_hunt(capital,"FOOD | Native communal evening meal","communal-meal")
+		var eater:Dictionary={"id":int(meal.unit_id),"activity":str(meal.relax_activity),"day":int(meal._dusk_eaten_today),"hunger":float(meal.hunger)}
+		print("FOOD MEAL ",eater)
+	_check(not hunt.events.any(func(e):return e.kind=="native_ration"),"No extra daily ration payment during visual meal before midnight")
+	state.time_of_day=23.99;state.day_length_seconds=30.0
+	for tick in 180:
+		await physics_frame
+		if state.day_count>original_day:break
+	state.day_length_seconds=36000.0
+	_check(state.day_count==original_day+1 and state.last_settled_day==original_day,"Actual native midnight settled one day")
+	var rations:Array=hunt.events.filter(func(e):return e.kind=="native_ration")
+	for owner in [0,7,8]:
+		var entries:Array=rations.filter(func(e):return int(e.owner)==owner and int(e.day)==original_day)
+		_check(entries.size()==1 and is_equal_approx(float(entries[0].before)-float(entries[0].after),float(entries[0].paid)) and is_equal_approx(float(entries[0].required),float(entries[0].paid)),"Owner %d exact one fully funded native daily food ration"%owner)
+	await _steps(180)
+	_check(hunt.events.filter(func(e):return e.kind=="native_ration").size()==rations.size(),"No repeat daily ration in same day")

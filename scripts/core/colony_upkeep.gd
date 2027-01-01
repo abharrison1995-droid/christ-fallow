@@ -75,9 +75,12 @@ static func charge_day(state: Node, militia_food: float) -> void:
 					for m in g.get("members", []):
 						all_members.append(m)
 		var required := campaign_food_required(state, faction_id, faction, all_members, [], militia_food)
+		var before_food:=float(faction["resources"]["food"])
 		var paid := clampf(float(faction["resources"]["food"]), 0.0, required)
 		if paid > 0.0:
 			state.spend_resources(faction_id, {"food": paid})
+		if "--earthroot-processing-review" in OS.get_cmdline_user_args() and state.has_meta("earthroot_hunt_review"):
+			state.get_meta("earthroot_hunt_review").note_ration(int(faction_id),before_food,float(faction["resources"]["food"]),required,paid)
 		var fed := is_equal_approx(paid, required)
 		for member in members:
 			member.apply_daily_ration(fed)
