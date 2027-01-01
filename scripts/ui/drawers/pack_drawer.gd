@@ -137,6 +137,9 @@ func build_content() -> void:
 		_text(self, "The pack is unavailable during this encounter.")
 		return
 	var leader := GameState.commander(1)
+	var physical := Pack.physical_review()
+	var can_transfer: bool = pack.can_transfer(GameState)
+	var depot: Node3D = pack.nearby_depot(GameState) if physical else null
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 12)
 	add_child(columns)
@@ -169,11 +172,15 @@ func build_content() -> void:
 			slot.pressed.connect(_choose.bind(i))
 			tag(slot, "pack:slot%d" % i)
 		grid.add_child(slot)
-	_button(left, "Keep finds   ·   " + ("On" if pack.keep_finds else "Off"), "keep", _act.bind("keep"), pack.keep_finds)
-	_text(left, "Gathering, hunts and loot", 15, Iron.ASH)
+	if physical:
+		_text(left, "Field materials   %s / %d" % [_quantity(pack.material_load()), Pack.FIELD_CAP], 16, Iron.ASH)
+		_text(left, "Ordinary gathering stays in your pack.", 15, Iron.ASH).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		_button(left, "Keep finds   ·   " + ("On" if pack.keep_finds else "Off"), "keep", _act.bind("keep"), pack.keep_finds)
+		_text(left, "Gathering, hunts and loot", 15, Iron.ASH)
 	if pack.stacks.is_empty():
 		_text(center, "Your pack is empty", 20)
-		var hint := _text(center, "Turn on Keep finds to carry what you gather, or take supplies from tribal stores.\n\nOverflow goes to the tribe.", 17, Iron.ASH)
+		var hint := _text(center, "Gather materials and return to a finished campfire, mound or lodge. Full packs leave ordinary finds in the world." if physical else "Turn on Keep finds to carry what you gather, or take supplies from tribal stores.\n\nOverflow goes to the tribe.", 17, Iron.ASH)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	else:
 		var item: Dictionary = pack.stacks[selected]
@@ -197,7 +204,7 @@ func build_content() -> void:
 		center.add_child(row)
 		_button(row, "Split", "split", _act.bind("split")).disabled = item.amount <= 1 or pack.stacks.size() == Pack.SLOTS
 		_button(row, "Drop", "drop", _act.bind("drop"))
-		_button(center, "Deposit stack", "deposit", _act.bind("deposit"))
+		_button(center, "Deposit stack", "deposit", _act.bind("deposit")).disabled = not can_transfer
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	center.add_child(spacer)
@@ -207,7 +214,10 @@ func build_content() -> void:
 		if leader.global_position.distance_to(mound.global_position) <= 6.5:
 			destination = "Storage Mound"
 			break
-	_button(center, "Deposit all to " + destination, "all", _act.bind("all"), true).disabled = pack.stacks.is_empty()
+	if physical:
+		destination = str(GameData.BUILDINGS[depot.building_type].name) if depot != null else "nearby depot"
+		_text(center, "At " + destination if depot != null else "Return to a finished tribal depot.", 15, Iron.ASH).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(center, "Deposit all to " + destination, "all", _act.bind("all"), true).disabled = pack.stacks.is_empty() or not can_transfer
 	_text(right, "Take up to 5   ·   Gear one at a time", 15, Iron.ASH)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -227,7 +237,7 @@ func build_content() -> void:
 		take.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		take.clip_text = true
 		take.add_theme_constant_override("icon_max_width", 23)
-		take.disabled = count <= 0
+		take.disabled = count <= 0 or not can_transfer
 		take.tooltip_text = "Take " + Pack.label(key)
 	scroll.set_deferred("scroll_vertical", _store_scroll)
 	scroll.get_v_scroll_bar().value_changed.connect(func(value: float): _store_scroll = int(value))

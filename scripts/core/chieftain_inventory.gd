@@ -7,6 +7,69 @@ const MAX_DROPS := 24
 const STACK := 99.0
 const REACH := 3.0
 const HEAL := 8.0
+const FIELD_CAP := 20.0
+const DEPOT_TYPES := ["CAMPFIRE", "STORAGE_PIT", "FORAGER_LODGE"]
+
+## The review flag is command-line only: legacy saves and unflagged play retain native behavior.
+static func physical_review() -> bool:
+	return "--physical-inventory-review" in OS.get_cmdline_user_args()
+
+
+func field_mode(state, actor: Node) -> bool:
+	return physical_review() and is_instance_valid(actor) and actor == state.commander(1) \
+		and not state.is_custom_battle() and not state.is_world_held() and state.interior_at(actor.global_position) == null
+
+
+## Real, finished, owned local depot; a bare camp coordinate is never a depot.
+func nearby_depot(state) -> Node3D:
+	var actor: Node3D = state.commander(1)
+	if not is_instance_valid(actor) or state.is_world_held() or state.interior_at(actor.global_position) != null:
+		return null
+	var best: Node3D = null
+	var nearest_distance := INF
+	for kind: String in DEPOT_TYPES:
+		for depot in state.get_faction_buildings(0, kind, true):
+			if not is_instance_valid(depot) or depot.is_queued_for_deletion() or depot.is_destroyed or depot.hp <= 0.0:
+				continue
+			var distance: float = actor.global_position.distance_to(depot.global_position)
+			if distance <= float(Data.BUILDINGS[kind].radius) + 1.5 and distance < nearest_distance:
+				best = depot
+				nearest_distance = distance
+	return best
+
+
+func can_transfer(state) -> bool:
+	return available(state) and (not physical_review() or nearby_depot(state) != null)
+
+
+func material_load() -> float:
+	var total := 0.0
+	for item: Dictionary in stacks:
+		if material(item.key):
+			total += float(item.amount)
+	return total
+
+
+func can_receive_field(state, actor: Node, key: String, amount: float) -> bool:
+	if not field_mode(state, actor):
+		return true
+	if not material(key) or not _valid_item({"key": key, "amount": amount}) or material_load() + amount > FIELD_CAP + 0.00001:
+		return false
+	for item: Dictionary in stacks:
+		if item.key == key and item.get("uncredited", false) and item.amount + amount <= STACK:
+			return true
+	return stacks.size() < SLOTS
+
+
+## Only native ordinary harvest claims call this; authored rewards retain their existing authority.
+func receive_field(state, actor: Node, key: String, amount: float) -> bool:
+	if not field_mode(state, actor):
+		receive(state, actor, key, amount)
+		return true
+	if not can_receive_field(state, actor, key, amount):
+		state.push_log("Pack full. Deposit supplies at a campfire, mound or lodge.", "warning")
+		return false
+	return _store(key, amount, true)
 static var _gear := {}
 var stacks: Array = []
 var drops: Array = []
@@ -58,6 +121,8 @@ static func _valid_item(item: Variant) -> bool:
 	if not item is Dictionary or not item.get("key") is String or typeof(item.get("amount")) not in [TYPE_FLOAT, TYPE_INT]:
 		return false
 	var n := float(item.amount)
+	if not item.get("uncredited", false) is bool or (item.get("uncredited", false) and not material(item.key)):
+		return false
 	return is_finite(n) and n > 0 and n <= STACK and (material(item.key) or (gear().has(item.key) and n == floorf(n)))
 
 
@@ -65,7 +130,7 @@ func snapshot() -> Dictionary:
 	var ground := []
 	for drop in drops:
 		var p: Vector3 = drop.node.global_position
-		ground.append({"key": drop.key, "amount": drop.amount, "pos": [p.x, p.y, p.z]})
+		ground.append({"key": drop.key, "amount": drop.amount, "pos": [p.x, p.y, p.z], "uncredited": drop.get("uncredited", false)})
 	return {"stacks": stacks.duplicate(true), "drops": ground, "keep_finds": keep_finds}
 
 
@@ -82,17 +147,17 @@ func restore(state, raw: Dictionary) -> void:
 	clear()
 	keep_finds = raw.get("keep_finds", false)
 	for item in raw.get("stacks", []):
-		stacks.append({"key": item.key, "amount": float(item.amount)})
+		stacks.append({"key": item.key, "amount": float(item.amount), "uncredited": item.get("uncredited", false)})
 	for item in raw.get("drops", []):
 		_spawn(state, item, Vector3(item.pos[0], item.pos[1], item.pos[2]))
 
 
-func _store(key: String, amount: float) -> bool:
+func _store(key: String, amount: float, uncredited := false) -> bool:
 	if not _valid_item({"key": key, "amount": amount}):
 		return false
 	for i in stacks.size():
 		var item: Dictionary = stacks[i]
-		if item.key == key and item.amount + amount <= STACK:
+		if item.key == key and item.get("uncredited", false) == uncredited and item.amount + amount <= STACK:
 			last_stored = i
 			item.amount += amount
 			revision += 1
@@ -100,7 +165,7 @@ func _store(key: String, amount: float) -> bool:
 	if stacks.size() >= SLOTS:
 		return false
 	last_stored = stacks.size()
-	stacks.append({"key": key, "amount": amount})
+	stacks.append({"key": key, "amount": amount, "uncredited": uncredited})
 	revision += 1
 	return true
 
@@ -120,7 +185,7 @@ func available(state) -> bool:
 
 
 func withdraw(state, key: String, amount: float) -> bool:
-	if not available(state):
+	if not can_transfer(state) or (physical_review() and material(key) and material_load() + amount > FIELD_CAP + 0.00001):
 		return false
 	var stock: Dictionary = state.factions[0].resources if material(key) else state.factions[0].stockpile
 	if float(stock.get(key, 0)) < amount or not _store(key, amount):
@@ -143,7 +208,7 @@ func act(state, index: int, action: String) -> bool:
 			if amount <= 1 or stacks.size() >= SLOTS:
 				return false
 			var part := ceilf(amount / 2)
-			stacks.append({"key": key, "amount": part})
+			stacks.append({"key": key, "amount": part, "uncredited": item.get("uncredited", false)})
 			item.amount -= part
 		"eat":
 			if key != "food" or amount < 1 or actor.hp >= actor.max_hp or state.is_arena_bout_active():
@@ -175,6 +240,8 @@ func act(state, index: int, action: String) -> bool:
 			_spawn(state, item, point)
 			item.amount = 0
 		"deposit":
+			if not can_transfer(state):
+				return false
 			_deposit(state, stacks.pop_at(index))
 			revision += 1
 			state.resources_changed.emit(0)
@@ -193,13 +260,13 @@ func _deposit(state, item: Dictionary) -> void:
 	var faction: Dictionary = state.factions[0]
 	if material(item.key):
 		faction.resources[item.key] = float(faction.resources.get(item.key, 0)) + item.amount
-		state.daily_report.record_gain(0, item.key, item.amount, "TRANSFER")
+		state.daily_report.record_gain(0, item.key, item.amount, "PRODUCTION" if item.get("uncredited", false) else "TRANSFER")
 	else:
 		faction.stockpile[item.key] = int(faction.stockpile.get(item.key, 0)) + int(item.amount)
 
 
 func deposit_all(state) -> bool:
-	if not available(state) or stacks.is_empty():
+	if not can_transfer(state) or stacks.is_empty():
 		return false
 	while not stacks.is_empty():
 		_deposit(state, stacks.pop_back())
@@ -226,7 +293,7 @@ func _spawn(state, item: Dictionary, point: Vector3) -> void:
 		sack.add_child(part)
 	state.world_node.add_child(sack)
 	sack.global_position = point
-	drops.append({"key": item.key, "amount": item.amount, "node": sack})
+	drops.append({"key": item.key, "amount": item.amount, "node": sack, "uncredited": item.get("uncredited", false)})
 
 
 func _remove(item: Dictionary) -> void:
@@ -254,7 +321,7 @@ func recover(state, actor: Node3D) -> bool:
 	var item := nearest(actor)
 	if item.is_empty():
 		return false
-	if _store(item.key, item.amount):
+	if (not physical_review() or not material(item.key) or material_load() + item.amount <= FIELD_CAP + 0.00001) and _store(item.key, item.amount, item.get("uncredited", false)):
 		drops.erase(item)
 		_remove(item)
 		state.push_log("Recovered %s." % label(item.key), "success")

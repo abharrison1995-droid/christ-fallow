@@ -1719,14 +1719,17 @@ func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) ->
 	if yields > 0 and not data.hand and harvest_pieces.pieces.size() >= HarvestPieces.LIMIT:
 		push_log("Collect loose materials before breaking off more.", "warning")
 		return {"ok": false, "reason": "full"}
+	var amount := float(data["yield"]) * float(yields) * DailyCycle.tired_yield(self)
+	if data.hand and amount > 0.0 and not chieftain_inventory.can_receive_field(self, harvester, str(data.resource), amount):
+		push_log("Pack full. Deposit your supplies before collecting more.", "warning")
+		return {"ok": false, "reason": "full"}
 	player_resource_nodes[node_id] = {
 		"hits_left": after,
 		"respawn_at_hour": PlayerGathering.absolute_hour(self) + float(data["respawn_hours"]) if after == 0 else 0.0,
 	}
-	var amount := float(data["yield"]) * float(yields) * DailyCycle.tired_yield(self)
 	if amount > 0.0:
 		if data.hand:
-			chieftain_inventory.receive(self, harvester, str(data["resource"]), amount)
+			chieftain_inventory.receive_field(self, harvester, str(data["resource"]), amount)
 			if harvester == get_faction_leader(0):
 				ammo.gather(harvester, node_class)
 		else:

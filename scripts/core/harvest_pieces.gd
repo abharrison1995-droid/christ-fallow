@@ -138,9 +138,10 @@ func take(state, actor: Node3D, sweep: bool) -> Array:
 		var item := nearest(actor)
 		if item.is_empty():
 			break
+		if not state.chieftain_inventory.receive_field(state, actor, item.resource, item.amount):
+			break
 		pieces.erase(item)
 		_remove(item.node)
-		state.chieftain_inventory.receive(state, actor, item.resource, item.amount)
 		taken.append(item)
 		if not sweep:
 			break

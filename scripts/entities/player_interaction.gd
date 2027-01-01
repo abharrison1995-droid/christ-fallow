@@ -639,6 +639,12 @@ static func try_interact_or_harvest(p) -> void:
 				# Loose pickups go through the same authority as swings, so two claims on one pile pay once.
 				collect_loose_pickup(p, best_node as Node3D)
 				return
+			if HARVEST_YIELD_TABLE.has(nt):
+				var candidate: Dictionary = HARVEST_YIELD_TABLE[nt]
+				var amount: float = float(candidate.amount) * daily_cycle_script.tired_yield(GameState)
+				if not GameState.chieftain_inventory.can_receive_field(GameState, leader_unit, str(candidate.res), amount):
+					GameState.push_log("Pack full. Deposit supplies before gathering.", "warning")
+					return
 			p._credit_solo_harvest()
 			if nt == "SIGNATURE_DEPOSIT":
 				if GameState.collect_signature_sample(leader_unit, best_node):
@@ -653,7 +659,8 @@ static func try_interact_or_harvest(p) -> void:
 						best_node.global_position, 0.08, -2.0)
 			elif HARVEST_YIELD_TABLE.has(nt):
 				var hy: Dictionary = HARVEST_YIELD_TABLE[nt]
-				GameState.chieftain_inventory.receive(GameState, leader_unit, str(hy["res"]), float(hy["amount"]) * daily_cycle_script.tired_yield(GameState))
+				if not GameState.chieftain_inventory.receive_field(GameState, leader_unit, str(hy["res"]), float(hy["amount"]) * daily_cycle_script.tired_yield(GameState)):
+					return
 				var harvest_cue: String = "stone_mine" if (nt == "STONE" or nt == "FLINT") else "wood_chop"
 				p._play_sfx_3d(harvest_cue, (best_node as Node3D).global_position, 0.08, -2.0)
 				CombatVFX.spawn_damage_popup(leader_unit, str(hy["label"]), hy["col"], 0.95)
