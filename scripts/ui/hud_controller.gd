@@ -19,6 +19,7 @@ const DRAWERS := {
 	"RELIGION": preload("res://scripts/ui/drawers/faith_drawer.gd"),
 	"DIPLOMACY": preload("res://scripts/ui/drawers/diplomacy_drawer.gd"),
 	"MENU": preload("res://scripts/ui/drawers/command_drawer.gd"),
+	"PARTY": preload("res://scripts/ui/drawers/party_drawer.gd"),
 }
 
 const DRAWER_LINKS := HUDPanels.DRAWER_LINKS
@@ -110,6 +111,7 @@ var _warband_panel: PanelContainer = null
 var _squad_row: HBoxContainer = null
 var _combat_layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
 var _order_strip_open := false
+var _party_strip_btn: Button
 var _order_strip_btn: Button
 var _squad_status: Label
 var _squad_btns: Dictionary = {}
@@ -1001,6 +1003,8 @@ func open_tribe_tab(tab_key: String) -> void:
 
 
 func toggle_drawer(tab_key: String) -> void:
+	if tab_key=="PARTY" and not preload("res://scripts/core/party_gear_review.gd").enabled():
+		return
 	if GameState.is_custom_battle():
 		return
 	if tab_key == "TRIBE":
@@ -1147,6 +1151,8 @@ func _get_or_create_drawer(tab: String) -> Control:
 		view.inspect_requested.connect(func(unit: Node):
 			close_drawer()
 			inspect_unit(unit)
+			if tab=="PARTY" and is_instance_valid(unit) and not unit.has_meta("story_party_locked"):
+				_inspector_panel.open_party_equipment()
 		)
 		_drawer_content.add_child(view)
 		_drawer_views[tab] = view

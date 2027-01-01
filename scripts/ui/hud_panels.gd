@@ -1191,6 +1191,14 @@ static func build_squad_bar(hud: Control) -> void:
 		drawer_rail.add_child(button)
 		hud._drawer_links[tab] = button
 
+	# Separate compact personal-party access; no footprint when empty.
+	hud._party_strip_btn=Look.button("Party",func(): hud.toggle_drawer("PARTY"))
+	hud._party_strip_btn.name="PersonalPartyStrip"
+	OchreHud.strip_button(hud._party_strip_btn,13)
+	hud._party_strip_btn.clip_text=true
+	hud._party_strip_btn.hide()
+	vb.add_child(hud._party_strip_btn)
+
 	hud._squad_bar.visibility_changed.connect(func(): sync_lower_panels(hud))
 	hud._squad_bar.resized.connect(func(): sync_lower_panels(hud))
 	sync_order_strip(hud)
@@ -2050,6 +2058,7 @@ static func update_squad_bar(hud: Control) -> void:
 	sync_mount_stamina(hud)
 	sync_leader_action_hint(hud)
 	update_squad_status(hud)
+	sync_personal_party_strip(hud)
 
 
 static func sync_mount_stamina(hud: Control) -> void:
@@ -2118,3 +2127,31 @@ static func update_squad_status(hud: Control) -> void:
 	hud._squad_status.text = report["caption"]
 	var rally_point: Variant = report["rally_point"]
 	hud._squad_status.tooltip_text = "Rally near %.0f E, %.0f S" % [rally_point.x, rally_point.z] if rally_point is Vector3 else ""
+
+
+static func sync_personal_party_strip(hud:Control) -> void:
+	if not is_instance_valid(hud._party_strip_btn):
+		return
+	var gear=preload("res://scripts/core/party_gear_review.gd")
+	var party=preload("res://scripts/core/personal_party_review.gd")
+	var members:Array=party.members(GameState) if gear.enabled() and not GameState.is_custom_battle() else []
+	hud._party_strip_btn.visible=not members.is_empty()
+	if members.is_empty():
+		return
+	var names:PackedStringArray=[]
+	var urgent:PackedStringArray=[]
+	var named_urgent:PackedStringArray=[]
+	for u in members:
+		var label:String="%s: %d/%d HP"%[u.unit_name,ceili(u.hp),ceili(u.max_hp)]
+		if u.is_wounded or u.hp<=u.max_hp*0.3:
+			var notice:String=str(u.unit_name)+" wounded" if u.is_wounded else str(u.unit_name)+" low HP"
+			urgent.append(notice)
+			if not u.named_companion_key.is_empty():
+				named_urgent.append(notice)
+		names.append(label)
+	var caption:String="Party %d/4"%members.size()
+	if not urgent.is_empty():
+		caption+=" | "+(named_urgent[0] if not named_urgent.is_empty() else urgent[0])
+	hud._party_strip_btn.text=caption
+	hud._party_strip_btn.tooltip_text="Personal party (not Warband)\n"+ "\n".join(names)
+	hud._party_strip_btn.set_pressed_no_signal(hud._active_tab=="PARTY")

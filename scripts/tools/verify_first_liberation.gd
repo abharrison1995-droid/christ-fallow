@@ -469,3 +469,62 @@ func _verify_named_residents() -> void:
 		return
 	room=state.opening_cavern()
 	_check(_named_identity(room.story.companion)==gi and _named_identity(room.follower_unit())==hi and party.members(state).size()==2,"Rejoined native party survives cold Continue")
+	if "--personal-party-equipment-review" in OS.get_cmdline_user_args():
+		await _verify_named_equipment()
+
+
+func _verify_named_equipment() -> void:
+	var party:=preload("res://scripts/core/personal_party_review.gd")
+	var gear:=preload("res://scripts/core/party_gear_review.gd")
+	var orders:=preload("res://scripts/core/personal_party_orders.gd")
+	var room=state.opening_cavern()
+	var guide=room.story.companion
+	var healer=room.follower_unit()
+	var gi:int=guide.unit_id
+	var hi:int=healer.unit_id
+	var looks:Array=[guide.appearance_seed,guide.body_variant,guide.face_preset,guide.skin_tone,healer.appearance_seed,healer.body_variant,healer.face_preset,healer.skin_tone]
+	var chief:CharacterBody3D=state.get_faction_leader(0)
+	var home:Vector3=state.factions[0].camp_position
+	var fc:Node=state.faction_controllers[0]
+	# QA fixture adds a real constructed depot at this already-founded site; actual issue uses native stock.
+	var site:Vector3=state.ground_for_overhaul(home+Vector3.RIGHT*8.0)
+	var bench:Node3D=fc.spawn_building("WEAPON_BENCH",site)
+	var stock:Dictionary=state.factions[0].stockpile
+	stock.spears=int(stock.get("spears",0))+1
+	stock.hide_tunic=int(stock.get("hide_tunic",0))+1
+	var spears:int=stock.spears
+	var tunics:int=stock.hide_tunic
+	await _stand(chief,site+Vector3.FORWARD*3.0)
+	await _stand(guide,site+Vector3.BACK*2.5)
+	await _stand(healer,site+Vector3.RIGHT*2.5)
+	for i in 120:
+		await physics_frame
+		if orders.ready(state,guide) and orders.ready(state,healer):
+			break
+	_check(orders.command(state,[guide,healer],"HOLD"),"Both rejoined named companions can hold at a local equipment depot")
+	_check(is_instance_valid(bench) and gear.refusal(state,guide).is_empty() and gear.refusal(state,healer).is_empty(),"Real named members and Chieftain qualify at same owned bench")
+	_check(state.equip_unit_weapon(guide,"STONE_SPEAR") and guide.get_equipped_weapon_id()=="STONE_SPEAR" and int(stock.spears)==spears-1,"Kou-ugh receives real spear from shared stock")
+	_check(state.equip_unit_armor(healer,"HIDE_TUNIC") and healer.get_equipped_armor_id()=="HIDE_TUNIC" and int(stock.hide_tunic)==tunics-1 and healer.role==GameData.Role.SHAMAN,"Barrius receives real armour and keeps healing role")
+	var old_hp:float=healer.hp
+	healer.hp=healer.max_hp*0.2
+	await _steps(30)
+	var hud:Control=state.hud_controller
+	_check(hud._party_strip_btn.text.contains("Barrius") and hud._party_strip_btn.text.contains("low HP"),"Compact party strip names injured Barrius")
+	healer.hp=old_hp
+	_click_button(hud._party_strip_btn)
+	await _steps(8)
+	var drawer:Control=hud._drawer_views.get("PARTY")
+	_check(hud._active_tab=="PARTY" and is_instance_valid(drawer) and drawer._ids.size()==2 and gi in drawer._ids and hi in drawer._ids,"Named party drawer opens the original native IDs")
+	if is_instance_valid(drawer):
+		_check(drawer._rows[gi].details.text.contains("Spear") and drawer._rows[hi].details.text.contains("Tunic"),"Named roster shows actual equipped items")
+	if DisplayServer.get_name()!="headless":
+		await _dialogue_shot("p4-named-drawer")
+	hud.close_drawer()
+	_check(state.save_game(),"Save equipped named party")
+	if not await _cold_continue("equipped named party"):
+		return
+	room=state.opening_cavern()
+	guide=room.story.companion
+	healer=room.follower_unit()
+	_check(guide.unit_id==gi and healer.unit_id==hi and guide.get_equipped_weapon_id()=="STONE_SPEAR" and healer.get_equipped_armor_id()=="HIDE_TUNIC" and healer.role==GameData.Role.SHAMAN and party.members(state).size()==2,"Equipped named identities and role survive actual Continue")
+	_check([guide.appearance_seed,guide.body_variant,guide.face_preset,guide.skin_tone,healer.appearance_seed,healer.body_variant,healer.face_preset,healer.skin_tone]==looks and int(state.factions[0].stockpile.spears)==spears-1 and int(state.factions[0].stockpile.hide_tunic)==tunics-1,"Named appearance and exact issued stock preserved without duplicates")

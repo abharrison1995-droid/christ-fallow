@@ -1972,6 +1972,8 @@ func hire_nomad_villager(faction_id: int = 0) -> Node:
 
 
 func equip_unit_weapon(unit: Node, weapon_id: String) -> bool:
+	if not preload("res://scripts/core/party_gear_review.gd").permit(self,unit,"equipped_weapon_id",weapon_id):
+		return false
 	if not _can_equip_player_unit(unit) or not GameData.WEAPON_DEFS.has(weapon_id):
 		return false
 	if weapon_id == unit.selected_weapon_id():
@@ -1996,6 +1998,8 @@ func equip_unit_weapon(unit: Node, weapon_id: String) -> bool:
 
 
 func equip_unit_armor(unit: Node, armor_id: String) -> bool:
+	if not preload("res://scripts/core/party_gear_review.gd").permit(self,unit,"equipped_armor_id",armor_id):
+		return false
 	if not _can_equip_player_unit(unit) or not GameData.ARMOR_DEFS.has(armor_id):
 		return false
 	# An explicit unarmored choice also opts out of later automatic armor assignment.
@@ -2019,7 +2023,10 @@ func equip_unit_item(unit: Node, field: String, item_id: String) -> bool:
 		return equip_unit_weapon(unit, item_id)
 	if field == "equipped_armor_id":
 		return equip_unit_armor(unit, item_id)
-	if not _can_equip_player_unit(unit) or not unit.is_leader or not field in GameData.EXTRA_EQUIPMENT_SLOTS:
+	var party_gear = preload("res://scripts/core/party_gear_review.gd")
+	if not party_gear.permit(self,unit,field,item_id):
+		return false
+	if not _can_equip_player_unit(unit) or (not unit.is_leader and not party_gear.applies(unit)) or not field in GameData.EXTRA_EQUIPMENT_SLOTS:
 		return false
 	var catalog: Dictionary = GameData.EQUIPMENT_SLOTS[field]["defs"]
 	if not catalog.has(item_id):
@@ -2046,6 +2053,8 @@ func equip_unit_item(unit: Node, field: String, item_id: String) -> bool:
 
 
 func can_upgrade_tribesman_gear(unit: Node) -> Dictionary:
+	if preload("res://scripts/core/party_gear_review.gd").applies(unit):
+		return {"ok":false,"reason":"Party tier-kit purchases held for custody review; use individual depot exchange."}
 	if not _is_player_gear_candidate(unit) or unit.is_leader or unit.is_out_of_commission() or unit.is_arena_combatant or unit.is_arena_opponent:
 		return {"ok": false, "reason": "Only available to active adult tribesmen."}
 	var tier: int = unit.gear_upgrade_tier + 1

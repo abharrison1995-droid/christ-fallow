@@ -11,6 +11,7 @@ const GearControls = preload("res://scripts/ui/equipment_controls.gd")
 const Portraits = preload("res://scripts/ui/villager_portraits.gd")
 const Party = preload("res://scripts/core/personal_party_review.gd")
 const PartyOrders = preload("res://scripts/core/personal_party_orders.gd")
+const PartyGear = preload("res://scripts/core/party_gear_review.gd")
 
 var _inspected_unit: Node = null
 var _insp_portrait: TextureRect = null
@@ -29,6 +30,13 @@ var _tactic_panel: VBoxContainer
 var _tactic_scope: OptionButton
 var _tactic_mode: OptionButton
 var _tactic_hint: Label
+var _party_gear_status: Label
+var _party_gear_panel: VBoxContainer
+var _party_tabs: HBoxContainer
+var _party_orders_tab: Button
+var _party_gear_tab: Button
+var _party_gear_open:=false
+var _party_gear_top:=false
 var _tactic_targets: OptionButton
 var _tactic_confirm: Button
 var _tactic_cancel: Button
@@ -187,6 +195,18 @@ func _ready() -> void:
 	_body_vb.add_child(_party_button)
 	_body_vb.move_child(_party_status, 3)
 	_body_vb.move_child(_party_button, 4)
+	_party_tabs=HBoxContainer.new()
+	_body_vb.add_child(_party_tabs)
+	_body_vb.move_child(_party_tabs,5)
+	_party_orders_tab=Look.button("Orders",func():
+		_party_gear_open=false
+		update_live_values())
+	_party_gear_tab=Look.button("Equipment",func():open_party_equipment())
+	for button in [_party_orders_tab,_party_gear_tab]:
+		button.toggle_mode=true
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		_party_tabs.add_child(button)
+	_party_tabs.hide()
 	_build_party_tactics()
 	var role_row := HBoxContainer.new()
 	role_row.add_theme_constant_override("separation", 6)
@@ -225,9 +245,16 @@ func _ready() -> void:
 	)
 	role_row.add_child(_insp_cls_opt)
 
+	_party_gear_panel=VBoxContainer.new()
+	_party_gear_panel.add_theme_constant_override("separation",6)
+	_body_vb.add_child(_party_gear_panel)
+	_party_gear_status=Look.label("",&"QuietLabel",14)
+	_party_gear_status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_party_gear_status.hide()
+	_party_gear_panel.add_child(_party_gear_status)
 	_insp_weapon_row = HBoxContainer.new()
 	_insp_weapon_row.add_theme_constant_override("separation", 6)
-	_body_vb.add_child(_insp_weapon_row)
+	_party_gear_panel.add_child(_insp_weapon_row)
 
 	var w_lbl := Look.label("Weapon", &"QuietLabel", 14)
 	w_lbl.custom_minimum_size = Vector2(92, 0)
@@ -252,7 +279,7 @@ func _ready() -> void:
 
 	_insp_armor_row = HBoxContainer.new()
 	_insp_armor_row.add_theme_constant_override("separation", 6)
-	_body_vb.add_child(_insp_armor_row)
+	_party_gear_panel.add_child(_insp_armor_row)
 
 	var a_lbl := Look.label("Chest Armor", &"QuietLabel", 14)
 	a_lbl.custom_minimum_size = Vector2(92, 0)
@@ -279,10 +306,10 @@ func _ready() -> void:
 			GameState.equip_unit_item(_inspected_unit, field, item_id)
 			update_live_values()
 	for field: String in GameData.EXTRA_EQUIPMENT_SLOTS:
-		_extra_selectors[field] = GearControls.add_selector(_body_vb, field, choose)
+		_extra_selectors[field] = GearControls.add_selector(_party_gear_panel, field, choose)
 	var helmet_option: OptionButton = _extra_selectors["equipped_head_id"]
-	_body_vb.move_child(_insp_armor_row, helmet_option.get_parent().get_index())
-	_upgrade_control = GearControls.add_upgrade(_body_vb, update_live_values)
+	_party_gear_panel.move_child(_insp_armor_row, helmet_option.get_parent().get_index())
+	_upgrade_control = GearControls.add_upgrade(_party_gear_panel, update_live_values)
 
 	_insp_rescue_btn = Button.new()
 	_insp_rescue_btn.text = "Send to Shaman Shack"
@@ -333,6 +360,7 @@ func inspect_unit(u: Node) -> void:
 	if u == null or not is_instance_valid(u):
 		return
 	_inspected_unit = u
+	_party_gear_open=false
 	if is_instance_valid(_tactic_targets):
 		_cancel_tactical_selection()
 	_weapon_sig = []
@@ -561,6 +589,16 @@ func update_live_values() -> void:
 			_party_button.text = "Join personal party"
 			_party_button.disabled = not reason.is_empty()
 			_party_button.tooltip_text = reason if not reason.is_empty() else "Follow the Chieftain; keep current role, possessions and home."
+	var party_gear:=PartyGear.applies(u)
+	_party_tabs.visible=party_gear
+	if not party_gear:
+		_party_gear_open=false
+	_party_orders_tab.set_pressed_no_signal(not _party_gear_open)
+	_party_gear_tab.set_pressed_no_signal(_party_gear_open)
+	if _party_gear_top!=_party_gear_open:
+		_party_gear_top=_party_gear_open
+		_body_vb.move_child(_party_gear_panel,6 if _party_gear_top else _insp_rescue_btn.get_index()-1)
+	_party_gear_panel.visible=not party_gear or _party_gear_open
 	_refresh_party_tactics(u)
 	var editable := GameState.can_assign_player_role(u)
 	_insp_syncing = true
@@ -574,16 +612,35 @@ func update_live_values() -> void:
 		_insp_cls_opt.visible = false
 
 	var gear_editable: bool = _is_gear_editable(u) and (u.is_leader or u.gear_upgrade_tier == 0)
+	var depot_reason:=PartyGear.refusal(GameState,u) if party_gear else ""
+	_party_gear_status.visible=party_gear
+	if party_gear:
+		_party_gear_status.text=PartyGear.status(GameState,u)
 	for field: String in _extra_selectors:
 		var option: OptionButton = _extra_selectors[field]
-		option.get_parent().visible = gear_editable and u.is_leader
+		option.get_parent().visible = gear_editable and (u.is_leader or party_gear)
 		if option.get_parent().visible:
 			GearControls.sync_selector(option, u, field, GameState.factions[0])
+			if party_gear and not depot_reason.is_empty():
+				option.disabled=true
+				option.tooltip_text=depot_reason
+			elif party_gear:
+				option.disabled=option.item_count<=1
+				if option.item_count<=1 and option.tooltip_text.is_empty():
+					option.tooltip_text="No compatible spare in shared stock."
 	GearControls.sync_upgrade(_upgrade_control, u)
 	_insp_weapon_row.visible = gear_editable
 	_insp_armor_row.visible = gear_editable
 	if gear_editable:
 		_sync_gear_selectors(u, cur_wid, cur_aid)
+		if party_gear:
+			var armour_reason:=PartyGear.armor_refusal(GameState,u)
+			_insp_weapon_opt.disabled=_insp_weapon_opt.item_count<=1 or not depot_reason.is_empty()
+			_insp_armor_opt.disabled=_insp_armor_opt.item_count<=1 or not depot_reason.is_empty() or not armour_reason.is_empty()
+			_insp_weapon_opt.tooltip_text=depot_reason if not depot_reason.is_empty() else (_insp_weapon_opt.get_item_text(0) if _insp_weapon_opt.item_count>1 else "No compatible spare in shared stock.")
+			_insp_armor_opt.tooltip_text=depot_reason if not depot_reason.is_empty() else (armour_reason if not armour_reason.is_empty() else (_insp_armor_opt.get_item_text(0) if _insp_armor_opt.item_count>1 else "No compatible spare in shared stock."))
+			if not armour_reason.is_empty():
+				_party_gear_status.text+="\n"+armour_reason
 	_insp_syncing = false
 	_insp_rescue_btn.visible = u.is_wounded and not u.is_healing_in_shack and u.original_faction_id == 0
 	if FeralRecruitment.is_captive(u):
@@ -787,7 +844,7 @@ func _build_party_tactics() -> void:
 	_tactic_panel.name="PersonalPartyOrders"
 	_tactic_panel.add_theme_constant_override("separation",5)
 	_body_vb.add_child(_tactic_panel)
-	_body_vb.move_child(_tactic_panel,5)
+	_body_vb.move_child(_tactic_panel,6)
 	_tactic_panel.hide()
 	_tactic_scope=OptionButton.new()
 	_tactic_scope.add_item("This companion")
@@ -861,6 +918,8 @@ func _build_party_tactics() -> void:
 
 
 func _cancel_tactical_selection() -> void:
+	if _tactic_targets.visible and is_instance_valid(_tactic_hint):
+		_tactic_hint.text=""
 	_tactic_targets.hide()
 	_tactic_confirm_row.hide()
 	_tactic_commands.show()
@@ -872,7 +931,7 @@ func _cancel_tactical_selection() -> void:
 func _refresh_party_tactics(u) -> void:
 	if not is_instance_valid(_tactic_panel):
 		return
-	_tactic_panel.visible=PartyOrders.enabled() and Party.assigned(u) and not u.has_meta("story_party_locked")
+	_tactic_panel.visible=PartyOrders.enabled() and Party.assigned(u) and not u.has_meta("story_party_locked") and not _party_gear_open
 	if not _tactic_panel.visible:
 		_cancel_tactical_selection()
 		return
@@ -903,3 +962,10 @@ func _refresh_party_tactics(u) -> void:
 		status+=": "+PartyOrders.target_name(u.party_order_target)
 	_party_status.text+="
 "+u.party_combat_mode.capitalize()+" / "+status
+
+
+func open_party_equipment() -> void:
+	if PartyGear.applies(_inspected_unit):
+		_party_gear_open=true
+		update_live_values()
+		_scroll.scroll_vertical=0
