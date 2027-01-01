@@ -9,6 +9,7 @@ const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const Generations = preload("res://scripts/core/generations_system.gd")
 const GearControls = preload("res://scripts/ui/equipment_controls.gd")
 const Portraits = preload("res://scripts/ui/villager_portraits.gd")
+const Party = preload("res://scripts/core/personal_party_review.gd")
 
 var _inspected_unit: Node = null
 var _insp_portrait: TextureRect = null
@@ -21,6 +22,8 @@ var _insp_morale_bar: ProgressBar = null
 var _insp_morale_lbl: Label = null
 var _insp_stats_lbl: Label = null
 var _insp_role_opt: OptionButton = null
+var _party_button: Button
+var _party_status: Label
 var _transfer: Button
 var _insp_consecrate_btn: Button
 var _insp_cls_opt: OptionButton = null
@@ -150,6 +153,24 @@ func _ready() -> void:
 	_insp_consecrate_btn.hide()
 	_body_vb.add_child(_insp_consecrate_btn)
 
+	_party_status = Look.label("", &"QuietLabel", 14)
+	_party_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_party_status.hide()
+	_body_vb.add_child(_party_status)
+	_party_button = Look.button("Join personal party", func():
+		if not is_instance_valid(_inspected_unit):
+			return
+		if Party.assigned(_inspected_unit):
+			Party.send_home(GameState,_inspected_unit)
+		else:
+			Party.invite(GameState,_inspected_unit)
+		update_live_values()
+	)
+	_party_button.name = "PersonalPartyDuty"
+	_party_button.hide()
+	_body_vb.add_child(_party_button)
+	_body_vb.move_child(_party_status, 3)
+	_body_vb.move_child(_party_button, 4)
 	var role_row := HBoxContainer.new()
 	role_row.add_theme_constant_override("separation", 6)
 	_body_vb.add_child(role_row)
@@ -372,6 +393,9 @@ func update_live_values() -> void:
 	elif is_ooc:
 		status_txt = "[Out of Commission · Recovering (%ds)]" % maxi(1, int(ceilf(rec_rem))) if rec_rem > 0.0 else "[Out of Commission · Recovering]"
 		status_col = Color(0.95, 0.72, 0.35)
+	elif Party.assigned(u):
+		status_txt = "Returning to settlement" if u.personal_party_returning else "Following Chieftain"
+		status_col = Color(0.76, 0.90, 0.68)
 	elif int(u.get("role")) == GameData.Role.TRAINEE:
 		status_txt = "Drilling at the Training Hall"
 		status_col = Color(0.65, 0.88, 1.0)
@@ -495,6 +519,23 @@ func update_live_values() -> void:
 		w_line, a_line, cq_dmg, b_cq, m_rk, rng_dmg, b_rng, r_rk, training_text, arm, spd, w_tier, arena_extra, living_extra
 	]
 
+	_party_button.visible = Party.enabled() and (int(u.get("faction_id")) == 0 and not u.is_leader and not u.is_child or Party.assigned(u))
+	_party_status.visible = _party_button.visible
+	if _party_button.visible:
+		var party_members := Party.members(GameState)
+		var labels: PackedStringArray = []
+		for member in party_members:
+			labels.append(str(member.unit_name))
+		_party_status.text = "Personal party %d/4: %s" % [party_members.size(), ", ".join(labels) if not labels.is_empty() else "No companions"]
+		if Party.assigned(u):
+			_party_button.text = "Returning home" if u.personal_party_returning else ("Recovering" if u.is_wounded else "Return to settlement")
+			_party_button.disabled = u.personal_party_returning or u.is_wounded or not is_instance_valid(Party.home(GameState,u))
+			_party_button.tooltip_text = "Normal work and role assignment resume after arrival."
+		else:
+			var reason := Party.refusal(GameState,u)
+			_party_button.text = "Join personal party"
+			_party_button.disabled = not reason.is_empty()
+			_party_button.tooltip_text = reason if not reason.is_empty() else "Follow the Chieftain; keep current role, possessions and home."
 	var editable := GameState.can_assign_player_role(u)
 	_insp_syncing = true
 	_insp_role_opt.visible = editable

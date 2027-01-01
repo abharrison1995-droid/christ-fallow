@@ -69,7 +69,7 @@ static func valid(raw: Variant) -> bool:
 	return true
 
 static func eligible(u) -> bool:
-	return is_instance_valid(u) and u.faction_id==0 and not u.is_dead and not u.is_wounded and not u.is_child and not u.is_leader and not u.is_player_controlled and not u.is_arena_combatant and not u.is_out_of_commission() and not u._mounted and not u.is_revolting and u.assigned_outpost_id.is_empty() and u.role==Data.Role.BUILDER_CRAFTER and u._carry_amount<=0.0
+	return is_instance_valid(u) and not u.has_meta("personal_party_duty") and u.faction_id==0 and not u.is_dead and not u.is_wounded and not u.is_child and not u.is_leader and not u.is_player_controlled and not u.is_arena_combatant and not u.is_out_of_commission() and not u._mounted and not u.is_revolting and u.assigned_outpost_id.is_empty() and u.role==Data.Role.BUILDER_CRAFTER and u._carry_amount<=0.0
 
 static func _worker(state,id: int) -> Node3D:
 	for u in state.get_faction_units(0,true):

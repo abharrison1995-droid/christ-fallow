@@ -11,6 +11,13 @@ static func restore_snapshot(unit: CharacterBody3D, snapshot: Dictionary) -> voi
 	unit._clear_gather_job()
 	unit._work_activity = UnitAIRoutines.WorkActivity.IDLE
 	unit.setup(snapshot)
+	var party = preload("res://scripts/core/personal_party_review.gd")
+	party.clear(unit)
+	if party.enabled() and int(snapshot.get("personal_party_order", 0)) > 0:
+		unit.personal_party_order = int(snapshot.personal_party_order)
+		unit.personal_party_returning = snapshot.get("personal_party_returning") == true
+		unit.set_meta("party_id", "personal:%d" % unit.unit_id)
+		unit.set_meta("personal_party_duty", true)
 	unit._dusk_eaten_today = int(snapshot.get("dusk_eaten_today", -1))
 	unit._night_morale_today = int(snapshot.get("night_morale_today", -1))
 	unit._leader_blessing_cd = maxf(0.0, float(snapshot.get("leader_blessing_cd", 0.0)))
@@ -198,4 +205,7 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 	if not unit.face_preset.is_empty():
 		snapshot["face_preset"] = unit.face_preset
 	snapshot["appearance_seed"] = unit.appearance_seed
+	if preload("res://scripts/core/personal_party_review.gd").assigned(unit):
+		snapshot["personal_party_order"] = unit.personal_party_order
+		snapshot["personal_party_returning"] = unit.personal_party_returning
 	return snapshot

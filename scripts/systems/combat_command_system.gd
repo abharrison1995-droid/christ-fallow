@@ -46,7 +46,7 @@ func for_slot(requested: int) -> Node:
 
 
 func _owns(unit: Node) -> bool:
-	return unit.commander_slot == slot and unit.unit_id != GameState.second_player_id() and not unit.is_leader
+	return unit.commander_slot == slot and unit.unit_id != GameState.second_player_id() and not unit.is_leader and not unit.has_meta("personal_party_duty")
 
 
 func _ready() -> void:

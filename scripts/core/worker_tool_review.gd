@@ -43,7 +43,7 @@ static func valid(raw:Variant)->bool:
 	return true
 
 static func worker_eligible(u)->bool:
-	return is_instance_valid(u) and u.faction_id==0 and not u.is_dead and not u.is_wounded and not u.is_child and not u.is_leader and not u.is_player_controlled and not u._mounted and not u.is_arena_combatant and not u.is_out_of_commission() and u.assigned_outpost_id.is_empty() and u.role==Data.Role.LUMBERJACK
+	return is_instance_valid(u) and not u.has_meta("personal_party_duty") and u.faction_id==0 and not u.is_dead and not u.is_wounded and not u.is_child and not u.is_leader and not u.is_player_controlled and not u._mounted and not u.is_arena_combatant and not u.is_out_of_commission() and u.assigned_outpost_id.is_empty() and u.role==Data.Role.LUMBERJACK
 
 static func applies(state,u)->bool:
 	return enabled() and worker_eligible(u) and not row(state).is_empty() and int(row(state).worker)==int(u.unit_id)

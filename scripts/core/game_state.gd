@@ -1469,7 +1469,7 @@ func forfeit_arena_bout() -> void:
 
 func assign_player_rider(animal: Node, rider: Node) -> bool:
 	if not game_active or is_paused or campaign_finished or not GroundRiding.can_offer_bond(animal) \
-			or not is_instance_valid(rider) or rider.bonded_mount_id != 0 \
+			or not is_instance_valid(rider) or rider.has_meta("personal_party_duty") or rider.bonded_mount_id != 0 \
 			or not GroundRiding.eligible(rider, animal) or not GroundRiding.available(rider):
 		return false
 	GroundRiding.link(rider, animal)

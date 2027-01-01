@@ -29,7 +29,7 @@ func _event(kind:String,extra:Dictionary={}) -> void:
 	print("HUNT REVIEW ",e)
 
 func _units(fid:int,ids:Array)->Array:
-	return state.get_faction_units(fid,true).filter(func(u):return int(u.unit_id) in ids and not u.is_dead and not u.is_child and not u.is_wounded and not u.is_leader and not u._mounted and int(u.role)==GameData.Role.HUNTER and float(u.hp)>=float(u.max_hp)*.22 and float(u._carry_amount)<=0.0 and not u.has_meta("hunt_review_retreat"))
+	return state.get_faction_units(fid,true).filter(func(u):return not u.has_meta("personal_party_duty") and int(u.unit_id) in ids and not u.is_dead and not u.is_child and not u.is_wounded and not u.is_leader and not u._mounted and int(u.role)==GameData.Role.HUNTER and float(u.hp)>=float(u.max_hp)*.22 and float(u._carry_amount)<=0.0 and not u.has_meta("hunt_review_retreat"))
 
 func _eligible_ids(fid:int,ids:Array)->Array:
 	return _units(fid,ids).map(func(u):return int(u.unit_id))

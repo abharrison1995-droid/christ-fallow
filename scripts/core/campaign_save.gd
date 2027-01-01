@@ -334,6 +334,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		if not player.is_empty() and (player.is_leader or int(player.faction_id) not in [0, -3]):
 			return {}
 	factions[0]["player_slots"] = slots
+	_normalize_personal_party(live_units, int(slots.get("2", {}).get("unit_id", 0)))
 	for unit in live_units.values():
 		if not _matches(unit, {"commander_slot": TYPE_INT}, false) or int(unit.get("commander_slot", 1)) not in [1, 2]:
 			return {}
@@ -1198,6 +1199,33 @@ static func _wild_band_position(raw: Variant, source: Resource, region: String) 
 	if source.region_at(Vector2(unpacked.x, unpacked.z)) != region:
 		return Vector3.INF
 	return unpacked
+
+
+## Optional duty belongs to the validated native unit, never an independent reconstructed actor.
+static func _normalize_personal_party(units: Dictionary, guest_id: int) -> void:
+	var candidates: Array = []
+	var counts := {}
+	for unit in units.values():
+		if not unit.has("personal_party_order"):
+			unit.erase("personal_party_returning")
+			continue
+		var raw: Variant = unit.personal_party_order
+		var valid: bool = (raw is int or raw is float) and is_finite(float(raw)) and floorf(float(raw)) == float(raw) and float(raw) > 0 and float(raw) < 1000000000
+		if valid:
+			var order := int(raw)
+			counts[order] = int(counts.get(order,0)) + 1
+			if not unit.is_leader and not unit.get("is_child",false) and not unit.get("is_player_controlled",false) and int(unit.unit_id) != guest_id and int(unit.faction_id) in [0,-3] and (int(unit.faction_id)==0 or (unit.get("is_wounded",false) and int(unit.get("original_faction_id",-1))==0)) and unit.get("personal_party_returning",false) is bool and float(unit.get("carry_amount",0.0)) <= 0.0 and unit.get("porter_cargo",{}).is_empty() and int(unit.get("travel_group_id",-1)) < 0 and int(unit.get("bonded_mount_id",0)) == 0:
+				candidates.append({"unit":unit,"order":order,"returning":unit.get("personal_party_returning",false)})
+		unit.erase("personal_party_order")
+		unit.erase("personal_party_returning")
+	candidates.sort_custom(func(a,b): return a.order < b.order)
+	var accepted := 0
+	for row in candidates:
+		if accepted >= 4 or counts.get(row.order,0) != 1:
+			continue
+		row.unit.personal_party_order = accepted + 1
+		row.unit.personal_party_returning = row.returning
+		accepted += 1
 
 
 static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:

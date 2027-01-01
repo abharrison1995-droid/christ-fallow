@@ -391,4 +391,6 @@ func _verify_founding(button: bool) -> void:
 	village = camp.village
 	camp.finish(state)
 	_check(village.buildings.size() == 3 and village.completed == 3 and village.xp == 72 and village.residents.values().map(func(actor): return actor.get_meta("resident_id")) == ids, "No duplicate buildings or residents on reload")
+	if "--p1-cross-diagnostic" in OS.get_cmdline_user_args():
+		print("P1 cross final: paused=",state.is_paused," food=",state.factions[0].resources.food," expected_food=",stock.food," population=",state.get_faction_units(0).size()," expected_population=",population," day=",state.day_count," hour=",state.time_of_day," party=",state.units_container.get_children().filter(func(u):return u.has_meta("personal_party_duty")).size())
 	_check(not state.is_paused and state.factions[0].resources.food == stock.food and state.get_faction_units(0).size() == population, "No repeat speech, reward or reassignment")

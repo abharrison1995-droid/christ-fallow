@@ -162,6 +162,8 @@ var _embedded_projectiles: ProjectileImpact
 var _wound_care_remaining := 0.0
 var _wound_recovery_mult := 1.0
 var is_arena_champion: bool = false
+var personal_party_order: int = 0
+var personal_party_returning := false
 var assigned_outpost_id: String = ""
 var _porter_cargo: Dictionary = {}
 var _porter_returning: bool = false
@@ -700,7 +702,7 @@ func _pick_random_name() -> String:
 
 
 func _is_warhorn_militia() -> bool:
-	return faction_id == 0 and GameState.warhorn_active and role != GameData.Role.WARRIOR and not is_leader and not is_caveman and not is_child
+	return faction_id == 0 and not has_meta("personal_party_duty") and GameState.warhorn_active and role != GameData.Role.WARRIOR and not is_leader and not is_caveman and not is_child
 
 
 func _get_effective_warrior_class() -> int:
@@ -1614,6 +1616,8 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	if GameState.is_custom_battle() and not is_wounded:
 		battle_casualty.emit(killer_faction)
 	is_dead = true
+	if personal_party_order > 0:
+		preload("res://scripts/core/personal_party_review.gd").clear(self)
 	WildBands.detach(GameState, self, "died")
 	if GameState.activity_registry != null:
 		GameState.activity_registry.release_unit(unit_id)
@@ -2222,7 +2226,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if faction_id == 0 and not is_leader and not is_child and not is_arena_combatant and not is_out_of_commission():
-		if GameState.warhorn_active and GameState.current_phase == GameData.SchedulePhase.DAY_WORK:
+		if GameState.warhorn_active and not has_meta("personal_party_duty") and GameState.current_phase == GameData.SchedulePhase.DAY_WORK:
 			_warhorn_fatigue_timer += sim_dt
 			if _warhorn_fatigue_timer >= 15.0:
 				_warhorn_fatigue_timer = 0.0
@@ -2269,6 +2273,8 @@ func _physics_process(delta: float) -> void:
 	if is_staggered() or _npc_melee_swing != null or _npc_guard_remaining > 0.0:
 		velocity.x = 0.0
 		velocity.z = 0.0
+	elif personal_party_order > 0 and preload("res://scripts/core/personal_party_review.gd").think(GameState,self,sim_dt):
+		pass
 	elif has_meta("capital_guard_duty") and get_meta("capital_guard_duty").think(self,sim_dt):
 		pass
 	elif has_meta("capital_ground_duty") and get_meta("capital_ground_duty").think(self,sim_dt):

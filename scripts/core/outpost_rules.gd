@@ -107,7 +107,7 @@ static func get_outpost_workers(state, faction_id: int, site_id: String) -> Arra
 static func assign_worker_to_outpost(state, unit: Node, outpost: Node) -> bool:
 	if state == null or not is_instance_valid(unit) or not is_instance_valid(outpost):
 		return false
-	if unit.get("is_dead") == true or unit.get("is_wounded") == true or unit.get("is_leader") == true or unit.get("is_child") == true:
+	if unit.has_meta("personal_party_duty") or unit.get("is_dead") == true or unit.get("is_wounded") == true or unit.get("is_leader") == true or unit.get("is_child") == true:
 		return false
 	if int(unit.get("faction_id")) != int(outpost.get("faction_id")):
 		return false
