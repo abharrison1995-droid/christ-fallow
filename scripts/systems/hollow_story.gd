@@ -652,6 +652,11 @@ func teach(id: String) -> void:
 	var hud: Control = GameState.hud_controller
 	if is_instance_valid(hud) and not hud.blocks_world_input():
 		lessons.append(id)
+		# In the contextual pilot this record means the cue was reached, not that a video was watched.
+		# All seven clips remain freely replayable. Only the combat card interrupts by default.
+		if cavern.contextual_lessons_enabled() and Preferences.get_value("opening_full_help") != true and id != "guard":
+			cavern._refresh_hud()
+			return
 		cavern._show_lesson(id)
 
 

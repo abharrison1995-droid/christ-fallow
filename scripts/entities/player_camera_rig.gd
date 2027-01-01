@@ -192,10 +192,13 @@ static func _update_camera(controller: Node, delta: float) -> void:
 
 	var distance: float = controller.target_cam_distance
 	var low_boom := false
+	var immediate_limit := 0.0
 	if in_cave:
 		var cave_limit: float = cave.third_person_boom_limit(leader_unit.global_position) if cave.has_method("third_person_boom_limit") else 6.5
 		distance = minf(distance, cave_limit)
 		low_boom = cave_limit < 5.5
+		if cave.has_method("opening_mouth_camera_limit"):
+			immediate_limit = cave.opening_mouth_camera_limit(leader_unit.global_position)
 	if controller.is_spectating_arena:
 		distance = maxf(distance, 32.0)
 	elif controller.is_mounted():
@@ -203,6 +206,9 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		# Keep the taller mount and its rider in frame at close zoom.
 		distance = maxf(distance, seat.y * 3.7)
 	controller.cam_distance = lerpf(controller.cam_distance, distance, 10.0 * delta)
+	if immediate_limit > 0.0:
+		# A previous outdoor zoom must not leave the camera inside/behind the story rockfall.
+		controller.cam_distance = minf(controller.cam_distance, immediate_limit)
 	var pivot_target := _get_third_person_pivot(controller)
 	if in_cave and leader_unit.is_crouching:
 		pivot_target.y -= 0.36

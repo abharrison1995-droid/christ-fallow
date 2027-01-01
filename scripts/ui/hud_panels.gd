@@ -679,6 +679,21 @@ static func build_tutorial_panel(hud: Control) -> void:
 	hud._tutorial_title.uppercase = true
 	hud._tutorial_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(hud._tutorial_title)
+	if "--opening-contextual-lessons-review" in OS.get_cmdline_user_args():
+		var clips := Button.new()
+		hud._tutorial_clips = clips
+		clips.name = "OpeningClips"
+		clips.text = "Clips"
+		clips.tooltip_text = "Replay opening tutorials or enable full lesson help"
+		clips.visible = false
+		OchreHud.strip_button(clips, 14)
+		hdr.add_child(clips)
+		clips.pressed.connect(func():
+			clips.release_focus()
+			var cavern: Node = GameState.opening_cavern()
+			if is_instance_valid(cavern):
+				cavern.open_lesson_library()
+		)
 
 	var skip_btn := Button.new()
 	hud._tutorial_skip = skip_btn
@@ -1755,6 +1770,8 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 	if hud._tutorial_panel == null or not GameState.factions.has(0):
 		return
 	var cavern: Node = GameState.opening_cavern()
+	if is_instance_valid(hud._tutorial_clips):
+		hud._tutorial_clips.visible = is_instance_valid(cavern) and cavern.contextual_lessons_enabled() and cavern.active and not cavern.boss_engaged() and not GameState.tutorial_skipped
 	if cavern != null and cavern.is_pending() and not GameState.tutorial_skipped:
 		# The opening objective card: five steps that tick off as the player completes them.
 		hud._tutorial_panel.visible = true

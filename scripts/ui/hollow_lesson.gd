@@ -13,6 +13,9 @@ var _guard_hint: Label
 var _consent_review := false
 var _consent_sent := false
 var back_button: Button
+var full_help_toggle: Button
+var clip_buttons: Dictionary = {}
+const EARLY_CLIPS := ["party", "travel", "gather", "gear", "guard", "crouch", "throw"]
 
 
 ## Only the next action is shown. The old movement and settlement panels retain their bindings.
@@ -69,6 +72,9 @@ func open(spec: Dictionary) -> void:
 	var outside: bool = spec.lesson == "settlement"
 	name = "HollowLesson"
 	_owns_pause = not GameState.is_paused and GameState.set_manual_pause(true)
+	if id == "library" and "--opening-contextual-lessons-review" in OS.get_cmdline_user_args():
+		_open_library()
+		return
 	var title := "A place of your own" if outside else "Your first steps"
 	if not lesson.is_empty():
 		title = lesson[0]
@@ -156,9 +162,65 @@ func open(spec: Dictionary) -> void:
 		footer.add_child(resume)
 		back_button.grab_focus()
 	else:
+		if "--opening-contextual-lessons-review" in OS.get_cmdline_user_args() and id in EARLY_CLIPS:
+			footer.add_child(Look.button("All clips", _return_to_library))
 		resume = Look.button("Continue   [Enter]", _resume, &"PrimaryButton")
 		footer.add_child(resume)
 		resume.grab_focus()
+
+
+func _open_library() -> void:
+	setup("Opening tutorial clips", Vector2(790, 590), Color(0.03, 0.02, 0.01, 0.51))
+	set_process(false)
+	var intro := Look.label("Watch a short demonstration whenever you need one. Your world stays paused.", &"QuietLabel", 20)
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(intro)
+	var help_row := HBoxContainer.new()
+	help_row.add_theme_constant_override("separation", 14)
+	content.add_child(help_row)
+	var help_copy := Look.label("Pause for every remaining introductory lesson.", &"QuietLabel", 17)
+	help_copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	help_row.add_child(help_copy)
+	full_help_toggle = Button.new()
+	full_help_toggle.name = "OpeningFullHelp"
+	full_help_toggle.toggle_mode = true
+	full_help_toggle.custom_minimum_size = Vector2(158, 40)
+	full_help_toggle.button_pressed = Preferences.get_value("opening_full_help") == true
+	full_help_toggle.text = "Full help: On" if full_help_toggle.button_pressed else "Full help: Off"
+	full_help_toggle.toggled.connect(func(enabled: bool):
+		full_help_toggle.text = "Full help: On" if enabled else "Full help: Off"
+		Preferences.set_value("opening_full_help", enabled)
+		if not Preferences.save():
+			full_help_toggle.tooltip_text = "Current session only; preference could not be saved."
+	)
+	help_row.add_child(full_help_toggle)
+	content.add_child(HSeparator.new())
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 10)
+	content.add_child(grid)
+	for lesson_id: String in EARLY_CLIPS:
+		var button := Look.button(str(LESSONS[lesson_id][0]), _open_clip.bind(lesson_id))
+		button.name = "Clip_" + lesson_id
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 44
+		clip_buttons[lesson_id] = button
+		grid.add_child(button)
+	resume = Look.button("Return to game   [Enter]", _resume, &"PrimaryButton")
+	footer.add_child(resume)
+	resume.grab_focus()
+
+
+func _open_clip(lesson_id: String) -> void:
+	if lesson_id not in EARLY_CLIPS:
+		return
+	GameState.hud_controller.open_dialogue({"lesson": lesson_id, "voluntary": true})
+
+
+func _return_to_library() -> void:
+	GameState.hud_controller.open_dialogue({"lesson": "library"})
 
 
 func _update_guard_hint() -> void:

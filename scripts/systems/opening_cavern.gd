@@ -269,7 +269,7 @@ func objective_rows() -> Array[Dictionary]:
 			steps.append({"text": "Collect four spears", "done": spears_taken})
 			steps.append({"text": "Collect the wood shield", "done": shield_taken})
 		elif checkpoint < 2 and not defeated.has(Foes.WHELP[0]) and not shrine_awake:
-			steps.append({"text": "Defeat the cave lion", "done": false})
+			steps.append({"text": "Pass the cave lion" if contextual_lessons_enabled() else "Defeat the cave lion", "done": false})
 		else:
 			steps.append({"text": "Investigate the sound", "done": checkpoint >= BOSS_ROOM or shrine_awake})
 			steps.append({"text": "Activate the shrine", "done": shrine_awake})
@@ -286,6 +286,20 @@ func objective_rows() -> Array[Dictionary]:
 	elif (refused or left_cave) and not tribesman_taken:
 		rows[2] = {"text": "Barrius of Ugh stayed behind" if left_cave else "Barrius of Ugh remains bound", "done": false, "bypassed": true}
 	return rows
+
+
+func contextual_lessons_enabled() -> bool:
+	return "--opening-contextual-lessons-review" in OS.get_cmdline_user_args() and is_instance_valid(story)
+
+
+func open_lesson_library() -> bool:
+	var hud: Node = GameState.hud_controller
+	if not contextual_lessons_enabled() or not active or not is_pending() or story.filming or boss_engaged():
+		return false
+	if not is_instance_valid(hud) or hud.blocks_world_input() or GameState.is_paused:
+		return false
+	hud.open_dialogue({"lesson": "library"})
+	return true
 
 
 func current_hint() -> String:
@@ -349,7 +363,14 @@ func _room_hint(interact: String) -> String:
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
 	if not is_instance_valid(leader):
 		return ""
-	var room := Layout.room_index_at(leader.global_position - INTERIOR_ORIGIN)
+	var local: Vector3 = leader.global_position - INTERIOR_ORIGIN
+	var room := Layout.room_index_at(local)
+	if contextual_lessons_enabled() and story.beat == "joined" and not cache_taken:
+		var sector := Layout.walkable_sector_at(Vector2(local.x,local.z))
+		if sector == "Mouth Tunnel" and local.z >= 58.0:
+			return "Walk towards the embers with WASD or the arrow keys. Kou-ugh follows."
+		if sector == "Waking Hollow" and local.z > 52.0 and not leader.is_crouching and not GameState.player_controller.is_foot_airborne():
+			return "On clear ground, try [%s] to jump if you wish. Continue towards the fire." % Preferences.keybind_text("jump")
 	var guard := Preferences.keybind_text("arm_left")
 	var throw := Preferences.keybind_text("javelin")
 	if not cache_taken:
@@ -359,6 +380,18 @@ func _room_hint(interact: String) -> String:
 			return "Press [%s] beside forage, flint or deadwood (%d/3). Follow the glow to the spears and shield by the low passage." % [interact, gathered_count()]
 		return "Follow the glow to the hunter’s gear by the low passage. Press [%s] to take each item." % interact
 	if room <= 1 and checkpoint < 2 and not defeated.has(Foes.WHELP[0]):
+		if contextual_lessons_enabled():
+			var sector := Layout.walkable_sector_at(Vector2(local.x,local.z))
+			if sector in ["Mouth Tunnel", "Waking Hollow"]:
+				return "Follow the glow towards the low passage. Your shield and spear are ready."
+			if sector in ["Crawl Run", "Low Lip"] or local.distance_to(Layout.LIP) < 5.0 and local.z > Layout.LIP.z:
+				return "Keep low through the stone passage." if leader.is_crouching else "Crouch [%s] before the low stone." % Preferences.keybind_text("crouch")
+			if sector == "Nook Entry" and leader.is_crouching:
+				return "The ceiling rises here. Stand [%s] once clear." % Preferences.keybind_text("crouch")
+			if GameState.ammo.spears == 0:
+				return "Guard with LMB or [%s] when the lion coils. Recover a gold-bound spear [%s]." % [guard, interact]
+			if sector in ["Whelp Nook", "Nook Entry"]:
+				return "When the lion coils, guard with LMB or [%s]. [%s] throws a spear; continue past the nook when safe." % [guard, throw]
 		if GameState.ammo.spears == 0:
 			return "Crouch [%s]. Raise your shield with LMB or [%s] when the lion coils. Recover a gold-bound spear with [%s]." % [Preferences.keybind_text("crouch"), guard, interact]
 		return "Crouch [%s] under the low stone. When the cave lion coils, raise your shield with LMB or [%s]. Aim your spear as it lands. [%s] throws." % [Preferences.keybind_text("crouch"), guard, throw]
@@ -929,9 +962,21 @@ func movement_multiplier(_point: Vector3) -> float:
 	return 1.0
 
 
+func opening_mouth_camera_limit(point: Vector3) -> float:
+	# The sealed prologue rockfall is visual dressing at local z ~= 63.7.
+	# Keep the third-person rear boom inside the narrow entry while teaching movement.
+	var local := point - INTERIOR_ORIGIN
+	if contextual_lessons_enabled() and Layout.sector_at(Vector2(local.x, local.z)) == "Mouth Tunnel":
+		return clampf(62.0 - local.z, 1.25, 4.0)
+	return 0.0
+
+
 func third_person_boom_limit(point: Vector3) -> float:
 	var local := point - INTERIOR_ORIGIN
 	var sector := Layout.sector_at(Vector2(local.x, local.z))
+	var mouth_limit := opening_mouth_camera_limit(point)
+	if mouth_limit > 0.0:
+		return mouth_limit
 	return 2.5 if sector in ["Low Lip", "Nook Entry", "Whelp Nook"] else 6.5
 
 

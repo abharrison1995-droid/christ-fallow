@@ -82,6 +82,7 @@ var _tutorial_title: Label = null
 var _tutorial_body: Label = null
 var _tutorial_progress: Label = null
 var _tutorial_skip: Button = null
+var _tutorial_clips: Button = null
 ## The Waking Hollow's contextual action, the same as the Interact key where the chieftain stands.
 var _tutorial_action: Button = null
 var _highlighted_hud_tab: String = ""

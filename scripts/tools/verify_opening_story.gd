@@ -136,17 +136,20 @@ func _story() -> void:
 	film.elapsed = 13.39
 	await _steps(4)
 	_check(not paused and film.beat == "joined" and root.get_camera_3d() == original and state.hud_controller.visible, "Camera and HUD restored")
-	_press(KEY_ESCAPE)
+	if state.hud_controller.dialogue() != null:
+		_press(KEY_ESCAPE)
 	await _steps(4)
-	_check(not state.is_paused and state.hud_controller.dialogue() == null, "Movement lesson releases input")
+	_check(not state.is_paused and state.hud_controller.dialogue() == null, "Movement lesson releases input or contextual route already free")
 	if not await _cold_continue("during awakening"):
 		return
 	film = state.opening_cavern().story
 	_check(film.beat == "wake" and paused and state.is_paused, "Cold Continue resumes pending scene")
 	_skip_story_scene()
 	await _steps(3)
-	_check(film.beat == "joined" and not paused and state.hud_controller.dialogue() != null, "Scene Skip reaches lesson")
-	_press(KEY_ESCAPE)
+	var contextual: bool = "--opening-contextual-lessons-review" in OS.get_cmdline_user_args() and preferences.get_value("opening_full_help") != true
+	_check(film.beat == "joined" and not paused and (state.hud_controller.dialogue() == null if contextual else state.hud_controller.dialogue() != null), "Scene Skip reaches contextual play or original lesson")
+	if state.hud_controller.dialogue() != null:
+		_press(KEY_ESCAPE)
 	await _steps(4)
 	_check(film.companion.get_meta("party_id") == "kou_ugh" and film.chief.unit_name == before, "Stable companion and selected player")
 	film.down_guide()

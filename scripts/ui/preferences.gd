@@ -14,6 +14,7 @@ const DEFAULTS := {
 	"new_campaign_map_fog": true, "gore": Gore.REDUCED,
 	"map_legend_collapsed": false, "radar_range_m": 150.0, "auto_daily_report": true,
 	"combat_aim_reticle": false,
+	"opening_full_help": false,
 }
 
 const KEYBINDS_SCHEMA_VERSION := 2
@@ -231,7 +232,7 @@ func _normalize(key: String, value: Variant) -> Variant:
 		"ui_scale": return clampf(value, 0.9, 1.1)
 		"gore": return clampi(value, Gore.OFF, Gore.FULL)
 		"master", "ambience", "weather", "music", "sfx": return clampf(value, 0.0, 1.0)
-		"music_on", "weather_on": return bool(value)
+		"music_on", "weather_on", "opening_full_help": return bool(value)
 		"radar_range_m": return 80.0 if float(value) < 115.0 else 150.0
 	return value
 
