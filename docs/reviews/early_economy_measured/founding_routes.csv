@@ -1,0 +1,7 @@
+"case","seed","lane","exit","stderr_bytes","campfire_seconds","hut_seconds","bench_seconds","path_metres","teleports","credit_units","blocked","unreached","observed_seconds","evidence_sha256"
+"foundingroute424242baseline03","424242","baseline","1","0","7.33","47.9","51.23","263.64","0","8","stone:Lyra; stone:Bram","No eligible fixture hand node or time for stone","51.23","089018313a88937c8e8e6afc203f8a654cc376b405ff3f49f085e39bbe6feddb"
+"foundingroute424242candidate03","424242","S1","1","0","7.33","48","51.33","263.88","0","8","stone:Lyra; stone:Bram","No eligible fixture hand node or time for stone","51.33","9d3ab39a33a9dd870f8498a26d76068326b757b3261862148c95a1daf429721e"
+"foundingroute424243baseline03","424243","baseline","0","0","7.17","65.3","68.63","366.03","0","12","wood:Rhea","","300.63","41ed0a37176bfd2b03690c4b6591e6fb1ce27e0c6e01d93ef2bdb6fc92196816"
+"foundingroute424243candidate03","424243","S1","0","0","7.17","65.62","68.95","367.46","0","12","wood:Rhea","","300.95","778b3e0aedf92f642bde786f63e975ba4e38f2a781c7859161ae4f2739398430"
+"foundingroute424244baseline03","424244","baseline","0","0","7.17","58.05","61.38","313.95","0","12","","","300.38","ecc11ce4688b0bf606bcc2263f861437f9856a7360f7a0b65181376651afc9c1"
+"foundingroute424244candidate03","424244","S1","0","0","7.17","57.77","61.1","314.81","0","12","","","300.1","6db80a699141c14e44967e9c3fdb7f50d2639308de2971e9ae3bff36315876fc"
