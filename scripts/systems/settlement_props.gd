@@ -5,6 +5,7 @@ const ROOT := "res://assets/models/environment/settlement/"
 const FIRST_CAMP := "res://assets/models/environment/first_camp/"
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const FoodStock = preload("res://scripts/tools/food_stock_review.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const Outposts = preload("res://scripts/core/outpost_rules.gd")
 ## Horizontal radii include the outermost mesh vertices, even when the prop is rotated.
@@ -139,7 +140,9 @@ static func _camp_slot_clear(point: Vector3, radius: float, pickups: Array[Node3
 static func _building_props(building: StaticBody3D) -> Array:
 	if building.building_type == "WEAPON_BENCH" and building._visual_root.scene_file_path == "res://assets/models/buildings/approved/building_weapon_bench_o9_stages.glb":
 		return [["bow_rack", 0.70]]
-	return PROPS.get(building.building_type, [])
+	var props:Array=PROPS.get(building.building_type, []).duplicate()
+	if FoodStock.enabled(GameState,building):props.push_front([FoodStock.KEY,.84])
+	return props
 
 
 static func mount(building: StaticBody3D, nav: RefCounted) -> Node3D:
@@ -317,6 +320,7 @@ static func _clears_access(building: Node3D, point: Vector3, half_width: float) 
 
 static func _instantiate_prop(root: Node3D, id: String, slot: Vector3, half_width: float,
 		directory: String = ROOT) -> Node3D:
+	if id==FoodStock.KEY:return FoodStock.make(root,slot,half_width)
 	var scene := load(directory + id + ".glb") as PackedScene
 	if scene == null:
 		return null
@@ -391,6 +395,7 @@ static func sync(building: StaticBody3D, root: Node3D, faction: Dictionary) -> v
 	if root == null:
 		return
 	root.visible = building.is_constructed and not building.is_destroyed and building.damage_stage < 3
+	if building.building_type == "STORAGE_PIT" and FoodStock.DISPLAY_FLAG in OS.get_cmdline_user_args():FoodStock.sync(GameState,building,root)
 	if building.building_type not in ["ANIMAL_PEN", "SKY_ROOST"]:
 		return
 	var stock: Dictionary = faction.get("resources", {})

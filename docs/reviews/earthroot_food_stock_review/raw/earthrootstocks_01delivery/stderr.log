@@ -1,0 +1,1551 @@
+SCRIPT ERROR: Compile Error: Identifier not found: GameState
+   at: GDScript::reload (res://scripts/systems/settlement_props.gd:125)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://scripts/tools/verify_earthroot_food_stock.gd:0)
+ERROR: Failed to load script "res://scripts/tools/verify_earthroot_food_stock.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount_first_camp' in base 'GDScript'.
+   at: place_player_nodes (res://scripts/systems/world_generator.gd:999)
+   GDScript backtrace (most recent call first):
+       [0] place_player_nodes (res://scripts/systems/world_generator.gd:999)
+       [1] _spawn_resources_and_caves (res://scripts/systems/world_generator.gd:673)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1231)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount_first_camp' in base 'GDScript'.
+   at: place_player_nodes (res://scripts/systems/world_generator.gd:999)
+   GDScript backtrace (most recent call first):
+       [0] place_player_nodes (res://scripts/systems/world_generator.gd:999)
+       [1] restore_from_save (res://scripts/systems/world_generator.gd:1246)
+       [2] load_game (res://scripts/core/game_state.gd:2545)
+       [3] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:769)
+       [2] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [3] setup (res://scripts/entities/building_entity.gd:198)
+       [4] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [5] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [6] load_game (res://scripts/core/game_state.gd:2545)
+       [7] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'mount' in base 'GDScript'.
+   at: _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+   GDScript backtrace (most recent call first):
+       [0] _rebuild_visual (res://scripts/entities/building_entity.gd:294)
+       [1] setup (res://scripts/entities/building_entity.gd:192)
+       [2] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [3] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [4] load_game (res://scripts/core/game_state.gd:2545)
+       [5] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'max_slot_radius' in base 'GDScript'.
+   at: refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props_around (res://scripts/systems/world_generator.gd:766)
+       [1] _sync_nav_obstacle (res://scripts/entities/building_entity.gd:210)
+       [2] setup (res://scripts/entities/building_entity.gd:198)
+       [3] restore_snapshot (res://scripts/entities/building_entity.gd:1282)
+       [4] restore_from_save (res://scripts/systems/world_generator.gd:1285)
+       [5] load_game (res://scripts/core/game_state.gd:2545)
+       [6] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] refresh_all_settlement_props (res://scripts/systems/world_generator.gd:779)
+       [2] restore_from_save (res://scripts/systems/world_generator.gd:1349)
+       [3] load_game (res://scripts/core/game_state.gd:2545)
+       [4] launch (res://scripts/systems/campaign_session.gd:25)
+SCRIPT ERROR: Invalid call. Nonexistent function 'sync' in base 'GDScript'.
+   at: _physics_process (res://scripts/entities/building_entity.gd:785)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://scripts/entities/building_entity.gd:785)
+SCRIPT ERROR: Invalid call. Nonexistent function 'sync' in base 'GDScript'.
+   at: _physics_process (res://scripts/entities/building_entity.gd:785)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://scripts/entities/building_entity.gd:785)
+SCRIPT ERROR: Invalid call. Nonexistent function 'sync' in base 'GDScript'.
+   at: _physics_process (res://scripts/entities/building_entity.gd:785)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://scripts/entities/building_entity.gd:785)
+SCRIPT ERROR: Invalid call. Nonexistent function 'remount' in base 'GDScript'.
+   at: refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+   GDScript backtrace (most recent call first):
+       [0] refresh_settlement_props (res://scripts/entities/building_entity.gd:566)
+       [1] _run (res://scripts/tools/verify_earthroot_food_stock.gd:30)

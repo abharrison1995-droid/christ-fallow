@@ -1,0 +1,40 @@
+{
+	"checks": 22,
+	"failures": 0,
+	"observations": [
+		{
+			"actual_food": 0.0,
+			"band": 0,
+			"event": "in_transit",
+			"ledger_state": "ready"
+		},
+		{
+			"deposits": [
+				{
+					"credited": {
+						"bone": 7.5,
+						"food": 30.0,
+						"hide": 10.0
+					},
+					"id": 1,
+					"kind": "deposited",
+					"owner": 0,
+					"payload": {
+						"bone": 7.5,
+						"food": 30.0,
+						"hide": 10.0
+					},
+					"tick": 1475
+				}
+			],
+			"event": "deposited",
+			"snapshot": {
+				"band": 1,
+				"due": 34.0,
+				"food": 30.0,
+				"site": "site_5",
+				"valid": true
+			}
+		}
+	]
+}

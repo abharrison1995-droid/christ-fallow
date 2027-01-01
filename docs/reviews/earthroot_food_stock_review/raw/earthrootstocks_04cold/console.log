@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated real ready cargo/save only
+PASS Clean isolated campaign source
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2730 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1270 }
+PASS Actual title Continue
+PASS Native world and original EN3 cargo coordinator ready
+PASS Actual native owned delivery storage
+PASS Real local rack allocated by native dressing slot search
+PASS Visual rack budget and no collision 528
+PASS Cold native stock recomputed from actual saved owner Food
+PASS Cold terminal cargo stayed delivered
+PASS No repeat native cargo payout
+HUNT REVIEW { "owner": 0, "day": 1, "before": 30.0, "after": 0.0, "required": 34.0, "paid": 30.0, &"kind": "native_ration", &"tick": 1370 }
+HUNT REVIEW { "owner": 7, "day": 1, "before": 467.0, "after": 454.0, "required": 13.0, "paid": 13.0, &"kind": "native_ration", &"tick": 1370 }
+HUNT REVIEW { "owner": 8, "day": 1, "before": 224.0, "after": 218.0, "required": 6.0, "paid": 6.0, &"kind": "native_ration", &"tick": 1370 }
+PASS Actual native midnight and one owner ration
+PASS Real native food depletion exact
+PASS Native rack follows actual post-midnight balance
+EARTHROOT FOOD STOCK checks=13 failures=0

@@ -1,0 +1,28 @@
+{
+	"checks": 13,
+	"failures": 0,
+	"observations": [
+		{
+			"event": "native_midnight",
+			"ration": [
+				{
+					"after": 0.0,
+					"before": 30.0,
+					"day": 1,
+					"kind": "native_ration",
+					"owner": 0,
+					"paid": 30.0,
+					"required": 34.0,
+					"tick": 1370
+				}
+			],
+			"snapshot": {
+				"band": 0,
+				"due": 34.0,
+				"food": 0.0,
+				"site": "site_5",
+				"valid": true
+			}
+		}
+	]
+}

@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated real ready cargo/save only
+PASS Clean isolated campaign source
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2798 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1281 }
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 1283 }
+PASS Actual title Continue
+PASS Native world and original EN3 cargo coordinator ready
+PASS Actual native owned delivery storage
+PASS Real local rack allocated by native dressing slot search
+PASS Visual rack budget and no collision 528
+PASS Actual previous native prepared cargo
+PASS Original prepared payload present, not credited
+PASS Actual initial plentiful credited inventory
+PASS Real full stock band
+PASS QA fixture spends from actual native Food balance
+PASS Low food rack reflects actual balance
+PASS QA fixture depletes through native spend
+PASS Empty rack, prepared cargo not counted
+PASS Shared-faction inventory not mislabelled as a local site
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 1475 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 1475 }
+PASS Actual physical prepared cargo observed in transit
+PASS Genuine existing native deposit
+PASS One exact native material credit
+PASS Native periodic update shows credited food, not transit
+PASS Exactly-once original deposit preserved
+PASS Actual terminal native stock save
+EARTHROOT FOOD STOCK checks=22 failures=0

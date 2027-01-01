@@ -781,7 +781,7 @@ func _physics_process(delta: float) -> void:
 	if not is_constructed:
 		return
 	var faction_dict: Dictionary = GameState.factions.get(faction_id, {})
-	if building_type in ["ANIMAL_PEN", "SKY_ROOST"] and Engine.get_physics_frames() % 30 == 0:
+	if (building_type in ["ANIMAL_PEN", "SKY_ROOST"] or (building_type == "STORAGE_PIT" and "--earthroot-food-stock-review" in OS.get_cmdline_user_args())) and Engine.get_physics_frames() % 30 == 0:
 		SettlementProps.sync(self, _settlement_props, faction_dict)
 	if damage_stage < 3 and hp < max_hp and _combat_timer <= 0.0:
 		var regen: float = PerkSystem.get_building_regen_per_sec(faction_dict)
