@@ -1,0 +1,201 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS An unusable opening block becomes no opening
+PASS A pending block without a mouth keeps a lost mouth for the completed fallback and clamps the checkpoint
+PASS A completed block is never active and keeps its mouth
+PASS Legacy saves keep a reached den awake and an unvisited shrine dormant
+PASS A Phase 1 block without the Phase 2 keys starts every gather, foe and the target fresh
+PASS Malformed Phase 2 keys lose only their bad entries
+PASS An older v5 block without loot_taken loads unchanged, leaving a defeated Ash Horn's bundle waiting
+PASS loot_taken reads true only as a true bool
+PASS An older v5 block without the Phase 4 keys has no follower id, no refusal and no command tutorial
+PASS The Phase 4 keys round-trip, a whole-number float id included
+PASS Malformed Phase 4 keys fall back to their defaults and keep the block
+PASS Invalid beat keeps legacy path
+PASS Invalid beat keeps legacy path
+PASS Invalid beat keeps legacy path
+PASS Invalid beat keeps legacy path
+PASS New Game opens Create Your Chieftain
+PASS New Game offers the Waking Hollow and the valley starts
+PASS The Waking Hollow start is the primary choice
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=3152 ms
+PASS Awaken at the Waking Hollow starts the campaign
+PASS chief roster matches launch
+PASS Legacy missing ID keeps original fallback
+PASS Invalid rescue state cannot create a party member
+PASS Invalid rescue state cannot create a party member
+PASS Invalid rescue state cannot create a party member
+PASS Invalid rescue state cannot create a party member
+PASS Gear through Interact
+PASS Dormant at threshold
+PASS Masked 180 and closed gate
+PASS No pre-boss bypass
+PASS Lethal retry preserves rescue gate
+PASS No first reward
+PASS Ascendant 210
+PASS One final gate and level
+PASS No repeat XP
+PASS Kou-ugh pauses at the cleared gate
+PASS Pending scene saved
+PASS The title offers Continue at the gate
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2771 ms
+PASS Continue mounts the saved campaign at the gate
+PASS Restored the pending scene
+PASS Scene releases control
+PASS Pass the open gate
+PASS Bound healer explains imprisonment
+PASS Refusal keeps bindings
+PASS The contextual action button is visible
+PASS Release precedes camp promise
+PASS Promise may be deferred without leaving the healer
+PASS Save freed, not recruited
+PASS The title offers Continue before the promise
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=3021 ms
+PASS Continue mounts the saved campaign before the promise
+PASS Refusal, release and completed scene persist
+PASS Zero food and no bundle permit acceptance
+PASS Same actor joins by stable identity
+PASS No repeated hire, XP, food or bundle change
+PASS Rebuild excludes protected healer
+PASS No workforce or squad duplicate
+PASS Nearby Barrius treats bleeding
+PASS Two companions on order strip
+PASS Hold and care radius
+PASS Hold saved
+PASS The title offers Continue with the healer
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2718 ms
+PASS Continue mounts the saved campaign with the healer
+PASS One persistent held healer
+PASS Regroup and heal
+PASS Missing actor recovers with the same identity
+PASS Both recover without boss replay
+PASS Both followers cross the exit
+PASS Barrius owns focus on manual pause
+PASS World, clock and build input held
+PASS Muted founding loop and still loaded
+PASS Save during the lesson
+PASS Reject non-boolean lesson progress
+PASS The title offers Continue during founding lesson
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2548 ms
+PASS Continue mounts the saved campaign during founding lesson
+PASS Cold Continue restores reduced-motion still
+PASS Optional playback during pause
+PASS Continue or Escape releases focus
+PASS F9 after exit
+PASS F10 restores party
+PASS The title offers Continue outside
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2730 ms
+PASS Continue mounts the saved campaign outside
+PASS Cold Continue outside with no replay or duplicate
+PASS XP and controls preserved
+PASS No first camp before founding
+PASS Dismissal survives warm and cold restore
+PASS Party cannot take worker jobs
+PASS Party cannot take worker jobs
+PASS First settler excludes both party members
+PASS Landmark stays accessible
+PASS Insufficient wood blocks placement
+PASS Rejected sites cost nothing and activate nothing
+PASS The guide, card and banner agree on the Campfire step
+PASS Build via hotkey offers Place Campfire
+PASS Place Campfire starts the live blueprint
+PASS A Campfire founds the tribe well away from the Awakening clearing
+PASS Founding completes the opening and hands over to the camp-building step at Level 2
+PASS Ash Horn's defeat buys one night at the two surface shrines
+PASS The Chronicle keeps the cave liberation
+PASS First fire charges exactly 8 wood and 6 stone
+PASS Kou-ugh interrupts once after a valid first fire
+PASS Player, HUD and clock held for warning
+PASS Pending warning saved
+PASS Report reveals six workers and their possessed chief
+PASS Still or moving cutaway follows reduced motion
+PASS Report returns camera, controls and HUD
+PASS Repeat placement cannot charge or reward twice
+PASS Save founded settlement
+PASS The title offers Continue after founding
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2671 ms
+PASS Continue mounts the saved campaign after founding
+PASS Chosen home and both reports persist
+PASS Party intact without repeat lesson or XP
+PASS A settlement recruit can take the builder job
+PASS One report from the first completed fire
+PASS Reachable buffered site, invalid and home sites rejected
+PASS Repeated founding and distant raid refused
+PASS Malformed optional location cannot fake liberation
+PASS Map offers Track camp
+PASS Map tracks the saved camp
+PASS Scout from outside contact without forced combat
+PASS One streaming camp roster without warning replay
+PASS All six walk, carry and deliver to the hearth
+PASS Chief patrols and all seven respect roster choice
+PASS Work routines do not add settlers or squad units
+PASS Campaign pause freezes the work cycle
+PASS Working camp cannot attack or be started manually
+PASS Malformed step cannot unlock combat
+PASS Proximity pauses before attack
+PASS First challenge and mid-shot save
+PASS The title offers Continue during challenge
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2680 ms
+PASS Continue mounts the saved campaign during challenge
+PASS Interrupted challenge restarts
+PASS Chieftain's silent reply
+PASS Last challenge
+PASS Finish or skip hands off to manual pause
+PASS Focused, muted camp lesson
+PASS No advance or raid during lesson, save pending
+PASS The title offers Continue during lesson
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2678 ms
+PASS Continue mounts the saved campaign during lesson
+PASS Pending lesson without repeated challenge
+PASS One attack after dismissal
+PASS No duplicate workers
+PASS Seven live opponents
+PASS Save contested camp
+PASS Distant workers stream out
+PASS Withdrawal removes encounter actors without winning
+PASS Mid-raid F10 restores one attack without repeating warning or card
+PASS Leader death resets raid and party follows successor
+PASS The title offers Continue before retry
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2703 ms
+PASS Continue mounts the saved campaign before retry
+PASS Cold retry without duplicate attack
+PASS Dynamic worker losses and last worker protected before death
+PASS Save worker casualties during combat
+PASS Casualties stay gone on retry
+PASS Worker defeat alone cannot liberate
+PASS Possessed chief defeat changes the camp
+PASS One patrol ration reward and no duplicate XP
+PASS Pressure eased without clearing either shrine
+PASS Paused floor speech before rebuilding
+PASS Only survivors start from scratch
+PASS Save liberated camp
+PASS Legacy liberated camp does not replay speech
+PASS Invalid rebuilding data cannot buy structures or force the scene
+PASS The title offers Continue after liberation
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2628 ms
+PASS Continue mounts the saved campaign after liberation
+PASS Cold Continue retains secured site
+PASS Reward and party persist
+PASS Saved survivor speech resumes with exact line
+PASS Exact survivor promise
+PASS Natural end or skip restores play
+PASS No reassignment of other camp's survivors
+PASS No reassignment of other camp's survivors
+PASS No reassignment of other camp's survivors
+PASS Stable surviving identities
+PASS Rebuilding respects campaign pause
+PASS Independent gathering pays for blueprint and saves construction
+PASS The title offers Continue while rebuilding
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2834 ms
+PASS Continue mounts the saved campaign while rebuilding
+PASS Blueprint resumes once without speech
+PASS Independent fire, storage and lodge milestones
+PASS No settlement, resource or XP transfer
+PASS Distant civilians stream out without losing the settlement
+PASS Return restores civilians without restarting combat
+PASS Save rebuilt settlement
+PASS No duplicate buildings or residents on reload
+PASS No repeat speech, reward or reassignment
+OR1–OR2 checks 184 failures 0
+OPENING CAVERN VERIFICATION PASSED (184 checks)

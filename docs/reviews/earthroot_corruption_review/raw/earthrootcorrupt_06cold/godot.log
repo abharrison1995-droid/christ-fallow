@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+SCRIPT ERROR: Parse Error: Cannot infer the type of "exact" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://scripts/tools/verify_earthroot_corruption_cold.gd:34)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "positions" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://scripts/tools/verify_earthroot_corruption_cold.gd:40)
+ERROR: Failed to load script "res://scripts/tools/verify_earthroot_corruption_cold.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)

@@ -1,0 +1,85 @@
+{
+	"checks": 62,
+	"failures": 0,
+	"scope": "Visual selector only; native general corruption authority unavailable on pinned base.",
+	"tiers": {
+		"Capital": [
+			{
+				"cycle": 0,
+				"material_overrides": 1367,
+				"ornaments": 7,
+				"state": 1
+			},
+			{
+				"cycle": 0,
+				"material_overrides": 1367,
+				"ornaments": 7,
+				"state": 2
+			},
+			{
+				"cycle": 1,
+				"material_overrides": 1367,
+				"ornaments": 7,
+				"state": 1
+			},
+			{
+				"cycle": 1,
+				"material_overrides": 1367,
+				"ornaments": 7,
+				"state": 2
+			}
+		],
+		"Town": [
+			{
+				"cycle": 0,
+				"material_overrides": 450,
+				"ornaments": 4,
+				"state": 1
+			},
+			{
+				"cycle": 0,
+				"material_overrides": 450,
+				"ornaments": 4,
+				"state": 2
+			},
+			{
+				"cycle": 1,
+				"material_overrides": 450,
+				"ornaments": 4,
+				"state": 1
+			},
+			{
+				"cycle": 1,
+				"material_overrides": 450,
+				"ornaments": 4,
+				"state": 2
+			}
+		],
+		"Tribal camp": [
+			{
+				"cycle": 0,
+				"material_overrides": 200,
+				"ornaments": 3,
+				"state": 1
+			},
+			{
+				"cycle": 0,
+				"material_overrides": 200,
+				"ornaments": 3,
+				"state": 2
+			},
+			{
+				"cycle": 1,
+				"material_overrides": 200,
+				"ornaments": 3,
+				"state": 1
+			},
+			{
+				"cycle": 1,
+				"material_overrides": 200,
+				"ornaments": 3,
+				"state": 2
+			}
+		]
+	}
+}

@@ -1,0 +1,33 @@
+{
+	"checks": 24,
+	"failures": 0,
+	"scope": "Visual selector only; native general corruption authority unavailable on pinned base.",
+	"tiers": {
+		"Tribal camp": [
+			{
+				"cycle": 0,
+				"material_overrides": 200,
+				"ornaments": 3,
+				"state": 1
+			},
+			{
+				"cycle": 0,
+				"material_overrides": 200,
+				"ornaments": 3,
+				"state": 2
+			},
+			{
+				"cycle": 1,
+				"material_overrides": 200,
+				"ornaments": 3,
+				"state": 1
+			},
+			{
+				"cycle": 1,
+				"material_overrides": 200,
+				"ornaments": 3,
+				"state": 2
+			}
+		]
+	}
+}

@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated all-tier restored native save only
+PASS Cold isolated saved restoration state
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2514 ms
+PASS Actual title Continue
+PASS Real loaded signal with three sites
+PASS Tribal camp saved site/owner unchanged
+PASS Tribal camp exact residents and bed slots on load
+PASS Tribal camp all constructed types and positions retained
+PASS Tribal camp normal visuals, no saved review ornament
+PASS Town saved site/owner unchanged
+PASS Town exact residents and bed slots on load
+PASS Town all constructed types and positions retained
+PASS Town normal visuals, no saved review ornament
+PASS Capital saved site/owner unchanged
+PASS Capital exact residents and bed slots on load
+PASS Capital all constructed types and positions retained
+PASS Capital normal visuals, no saved review ornament
+EARTHROOT CORRUPTION COLD checks=16 failures=0
