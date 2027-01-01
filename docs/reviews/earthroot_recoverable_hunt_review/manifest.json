@@ -1,0 +1,417 @@
+[
+  {
+    "path": "raw/earthroot-recoverable-board.jpg",
+    "bytes": 475117,
+    "sha256": "f3945d83c8c48fb440239761a9992c7f6ddca4b396355e6874b3868323feff72"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/command.txt",
+    "bytes": 1174,
+    "sha256": "d307370b6d64817c5fe4056429548cb4de20c2a81fc312164e68a8ea695a9aba"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/console.log",
+    "bytes": 6386,
+    "sha256": "f51b6e09e21143e42ee2252fcc6e6d1d7b97575b71e6f9ea0fc03ef01ff7b3fe"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-carried-close.jpg",
+    "bytes": 115703,
+    "sha256": "2fc6a6090dc2dab6d5de129bc9bb33d535b54e754dad9f9bb1a726d2f6678d1c"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-carried-side.jpg",
+    "bytes": 117829,
+    "sha256": "0d106379e327a8ae65d26af33f23e8cdef29da7371b862ca96fd04ad17bde4e2"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-carried.jpg",
+    "bytes": 119868,
+    "sha256": "7bc8959c9d514fc332a4cc91cd1cb80a5bd0c26c6fc64debf1e7478332396231"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-cooking-close.jpg",
+    "bytes": 133499,
+    "sha256": "4ec525433df9e2bab7ee87aa469e2f8c76c57f5feaf8b2054717d5c74957dfd7"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-delivered.jpg",
+    "bytes": 131925,
+    "sha256": "5f51c9dac18acd83ab917236aa9aa8b6e2f476f55aef0035d57ba1e10fbdd2f3"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-hit.jpg",
+    "bytes": 132030,
+    "sha256": "811ff44ca59def7b92868b7b2505a07d809cb880ea90e7c001dc194babd7a4cd"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-pickup.jpg",
+    "bytes": 120939,
+    "sha256": "7c808b981773e71427565d7f0dcdf514e684cce723969a989baab8a7a5eafdac"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-prepared-close.jpg",
+    "bytes": 135448,
+    "sha256": "9ae9f597a2c1dff000a94165ce9faea08bc128878cfeff7b206c50c8c5d83ff4"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-ready.jpg",
+    "bytes": 134493,
+    "sha256": "11f53b5011a90ae51e2bbeb0bb1ff6b132666c0169519867c98121974db23822"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-selected.jpg",
+    "bytes": 135342,
+    "sha256": "c8f4631629d97ae6def40cf3154af18794326333ebb4dbb227cba2e5cfc4dcf3"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-spit-close.jpg",
+    "bytes": 150318,
+    "sha256": "f7cf99191bcb3fb0dfdfcba044fdbc2fb9511b7583404c5152dbe138ef3e4e84"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/DEER-station.jpg",
+    "bytes": 137739,
+    "sha256": "0ca3f7d1651b2087160d89c8216f4e9e017cd0ef4a072f4688a3efaec036e895"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/godot.log",
+    "bytes": 6317,
+    "sha256": "33a040435ef8aea38872a53f6acc14e2ca282d9fdf1bfbfc1df748c1718bef0a"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/recoverable-results.json",
+    "bytes": 4904,
+    "sha256": "2f00862a8747f5b262d1a89ae9c9b339d09ccd89277347d5463458cd987cde0e"
+  },
+  {
+    "path": "raw/earthrootrecoverable_01/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/BOAR-carried-close.jpg",
+    "bytes": 140861,
+    "sha256": "d8c0b9425df395b5494b3a3754faf702c77f1f45377f298086b7f31837ea6c29"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/BOAR-carried-side.jpg",
+    "bytes": 159723,
+    "sha256": "2d48345ed6c398ce192159f1e71f916f4fb2a1e3b70941dd876632ac9557aa28"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/BOAR-carried.jpg",
+    "bytes": 138831,
+    "sha256": "3939a3d26f7e5ca230616c23b3d714458d11dd31acb591ad53d60f00eafb1454"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/BOAR-hit.jpg",
+    "bytes": 133445,
+    "sha256": "ca52e8b2fdf7738395891a5511ed9f62f73ee518e5ddfadc82fff58b81c0b437"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/BOAR-pickup.jpg",
+    "bytes": 137211,
+    "sha256": "eceb38e8dc01933d8e18e77029483247823fc7b59d9677b242e92bc4e6c200f4"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/BOAR-selected.jpg",
+    "bytes": 125085,
+    "sha256": "1accca47d9e3c41bd4a73e7493f7f4bd5b186e3f781cf0c26863ad3f99b43961"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/command.txt",
+    "bytes": 1217,
+    "sha256": "1027a34f5752f3306d9ca20c07e8a20b3983f63df6ea78b8dd1998d15adb66b1"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/console.log",
+    "bytes": 4277,
+    "sha256": "c374cc4e22e2b753a8e6673c9ba40643a70f4bd0efc027b10524b0b4c9d1af74"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/godot.log",
+    "bytes": 4234,
+    "sha256": "1b26517b88aee1307aff523077618a66a114c95a4dd3f245750e69821ccdf1d3"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/recoverable-results.json",
+    "bytes": 3397,
+    "sha256": "cd4d7b148932012b10bf308e2dcebf475ac47e2f2de6e83e25cd802d731fbe86"
+  },
+  {
+    "path": "raw/earthrootrecoverable_02boarmid/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootrecoverable_03coldpre/cold-reselected.jpg",
+    "bytes": 135558,
+    "sha256": "866d0bf769ef321f42aed6a6d6a3a1f62d24f8185fc55c8d17c3c07490c74ebe"
+  },
+  {
+    "path": "raw/earthrootrecoverable_03coldpre/command.txt",
+    "bytes": 1174,
+    "sha256": "3074f10ee3fa0b98f7d76234b76538a11ae1128d56dd64924e65bdd52707ce47"
+  },
+  {
+    "path": "raw/earthrootrecoverable_03coldpre/console.log",
+    "bytes": 1505,
+    "sha256": "f8d585218367c3f0efd3c1a3db535dc9c130249ef043c3c1bbb01ee6418ddd86"
+  },
+  {
+    "path": "raw/earthrootrecoverable_03coldpre/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootrecoverable_03coldpre/godot.log",
+    "bytes": 1486,
+    "sha256": "a944b9063d9f8652f6d8b64153cb15e282ceef5b296e843f6c8c8c58d2a77346"
+  },
+  {
+    "path": "raw/earthrootrecoverable_03coldpre/recoverable-cold-results.json",
+    "bytes": 1031,
+    "sha256": "f1c383a47932d8449a496cfbd86fbc83c0b945b27d15a4800be3a5f1476ed234"
+  },
+  {
+    "path": "raw/earthrootrecoverable_03coldpre/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootrecoverable_04coldraw/cold-delivered.jpg",
+    "bytes": 147355,
+    "sha256": "2c7bb42f5aa0f1eb847a44d4e1f754c11c1f19ecc45e952c284403629616c8dc"
+  },
+  {
+    "path": "raw/earthrootrecoverable_04coldraw/command.txt",
+    "bytes": 1218,
+    "sha256": "9470dd6b1373335bc21adc861e83113f7e2e6d0f9da1ab209e1b83c6c5dcc4aa"
+  },
+  {
+    "path": "raw/earthrootrecoverable_04coldraw/console.log",
+    "bytes": 2452,
+    "sha256": "3e18b3a19aeb7f160321b54565adc2cd212a44c787cbd5642648fe5245c8ec9a"
+  },
+  {
+    "path": "raw/earthrootrecoverable_04coldraw/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootrecoverable_04coldraw/godot.log",
+    "bytes": 2421,
+    "sha256": "15f35b3c7ab16c5da452d4a2edc8e3938e4aa5d8ebf4fb8b26b28bd396488c4e"
+  },
+  {
+    "path": "raw/earthrootrecoverable_04coldraw/hunt-results.json",
+    "bytes": 2029,
+    "sha256": "d483676508f624ed16515ad29af7b895aaa62e4ec08a3a6bbeb6624ecb71b849"
+  },
+  {
+    "path": "raw/earthrootrecoverable_04coldraw/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootrecoverable_05coldterminal/command.txt",
+    "bytes": 1243,
+    "sha256": "36fcd2386d22593b4a0d0e08cc84e972fa68781f6ed1393ca133937ba74d998b"
+  },
+  {
+    "path": "raw/earthrootrecoverable_05coldterminal/console.log",
+    "bytes": 878,
+    "sha256": "b1182e1ab5c7c85581c15fe805f9b264175e03a3a33e6368268e9d9657bd1f6b"
+  },
+  {
+    "path": "raw/earthrootrecoverable_05coldterminal/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootrecoverable_05coldterminal/godot.log",
+    "bytes": 861,
+    "sha256": "2c6d7ed3258cd82ac3aa1eead6eb55f0be8042043b54710b3b9f736f6ae4d32d"
+  },
+  {
+    "path": "raw/earthrootrecoverable_05coldterminal/hunt-results.json",
+    "bytes": 506,
+    "sha256": "558f75459f2fad56b766c9e193b694c548bae18d4bc6c443d10fa87919c5135a"
+  },
+  {
+    "path": "raw/earthrootrecoverable_05coldterminal/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootrecoverable_06negative/command.txt",
+    "bytes": 1208,
+    "sha256": "dd47275dce0ed1b0e226879d79007e973d49bb4b665431d95cfe8f63b8a81e5f"
+  },
+  {
+    "path": "raw/earthrootrecoverable_06negative/console.log",
+    "bytes": 2268,
+    "sha256": "b14f7d391f04aab8e5b471443dc5558761c82a03c79afaf475cfe09422a3ff95"
+  },
+  {
+    "path": "raw/earthrootrecoverable_06negative/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootrecoverable_06negative/godot.log",
+    "bytes": 2232,
+    "sha256": "1a246a675dc6b02fcb8621a755f24be91594792fd817d00af4603d9e97577065"
+  },
+  {
+    "path": "raw/earthrootrecoverable_06negative/recoverable-negative-results.json",
+    "bytes": 1363,
+    "sha256": "6c05d8e06caef29d19ecacf33c70fdcf4d30f16917a921c07616350617ee8fb2"
+  },
+  {
+    "path": "raw/earthrootrecoverable_06negative/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/command.txt",
+    "bytes": 1138,
+    "sha256": "647a777e42924e53dd414e8c4964dcac3b77bd698d0d139d941e8055230df367"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/console.log",
+    "bytes": 6420,
+    "sha256": "22a57bae53063e2e06b7d8ec8984dbc3d1c291a56d08ba6c57461f7b8460eb7f"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-carried-close.jpg",
+    "bytes": 131648,
+    "sha256": "d3a71e921924ae912722d57e3e546e7cfe7f23863300ae931ba10adc1af68a69"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-carried-side.jpg",
+    "bytes": 121311,
+    "sha256": "00d5e4e9e4315bb59a72d09933cecb26138b0195a1df5ab1e770d5b0225d2d9c"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-carried.jpg",
+    "bytes": 134376,
+    "sha256": "6047aded97bf8978dd0b038ca20e70eb6c7ff817467980d2045fbff54560e341"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-cooking-close.jpg",
+    "bytes": 139357,
+    "sha256": "3d221a5f69a2c04b752794a29fc38890385dc0a089ede2b2adac09f10b115210"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-delivered.jpg",
+    "bytes": 133013,
+    "sha256": "ad2bc161099df9360fe7b0f0db90929447de9a57399135b2d865a47bc33b2331"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-hit.jpg",
+    "bytes": 139529,
+    "sha256": "b7330b005b357dfaa145dc25d846f845b72fdcd7802ab4bf0e2bd6df501464b7"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-pickup.jpg",
+    "bytes": 134921,
+    "sha256": "1e14ef16ac8464f2289848a5fb7d5e9ccdea5502c985516deac4ee171334469f"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-prepared-close.jpg",
+    "bytes": 141046,
+    "sha256": "7e6c9332f7765462795efd4167dbc576994fbc406521c7bb40402e529943ba74"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-ready.jpg",
+    "bytes": 132732,
+    "sha256": "ecd6f589ea103c3921782e3a72a7d3d3b09c63b69c9d87506522584437a863c1"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-selected.jpg",
+    "bytes": 133050,
+    "sha256": "2ee25d848f73e2aab839ec03b4c137b35f1ec280bc4f5bc8653f7929726b92ec"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-spit-close.jpg",
+    "bytes": 143217,
+    "sha256": "e536b7ae3f00ed9db0d8f49f247837381a45d47521376e116b1b475064e7f741"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/DEER-station.jpg",
+    "bytes": 138902,
+    "sha256": "eb4c6ded5f76ba418e28aca5a558a055c27c88a5719b858dfd79ea0302f2606e"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/godot.log",
+    "bytes": 6368,
+    "sha256": "b80c0aaccc3b290104149a7afe83a20cb084a09eb32a607090ad1120c3f2960f"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/hunt-results.json",
+    "bytes": 3660,
+    "sha256": "bfe7d58d85df339d30fc1daa7b60f69d907c47fc779062ea15d8b0e060d8901f"
+  },
+  {
+    "path": "raw/earthrootrecoverable_07off/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/recoverable-import01.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/recoverable-import01.stdout.log",
+    "bytes": 261059,
+    "sha256": "b3a8a1ea8b4091f62f7315e0e9afefe58eb3aa0f7912af3524bc979e3c0598a9"
+  },
+  {
+    "path": "raw/recoverable-wrapper01.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/recoverable-wrapper01.stdout.log",
+    "bytes": 46,
+    "sha256": "2066ebe2239f97e9bf6d0d7ca83767e0d7f0f61d62096e067978b6acb94c1020"
+  },
+  {
+    "path": "raw/recoverable-wrapper02.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/recoverable-wrapper02.stdout.log",
+    "bytes": 157,
+    "sha256": "06901869d1fbef0991910f252dbaa8fd5f46b306430b0ff70c511de52bb62045"
+  },
+  {
+    "path": "raw/recoverable-wrapper06.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/recoverable-wrapper06.stdout.log",
+    "bytes": 73,
+    "sha256": "72043eaccb9586a72ea8778338d683212f471e7f16aa53259d4688415c9c7fa6"
+  }
+]

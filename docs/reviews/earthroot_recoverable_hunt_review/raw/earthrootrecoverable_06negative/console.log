@@ -1,0 +1,36 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated Earthroot hunt source
+PASS Fresh native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2650 ms
+PASS Actual native title Continue
+PASS Actual overhaul navigation ready
+PASS Actual two eligible workers available
+PASS Conservative actual one-hunter outward/return ground route
+PASS Conservative actual two-hunter outward/lateral laden return route
+PASS Actual mapped blocked direct leg, not fabricated obstacle
+PASS Native unowned subjects at actual ground
+PASS Two real workers can qualify native boar route
+HUNT REVIEW { "owner": 0, "type": "BOAR", "plan": { "why": "insufficient_hands" }, &"kind": "recoverable_rejected", &"tick": 1319 }
+PASS One carrier cannot reserve heavy boar
+HUNT REVIEW { "owner": 0, "type": "DEER", "plan": { "why": "outward_route" }, &"kind": "recoverable_rejected", &"tick": 1319 }
+PASS Mapped blocked route never reserves prey
+PASS Same actual clear route rejected when daylight insufficient
+PASS Actual wild native negative fixture
+PASS Staged existing capture reservation rejected
+PASS Staged scenario identity excluded
+PASS Staged regional identity excluded
+PASS Dry real owned pen fixture ground
+PASS Real native completed pen and deer fixture
+PASS Native owned penned deer excluded
+HUNT REVIEW { "owner": 0, "type": "DEER", "plan": { "why": "", "seconds": 35.7460802260985, "daylight": 12000.0, "outbound": 17.7228603363037, "laden": 26.0161323547363 }, "party": [218], &"kind": "recoverable_route", &"tick": 1319 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "DEER", "party": [218], &"kind": "selected", &"tick": 1319 }
+PASS Actual native acceptable prey selected for deliberate miss
+PASS Duplicate active source rejected, original selection unchanged
+PASS Genuine native selected hunter for missed arrow
+PASS Controlled native arrow aimed at ground away from prey
+PASS Actual native arrow instantiated for deliberate miss
+PASS Actual native missed arrow resolved without changing target HP
+PASS Miss does not create or pay cargo
+EARTHROOT RECOVERABLE NEGATIVES checks=27 failures=0

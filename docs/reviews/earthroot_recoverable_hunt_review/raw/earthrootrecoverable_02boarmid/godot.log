@@ -1,0 +1,43 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated Earthroot hunt source
+PASS Fresh native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2520 ms
+PASS Actual native title Continue
+PASS Actual overhaul navigation ready
+PASS Actual two eligible workers available
+PASS Conservative actual one-hunter outward/return ground route
+PASS Conservative actual two-hunter outward/lateral laden return route
+PASS Actual mapped blocked direct leg, not fabricated obstacle
+PASS Native unowned subjects at actual ground
+PASS Two real workers can qualify native boar route
+HUNT REVIEW { "owner": 0, "type": "BOAR", "plan": { "why": "insufficient_hands" }, &"kind": "recoverable_rejected", &"tick": 1273 }
+PASS One carrier cannot reserve heavy boar
+HUNT REVIEW { "owner": 0, "type": "DEER", "plan": { "why": "outward_route" }, &"kind": "recoverable_rejected", &"tick": 1273 }
+PASS Mapped blocked route never reserves prey
+PASS Same actual clear route rejected when daylight insufficient
+PASS BOAR clear native prey fixture ground
+PASS BOAR real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "type": "BOAR", "plan": { "why": "", "seconds": 37.271033695499, "daylight": 12000.0, "outbound": 26.3680839538574, "laden": 24.2051887512207 }, "party": [218, 225], &"kind": "recoverable_route", &"tick": 1273 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "BOAR", "party": [218, 225], &"kind": "selected", &"tick": 1273 }
+PASS BOAR native party reservation
+PASS Native pre-contact selection saved
+HUNT DIAGNOSTIC BOAR tick=0 prey=(186.9614, 365.2256, -2766.738) hp=85.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(179.4242, 363.7212, -2792.637)", "role": 1, "activity": 8 }, { "id": 225, "hp": 106.121393692026, "pos": "(185.179, 364.4059, -2790.67)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 16.5812421381281, &"kind": "party_native_hit", &"tick": 1835 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 15.1859374589116, &"kind": "party_native_hit", &"tick": 1862 }
+HUNT DIAGNOSTIC BOAR tick=600 prey=(205.2252, 367.1021, -2740.243) hp=33.2328204029603 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(200.8973, 366.683, -2747.176)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(202.2146, 366.8182, -2746.722)", "role": 1, "activity": 10 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 4.83087995431366, &"kind": "party_native_hit", &"tick": 2169 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 4.83087995431366, &"kind": "party_native_hit", &"tick": 2236 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 13.2649937105025, &"kind": "party_native_hit", &"tick": 2273 }
+HUNT REVIEW { "source": "review_hunt_1", "killer": 237, "assisted": true, "contributors": { 225: 29.8462358486306, 218: 24.847697367539 }, &"kind": "native_finish", &"tick": 2283 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "position": "(207.9833, 367.2816, -2766.941)", "before": { "bone": 65.0, "faith": 5.0, "fiber": 87.0, "flint": 100.0, "food": 372.25, "hide": 65.0, "obsidian": 0.0, "stone": 100.0, "wood": 130.0 }, &"kind": "native_death_claim", &"tick": 2283 }
+HUNT REVIEW { "id": 1, "delta": { "food": 0.0, "hide": 0.0, "bone": 0.0 }, &"kind": "native_deferred", &"tick": 2283 }
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "reserved", &"tick": 2284 }
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "picked_up", &"tick": 2354 }
+HUNT DIAGNOSTIC BOAR tick=1200 prey=(207.9833, 367.2816, -2766.941) hp=-4.21939441772851 members=[{ "id": 218, "hp": 118.675427999973, "pos": "(210.0228, 367.4366, -2769.123)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(208.9776, 367.3165, -2769.807)", "role": 1, "activity": 0 }]
+PASS BOAR actual moving cargo prior to save
+PASS Native mid-carry campaign save
+PASS Native save accepts validated cargo envelope
+PASS Actual boar reservation used mapped two-handler return
+EARTHROOT RECOVERABLE HUNT checks=21 failures=0

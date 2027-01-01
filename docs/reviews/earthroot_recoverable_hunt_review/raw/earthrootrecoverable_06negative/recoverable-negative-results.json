@@ -1,0 +1,81 @@
+{
+	"checks": 27,
+	"events": [
+		{
+			"kind": "recoverable_rejected",
+			"owner": 0,
+			"plan": {
+				"why": "insufficient_hands"
+			},
+			"tick": 1319,
+			"type": "BOAR"
+		},
+		{
+			"kind": "recoverable_rejected",
+			"owner": 0,
+			"plan": {
+				"why": "outward_route"
+			},
+			"tick": 1319,
+			"type": "DEER"
+		},
+		{
+			"kind": "recoverable_route",
+			"owner": 0,
+			"party": [
+				218
+			],
+			"plan": {
+				"daylight": 12000.0,
+				"laden": 26.0161323547363,
+				"outbound": 17.7228603363037,
+				"seconds": 35.7460802260985,
+				"why": ""
+			},
+			"tick": 1319,
+			"type": "DEER"
+		},
+		{
+			"kind": "selected",
+			"owner": 0,
+			"party": [
+				218
+			],
+			"source": "review_hunt_1",
+			"tick": 1319,
+			"type": "DEER"
+		}
+	],
+	"failures": 0,
+	"observed": [
+		{
+			"blocked": {
+				"why": "outward_route"
+			},
+			"boar": {
+				"daylight": 11999.9833333333,
+				"laden": 24.2051887512207,
+				"outbound": 26.3886699676514,
+				"seconds": 37.276495469339,
+				"why": ""
+			},
+			"deer": {
+				"daylight": 11999.9833333333,
+				"laden": 26.0161323547363,
+				"outbound": 17.7228603363037,
+				"seconds": 35.7460802260985,
+				"why": ""
+			},
+			"late": {
+				"daylight": 1.50000000000183,
+				"seconds": 35.7460802260985,
+				"why": "daylight"
+			}
+		},
+		{
+			"miss_hp": 55.0,
+			"native_aim": "(178.0899, 363.4099, -2796.431)",
+			"target_hp": 55.0
+		}
+	]
+}

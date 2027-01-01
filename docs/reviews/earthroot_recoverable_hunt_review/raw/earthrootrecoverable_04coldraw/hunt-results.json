@@ -1,0 +1,109 @@
+{
+	"checks": 13,
+	"events": [
+		{
+			"kind": "cargo_restored",
+			"rows": 1,
+			"source_next": 2,
+			"tick": 1327
+		},
+		{
+			"group": [
+				218,
+				225
+			],
+			"id": 1,
+			"kind": "reserved",
+			"tick": 1328
+		},
+		{
+			"group": [
+				218,
+				225
+			],
+			"id": 1,
+			"kind": "picked_up",
+			"tick": 1328
+		},
+		{
+			"id": 1,
+			"kind": "arrived",
+			"owner": 0,
+			"store": "(209.1345, 367.1646, -2775.922)",
+			"tick": 1331
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "raw_hearth",
+			"owner": 0,
+			"position": "(210.6178, 367.44, -2771.357)",
+			"tick": 1331
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 1338,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "raw_prepared",
+			"seconds": 3.03333333333333,
+			"tick": 1518,
+			"unit": 218
+		},
+		{
+			"actual": "(210.0421, 367.4178, -2769.976)",
+			"focus": "(207.9816, 367.1874, -2771.16)",
+			"id": 1,
+			"kind": "spit_started",
+			"tick": 1524,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "cooked",
+			"output": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"seconds": 6.03333333333332,
+			"tick": 1702,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 1704,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 1878
+		},
+		{
+			"credited": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"tick": 1878
+		}
+	],
+	"failures": 0,
+	"ledger": "{\"claims\":[{\"carriers\":[],\"converted\":false,\"delivered\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"faction\":0,\"id\":1,\"input\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"output\":{\"bone\":7.5,\"food\":30.0,\"hide\":10.0},\"required\":2,\"site\":\"site_5\",\"source\":\"review_hunt_1\",\"state\":\"claimed\"}],\"next_id\":2,\"version\":1}"
+}

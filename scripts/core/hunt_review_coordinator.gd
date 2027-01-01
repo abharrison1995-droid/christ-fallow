@@ -48,6 +48,12 @@ func select_prey(fid:int,animal:Node,ids:Array,required:int)->bool:
 		if not prep.is_finite() or not (_cook_site(hearth,prep).position as Vector3).is_finite():return false
 	if site.is_empty() or required<1 or ids.size()<required or _eligible_ids(fid,ids).size()!=ids.size():return false
 	if animal.global_position.distance_to(state.factions[fid].camp_position)>55.0:return false
+	if recoverable_enabled():
+		var plan:Dictionary=_direct_hunt_plan(fid,animal,ids,required)
+		if not str(plan.why).is_empty():
+			_event("recoverable_rejected",{"owner":fid,"type":str(animal.animal_type),"plan":plan})
+			return false
+		_event("recoverable_route",{"owner":fid,"type":str(animal.animal_type),"plan":plan,"party":ids})
 	var token:="review_hunt_%d"%serial;serial+=1
 	party[fid]=ids.duplicate();selected[fid]={"animal":animal,"token":token,"site":site,"required":required,"type":str(animal.animal_type),"party_damage":{}}
 	animal.set_meta("review_hunt_source_token",token)
@@ -347,6 +353,26 @@ func _maybe_auto_select(fid:int)->void:
 	if available.is_empty():return
 	var prey:Array=state.wildlife_container.get_children().filter(func(a):
 		return not a.is_dead and not a.is_boss and not a.is_raiding and not a.is_arena_opponent and a.owner_faction<0 and a.cave_actor_id.is_empty() and str(a.regional_species).is_empty() and str(a.animal_type) in ["DEER","BOAR"] and not a.has_meta("review_hunt_source_token") and not a.has_meta("review_capture_target") and a.global_position.distance_to(camp)<=55.0)
+	if recoverable_enabled():
+		# Most promising nearby candidates first; bounded work every native auto interval.
+		prey.sort_custom(func(a,b):return a.global_position.distance_squared_to(camp)<b.global_position.distance_squared_to(camp))
+		var scored:Array=[]
+		for animal in prey.slice(0,mini(12,prey.size())):
+			var required:int=2 if animal.animal_type=="BOAR" else 1
+			if available.size()<required:
+				_event("recoverable_rejected",{"owner":fid,"type":str(animal.animal_type),"plan":{"why":"insufficient_hands"}})
+				continue
+			available.sort_custom(func(a,b):return a.global_position.distance_squared_to(animal.global_position)<b.global_position.distance_squared_to(animal.global_position))
+			var ids:Array=available.slice(0,required).map(func(u):return int(u.unit_id))
+			var plan:Dictionary=_direct_hunt_plan(fid,animal,ids,required)
+			if str(plan.why).is_empty():scored.append({"animal":animal,"ids":ids,"required":required,"seconds":float(plan.seconds)})
+			else:_event("recoverable_rejected",{"owner":fid,"type":str(animal.animal_type),"plan":plan})
+		scored.sort_custom(func(a,b):return float(a.seconds)<float(b.seconds))
+		for item in scored:
+			if select_prey(fid,item.animal,item.ids,item.required):
+				_event("auto_selection",{"owner":fid,"source":selected[fid].token,"party":item.ids})
+				return
+		return
 	prey.sort_custom(func(a,b):return a.global_position.distance_squared_to(camp)<b.global_position.distance_squared_to(camp))
 	for animal in prey:
 		var required:int=2 if animal.animal_type=="BOAR" else 1
@@ -631,3 +657,45 @@ func _finish_shelter(u:Node,row:Dictionary,delta:float)->bool:
 	row.erase("shelter")
 	row.erase("shelter_threat_drop")
 	return false
+
+func recoverable_enabled()->bool:
+	return enabled() and "--earthroot-recoverable-hunt-review" in OS.get_cmdline_user_args()
+
+## Conservative direct-leg qualification: no fake fallback path. A blocked detour is held
+## instead of assuming the laden pair can negotiate it. No native movement overrides.
+func _direct_hunt_plan(fid:int,animal:Node,ids:Array,required:int)->Dictionary:
+	return _hunt_plan_at(fid,str(animal.animal_type),animal.global_position,ids,required)
+
+func _hunt_plan_at(fid:int,kind:String,at:Vector3,ids:Array,required:int)->Dictionary:
+	if kind=="BOAR" and required!=2:return {"why":"insufficient_hands"}
+	var workers:Array=_units(fid,ids)
+	if workers.size()<required:return {"why":"insufficient_hands"}
+	var nav:Variant=state.get_overhaul_navigation()
+	if nav==null or not nav.is_ready():return {"why":"navigation_pending"}
+	var station:Node3D=_hearth(fid) if processing_enabled() else _station(fid)
+	if not is_instance_valid(station):return {"why":"no_station"}
+	var destination:Vector3=_prep_site(station) if processing_enabled() else station.global_position
+	if not destination.is_finite():return {"why":"no_prep"}
+	# With no fire/packing clearance, conservatively hold this case.
+	if not processing_enabled():return {"why":"raw_station_not_qualified"}
+	var toward:Vector3=destination-at;toward.y=0.0
+	var side:Vector3=toward.normalized().cross(Vector3.UP) if toward.length()>.2 else Vector3.RIGHT
+	var speed:float=INF
+	var outbound:float=0.0
+	var inbound:float=0.0
+	for i in required:
+		var u:Node3D=workers[i]
+		speed=minf(speed,float(u.move_speed))
+		var offset:float=(float(i)-.5*float(required-1))*1.3
+		var pick:Vector3=state.ground_for_overhaul(at+side*offset)
+		var drop:Vector3=state.ground_for_overhaul(destination+side*offset)
+		if not pick.is_finite() or not drop.is_finite():return {"why":"no_ground"}
+		if not nav.can_start_leg(u.global_position,pick):return {"why":"outward_route"}
+		if not nav.can_traverse(pick,drop):return {"why":"laden_return_route"}
+		outbound=maxf(outbound,u.global_position.distance_to(pick))
+		inbound=maxf(inbound,pick.distance_to(drop))
+	if speed<=.1:return {"why":"no_movement"}
+	var seconds:float=1.3*(outbound/(speed*.88)+inbound/(speed*.55))+20.0
+	var daylight:float=maxf(0.0,18.0-state.time_of_day)*maxf(30.0,state.day_length_seconds)/24.0 if state.time_of_day>=6.0 else 0.0
+	if seconds>daylight:return {"why":"daylight","seconds":seconds,"daylight":daylight}
+	return {"why":"","seconds":seconds,"daylight":daylight,"outbound":outbound,"laden":inbound}

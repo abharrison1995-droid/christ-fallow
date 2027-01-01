@@ -1,0 +1,66 @@
+{
+	"checks": 8,
+	"events": [
+		{
+			"kind": "cargo_restored",
+			"rows": 0,
+			"source_next": 2,
+			"tick": 1268
+		},
+		{
+			"kind": "recoverable_rejected",
+			"owner": 0,
+			"plan": {
+				"why": "insufficient_hands"
+			},
+			"tick": 1278,
+			"type": "BOAR"
+		},
+		{
+			"kind": "recoverable_rejected",
+			"owner": 0,
+			"plan": {
+				"why": "outward_route"
+			},
+			"tick": 1278,
+			"type": "DEER"
+		},
+		{
+			"kind": "recoverable_route",
+			"owner": 0,
+			"party": [
+				218
+			],
+			"plan": {
+				"daylight": 11999.9833333333,
+				"laden": 26.0161323547363,
+				"outbound": 17.5566158294678,
+				"seconds": 35.7019731003787,
+				"why": ""
+			},
+			"tick": 1278,
+			"type": "DEER"
+		},
+		{
+			"kind": "selected",
+			"owner": 0,
+			"party": [
+				218
+			],
+			"source": "review_hunt_2",
+			"tick": 1278,
+			"type": "DEER"
+		},
+		{
+			"kind": "auto_selection",
+			"owner": 0,
+			"party": [
+				218
+			],
+			"source": "review_hunt_2",
+			"tick": 1278
+		}
+	],
+	"failures": 0,
+	"ledger": "{\"claims\":[],\"next_id\":1,\"version\":1}"
+}

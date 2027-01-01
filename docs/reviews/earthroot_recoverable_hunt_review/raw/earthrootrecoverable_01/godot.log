@@ -1,0 +1,69 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated Earthroot hunt source
+PASS Fresh native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2755 ms
+PASS Actual native title Continue
+PASS Actual overhaul navigation ready
+PASS Actual two eligible workers available
+PASS Conservative actual one-hunter outward/return ground route
+PASS Conservative actual two-hunter outward/lateral laden return route
+PASS Actual mapped blocked direct leg, not fabricated obstacle
+PASS Native unowned subjects at actual ground
+PASS Two real workers can qualify native boar route
+HUNT REVIEW { "owner": 0, "type": "BOAR", "plan": { "why": "insufficient_hands" }, &"kind": "recoverable_rejected", &"tick": 1308 }
+PASS One carrier cannot reserve heavy boar
+HUNT REVIEW { "owner": 0, "type": "DEER", "plan": { "why": "outward_route" }, &"kind": "recoverable_rejected", &"tick": 1308 }
+PASS Mapped blocked route never reserves prey
+PASS Same actual clear route rejected when daylight insufficient
+PASS Fixture uses native assignment for remaining worker
+PASS Fixture uses native assignment for remaining worker
+PASS Exactly one actual eligible hunter after native reassignment
+PASS DEER clear native prey fixture ground
+PASS DEER real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "type": "BOAR", "plan": { "why": "insufficient_hands" }, &"kind": "recoverable_rejected", &"tick": 1308 }
+HUNT REVIEW { "owner": 0, "type": "DEER", "plan": { "why": "outward_route" }, &"kind": "recoverable_rejected", &"tick": 1308 }
+HUNT REVIEW { "owner": 0, "type": "DEER", "plan": { "why": "", "seconds": 35.7808942901303, "daylight": 12000.0, "outbound": 17.8540782928467, "laden": 26.0161323547363 }, "party": [218], &"kind": "recoverable_route", &"tick": 1308 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "DEER", "party": [218], &"kind": "selected", &"tick": 1308 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "party": [218], &"kind": "auto_selection", &"tick": 1308 }
+PASS Native work ticks autonomously selected prey
+PASS Native choice provenance
+PASS Native pre-contact selection saved
+HUNT DIAGNOSTIC DEER tick=0 prey=(185.1345, 364.8739, -2775.922) hp=55.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(179.2524, 363.6996, -2792.701)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 27.6763710188664, &"kind": "party_native_hit", &"tick": 1868 }
+HUNT DIAGNOSTIC DEER tick=600 prey=(196.0737, 365.9548, -2732.349) hp=27.3236289811336 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(192.9374, 365.8684, -2745.514)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 27.6763710188664, &"kind": "party_native_hit", &"tick": 2338 }
+HUNT REVIEW { "source": "review_hunt_1", "killer": 218, "assisted": false, "contributors": { 218: 55.3527420377329 }, &"kind": "native_finish", &"tick": 2338 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, "position": "(203.4012, 365.4097, -2701.439)", "before": { "bone": 65.0, "faith": 5.0, "fiber": 87.0, "flint": 100.0, "food": 372.25, "hide": 65.0, "obsidian": 0.0, "stone": 100.0, "wood": 120.0 }, &"kind": "native_death_claim", &"tick": 2338 }
+HUNT REVIEW { "id": 1, "delta": { "food": 0.0, "hide": 0.0, "bone": 0.0 }, &"kind": "native_deferred", &"tick": 2338 }
+HUNT REVIEW { "id": 1, "group": [218], &"kind": "reserved", &"tick": 2341 }
+HUNT REVIEW { "id": 1, "group": [218], &"kind": "picked_up", &"tick": 2450 }
+HUNT DIAGNOSTIC DEER tick=1200 prey=(203.4012, 365.4097, -2701.439) hp=-0.35274203773289 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(203.0732, 365.6624, -2706.39)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC DEER tick=1800 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(204.8119, 367.001, -2737.034)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC DEER tick=2400 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(209.9478, 367.4883, -2766.686)", "role": 1, "activity": 0 }]
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.1345, 367.1646, -2775.922)", &"kind": "arrived", &"tick": 3764 }
+HUNT REVIEW { "id": 1, "owner": 0, "position": "(210.6178, 367.44, -2771.357)", "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "raw_hearth", &"tick": 3764 }
+HUNT REVIEW { "id": 1, "unit": 218, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 3774 }
+HUNT REVIEW { "id": 1, "unit": 218, "seconds": 3.03333333333333, &"kind": "raw_prepared", &"tick": 3954 }
+HUNT REVIEW { "id": 1, "unit": 218, "focus": "(207.9816, 367.1874, -2771.16)", "actual": "(210.0566, 367.4176, -2770.037)", &"kind": "spit_started", &"tick": 3962 }
+HUNT REVIEW { "id": 1, "seconds": 6.03333333333332, "unit": 218, "output": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, &"kind": "cooked", &"tick": 4140 }
+HUNT REVIEW { "id": 1, "unit": 218, &"kind": "prepared_picked_up", &"tick": 4142 }
+HUNT DIAGNOSTIC DEER tick=3000 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(209.8381, 367.6206, -2758.347)", "role": 1, "activity": 0 }]
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 4316 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, "credited": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, &"kind": "deposited", &"tick": 4316 }
+PASS DEER actual native HP change from hunter combat
+PASS DEER one native death claim
+PASS DEER real selected party damage and actual native finish
+PASS DEER correct shared carrier requirement
+PASS DEER no native early material credit
+PASS DEER actual native party delivers to own storage
+PASS DEER material amounts credited exactly once
+PASS DEER real hearth work and prepared cargo stages
+PASS DEER one timed identity preparation, all materials conserved
+PASS DEER no store credit until after cooking and physical delivery
+PASS DEER actual cooking and prepared carrying sampled
+PASS DEER repeat deposit rejected
+PASS Native auto-selection explicitly bypassed heavy boar
+PASS Native route-qualified deer selected
+EARTHROOT RECOVERABLE HUNT checks=35 failures=0

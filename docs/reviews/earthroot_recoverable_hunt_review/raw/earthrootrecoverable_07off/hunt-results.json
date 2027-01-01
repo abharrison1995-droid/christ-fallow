@@ -1,0 +1,205 @@
+{
+	"checks": 21,
+	"events": [
+		{
+			"kind": "selected",
+			"owner": 0,
+			"party": [
+				218,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1278,
+			"type": "DEER"
+		},
+		{
+			"damage": 17.7128774520745,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 3440,
+			"unit": 218
+		},
+		{
+			"assisted": false,
+			"contributors": {
+				"218": 17.7128774520745
+			},
+			"killer": 218,
+			"kind": "native_finish",
+			"source": "review_hunt_1",
+			"tick": 3440
+		},
+		{
+			"before": {
+				"bone": 65.0,
+				"faith": 5.0,
+				"fiber": 87.0,
+				"flint": 100.0,
+				"food": 372.25,
+				"hide": 65.0,
+				"obsidian": 0.0,
+				"stone": 100.0,
+				"wood": 145.0
+			},
+			"id": 1,
+			"kind": "native_death_claim",
+			"owner": 0,
+			"payload": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"position": "(340.1818, 371.7335, -2690.081)",
+			"tick": 3440
+		},
+		{
+			"delta": {
+				"bone": 0.0,
+				"food": 0.0,
+				"hide": 0.0
+			},
+			"id": 1,
+			"kind": "native_deferred",
+			"tick": 3440
+		},
+		{
+			"group": [
+				218
+			],
+			"id": 1,
+			"kind": "reserved",
+			"tick": 3441
+		},
+		{
+			"group": [
+				218
+			],
+			"id": 1,
+			"kind": "picked_up",
+			"tick": 3554
+		},
+		{
+			"id": 1,
+			"kind": "arrived",
+			"owner": 0,
+			"store": "(209.1345, 367.1646, -2775.922)",
+			"tick": 6636
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "raw_hearth",
+			"owner": 0,
+			"position": "(210.6178, 367.44, -2771.357)",
+			"tick": 6636
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 6638,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "raw_prepared",
+			"seconds": 3.03333333333333,
+			"tick": 6818,
+			"unit": 218
+		},
+		{
+			"actual": "(210.1506, 367.4279, -2770.017)",
+			"focus": "(207.9816, 367.1874, -2771.16)",
+			"id": 1,
+			"kind": "spit_started",
+			"tick": 6834,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "cooked",
+			"output": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"seconds": 6.03333333333332,
+			"tick": 7012,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 7014,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 7188
+		},
+		{
+			"credited": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"tick": 7188
+		}
+	],
+	"failures": 0,
+	"ledger": "{\"claims\":[{\"carriers\":[],\"converted\":false,\"delivered\":{\"bone\":5.0,\"food\":22.5,\"hide\":7.5},\"faction\":0,\"id\":1,\"input\":{\"bone\":5.0,\"food\":22.5,\"hide\":7.5},\"output\":{\"bone\":5.0,\"food\":22.5,\"hide\":7.5},\"required\":1,\"site\":\"site_5\",\"source\":\"review_hunt_1\",\"state\":\"claimed\"}],\"next_id\":2,\"version\":1}",
+	"results": [
+		{
+			"actual_hit": true,
+			"captured": {
+				"carried": true,
+				"carried_close": true,
+				"carry_tick": 2280,
+				"cooking_close": true,
+				"delivered": true,
+				"pickup": true,
+				"prepared_close": true,
+				"ready": true,
+				"spit_close": true,
+				"station": true
+			},
+			"claim": {
+				"carriers": [],
+				"converted": false,
+				"delivered": {
+					"bone": 5.0,
+					"food": 22.5,
+					"hide": 7.5
+				},
+				"faction": 0,
+				"id": 1,
+				"input": {
+					"bone": 5.0,
+					"food": 22.5,
+					"hide": 7.5
+				},
+				"output": {
+					"bone": 5.0,
+					"food": 22.5,
+					"hide": 7.5
+				},
+				"required": 1,
+				"site": "site_5",
+				"source": "review_hunt_1",
+				"state": "claimed"
+			},
+			"kind": "DEER"
+		}
+	]
+}
