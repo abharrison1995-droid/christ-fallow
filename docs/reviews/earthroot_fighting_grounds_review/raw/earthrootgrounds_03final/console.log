@@ -1,0 +1,40 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated approved layout source fixtures only
+PASS Fresh isolated native three-site save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2838 ms
+PASS Native title Continue
+PASS Native terrain/nav ready
+PASS Same actual approved terrain seed
+PASS Exact approved defence geometry fitted; held []
+PASS Only native default HP, not previous tier review multipliers
+PASS Original three sites, inhabitants and buildings unchanged
+PASS Capital intended native gate(s)
+PASS Capital native gate span open
+PASS Capital actual route from gate to open hearth area
+PASS Capital actual chieftain collider clears gate centre
+PASS Capital actual stone pier blocks nav and shape
+PASS Capital native capsule clearance along whole approved route 5/5
+PASS Capital native gate span open
+PASS Capital actual route from gate to open hearth area
+PASS Capital actual chieftain collider clears gate centre
+PASS Capital actual stone pier blocks nav and shape
+PASS Capital native capsule clearance along whole approved route 4/4
+PASS Capital native sampled walls block path and shape 12/12
+PASS One existing native town gate to fit
+TOWN BASE gate (514.9213, 355.2306, -2732.345) yaw 4.77945137023926 endpoint cells false true flags 0 0 gateclear true
+PASS Town native gate orientation/placement fit opens actual path
+PASS Exact original native gate shapes, offsets and HP retained
+PASS Town gate small local positional adjustment 0.0
+PASS All other native buildings, resident and site identities unchanged
+PASS Town intended native gate(s)
+PASS Town native gate span open
+PASS Town actual route from gate to open hearth area
+PASS Town actual chieftain collider clears gate centre
+PASS Town actual stone pier blocks nav and shape
+PASS Town native capsule clearance along whole approved route 5/5
+PASS Tribal camp retains open unfortified approach
+PASS Tribal camp native clearance from at least two directions
+PASS Actual isolated native fighting-ground layout save
+EARTHROOT FIGHTING GROUNDS checks=34 failures=0

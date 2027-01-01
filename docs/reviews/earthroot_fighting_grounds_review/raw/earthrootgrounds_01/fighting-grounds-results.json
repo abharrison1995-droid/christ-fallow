@@ -1,0 +1,71 @@
+{
+	"checks": 28,
+	"evidence": [
+		{
+			"capital_recreated": {
+				"held": [],
+				"installed": 118,
+				"native_hp": true,
+				"reused": 2,
+				"source_count": 120
+			}
+		},
+		{
+			"gates": [
+				{
+					"clear_segments": 5,
+					"gate": "(209.1345, 364.7619, -2821.922)",
+					"gate_clear": true,
+					"path_length": 56.1998665332794,
+					"shape_segments": 5
+				},
+				{
+					"clear_segments": 4,
+					"gate": "(209.1345, 367.3663, -2729.922)",
+					"gate_clear": true,
+					"path_length": 51.1956956386566,
+					"shape_segments": 4
+				},
+				{
+					"blocked": 12,
+					"wall_samples": 12
+				}
+			],
+			"tier": "Capital"
+		},
+		{
+			"gates": [
+				{
+					"clear_segments": 1,
+					"gate": "(514.9213, 355.2306, -2732.345)",
+					"gate_clear": true,
+					"path_length": 6.08171081542969,
+					"shape_segments": 1
+				}
+			],
+			"tier": "Town"
+		},
+		{
+			"routes": [
+				{
+					"end": "(307.8569, 356.5258, -2909.133)",
+					"length": 18.5048217773438,
+					"start": "(326.3569, 356.1034, -2909.133)"
+				},
+				{
+					"end": "(306.246, 355.827, -2913.022)",
+					"length": 18.7121982574463,
+					"start": "(319.3275, 353.0161, -2926.104)"
+				},
+				{
+					"end": "(298.4678, 355.9067, -2913.022)",
+					"length": 18.668493270874,
+					"start": "(285.3864, 353.4031, -2926.104)"
+				}
+			],
+			"tier": "Tribal camp"
+		}
+	],
+	"failures": 2,
+	"scope": "Native nav and staged static shape probe, not live combat balance qualification"
+}
