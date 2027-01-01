@@ -200,8 +200,9 @@ static func _update_mount_rows(drawer: VBoxContainer, mounts: Array) -> void:
 	var choices := {}
 	var units := GameState.get_faction_units(0)
 	var bench:Node3D=GameState.nearby_weapon_bench(GameState.commander(1))
-	if SaddleReview.enabled():
-		signature.append(["deer_saddle_order",SaddleReview.stock(GameState),SaddleReview.order_refusal(GameState,bench)])
+	for species in ["DEER", "BOAR"]:
+		if SaddleReview.enabled(species):
+			signature.append([species,SaddleReview.stock(GameState,species),SaddleReview.order_refusal(GameState,bench,species)])
 	for animal in mounts:
 		var eligible: Array[Node] = []
 		if GroundRiding.can_offer_bond(animal):
@@ -210,15 +211,16 @@ static func _update_mount_rows(drawer: VBoxContainer, mounts: Array) -> void:
 					if not SaddleReview.applies(animal) or SaddleReview.bond_refusal(GameState,animal,rider).is_empty():
 						eligible.append(rider)
 		choices[animal.livestock_id] = eligible
-		signature.append([animal.livestock_id, animal.bonded_rider_id, eligible.map(func(u: Node) -> int: return u.unit_id),animal.deer_saddle_fitted,SaddleReview.bond_refusal(GameState,animal) if SaddleReview.applies(animal) else "",SaddleReview.return_refusal(GameState,animal) if SaddleReview.applies(animal) and animal.deer_saddle_fitted else ""])
+		signature.append([animal.livestock_id, animal.bonded_rider_id, eligible.map(func(u: Node) -> int: return u.unit_id),SaddleReview.fitted(animal),SaddleReview.bond_refusal(GameState,animal) if SaddleReview.applies(animal) else "",SaddleReview.return_refusal(GameState,animal) if SaddleReview.applies(animal) and SaddleReview.fitted(animal) else ""])
 	var rows: VBoxContainer = drawer._mount_rows
 	if signature != drawer._mount_signature and not drawer._has_open_popup():
 		drawer._mount_signature = signature
 		for child in rows.get_children():
 			rows.remove_child(child)
 			child.queue_free()
-		if SaddleReview.enabled():
-			_add_saddle_order(drawer,rows,bench)
+		for species in ["DEER", "BOAR"]:
+			if SaddleReview.enabled(species):
+				_add_saddle_order(drawer,rows,bench,species)
 		for animal in mounts:
 			_add_mount_row(drawer, rows, animal, choices[animal.livestock_id])
 	for row in rows.get_children():
@@ -231,7 +233,7 @@ static func _update_mount_rows(drawer: VBoxContainer, mounts: Array) -> void:
 		var rider: Node = animal._bonded_rider
 		label.text = animal.animal_name
 		if SaddleReview.applies(animal):
-			label.text+=" | Fitted deer saddle" if animal.deer_saddle_fitted else " | No fitted saddle"
+			label.text+=" | Fitted %s saddle" % animal.animal_type.to_lower() if SaddleReview.fitted(animal) else " | No fitted saddle"
 			if not is_instance_valid(rider):
 				var reason:String=SaddleReview.bond_refusal(GameState,animal)
 				if reason.is_empty() and choices.get(animal.livestock_id,[]).is_empty():
@@ -285,7 +287,7 @@ static func _add_mount_row(drawer: VBoxContainer, rows: VBoxContainer, animal: N
 			else:
 				picker.select(0))
 		row.add_child(picker)
-	if SaddleReview.applies(animal) and animal.deer_saddle_fitted and animal.bonded_rider_id==0 and animal.rider_unit_id==0:
+	if SaddleReview.applies(animal) and SaddleReview.fitted(animal) and animal.bonded_rider_id==0 and animal.rider_unit_id==0:
 		var returned:=Button.new()
 		returned.text="Return fitted saddle"
 		var reason:String=SaddleReview.return_refusal(GameState,animal)
@@ -298,25 +300,25 @@ static func _add_mount_row(drawer: VBoxContainer, rows: VBoxContainer, animal: N
 		row.add_child(returned)
 
 
-static func _add_saddle_order(drawer:VBoxContainer,rows:VBoxContainer,bench:Node3D) -> void:
+static func _add_saddle_order(drawer:VBoxContainer,rows:VBoxContainer,bench:Node3D,species:String="DEER") -> void:
 	var row:=VBoxContainer.new()
 	rows.add_child(row)
-	var label:=Look.label("Deer saddles in shared stock: %d | Trial recipe: 3 Hide, 2 Fiber, 2 Wood."%SaddleReview.stock(GameState),&"QuietLabel",14)
+	var label:=Look.label("%s saddles in shared stock: %d | Trial recipe: 3 Hide, 2 Fiber, 2 Wood."%[species.capitalize(),SaddleReview.stock(GameState,species)],&"QuietLabel",14)
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(label)
 	var smith=preload("res://scripts/core/smith_order_review.gd")
-	if not smith.order(GameState).is_empty() and smith.order(GameState).get("recipe")==SaddleReview.KEY:
+	if not smith.order(GameState).is_empty() and smith.order(GameState).get("recipe")==SaddleReview.key_for(species):
 		var status:=Look.label(smith.status_text(GameState),&"QuietLabel",14)
 		status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(status)
-	var reason:=SaddleReview.order_refusal(GameState,bench)
+	var reason:=SaddleReview.order_refusal(GameState,bench,species)
 	var order:=Button.new()
-	order.text="Commission deer saddle"
+	order.text="Commission %s saddle"%species.to_lower()
 	order.disabled=not reason.is_empty()
 	order.tooltip_text=reason
-	drawer.tag(order,"order-deer-saddle")
+	drawer.tag(order,"order-%s-saddle"%species.to_lower())
 	order.pressed.connect(func():
-		if is_instance_valid(bench) and GameState.faction_controllers[0].queue_craft(SaddleReview.KEY,bench):
+		if is_instance_valid(bench) and GameState.faction_controllers[0].queue_craft(SaddleReview.key_for(species),bench):
 			_update_farm_status(drawer))
 	row.add_child(order)
 	if not reason.is_empty():

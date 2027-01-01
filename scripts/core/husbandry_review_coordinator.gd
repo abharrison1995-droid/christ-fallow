@@ -162,7 +162,7 @@ func breeding_order(candidates:Array)->Array:
 	return ordered
 
 func _healthy_adult(a:Node,kind:String)->bool:
-	return is_instance_valid(a) and a.owner_faction==0 and not a.is_dead and a.animal_type==kind and str(a.regional_species).is_empty() and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and not a.deer_saddle_fitted and float(a.hp)>=float(a.max_hp)*.75 and int(a.missed_rations)<Farming.MISSED_RATION_LIMIT and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS
+	return is_instance_valid(a) and a.owner_faction==0 and not a.is_dead and a.animal_type==kind and str(a.regional_species).is_empty() and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and not (a.deer_saddle_fitted or a.boar_saddle_fitted) and float(a.hp)>=float(a.max_hp)*.75 and int(a.missed_rations)<Farming.MISSED_RATION_LIMIT and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS
 
 ## Pure preview against the exact native owner, pen and IDs. No changes/credit.
 func surplus_preview()->Dictionary:
@@ -203,7 +203,7 @@ func try_work(u:Node,_delta:float)->bool:
 		if mixed_herd_enabled():
 			if is_instance_valid(surplus_candidate()):request_harvest()
 		else:
-			var adults:Array=pen.get_herd().filter(func(a):return a.animal_type==species and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and not a.deer_saddle_fitted and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS)
+			var adults:Array=pen.get_herd().filter(func(a):return a.animal_type==species and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and not (a.deer_saddle_fitted or a.boar_saddle_fitted) and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS)
 			if adults.size()>=3:request_harvest()
 	_try_select()
 	if not is_instance_valid(target) or int(u.unit_id)!=handler_id:return false

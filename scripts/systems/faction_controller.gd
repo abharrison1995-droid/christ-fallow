@@ -145,10 +145,10 @@ func handle_player_leader_death(dead_leader: Node) -> void:
 
 func queue_craft(item_key: String, weapon_bench: Node3D = null) -> bool:
 	var saddle=preload("res://scripts/core/deer_saddle_review.gd")
-	if item_key==saddle.KEY:
+	if item_key in [saddle.KEY,saddle.BOAR_KEY]:
 		if faction_id!=0:
 			return false
-		var reason:String=saddle.order_refusal(GameState,weapon_bench)
+		var reason:String=saddle.order_refusal(GameState,weapon_bench,"DEER" if item_key==saddle.KEY else "BOAR")
 		if not reason.is_empty():
 			GameState.push_log(reason,"warning")
 			return false

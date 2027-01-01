@@ -203,6 +203,7 @@ func _exercise()->void:
 	for i in 360:
 		await physics_frame
 		if deer.global_position.distance_to(before_move)>3.0:break
+	print("M1 CROSS TRAVEL start=",before_move," animal=",deer.global_position," chief=",_leader.global_position," distance=",deer.global_position.distance_to(before_move)," rider_gap=",rider.global_position.distance_to(deer.global_position)," mounted=",rider._mounted," order=",rider.squad_order)
 	_check(deer.global_position.distance_to(before_move)>3.0 and rider.global_position.distance_to(deer.global_position)<0.15,"Native mounted Follow travels without duplicated movement")
 	_check(_state.save_game("user://m1-deer.json"),"Native mounted save")
 	var raw:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("user://m1-deer.json"))
