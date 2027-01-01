@@ -126,6 +126,8 @@ static func _run_day_work(u, delta: float) -> void:
 			u._target_node = null
 		return
 
+	if u.role == GameData.Role.BUILDER_CRAFTER and preload("res://scripts/core/smith_order_review.gd").try_work(GameState,u,delta,WorkActivity.CRAFT):
+		return
 	if u.role == GameData.Role.BUILDER_CRAFTER and _try_builder_crafter_work(u, delta):
 		return
 	if u.role == GameData.Role.WARRIOR and GameState.has_building(u.faction_id, "BARRACKS", true):

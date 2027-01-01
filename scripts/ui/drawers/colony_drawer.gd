@@ -833,6 +833,10 @@ func _craft_signature() -> Array:
 	]
 	if is_instance_valid(_weapon_bench):
 		sig.append(GameState.nearby_weapon_bench(leader) == _weapon_bench)
+		var smith=preload("res://scripts/core/smith_order_review.gd")
+		if smith.enabled():
+			var order:Dictionary=smith.order(GameState)
+			sig.append([order.get("id"),order.get("phase"),order.get("worker"),smith.can_commission(GameState,_weapon_bench)])
 		# Only rebuild the preview when a visible price or shortage changes.
 		var group := Bench.family(_bench_recipe)
 		for key: String in GameData.CRAFT_RECIPES:

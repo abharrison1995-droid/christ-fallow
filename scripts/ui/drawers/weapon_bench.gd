@@ -379,12 +379,28 @@ static func _build_craft_column(drawer, parent: VBoxContainer, groups: Dictionar
 		var short_lbl := _make_label(parent, reason, &"ShortageLabel")
 		short_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
+	var smith = preload("res://scripts/core/smith_order_review.gd")
+	if smith.enabled():
+		var order_line:=_make_label(parent,smith.status_text(GameState),&"QuietLabel")
+		order_line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		if smith.pending(GameState):
+			reason="Order already reserved"
+			if smith.order(GameState).phase=="fetching":
+				var cancel_btn:=Button.new()
+				cancel_btn.text="Cancel before pickup"
+				drawer.tag(cancel_btn,"smith:cancel")
+				cancel_btn.pressed.connect(func():
+					smith.cancel(GameState)
+					drawer.refresh())
+				parent.add_child(cancel_btn)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 10)
 	parent.add_child(actions)
 
 	var craft := Button.new()
 	craft.text = "CRAFT WEAPON" if sel_rec.has("weapon_id") else "CRAFT GEAR"
+	if smith.enabled() and (smith.pending(GameState) or smith.can_commission(GameState,drawer._weapon_bench)):
+		craft.text = "ORDER RESERVED" if smith.pending(GameState) else "COMMISSION SMITH"
 	craft.theme_type_variation = &"PrimaryButton"
 	craft.custom_minimum_size.y = 44
 	craft.size_flags_horizontal = Control.SIZE_EXPAND_FILL

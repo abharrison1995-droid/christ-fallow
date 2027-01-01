@@ -166,6 +166,10 @@ func queue_craft(item_key: String, weapon_bench: Node3D = null) -> bool:
 		if faction_id == 0:
 			GameState.push_log("Requires %s to craft %s." % [GameData.TECH_TIER_NAMES.get(min_tier, "Tier %d" % min_tier), str(recipe["name"])], "warning")
 		return false
+	if at_bench:
+		var commissioned:int=preload("res://scripts/core/smith_order_review.gd").commission(GameState,item_key,weapon_bench)
+		if commissioned>=0:
+			return commissioned==1
 	if not GameState.spend_resources(faction_id, recipe["costs"]):
 		if faction_id == 0:
 			GameState.push_log("Insufficient materials to craft %s." % recipe["name"], "warning")

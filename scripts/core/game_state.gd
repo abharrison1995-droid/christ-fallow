@@ -392,6 +392,7 @@ func _physics_process(delta: float) -> void:
 		return
 	physical_tiers.step(self, delta)
 	if Engine.get_physics_frames()%15==0:
+		preload("res://scripts/core/smith_order_review.gd").reconcile(self)
 		var husbandry_review:bool="--earthroot-husbandry-review" in OS.get_cmdline_user_args()
 		var raw_haul_review:bool="--earthroot-broken-haul-review" in OS.get_cmdline_user_args() and "--earthroot-hunt-review" in OS.get_cmdline_user_args()
 		if husbandry_review and has_meta("earthroot_husbandry_review"):get_meta("earthroot_husbandry_review").reconcile()

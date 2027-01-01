@@ -1034,6 +1034,8 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	for key in OPTIONAL_STOCKPILE_FIELDS:
 		if faction["stockpile"].has(key):
 			faction["stockpile"][key] = int(faction["stockpile"][key])
+	if faction.has("smith_order_review") and (id!=0 or not preload("res://scripts/core/smith_order_review.gd").valid(faction.smith_order_review)):
+		return false
 	for recipe in faction["craft_queue"]:
 		if not GameData.CRAFT_RECIPES.has(recipe):
 			return false
