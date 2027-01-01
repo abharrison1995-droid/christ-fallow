@@ -423,6 +423,15 @@ static func start_sandbox(state, arena, config: Dictionary) -> bool:
 	elif not state.custom_battle.has("sandbox") or not is_instance_valid(get_arena_building(state)):
 		return false
 	var card: Dictionary = trial.card(config)
+	var gauntlet = load("res://scripts/core/gauntlet_review.gd")
+	if gauntlet.active(state):
+		if not gauntlet.valid(state.custom_battle) or config != state.custom_battle.sandbox:
+			return false
+		card.name = "The Ochre Ring — Ash"
+		card.gauntlet = true
+		card.opponents[0].unit_name = "Ash rival"
+		card.opponents[0].merge(gauntlet.rival_rolls(), true)
+		card.opponents[0].gauntlet = true
 	card.loan = trial.borrow(state, leader, config)
 	if not _launch(state, MODE_CHIEFTAIN, 1, [leader], card):
 		trial.restore(state, card.loan)
@@ -589,6 +598,9 @@ static func _spawn_opponent(game_state, spec: Dictionary, pos: Vector3, arena_po
 		"is_arena_champion": is_champ,
 		"unit_name": str(spec.get("unit_name", "")),
 	}
+	if spec.get("gauntlet", false):
+		for field in ["base_hp_stat", "base_melee_stat", "base_ranged_stat", "morale"]:
+			params[field] = spec[field]
 	if spec.has("kit"):
 		params.merge(spec.kit, true)
 		params.unit_level = level_value
@@ -674,11 +686,13 @@ static func tick_bout(game_state, delta: float) -> void:
 	if not game_state.is_arena_bout_active():
 		return
 
+	var bout: Dictionary = game_state.arena_bout
 	if get_arena_building(game_state) == null:
+		if bout.get("card", {}).get("gauntlet", false):
+			game_state.custom_battle.gauntlet_result = "void"
+			return
 		forfeit_bout(game_state)
 		return
-
-	var bout: Dictionary = game_state.arena_bout
 	if bout.has("verdict"):
 		Finish.tick(game_state, delta)
 		var winner = game_state.get_faction_leader(0)
@@ -729,6 +743,16 @@ static func tick_bout(game_state, delta: float) -> void:
 		_leash_to_pit(fighter as Node3D, arena_pos, bout.get("radius", RING_LEASH_RADIUS))
 		game_state.spatial_index.update_unit(fighter as Node3D)
 
+	if bout.get("card", {}).get("gauntlet", false):
+		# A missing or deleted actor is not a win. Soft physical knockdown is not a KO.
+		if fighters.size() != 1 or opp_nodes.size() != 1 or not is_instance_valid(opp_nodes[0]) or not opp_nodes[0].is_inside_tree() or opp_nodes[0].is_queued_for_deletion():
+			game_state.custom_battle.gauntlet_result = "void"
+			return
+		var result: String = load("res://scripts/core/gauntlet_review.gd").verdict(active_combatants == 0, living_opponents == 0)
+		if not result.is_empty():
+			bout.gauntlet_result = result
+			Finish.begin(game_state, result == "win", fighters)
+		return
 	if living_opponents <= 0 or active_combatants <= 0:
 		Finish.begin(game_state, living_opponents <= 0, fighters)
 
@@ -801,7 +825,10 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 	if sandbox:
 		load(SANDBOX_PATH).restore(game_state, card.loan)
 		if game_state.is_custom_battle():
-			game_state.custom_battle["sandbox_result"] = 0 if player_won else 1
+			if card.get("gauntlet", false):
+				game_state.custom_battle.gauntlet_result = bout.get("gauntlet_result", "loss" if forfeited else "void")
+			else:
+				game_state.custom_battle["sandbox_result"] = 0 if player_won else 1
 	var tier_data: Dictionary = BOUT_TIERS.get(tier_id, {}) if card.is_empty() else card
 	if is_instance_valid(bout.arena) and bout.arena.is_inside_tree():
 		bout.arena.lock_ring(false)

@@ -53,12 +53,13 @@ static func tick(state, delta: float) -> void:
 	var pc = state.player_controller
 	var before: float = bout.finish_time
 	bout.finish_time = before + delta
-	if before < 0.32 and bout.finish_time >= 0.32 and is_instance_valid(pc) and not pc.is_spectating_arena:
+	var stable_camera: bool = bout.get("card", {}).get("gauntlet", false) and bool(state.get_node("/root/Preferences").get_value("reduced_motion"))
+	if not stable_camera and before < 0.32 and bout.finish_time >= 0.32 and is_instance_valid(pc) and not pc.is_spectating_arena:
 		if pc.is_first_person:
 			pc.set_first_person(false)
 		pc.cam_pitch = 36.0
 		pc.target_cam_distance = 5.5
-	if before < 0.52 and bout.finish_time >= 0.52 and is_instance_valid(pc) and not pc.is_spectating_arena:
+	if not stable_camera and before < 0.52 and bout.finish_time >= 0.52 and is_instance_valid(pc) and not pc.is_spectating_arena:
 		# Take one bearing after impact. Do not chase a rolling body with the camera.
 		var hero = state.get_faction_leader(0)
 		if is_instance_valid(hero) and hero.unit_id in bout.combatant_ids:
@@ -81,7 +82,10 @@ static func tick(state, delta: float) -> void:
 		pc.sync_mouse_capture()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if state.is_custom_battle():
-		state.custom_battle.sandbox_result = 0 if bout.verdict else 1
+		if bout.get("card", {}).get("gauntlet", false):
+			state.custom_battle.gauntlet_result = bout.get("gauntlet_result", "void")
+		else:
+			state.custom_battle.sandbox_result = 0 if bout.verdict else 1
 	else:
 		var panel := Result.new()
 		bout.arena.add_child(panel)

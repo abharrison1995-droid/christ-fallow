@@ -9,6 +9,7 @@ signal title_restored
 
 const Arena = preload("res://scripts/core/arena_rules.gd")
 const Sandbox = preload("res://scripts/core/combat_sandbox.gd")
+const Gauntlet = preload("res://scripts/core/gauntlet_review.gd")
 const Field = preload("res://scripts/systems/battle_field.gd")
 const Battlefield := preload("res://scenes/main.tscn")
 const BattlePoints = preload("res://scripts/core/battle_points.gd")
@@ -61,6 +62,8 @@ static func default_setup(setup: Dictionary = {}) -> Dictionary:
 func launch(setup: Dictionary = {}) -> bool:
 	if is_instance_valid(_battle) or _returning or GameState.game_active:
 		return false
+	if setup.has("gauntlet_mode") and not Gauntlet.valid(setup):
+		return false
 	if setup.has("sandbox") and not Sandbox.valid(setup.sandbox):
 		return false
 	var battle_setup := default_setup(setup)
@@ -79,12 +82,30 @@ func launch(setup: Dictionary = {}) -> bool:
 	if battle_setup.has("sandbox") and not Arena.start_sandbox(GameState, null, battle_setup.sandbox):
 		_dispose()
 		return false
+	if Gauntlet.active(GameState):
+		var fighters: Array = GameState.arena_bout.get("combatant_ids", [])
+		var rivals: Array = GameState.arena_bout.get("opponent_nodes", [])
+		if fighters.size() != 1 or rivals.size() != 1 or not is_instance_valid(rivals[0]):
+			_dispose()
+			return false
+		GameState.set_manual_pause(true)
 	_setup = battle_setup.duplicate(true)
 	for fid in [0, 1]:
 		for unit in GameState.get_faction_units(fid):
 			unit.battle_casualty.connect(_record_loss.bind(fid, unit.get_instance_id()))
 	_raid_refresh = 0.0
 	return true
+
+
+func begin_gauntlet_play() -> void:
+	if not is_mounted() or not Gauntlet.active(GameState) or not _setup.has("gauntlet_mode"):
+		return
+	GameState.set_manual_pause(false)
+	var pc = GameState.player_controller
+	if is_instance_valid(pc):
+		if _setup.has("gauntlet_fp"):
+			pc.set_first_person(bool(_setup.gauntlet_fp))
+		pc.sync_mouse_capture()
 
 
 func return_to_title() -> void:
@@ -121,6 +142,23 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not is_mounted() or _returning or _banner != null or not GameState.is_custom_battle():
+		return
+	if Gauntlet.active(GameState):
+		if not GameState.custom_battle.has("gauntlet_result"):
+			return
+		var result: String = GameState.custom_battle.gauntlet_result
+		results = {"gauntlet_result": result, "attempt": _setup.gauntlet_attempt}
+		_setup.gauntlet_fp = bool(GameState.arena_bout.get("was_fp", GameState.player_controller.is_first_person))
+		GameState.set_manual_pause(true)
+		_battle.process_mode = Node.PROCESS_MODE_DISABLED
+		if is_instance_valid(GameState.hud_controller):
+			GameState.hud_controller.hide()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		var panel := preload("res://scripts/ui/arena_result.gd").new()
+		_banner = panel
+		add_child(panel)
+		panel.show_verdict(Gauntlet.title(result), {"Retry": _restart.bind(true), "Leave": return_to_title}, true,
+			"Attempt %d  •  Campaign unchanged" % _setup.gauntlet_attempt)
 		return
 	if _setup.has("sandbox"):
 		if not GameState.custom_battle.has("sandbox_result"):
@@ -267,6 +305,8 @@ func _restart(rematch: bool) -> void:
 
 func _finish_restart(rematch: bool) -> void:
 	var setup := _setup.duplicate(true)
+	if setup.has("gauntlet_mode"):
+		setup.gauntlet_attempt += 1
 	_dispose()
 	_returning = false
 	if rematch:

@@ -10,6 +10,7 @@ const CampaignSession = preload("res://scripts/systems/campaign_session.gd")
 const SandboxBuilder = preload("res://scripts/ui/sandbox_builder.gd")
 const Builder = preload("res://scripts/ui/battle_builder.gd")
 const CustomBattleSession = preload("res://scripts/systems/custom_battle_session.gd")
+const Gauntlet = preload("res://scripts/core/gauntlet_review.gd")
 const IronTheme = preload("res://scripts/ui/iron_oxblood_theme.gd")
 const ART := "res://assets/ui/iron_oxblood/title_art/title_fresco_option_a_1024.jpg"
 const FRESCO_FRAME = preload("res://assets/ui/iron_oxblood/panels_and_frames/frame_fresco_title_notched.png")
@@ -243,6 +244,8 @@ func _build_title() -> void:
 	_new_game = _menu_button("New Game", _show_awakening, _buttons)
 	_menu_button("Load Game", _show_load, _buttons)
 	_custom_battle = _menu_button("Custom Battle", _show_builder, _buttons)
+	if Gauntlet.enabled():
+		_menu_button("Gauntlet", _show_gauntlet, _buttons)
 	_menu_button("Settings", _show_settings, _buttons)
 	_menu_button("Quit", _quit_game, _buttons)
 	_save_hint = Look.label("", &"QuietLabel", 15)
@@ -496,6 +499,24 @@ func _show_sandbox(previous: Dictionary, config: Dictionary = {}) -> void:
 	page.open({} if config.is_empty() else {"config": config})
 
 
+func _show_gauntlet() -> void:
+	var page := Overlay.new()
+	page.slab_page = true
+	_add_page(page)
+	page.setup("Gauntlet — The Ochre Ring", Vector2(690, 330))
+	page.content.add_child(Look.label("ASH  •  FIRST BOUT", &"SectionTitle"))
+	var summary := Look.label("One opponent. No weapons or armour. Use your existing movement and combat controls.")
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.content.add_child(summary)
+	var note := Look.label("Single-player practice run. Your campaign, equipment and progress are unchanged. Retry or leave after the verdict. Pause to return to the title during a bout.", &"QuietLabel")
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.content.add_child(note)
+	page.footer.add_child(Look.button("Back", _close_page))
+	var enter := Look.button("Enter the ring", func(): _begin_custom_battle(Gauntlet.setup()), &"PrimaryButton")
+	page.footer.add_child(enter)
+	enter.grab_focus()
+
+
 ## The battle session never reads or writes the campaign save.
 func _begin_custom_battle(setup: Dictionary = {}) -> void:
 	if _launching or _quitting:
@@ -513,12 +534,13 @@ func _begin_custom_battle(setup: Dictionary = {}) -> void:
 	if not await _battle_session.launch(setup):
 		_launching = false
 		_show_main_menu()
-		_status.text = "The battlefield could not be prepared. Choose Custom Battle to retry."
+		_status.text = "The ring could not be prepared. Choose Gauntlet to retry." if setup.has("gauntlet_mode") else "The battlefield could not be prepared. Choose Custom Battle to retry."
 		return
 	while GameState.is_pipeline_warmup_pending():
 		await get_tree().process_frame
 	_title.hide()
 	_launching = false
+	_battle_session.begin_gauntlet_play()
 
 
 func _return_to_title() -> void:
