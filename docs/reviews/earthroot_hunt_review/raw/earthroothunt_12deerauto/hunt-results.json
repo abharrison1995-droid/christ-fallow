@@ -1,0 +1,169 @@
+{
+	"checks": 18,
+	"events": [
+		{
+			"kind": "selected",
+			"owner": 0,
+			"party": [
+				232,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1271,
+			"type": "DEER"
+		},
+		{
+			"kind": "auto_selection",
+			"owner": 0,
+			"party": [
+				232,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1271
+		},
+		{
+			"damage": 15.4964543717196,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 1644,
+			"unit": 232
+		},
+		{
+			"damage": 24.2132099558119,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2098,
+			"unit": 232
+		},
+		{
+			"damage": 24.2132099558119,
+			"kind": "party_native_hit",
+			"source": "review_hunt_1",
+			"tick": 2566,
+			"unit": 232
+		},
+		{
+			"assisted": false,
+			"contributors": {
+				"232": 63.9228742833434
+			},
+			"killer": 232,
+			"kind": "native_finish",
+			"source": "review_hunt_1",
+			"tick": 2566
+		},
+		{
+			"before": {
+				"bone": 65.0,
+				"faith": 5.0,
+				"fiber": 87.0,
+				"flint": 100.0,
+				"food": 372.25,
+				"hide": 65.0,
+				"obsidian": 0.0,
+				"stone": 100.0,
+				"wood": 125.0
+			},
+			"id": 1,
+			"kind": "native_death_claim",
+			"owner": 0,
+			"payload": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"position": "(311.3864, 371.6768, -2784.467)",
+			"tick": 2566
+		},
+		{
+			"delta": {
+				"bone": 0.0,
+				"food": 0.0,
+				"hide": 0.0
+			},
+			"id": 1,
+			"kind": "native_deferred",
+			"tick": 2566
+		},
+		{
+			"group": [
+				225
+			],
+			"id": 1,
+			"kind": "reserved",
+			"tick": 2567
+		},
+		{
+			"group": [
+				225
+			],
+			"id": 1,
+			"kind": "picked_up",
+			"tick": 2733
+		},
+		{
+			"id": 1,
+			"kind": "arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 4765
+		},
+		{
+			"credited": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 5.0,
+				"food": 22.5,
+				"hide": 7.5
+			},
+			"tick": 4765
+		}
+	],
+	"failures": 0,
+	"ledger": "{\"claims\":[{\"carriers\":[],\"converted\":false,\"delivered\":{\"bone\":5.0,\"food\":22.5,\"hide\":7.5},\"faction\":0,\"id\":1,\"input\":{\"bone\":5.0,\"food\":22.5,\"hide\":7.5},\"output\":{\"bone\":5.0,\"food\":22.5,\"hide\":7.5},\"required\":1,\"site\":\"site_5\",\"source\":\"review_hunt_1\",\"state\":\"claimed\"}],\"next_id\":2,\"version\":1}",
+	"results": [
+		{
+			"actual_hit": true,
+			"captured": {
+				"carried": true,
+				"carried_close": true,
+				"carry_tick": 1470,
+				"delivered": true,
+				"pickup": true
+			},
+			"claim": {
+				"carriers": [],
+				"converted": false,
+				"delivered": {
+					"bone": 5.0,
+					"food": 22.5,
+					"hide": 7.5
+				},
+				"faction": 0,
+				"id": 1,
+				"input": {
+					"bone": 5.0,
+					"food": 22.5,
+					"hide": 7.5
+				},
+				"output": {
+					"bone": 5.0,
+					"food": 22.5,
+					"hide": 7.5
+				},
+				"required": 1,
+				"site": "site_5",
+				"source": "review_hunt_1",
+				"state": "claimed"
+			},
+			"kind": "DEER"
+		}
+	]
+}

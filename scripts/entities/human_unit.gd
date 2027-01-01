@@ -2574,6 +2574,8 @@ func _process_tribal_ai(delta: float) -> void:
 			_process_ai_warrior(delta, enemy)
 		return
 
+	if "--earthroot-hunt-review" in OS.get_cmdline_user_args() and has_meta("hunt_review_member") and GameState.has_meta("earthroot_hunt_review"):
+		if GameState.get_meta("earthroot_hunt_review").try_retreat(self):return
 	if UnitAIRoutines.respond_to_civilian_threat(self, enemy):
 		if role == GameData.Role.FARMER:
 			_clear_crop_job()

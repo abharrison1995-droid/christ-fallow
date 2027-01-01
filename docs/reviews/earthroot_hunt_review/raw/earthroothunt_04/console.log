@@ -1,0 +1,28 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated hunt fixture only
+PASS Fresh isolated generated settlement save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2592 ms
+PASS Native title Continue launches actual hunt setting
+PASS Native game and nav ready
+PASS Two real native hunters available
+PASS Selected native hunters have emptied old loads
+PASS BOAR clear native prey fixture ground
+PASS BOAR real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "BOAR", "party": [218, 225], &"kind": "selected", &"tick": 1276 }
+PASS BOAR native party reservation
+HUNT DIAGNOSTIC BOAR tick=0 prey=(237.815, 370.4403, -2739.958) hp=85.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(179.0938, 363.6811, -2792.726)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(185.1652, 364.3966, -2790.855)", "role": 1, "activity": 8 }]
+HUNT DIAGNOSTIC BOAR tick=600 prey=(240.6245, 370.6303, -2746.088) hp=85.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(218.3665, 368.5427, -2757.555)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(217.9947, 368.5289, -2755.525)", "role": 1, "activity": 4 }]
+HUNT DIAGNOSTIC BOAR tick=1200 prey=(209.6129, 367.4162, -2768.368) hp=14.1136611089523 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(206.5159, 366.9636, -2774.334)", "role": 1, "activity": 10 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.6337, 366.9566, -2775.065)", "role": 1, "activity": 10 }]
+HUNT REVIEW { "source": "review_hunt_1", "killer": 223, "faction": 0, &"kind": "nonparty_death", &"tick": 2521 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", &"kind": "selection_lost", &"tick": 2521 }
+HUNT DIAGNOSTIC BOAR tick=1800 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(207.4745, 367.0406, -2774.776)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.7644, 366.9684, -2775.072)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC BOAR tick=2400 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(207.4745, 367.0406, -2774.776)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.7644, 366.9684, -2775.072)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC BOAR tick=3000 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(207.4745, 367.0406, -2774.776)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.7644, 366.9684, -2775.072)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC BOAR tick=3600 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(207.4745, 367.0406, -2774.776)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.7644, 366.9684, -2775.072)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC BOAR tick=4200 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(207.4745, 367.0406, -2774.776)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.7644, 366.9684, -2775.072)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC BOAR tick=4800 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(207.4745, 367.0406, -2774.776)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.7644, 366.9684, -2775.072)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC BOAR tick=5400 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(207.4745, 367.0406, -2774.776)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.7644, 366.9684, -2775.072)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC BOAR tick=6000 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(207.4745, 367.0406, -2774.776)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.7644, 366.9684, -2775.072)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC BOAR tick=6600 prey=gone hp=-1 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(207.4745, 367.0406, -2774.776)", "role": 1, "activity": 0 }, { "id": 225, "hp": 106.121393692026, "pos": "(206.7644, 366.9684, -2775.072)", "role": 1, "activity": 0 }]

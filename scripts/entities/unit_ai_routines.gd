@@ -137,6 +137,9 @@ static func _run_day_work(u, delta: float) -> void:
 	if u.role == GameData.Role.SHAMAN:
 		_run_shaman_work(u, camp, delta)
 		return
+	if u.role == GameData.Role.HUNTER and "--earthroot-hunt-review" in OS.get_cmdline_user_args():
+		var review:Variant=GameState.get_meta("earthroot_hunt_review") if GameState.has_meta("earthroot_hunt_review") else null
+		if review!=null and review.try_work(u,delta):return
 	if u.role == GameData.Role.HUNTER and _try_hunter_work(u):
 		return
 	if u.role == GameData.Role.FARMER and _try_crop_work(u, delta):
@@ -464,6 +467,9 @@ static func _run_shaman_work(u, camp: Vector3, delta: float) -> void:
 
 static func _try_hunter_work(u) -> bool:
 	var prey: Node = find_nearest_prey(u, 48.0)
+	if "--earthroot-hunt-review" in OS.get_cmdline_user_args() and u.has_meta("hunt_review_member"):
+		var review:Variant=GameState.get_meta("earthroot_hunt_review") if GameState.has_meta("earthroot_hunt_review") else null
+		if review!=null:prey=review.target_for(u)
 	if prey == null:
 		u.is_crouching = false
 		return false

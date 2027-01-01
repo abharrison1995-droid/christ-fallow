@@ -1,0 +1,26 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Isolated Earthroot generated fixture only
+PASS Saved three distinct named review owners
+PASS Fresh isolated Continue slot from generated save
+PASS Native title recognizes network save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2399 ms
+PASS Actual title Continue launches loaded campaign
+PASS Native loaded signal and nav ready
+PASS Owner 0 exact balance at load
+PASS Owner 0 identity and exact rest claims
+PASS Owner 0 exact buildings and progress
+PASS Owner 0 same stable registry ID
+PASS Owner 0 native usable rest claims after cold load
+PASS Owner 7 exact balance at load
+PASS Owner 7 identity and exact rest claims
+PASS Owner 7 exact buildings and progress
+PASS Owner 7 same stable registry ID
+PASS Owner 7 native usable rest claims after cold load
+PASS Owner 8 exact balance at load
+PASS Owner 8 identity and exact rest claims
+PASS Owner 8 exact buildings and progress
+PASS Owner 8 same stable registry ID
+PASS Owner 8 native usable rest claims after cold load
+NETWORK CONTINUE checks=21 failures=0

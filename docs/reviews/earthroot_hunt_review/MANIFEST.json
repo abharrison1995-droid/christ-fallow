@@ -1,0 +1,652 @@
+{
+  "base": "4dcf4264952853306c033cee5f5cf908d0a0e369",
+  "branch": "little-steve/earthroot-hunt-review",
+  "hash_basis": "staged Git blob bytes; raw matches original byte for byte",
+  "files": [
+    {
+      "path": "docs/reviews/earthroot_hunt_review/.gitattributes",
+      "bytes": 19,
+      "sha256": "de649f498d42f6721e54ec550c5c1583fa0cb41ccc31af24b54ddf35ce97318d"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroot-hunt-board.jpg",
+      "bytes": 296817,
+      "sha256": "3cd2b1f6d4c4325b246fd37dd028e4fa778f1b1aefea5d53540028fb3786b008"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_01/command.txt",
+      "bytes": 1035,
+      "sha256": "42ad9f9fe711a0f4ab8e07fca2406614f6166c092d3e4e4aa084906eb8b31758"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_01/console.log",
+      "bytes": 149,
+      "sha256": "764326eb9741c8a19e47fd871d4d2748daa4297a51c3a2347eb132a0ca499493"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_01/exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_01/stderr.log",
+      "bytes": 381,
+      "sha256": "de55184155f1179cbbd637cf2e725b954c8451c4ef067303293c8e575b3e8f53"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_02/command.txt",
+      "bytes": 1035,
+      "sha256": "a57f0b160e0a3bf66659bf2c7211e85963a601cf5dc1099bbf7a8993be567de9"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_02/console.log",
+      "bytes": 310,
+      "sha256": "88885e66bf57c110540e60a2a3d43a261ec6574137e1d50277d6bb7a37037692"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_02/exit.txt",
+      "bytes": 4,
+      "sha256": "186a919b8c7cb84aebf4e53c70cd1cc028a93a1d183ee29dd6e10cd18a714577"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_02/stderr.log",
+      "bytes": 468,
+      "sha256": "460315e2a5e60a8f3e8281515e7bb9bf2b214c5ceac51b2f36c65b8d83951aaa"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/BOAR-hit.jpg",
+      "bytes": 135794,
+      "sha256": "bd83862248cffbba145dc575ae16587df037f64bc0d689618c0a6bbbd1defc55"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/BOAR-selected.jpg",
+      "bytes": 133363,
+      "sha256": "9d4102eae31cdafcee67a24b0ca953ac5fb02d4b4ea43e35d18842f8d4575b81"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/command.txt",
+      "bytes": 1035,
+      "sha256": "2b2ce177467aaec141c8e8653ad8e904717d85a1396ab98b21413a104e0e0e31"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/console.log",
+      "bytes": 2191,
+      "sha256": "25a41e0944af4e3894c94bfba818d36e8a09a12a16d15b4590ff74bcb23c453e"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/DEER-carried.jpg",
+      "bytes": 129346,
+      "sha256": "63953acdc61b2a5eab5139879aa52a05202476f756253964e482ad96da1fafba"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/DEER-delivered.jpg",
+      "bytes": 134443,
+      "sha256": "58248831262d83c8265a37d67fe38088c4785aff658b13728321e58bcac2abb5"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/DEER-hit.jpg",
+      "bytes": 139756,
+      "sha256": "91b1d690a161d1daff95a56d6a55d465fcbd158cc595fa2a8066df918c7eece2"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/DEER-pickup.jpg",
+      "bytes": 129899,
+      "sha256": "5532d69cc8f34e29417b5512fd192e306d8482f040b5041c980846e7600e2047"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/DEER-selected.jpg",
+      "bytes": 132990,
+      "sha256": "faea3ddad33174dfed047bf0f7ab828d604824036cd1af7655db6833b5df56d1"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/hunt-results.json",
+      "bytes": 2210,
+      "sha256": "6a62cb5c7e66be9e651e3db66175a4501a9cf0d9d5b905244692be5ef1167b82"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_03/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_04/BOAR-hit.jpg",
+      "bytes": 142709,
+      "sha256": "5a629050f2527196b5778701f03a0432a84d929cc7d59ca1cad9f7bcff4e969e"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_04/BOAR-selected.jpg",
+      "bytes": 140886,
+      "sha256": "4c2e7cc0b8927ad84bacae8f58678dc8887166444a5bee9ff0022097bc4f267e"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_04/command.txt",
+      "bytes": 1054,
+      "sha256": "8e306e5b1794cd81a487117883f73300136fcfd54c57a5f292a9d95ecbbf9620"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_04/console.log",
+      "bytes": 4305,
+      "sha256": "b76d9c9f549ec4d1d5c1ede821a1d73619ce04e581a4b987b603bdb937f9fab0"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_04/exit.txt",
+      "bytes": 4,
+      "sha256": "186a919b8c7cb84aebf4e53c70cd1cc028a93a1d183ee29dd6e10cd18a714577"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_04/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/BOAR-carried-close.jpg",
+      "bytes": 144506,
+      "sha256": "401d2965d2d56ea4ff5fd0e84f6fd2d12fdc7d9747790aa7d799c390e1adf2d2"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/BOAR-carried.jpg",
+      "bytes": 141640,
+      "sha256": "223df478353ab179deabe2fd0793f432a719ef2e8196da2287037a2558741ff7"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/BOAR-delivered.jpg",
+      "bytes": 137025,
+      "sha256": "c049ee41e0771de49b79fe5c863cabd9286854883a3c4ce3602d5331eba49f2a"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/BOAR-hit.jpg",
+      "bytes": 141162,
+      "sha256": "9b45ec38992e7710ce2100c0e0703e72b5d42df45b17a3734b2b357fe3dc3391"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/BOAR-pickup.jpg",
+      "bytes": 141746,
+      "sha256": "2a42998cf6728b3cc17a33b63c080d36e4db21dc2fa4549d2d4f0a59ec8de6fa"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/BOAR-selected.jpg",
+      "bytes": 141037,
+      "sha256": "99c237a76e157c60c167c0e3c10e579608acf62d25828701a2a10eb385d674a7"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/command.txt",
+      "bytes": 1054,
+      "sha256": "0c9ece784d6f6896a74475ec7b0654829276fed94dba3eda7146db57235f0d50"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/console.log",
+      "bytes": 3817,
+      "sha256": "3a23e65c07fb47d1a0a812cc9e2e9f8935c6953904b960289904c970034e9c22"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/hunt-results.json",
+      "bytes": 3147,
+      "sha256": "d9fd25f9c24c86f0dd00b56aeb72d4bf7053fe1c910caa5ae57c41318981e913"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_05/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/BOAR-carried-close.jpg",
+      "bytes": 142237,
+      "sha256": "43ca2533de93e3f63b20a71a3947b09a70bd19a584179a667263f6ac01cd9d15"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/BOAR-carried.jpg",
+      "bytes": 140037,
+      "sha256": "a17bb2a41bae04681d1c26f939e9751bcbd6c8870499f862c0532d8eed87188c"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/BOAR-hit.jpg",
+      "bytes": 141834,
+      "sha256": "b28fc290ccec41238380183447da523ffbe92a505a627ed5825d33e6110421a8"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/BOAR-pickup.jpg",
+      "bytes": 138470,
+      "sha256": "531b6f5e1c0691d63e9bae9fff82372ce35fb0c2b7c4cbcf648357fae71e2114"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/BOAR-selected.jpg",
+      "bytes": 141027,
+      "sha256": "624997b4b4e6158972f762cfff2cef4023d0e8dc3ff92121fbe7f93f3a4e8ee8"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/command.txt",
+      "bytes": 1084,
+      "sha256": "5bba3b80184a08dadf7b10b8c10c38f82c12e8c61e2db2c50dc5f07e3dbaad9c"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/console.log",
+      "bytes": 3523,
+      "sha256": "200984726a4a9157bf04aef6c5773a40991642469e5b61166ec4dd0632d678d7"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/hunt-results.json",
+      "bytes": 2884,
+      "sha256": "4e25fd972e011abbc9e5218abdb21fc10901209821dcfd8c1ca2349e9d003e14"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_06mid/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_07cold/cold-delivered.jpg",
+      "bytes": 149641,
+      "sha256": "eb444de34e13387149137eb88831f46a4b596c43e1d0d778934e0325ddc08ff7"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_07cold/command.txt",
+      "bytes": 1078,
+      "sha256": "d7ba398c9880db058f46ba95b8573587d4bd8104e4e1d1784026daab0bbd9d3a"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_07cold/console.log",
+      "bytes": 1543,
+      "sha256": "d840c7e1ed190fba2481e08c161db036763fc7be84dea5c82feaeb8d57115f35"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_07cold/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_07cold/hunt-results.json",
+      "bytes": 1047,
+      "sha256": "fd91d5ea6433e5582feda08ec8763ad07c41d50d45f33d4b506ce8a7ee90496a"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_07cold/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_08terminal/command.txt",
+      "bytes": 1097,
+      "sha256": "1330e85d340a17f5b62291e39890d6f980e21af7871c94f3bc3fbe5ad6845d64"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_08terminal/console.log",
+      "bytes": 903,
+      "sha256": "ff190b79bdd1ac7fd958385b2866c7b377e6758d00156ecacba0af1b4155caba"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_08terminal/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_08terminal/hunt-results.json",
+      "bytes": 506,
+      "sha256": "558f75459f2fad56b766c9e193b694c548bae18d4bc6c443d10fa87919c5135a"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_08terminal/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_09heal/command.txt",
+      "bytes": 1095,
+      "sha256": "2e70a63386ac176d5b0dbd550bac2c6825c0469d00800b3a3fe53f2f04d655e2"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_09heal/console.log",
+      "bytes": 1094,
+      "sha256": "26d5e04271f5deba164654a11bb444fbea3206f4fb023544378e90f78d58ebcf"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_09heal/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_09heal/hunt-results.json",
+      "bytes": 506,
+      "sha256": "138dd40a7288ded55a7268a961daf6b968a40e3a588dad54db5236fa2eb56e3f"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_09heal/hunter-healed.jpg",
+      "bytes": 126074,
+      "sha256": "55857b79803c6d5f7d58c1f76e619be03f2ab9349cc79ba79a0bc469aea99e9f"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_09heal/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_10both/command.txt",
+      "bytes": 1051,
+      "sha256": "a8800c7640f2cfb43345fe10a9607c414a3aa89ff37cd4550dcbc49de6bc5013"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_10both/console.log",
+      "bytes": 2005,
+      "sha256": "81e07a542f8cf1cf82f3346708e1969683149fbd25c029d9527c8c2f6eea6916"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_10both/DEER-hit.jpg",
+      "bytes": 135512,
+      "sha256": "2bb5bb2467d31190aaba35117a3f258c75b45162c24495dbc8adc806be6fca51"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_10both/DEER-selected.jpg",
+      "bytes": 133035,
+      "sha256": "2719433a5072b3386fe448f08c8e8a85057189aa35931b3c139e85b80ca4b8f0"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_10both/exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_10both/hunt-results.json",
+      "bytes": 493,
+      "sha256": "7ec5eb55908ca46a1a7ed17739e1704b22aa263176f85caebcc8f1ef2b9aa7b2"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_10both/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/BOAR-carried-close.jpg",
+      "bytes": 141338,
+      "sha256": "c51cb0eb7d62842a60d7bf7f30f3858079f5e1e73257bc13617cc9900137acca"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/BOAR-carried.jpg",
+      "bytes": 139146,
+      "sha256": "3341cdec49f589c05950eea2959e070ba83c5676811a047e3ff2baa38030239e"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/BOAR-delivered.jpg",
+      "bytes": 135031,
+      "sha256": "6b57923c100527698380b3c97f767d3868952a7e802074af490a6b1cb4f42b6b"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/BOAR-hit.jpg",
+      "bytes": 146394,
+      "sha256": "61392c4c745b5a19c08f69655ef4445a7ed3714f03e3422f00fdab5fd6fedbd3"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/BOAR-selected.jpg",
+      "bytes": 140999,
+      "sha256": "417aca7967bf1a555588227407c1d3acd0e3914a971fcca34a46944dd1989341"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/command.txt",
+      "bytes": 1094,
+      "sha256": "6e514c963ff1eb13a6d8b32640216d3bd5a50cd727d867d34741c26d5bafa1ec"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/console.log",
+      "bytes": 3806,
+      "sha256": "cdad2fb05f57f6f1d89dc397d95acf4a542536bc017302bce97e82d255ad04ce"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/hunt-results.json",
+      "bytes": 3394,
+      "sha256": "8dcf0c455adde976f07091a554d1d30dff7827f03e77f66f4421e8cb725ac735"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_11auto/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/command.txt",
+      "bytes": 1110,
+      "sha256": "5a9286ab5bc9838a2ae1075e8bce1690e001ff92293a2321299bf89b9468aa77"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/console.log",
+      "bytes": 4513,
+      "sha256": "d91c25e73a6659b0e45fc485a6f3695137a1822699990221760587ac601cd7bb"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/DEER-carried-close.jpg",
+      "bytes": 101073,
+      "sha256": "ca3541f70725a0ce80097e3775949da63ead0c1822e080a748fb162a992553d5"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/DEER-carried-side.jpg",
+      "bytes": 115668,
+      "sha256": "60242328eeb6a13d9d1d06d6b960ae318a249641035cb578b9b03a10c46ef3ed"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/DEER-carried.jpg",
+      "bytes": 106764,
+      "sha256": "7c97e2e06adeaed6b8364ac53630b8e97f5922b7490ed7f9b9532f05377da30e"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/DEER-delivered.jpg",
+      "bytes": 133309,
+      "sha256": "00571b91148c8a842720707c9761ccec1a7a6c688922f316dc41d8674d1e74cc"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/DEER-hit.jpg",
+      "bytes": 132440,
+      "sha256": "2ace033475753b14b6d074cd31fd02ffbc8ba9a5da9d4d31b9bbae0f812392b5"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/DEER-pickup.jpg",
+      "bytes": 106609,
+      "sha256": "a0383f4fe54b14bd3182c05e91a1568bcd0e852012b8716673d4e84ba109c0de"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/DEER-selected.jpg",
+      "bytes": 133071,
+      "sha256": "e3082afd42f10f24211453cb1a0b6c2f9783299003515e5b352af07e9c64dee8"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/hunt-results.json",
+      "bytes": 2962,
+      "sha256": "991121202cc318a461c713f1f191e84189852d3ff371cb15f2cb549fd1500731"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_12deerauto/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/BOAR-carried-close.jpg",
+      "bytes": 147938,
+      "sha256": "62770385ac937feeb2052fa86a230f45627c0b1314055ff867ee56172ac8a87f"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/BOAR-carried-side.jpg",
+      "bytes": 135261,
+      "sha256": "ad57da874f9c757cbb4f712fc0ae9acf8c3e8f982022e4a5aff4354f55ce1d86"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/BOAR-carried.jpg",
+      "bytes": 143277,
+      "sha256": "5629a934680a2f5c96fe31340ddceddb4b9243ef4ccf91f3df3cba234e69d828"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/BOAR-delivered.jpg",
+      "bytes": 135625,
+      "sha256": "ec58bf1e8e674ed55546bc59f4d17e20a30217f2a1fe4f72c733bec61624feb1"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/BOAR-hit.jpg",
+      "bytes": 128750,
+      "sha256": "a9b043f267080fb2b1a983b76a9b81b29d0adc994df086ee134877756cf821a4"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/BOAR-pickup.jpg",
+      "bytes": 138908,
+      "sha256": "79dfdf6778d04f66b4ecf232ecc53eda1fb4824146193868225e3b3e20c9d744"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/BOAR-selected.jpg",
+      "bytes": 140989,
+      "sha256": "ccd8e5aa0ee1021cbb8bd5dc97bc226fdcb5601fb9764ff48936cc5741ce6381"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/command.txt",
+      "bytes": 1110,
+      "sha256": "9ee529d0f6b380aaaa4a16c6edcdcfd9e261ee02b3887160b45be6373266592e"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/console.log",
+      "bytes": 3981,
+      "sha256": "0656f71d2ab5b47d3193a366213a9c7e747c22d761f4fb2cf442f3c850d399de"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/hunt-results.json",
+      "bytes": 3283,
+      "sha256": "d270fd9cd1b7109198d8a23872fa14262ccc740d10a28906268d32c81ea9aa9c"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_13boarauto/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_14off/command.txt",
+      "bytes": 1026,
+      "sha256": "688388ec7162ee14dc8340b345114dfc1b00fb737c844cf81b7d0f1a3f8ac597"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_14off/console.log",
+      "bytes": 1202,
+      "sha256": "43d89d94c77a5d2444007d922e034e6d5bd80cc30f9231d949d660f641123884"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_14off/exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/earthroothunt_14off/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/helper-hunt-ledger-unit.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/helper-hunt-ledger-unit.stdout.log",
+      "bytes": 107,
+      "sha256": "2912559e62b3760c00ea1f1e8ad3b4714ba71ac11675eedd4b9a336e0a89b38e"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/helper-hunt-save-unit.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/helper-hunt-save-unit.stdout.log",
+      "bytes": 105,
+      "sha256": "d812a074457257bb8174d927a3074df2faf7ccf0d9a71762ca387778e1b396c4"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/helper-ledger-tests.zip",
+      "bytes": 5466,
+      "sha256": "27882ce8520bd9d73b34f947e72c80d59571b55422732075bcb5dd4ecedae0c8"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/helper-processing-assets.md",
+      "bytes": 7112,
+      "sha256": "c51dec45b95d59bbf7da70c3544b50bdb5b3dae2621cd52a5370e6048556615d"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/raw/helper-save-tests.zip",
+      "bytes": 7141,
+      "sha256": "9edd345a2934075522543c204756d06d6c11bc65091ce379a3a0b83186ff3030"
+    },
+    {
+      "path": "docs/reviews/earthroot_hunt_review/REVIEW.md",
+      "bytes": 8387,
+      "sha256": "485f581a99d7e79d1d67c73ace1bead661a2324ac7cef6c7839982accccd9b20"
+    },
+    {
+      "path": "scripts/core/campaign_save.gd",
+      "bytes": 78530,
+      "sha256": "f591696540cd9cd78e24933f344be30b6270961cca4b238fcd199b27b7a058e2"
+    },
+    {
+      "path": "scripts/core/game_state.gd",
+      "bytes": 108426,
+      "sha256": "b311eca5a122ddbb0861eeae1a64d71e788a80daa93e89c86c63e8caca6482bb"
+    },
+    {
+      "path": "scripts/core/hunt_claim_ledger.gd",
+      "bytes": 11144,
+      "sha256": "70bdf388ff8341c1d8becc7502817ec0ed671d61e11e056f670282218e5c738f"
+    },
+    {
+      "path": "scripts/core/hunt_review_coordinator.gd",
+      "bytes": 19457,
+      "sha256": "50d5e5f1d7e98aeee6b467346f9c4167b477205cecdbeaf5bd3535b782742ad7"
+    },
+    {
+      "path": "scripts/core/hunt_save_envelope.gd",
+      "bytes": 4807,
+      "sha256": "a4b6ac12783ca7083748ac02998a7776f5b47b377fc6e6c8307b17f64d16d0f5"
+    },
+    {
+      "path": "scripts/entities/human_unit.gd",
+      "bytes": 116670,
+      "sha256": "408fe1f6415a569236fab8a5234426bc83303f92f4056d789111837d27fea855"
+    },
+    {
+      "path": "scripts/entities/human_unit_visuals.gd",
+      "bytes": 50343,
+      "sha256": "dfbc02ef936dc4635e9f608d7cdd1ba9f46b4dd9c84f38362b8e245840d4e9ef"
+    },
+    {
+      "path": "scripts/entities/unit_ai_routines.gd",
+      "bytes": 38577,
+      "sha256": "3db1ea6fb01b99d0c24f653db8e59bb4408501efc718879353b29d13791cb1e8"
+    },
+    {
+      "path": "scripts/entities/wildlife_entity.gd",
+      "bytes": 59645,
+      "sha256": "e4a2e7eb2a56c6d0c7ffa5218527d6b9d79c2294be8316172c0dea8d5a4152f6"
+    },
+    {
+      "path": "scripts/tools/verify_earthroot_hunt_review.gd",
+      "bytes": 14143,
+      "sha256": "ca6c071a3f8c6745bfb991ac00797573326f67ff5b6134c619bc5bdfa2809e09"
+    }
+  ]
+}

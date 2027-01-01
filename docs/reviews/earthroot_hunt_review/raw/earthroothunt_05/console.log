@@ -1,0 +1,38 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated hunt fixture only
+PASS Fresh isolated generated settlement save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2674 ms
+PASS Native title Continue launches actual hunt setting
+PASS Native game and nav ready
+PASS Two real native hunters available
+PASS Selected native hunters have emptied old loads
+PASS BOAR clear native prey fixture ground
+PASS BOAR real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "BOAR", "party": [218, 225], &"kind": "selected", &"tick": 1273 }
+PASS BOAR native party reservation
+HUNT DIAGNOSTIC BOAR tick=0 prey=(237.815, 370.4403, -2739.958) hp=85.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(179.6209, 363.7477, -2792.524)", "role": 1, "activity": 8 }, { "id": 225, "hp": 106.121393692026, "pos": "(185.1652, 364.3966, -2790.855)", "role": 1, "activity": 4 }]
+HUNT DIAGNOSTIC BOAR tick=600 prey=(249.5892, 371.1532, -2746.18) hp=85.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(217.9924, 368.5107, -2757.003)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(220.7796, 368.8486, -2754.006)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 13.2649937105025, &"kind": "party_native_hit", &"tick": 2091 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 218, "damage": 12.1487499671293, &"kind": "party_native_hit", &"tick": 2123 }
+HUNT DIAGNOSTIC BOAR tick=1200 prey=(212.389, 367.8069, -2763.688) hp=46.3005444124577 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(209.8209, 367.4516, -2767.651)", "role": 1, "activity": 10 }, { "id": 225, "hp": 106.121393692026, "pos": "(210.254, 367.5141, -2766.932)", "role": 1, "activity": 10 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 4.50645738482146, &"kind": "party_native_hit", &"tick": 2529 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 4.50645738482146, &"kind": "party_native_hit", &"tick": 2597 }
+HUNT REVIEW { "source": "review_hunt_1", "unit": 225, "damage": 4.50645738482146, &"kind": "party_native_hit", &"tick": 2663 }
+HUNT REVIEW { "source": "review_hunt_1", "killer": 237, "assisted": true, "contributors": { 225: 26.7843658649669, 218: 12.1487499671293 }, &"kind": "native_finish", &"tick": 2669 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "position": "(207.5481, 367.2104, -2768.129)", "before": { "bone": 65.0, "faith": 5.0, "fiber": 87.0, "flint": 100.0, "food": 372.25, "hide": 65.0, "obsidian": 0.0, "stone": 100.0, "wood": 125.0 }, &"kind": "native_death_claim", &"tick": 2669 }
+HUNT REVIEW { "id": 1, "delta": { "food": 0.0, "hide": 0.0, "bone": 0.0 }, &"kind": "native_deferred", &"tick": 2669 }
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "reserved", &"tick": 2670 }
+HUNT REVIEW { "id": 1, "group": [218, 225], &"kind": "picked_up", &"tick": 2733 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "arrived", &"tick": 2979 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 2979 }
+PASS BOAR actual native HP change from hunter combat
+PASS BOAR one native death claim
+PASS BOAR real selected party damage and actual native finish
+PASS BOAR correct shared carrier requirement
+PASS BOAR no native early material credit
+PASS BOAR actual native party delivers to own storage
+PASS BOAR material amounts credited exactly once
+PASS BOAR repeat deposit rejected
+EARTHROOT HUNT checks=17 failures=0

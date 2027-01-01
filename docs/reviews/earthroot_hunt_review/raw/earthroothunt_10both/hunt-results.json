@@ -1,0 +1,32 @@
+{
+	"checks": 11,
+	"events": [
+		{
+			"kind": "selected",
+			"owner": 0,
+			"party": [
+				218,
+				225
+			],
+			"source": "review_hunt_1",
+			"tick": 1275,
+			"type": "DEER"
+		},
+		{
+			"faction": 0,
+			"killer": 232,
+			"kind": "unqualified_death",
+			"source": "review_hunt_1",
+			"tick": 2572
+		},
+		{
+			"kind": "selection_lost",
+			"owner": 0,
+			"source": "review_hunt_1",
+			"tick": 2573
+		}
+	],
+	"failures": 1,
+	"ledger": "{\"claims\":[],\"next_id\":1,\"version\":1}",
+	"results": []
+}

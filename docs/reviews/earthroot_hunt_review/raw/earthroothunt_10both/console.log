@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated hunt fixture only
+PASS Fresh isolated generated settlement save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2638 ms
+PASS Native title Continue launches actual hunt setting
+PASS Native game and nav ready
+PASS Two real native hunters available
+PASS Selected native hunters have emptied old loads
+PASS DEER clear native prey fixture ground
+PASS DEER real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "DEER", "party": [218, 225], &"kind": "selected", &"tick": 1275 }
+PASS DEER native party reservation
+HUNT DIAGNOSTIC DEER tick=0 prey=(232.1345, 369.3584, -2775.922) hp=55.0 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(179.3894, 363.7169, -2792.648)", "role": 1, "activity": 8 }, { "id": 225, "hp": 106.121393692026, "pos": "(185.1652, 364.3966, -2790.855)", "role": 1, "activity": 4 }]
+HUNT DIAGNOSTIC DEER tick=600 prey=(261.1493, 371.5683, -2746.296) hp=39.5035456282804 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(227.6874, 369.0498, -2773.519)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(233.7558, 369.7556, -2768.549)", "role": 1, "activity": 4 }]
+HUNT DIAGNOSTIC DEER tick=1200 prey=(294.9792, 371.8563, -2717.826) hp=15.2903356724685 members=[{ "id": 218, "hp": 126.975427999973, "pos": "(270.3021, 371.7501, -2738.262)", "role": 1, "activity": 4 }, { "id": 225, "hp": 106.121393692026, "pos": "(275.6931, 371.8056, -2733.881)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "faction": 0, "killer": 232, &"kind": "unqualified_death", &"tick": 2572 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", &"kind": "selection_lost", &"tick": 2573 }
+PASS DEER actual native HP change from hunter combat
+FAIL DEER one native death claim
+EARTHROOT HUNT checks=11 failures=1

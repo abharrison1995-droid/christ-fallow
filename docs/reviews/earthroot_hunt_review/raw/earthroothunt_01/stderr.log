@@ -1,0 +1,4 @@
+SCRIPT ERROR: Parse Error: The function signature doesn't match the parent. Parent signature is "_capture(String) -> void".
+   at: GDScript::reload (res://scripts/tools/verify_earthroot_hunt_review.gd:59)
+ERROR: Failed to load script "res://scripts/tools/verify_earthroot_hunt_review.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)

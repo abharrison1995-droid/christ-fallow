@@ -696,6 +696,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		CombatVFX.spawn_damage_popup(self, "AMBUSH!", Color(0.98, 0.85, 0.34), 1.15, 2.3)
 	var applied := UnitStats.mitigated_damage(amount, armor) if armor > 0.0 else amount
 	hp -= applied
+	if has_meta("review_hunt_source_token") and "--earthroot-hunt-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_hunt_review"):
+		GameState.get_meta("earthroot_hunt_review").note_native_hit(self,attacker,attacker_faction,applied)
 	refresh_health_bar()
 	if _contact != null:
 		_contact.reset()
@@ -809,8 +811,15 @@ func _die(killer: Node, killer_faction: int) -> void:
 			mult += 0.25
 		if is_rare_alpha:
 			mult *= 1.35
+		var hunt_deferred:=false
+		if "--earthroot-hunt-review" in OS.get_cmdline_user_args():
+			var review:Variant=GameState.get_meta("earthroot_hunt_review") if GameState.has_meta("earthroot_hunt_review") else null
+			if review!=null:
+				var payload:Dictionary={"food":float(yields.get("food",0))*mult,"hide":float(yields.get("hide",0))*mult,"bone":float(yields.get("bone",0))*mult}
+				hunt_deferred=review.claim_native_death(self,killer,killer_faction,payload)
 		for res_k: String in yields:
 			var amount := float(yields[res_k]) * mult
+			if hunt_deferred and res_k in ["food","hide","bone"]:continue
 			if killer_faction == 0:
 				GameState.chieftain_inventory.receive(GameState, killer, res_k, amount)
 			else:
@@ -818,6 +827,8 @@ func _die(killer: Node, killer_faction: int) -> void:
 			if killer_faction == 0 and is_raiding:
 				raid_gains[res_k] = amount
 
+		if hunt_deferred:
+			GameState.get_meta("earthroot_hunt_review").note_deferred(self,killer_faction)
 		if GameState.has_tenet(killer_faction, "BLOOD_SACRIFICE"):
 			GameState.add_resource(killer_faction, "faith", 8.0)
 			if killer != null and is_instance_valid(killer) and killer.has_method("heal"):
@@ -825,7 +836,7 @@ func _die(killer: Node, killer_faction: int) -> void:
 
 		if killer_faction == 0:
 			var msg := "Slain %s! Gained +%d Food, +%d Hide, +%d Bone." % [animal_name, int(yields.get("food", 0) * mult), int(yields.get("hide", 0) * mult), int(yields.get("bone", 0) * mult)]
-			GameState.push_log(msg, "success" if is_boss else "info")
+			GameState.push_log("Hunting party must return the carcass before supplies are credited." if hunt_deferred else msg, "success" if is_boss else "info")
 		if owner_faction < 0 and killer_faction != owner_faction:
 			var hunt_xp := 10.0 if is_aggro else 2.0
 			GameState.award_xp(killer_faction, 75.0 if is_boss else hunt_xp, "Defeated an apex creature" if is_boss else "Hunted wildlife")

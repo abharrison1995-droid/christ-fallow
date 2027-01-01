@@ -823,6 +823,9 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	if not _use_campaign_world():
 		return false
 	lineage = ChieftainProfile.command_line_lineage(OS.get_cmdline_user_args(), lineage)
+	if has_meta("earthroot_hunt_review"):
+		get_meta("earthroot_hunt_review").clear_world()
+		remove_meta("earthroot_hunt_review")
 	initialize_new_campaign(leader_name, tribe_name, lineage, map_fog)
 	campaign_seed = mini(seed_value, WorldPlacement.MAX_SEED) if seed_value > 0 else _placement_seed_rng.randi_range(1, WorldPlacement.MAX_SEED)
 	factions[5]["camp_position"] = WorldPlacement.nomad_camp(valley_nav, valley_layout, campaign_seed)
@@ -2483,6 +2486,12 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	if not exploration.is_empty():
 		save_payload["map_exploration"] = exploration
 
+	if "--earthroot-hunt-review" in OS.get_cmdline_user_args() and has_meta("earthroot_hunt_review"):
+		var hunt_packet:Dictionary=get_meta("earthroot_hunt_review").snapshot()
+		if hunt_packet.is_empty():
+			push_log("Hunt review cargo snapshot invalid; save refused.","danger")
+			return false
+		save_payload["earthroot_hunt_review"]=hunt_packet
 	if not CampaignStorage.write_snapshot(path, save_payload):
 		push_log("Failed to save game to %s" % path, "danger")
 		return false
@@ -2519,9 +2528,19 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		arena_intro.finish()
 	_reset_festival()
 	reset_ammo()
+	if has_meta("earthroot_hunt_review"):
+		get_meta("earthroot_hunt_review").clear_world()
+		remove_meta("earthroot_hunt_review")
 	_apply_campaign_snapshot(parsed)
 
 	world_node.restore_from_save(parsed, starting_campaign)
+	if "--earthroot-hunt-review" in OS.get_cmdline_user_args() and parsed.has("earthroot_hunt_review"):
+		var review:RefCounted=preload("res://scripts/core/hunt_review_coordinator.gd").new()
+		review.setup(self)
+		if not review.restore_snapshot(parsed["earthroot_hunt_review"]):
+			push_log("Hunt review cargo restoration failed.","danger")
+			return false
+		set_meta("earthroot_hunt_review",review)
 	harvest_pieces.restore(self, parsed.get("harvest_pieces", []))
 	chieftain_inventory.restore(self, parsed.get("chieftain_inventory", {}))
 	ammo.restore(self, parsed.get("ammunition", {}))

@@ -476,6 +476,21 @@ static func unpack(parsed: Variant) -> Dictionary:
 			next_id += 1
 		animal["livestock_id"] = next_id
 		next_id += 1
+	# The hunt envelope exists only in isolated review saves. Refuse to load
+	# it without its flag rather than silently losing undelivered cargo.
+	if save.has("earthroot_hunt_review"):
+		if "--earthroot-hunt-review" not in OS.get_cmdline_user_args():return {}
+		var envelope:Dictionary=preload("res://scripts/core/hunt_save_envelope.gd").validate(save["earthroot_hunt_review"])
+		if envelope.is_empty():return {}
+		var sites:Variant=save.get("settlement_registry",{}).get("sites",{})
+		if not sites is Dictionary:return {}
+		for row in envelope.rows:
+			if int(row.owner) not in [0,7,8] or not factions.has(int(row.owner)) or not sites.has(row.site):return {}
+			var site:Variant=sites[row.site]
+			if not site is Dictionary or int(site.get("owner_faction_id",-1))!=int(row.owner) or site.get("status")!="ACTIVE":return {}
+			var point:=Vector3(float(row.position[0]),float(row.position[1]),float(row.position[2]))
+			if not point.is_finite() or point.distance_to(factions[int(row.owner)].camp_position)>2000.0:return {}
+		save["earthroot_hunt_review"]=envelope
 	_retire_pits(save.buildings, factions)
 	for colony in save.get("colony_simulation", {}).values():
 		_retire_pits(colony.buildings, factions)

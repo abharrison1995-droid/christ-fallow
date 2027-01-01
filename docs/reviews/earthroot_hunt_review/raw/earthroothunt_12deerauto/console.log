@@ -1,0 +1,41 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated hunt fixture only
+PASS Fresh isolated generated settlement save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2600 ms
+PASS Native title Continue launches actual hunt setting
+PASS Native game and nav ready
+PASS Two real native hunters available
+PASS Selected native hunters have emptied old loads
+PASS DEER clear native prey fixture ground
+PASS DEER real healthy unowned native animal
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "type": "DEER", "party": [232, 225], &"kind": "selected", &"tick": 1271 }
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "party": [232, 225], &"kind": "auto_selection", &"tick": 1271 }
+PASS Native work ticks autonomously selected prey
+PASS Native choice provenance
+HUNT DIAGNOSTIC DEER tick=0 prey=(232.1345, 369.3584, -2775.922) hp=55.0 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(185.1652, 364.3966, -2790.855)", "role": 1, "activity": 4 }, { "id": 232, "hp": 122.007324788257, "pos": "(197.6776, 365.9102, -2783.171)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 15.4964543717196, &"kind": "party_native_hit", &"tick": 1644 }
+HUNT DIAGNOSTIC DEER tick=600 prey=(269.3432, 371.3929, -2780.022) hp=39.5035456282804 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(238.6489, 369.7188, -2779.803)", "role": 1, "activity": 4 }, { "id": 232, "hp": 122.007324788257, "pos": "(246.23, 370.2919, -2778.944)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 24.2132099558119, &"kind": "party_native_hit", &"tick": 2098 }
+HUNT DIAGNOSTIC DEER tick=1200 prey=(316.1055, 371.6719, -2784.701) hp=15.2903356724685 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(292.3987, 371.63, -2782.466)", "role": 1, "activity": 4 }, { "id": 232, "hp": 122.007324788257, "pos": "(297.0814, 371.6523, -2782.831)", "role": 1, "activity": 4 }]
+HUNT REVIEW { "source": "review_hunt_1", "unit": 232, "damage": 24.2132099558119, &"kind": "party_native_hit", &"tick": 2566 }
+HUNT REVIEW { "source": "review_hunt_1", "killer": 232, "assisted": false, "contributors": { 232: 63.9228742833434 }, &"kind": "native_finish", &"tick": 2566 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, "position": "(311.3864, 371.6768, -2784.467)", "before": { "bone": 65.0, "faith": 5.0, "fiber": 87.0, "flint": 100.0, "food": 372.25, "hide": 65.0, "obsidian": 0.0, "stone": 100.0, "wood": 125.0 }, &"kind": "native_death_claim", &"tick": 2566 }
+HUNT REVIEW { "id": 1, "delta": { "food": 0.0, "hide": 0.0, "bone": 0.0 }, &"kind": "native_deferred", &"tick": 2566 }
+HUNT REVIEW { "id": 1, "group": [225], &"kind": "reserved", &"tick": 2567 }
+HUNT REVIEW { "id": 1, "group": [225], &"kind": "picked_up", &"tick": 2733 }
+HUNT DIAGNOSTIC DEER tick=1800 prey=gone hp=-1 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(292.3447, 371.6143, -2783.082)", "role": 1, "activity": 0 }, { "id": 232, "hp": 122.007324788257, "pos": "(301.5553, 371.6716, -2783.268)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC DEER tick=2400 prey=gone hp=-1 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(261.8759, 371.0451, -2780.006)", "role": 1, "activity": 0 }, { "id": 232, "hp": 122.007324788257, "pos": "(301.5553, 371.6716, -2783.268)", "role": 1, "activity": 0 }]
+HUNT DIAGNOSTIC DEER tick=3000 prey=gone hp=-1 members=[{ "id": 225, "hp": 106.121393692026, "pos": "(232.9853, 369.5613, -2772.298)", "role": 1, "activity": 0 }, { "id": 232, "hp": 122.007324788257, "pos": "(301.5553, 371.6716, -2783.268)", "role": 1, "activity": 0 }]
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "arrived", &"tick": 4765 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, "credited": { "food": 22.5, "hide": 7.5, "bone": 5.0 }, &"kind": "deposited", &"tick": 4765 }
+PASS DEER actual native HP change from hunter combat
+PASS DEER one native death claim
+PASS DEER real selected party damage and actual native finish
+PASS DEER correct shared carrier requirement
+PASS DEER no native early material credit
+PASS DEER actual native party delivers to own storage
+PASS DEER material amounts credited exactly once
+PASS DEER repeat deposit rejected
+EARTHROOT HUNT checks=18 failures=0

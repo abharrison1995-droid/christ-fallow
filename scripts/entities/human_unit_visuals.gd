@@ -844,7 +844,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	elif unit.is_crouching and not unit._mounted:
 		anim_state = "STALK_CROUCH_WALK" if horiz_speed > 0.25 else "STALK_CROUCH"
 	elif horiz_speed > 0.25 and not unit._mounted:
-		if float(unit._carry_amount) > 0.0 or unit.has_meta("capital_review_food_carry"):
+		if float(unit._carry_amount) > 0.0 or unit.has_meta("capital_review_food_carry") or unit.has_meta("hunt_review_carry"):
 			anim_state = "CARRY_HEAVY"
 		else:
 			anim_state = "KITE" if unit._kiting_this_frame else "WALK"
@@ -861,7 +861,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			anim_state = "CHILD_PLAY_BALL" if unit.appearance_seed % 2 == 0 else "CHILD_PLAY_DOLL"
 		elif anim_state == "WORK_PRAY" and unit.is_shaman:
 			anim_state = "RITUAL_CHANT"
-	elif float(unit._carry_amount) > 0.0 and not unit._mounted:
+	elif (float(unit._carry_amount) > 0.0 or unit.has_meta("hunt_review_carry")) and not unit._mounted:
 		# Standing with cargo; at the hearth or in bed the relax pose above wins and the load rests on the ground.
 		anim_state = "CARRY_IDLE"
 	elif unit.life_stage == Generations.LifeStage.ELDER and not unit._mounted:
