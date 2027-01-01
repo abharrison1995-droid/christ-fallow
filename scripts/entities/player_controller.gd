@@ -174,6 +174,12 @@ func _wants_mouse_look() -> bool:
 	return not is_spectating_arena and (not _first_person_cursor if is_first_person else third_person_combat_look or target_lock.engaged())
 
 
+## Read-only intent, excluding the modal's temporary visible cursor.
+## Lessons use this to teach how to resume the current POV, not change it.
+func lesson_requires_mouse_look() -> bool:
+	return not _wants_mouse_look() or _look_needs_resume
+
+
 func _camera_pointer_overlay_open() -> bool:
 	var hud: Node = GameState.hud_controller
 	return is_instance_valid(hud) and hud.camera_pointer_overlay_open()

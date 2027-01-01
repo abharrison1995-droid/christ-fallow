@@ -7,6 +7,8 @@ var still: TextureRect
 var toggle: Button
 var resume: Button
 var _owns_pause := false
+var _guard_review := false
+var _guard_hint: Label
 
 
 ## Only the next action is shown. The old movement and settlement panels retain their bindings.
@@ -57,6 +59,7 @@ func _binding(id: String) -> String:
 
 func open(spec: Dictionary) -> void:
 	var id := str(spec.lesson)
+	_guard_review = id == "guard" and "--opening-shield-lesson-review" in OS.get_cmdline_user_args()
 	var lesson: Array = LESSONS.get(id, [])
 	var outside: bool = spec.lesson == "settlement"
 	name = "HollowLesson"
@@ -64,7 +67,9 @@ func open(spec: Dictionary) -> void:
 	var title := "A place of your own" if outside else "Your first steps"
 	if not lesson.is_empty():
 		title = lesson[0]
-	setup(title, Vector2(670, 452) if outside else Vector2(1140, 562), Color(0.03, 0.02, 0.01, 0.51))
+	var bounds := Vector2(670, 452) if outside else Vector2(1140, 620 if _guard_review else 562)
+	setup(title, bounds, Color(0.03, 0.02, 0.01, 0.51))
+	set_process(_guard_review)
 	var rows := [
 		["build_drawer", "Build", "Choose a Campfire and place it on clear ground."],
 		["command_drawer", "Tribe", "Manage people, supplies and work."],
@@ -82,6 +87,15 @@ func open(spec: Dictionary) -> void:
 	if not lesson.is_empty():
 		rows = lesson[2]
 		intro.text = lesson[1]
+	if _guard_review:
+		# Build a new list: never mutate the constant lesson rows.
+		rows = [
+			["arm_left", "Guard", "Hold to raise the shield. Keep it raised until safe."],
+			["arm_right", "Swing", "Hold and move the mouse to swing. Speed and contact matter."],
+			["roll", "Dodge", "Step aside or roll clear while the lion coils."],
+		]
+		_guard_hint = intro
+		_update_guard_hint()
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.add_theme_font_size_override("font_size", 21)
 	intro.add_theme_color_override("font_color", Color("f4e4c8"))
@@ -102,8 +116,12 @@ func open(spec: Dictionary) -> void:
 		line.add_theme_constant_override("separation", 12)
 		list.add_child(line)
 		var key := _binding(row[0])
+		if _guard_review and row[0] in ["arm_left", "arm_right"]:
+			key += " / " + ("LMB" if row[0] == "arm_left" else "RMB")
 		var cap := Look.label(key, &"SectionTitle", 17)
 		cap.custom_minimum_size.x = 125
+		if _guard_review:
+			cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cap.add_theme_stylebox_override("normal", IronTheme.slice_style("panel_subcard_9slice", [8,5,8,5]))
 		cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -129,6 +147,26 @@ func open(spec: Dictionary) -> void:
 	resume.grab_focus()
 
 
+func _update_guard_hint() -> void:
+	if not is_instance_valid(_guard_hint):
+		return
+	var controller: Node = GameState.player_controller
+	var needs_look: bool = not is_instance_valid(controller) or controller.lesson_requires_mouse_look()
+	var hint := "After Continue, practise beside the rack."
+	if needs_look:
+		hint += " Press [%s] to enable mouse look." % _binding("combat_look")
+	else:
+		hint += " Mouse look will resume in your current view."
+	if _guard_hint.text != hint:
+		_guard_hint.text = hint
+
+
+func _process(_delta: float) -> void:
+	# Focus loss may change the native resume requirement while this card is open.
+	if _guard_review:
+		_update_guard_hint()
+
+
 func _demo(parent: HBoxContainer, id: String) -> void:
 	var column := VBoxContainer.new()
 	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -143,6 +181,10 @@ func _demo(parent: HBoxContainer, id: String) -> void:
 	still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	viewport.add_child(still)
 	still.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _guard_review:
+		var pov := Look.label("Demonstration: first person", &"QuietLabel", 16)
+		pov.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(pov)
 	var path := "res://assets/tutorial/" + id
 	if ResourceLoader.exists(path + ".webp"):
 		still.texture = load(path + ".webp")
@@ -162,9 +204,9 @@ func _demo(parent: HBoxContainer, id: String) -> void:
 	var controls := HBoxContainer.new()
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(controls)
-	toggle = Look.button("Play", _toggle)
+	toggle = Look.button("Play clip" if _guard_review else "Play", _toggle)
 	controls.add_child(toggle)
-	controls.add_child(Look.button("Replay", _replay))
+	controls.add_child(Look.button("Replay clip" if _guard_review else "Replay", _replay))
 	video.hide()
 	if Preferences.get_value("reduced_motion") != true:
 		_replay()
@@ -175,7 +217,7 @@ func _toggle() -> void:
 		_replay()
 	else:
 		video.paused = not video.paused
-		toggle.text = "Play" if video.paused else "Pause"
+		toggle.text = ("Play clip" if video.paused else "Pause clip") if _guard_review else ("Play" if video.paused else "Pause")
 
 
 func _replay() -> void:
@@ -183,7 +225,7 @@ func _replay() -> void:
 	video.paused = false
 	video.play()
 	video.visible = video.is_playing()
-	toggle.text = "Pause" if video.visible else "Play"
+	toggle.text = ("Pause clip" if video.visible else "Play clip") if _guard_review else ("Pause" if video.visible else "Play")
 
 
 func _input(event: InputEvent) -> void:

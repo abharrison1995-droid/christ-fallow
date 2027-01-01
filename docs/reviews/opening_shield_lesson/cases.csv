@@ -1,0 +1,8 @@
+"case","checks","failures","exit","stderr_bytes","console_sha256","captures"
+"o1baseline-hollow-route-01","63","0","0","0","cd5a11db5d34ee6a1b05e88dda52f114f030c81dd7dbf8280f55390df01eef7f","0"
+"o1pilot-headless-01","150","16","1","6387","1b4e2184a552da8c73b9ce34d3fbc99da55e31da6167a9bd26e5fa0d6b9683e6","0"
+"o1rendered-baseline-01","150","0","0","0","83920b88db363b5f0a8f600c24e7b6e387d300cfe89224b2d369dbbe3e699149","5"
+"o1rendered-candidate-01","155","0","0","0","977eb712854c18695d8f7d564158e61e4e4c7a88fd3a2dd49be8b3ab8dcdd6f7","5"
+"o1rendered-baseline-02","172","0","0","0","e272b8022e98190ac51852fdf40f452ffbcc9fbea8adb0b14234cf12d579c4a4","10"
+"o1rendered-candidate-02","178","0","0","0","fd949fa6c4e3fb3330aba7751f814078fe1b4878261688ba267a6ea8374e45a4","10"
+"o1rendered-normal-k1j-02","178","0","0","0","8b5da65b31a1e214f9dc1b55c1e0c71c0a20e942042e002852bf2525a228a82f","10"
