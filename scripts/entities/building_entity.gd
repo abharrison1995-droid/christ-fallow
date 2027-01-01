@@ -52,6 +52,7 @@ var _crop_worker: Node
 var _crop_reservation_left := 0.0
 var _crop_approach_position := Vector2.ZERO
 var _pen_clock := 0.0
+var review_preferred_breed_species:String=""
 var _fishing_worker: Node
 var _fishing_reservation_left := 0.0
 var _fishing_approach_position := Vector3.ZERO
@@ -1099,7 +1100,11 @@ func _feed_and_breed() -> void:
 	# Already-fed adults can breed with trained adults that only need feeding for this pair.
 	var candidates := fed_adults.duplicate()
 	candidates.merge(trained_pairs)
-	for species: String in candidates:
+	var breed_order:Array=candidates.keys()
+	if "--earthroot-mixed-herd-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review"):
+		var mixed:Variant=GameState.get_meta("earthroot_husbandry_review")
+		if mixed.pen==self:breed_order=mixed.breeding_order(breed_order)
+	for species: String in breed_order:
 		var needs_feed := maxi(0, 2 - int(fed_adults.get(species, 0)))
 		var cost := Farming.BREED_COST + float(needs_feed) * Farming.FEED_COST
 		var trained: Array = trained_pairs.get(species, [])
@@ -1123,6 +1128,13 @@ func _feed_and_breed() -> void:
 func harvest_surplus_livestock() -> bool:
 	if building_type != "ANIMAL_PEN" or not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return false
+	if "--earthroot-mixed-herd-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review"):
+		var mixed:Variant=GameState.get_meta("earthroot_husbandry_review")
+		if mixed.pen==self and mixed.mixed_herd_enabled():
+			var chosen:Node=mixed.surplus_candidate()
+			if not mixed.harvest_requested or not is_instance_valid(chosen) or not mixed.hunt.register_pen_harvest(chosen,self):return false
+			chosen.harvest_livestock()
+			return true
 	var adults := {}
 	for animal in get_herd():
 		if animal.maturity_remaining <= 0.0 and animal.rider_unit_id == 0 and animal.bonded_rider_id == 0 \
@@ -1292,6 +1304,7 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 	crop_work = float(snapshot.get("crop_work", 0.0))
 	crop_tended = snapshot.get("crop_tended") == true
 	_pen_clock = float(snapshot.get("pen_clock", 0.0))
+	review_preferred_breed_species=str(snapshot.get("review_preferred_breed_species","")) if building_type=="ANIMAL_PEN" and faction_id==0 else ""
 	outpost_site_id = str(snapshot.get("outpost_site_id", ""))
 	outpost_storage.clear()
 	var saved_storage: Variant = snapshot.get("outpost_storage", {})
@@ -1334,6 +1347,8 @@ func serialize() -> Dictionary:
 		snapshot.merge({"crop_stage": crop_stage, "crop_progress": crop_progress, "crop_work": crop_work, "crop_tended": crop_tended})
 	elif building_type in ["ANIMAL_PEN", "SKY_ROOST"]:
 		snapshot["pen_clock"] = _pen_clock
+		if building_type=="ANIMAL_PEN" and faction_id==0 and review_preferred_breed_species in ["DEER","BOAR"]:
+			snapshot["review_preferred_breed_species"]=review_preferred_breed_species
 	elif building_type == "OUTPOST":
 		snapshot["outpost_site_id"] = outpost_site_id
 		snapshot["outpost_storage"] = outpost_storage.duplicate(true)

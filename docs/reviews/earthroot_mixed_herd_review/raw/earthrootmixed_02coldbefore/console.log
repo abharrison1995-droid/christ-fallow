@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated mixed herd source only
+PASS Fresh isolated native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2685 ms
+HUNT REVIEW { "rows": 0, "source_next": 1, &"kind": "cargo_restored", &"tick": 1294 }
+PASS Actual title Continue
+PASS Native world/nav ready
+PASS Actual saved native pen restored
+PASS Native exact saved pen clock and breeding preference
+PASS Exact credited native Food at native load
+PASS Native preference validator rejects unsupported species
+PASS Native preference validator rejects non-string
+PASS Native preference validator rejects nonpilot owner
+PASS Native preference validator rejects nonpen
+PASS Actual mixed herd size retained
+PASS Exact native livestock identity/species/maturity/feeds retained
+PASS Exact native livestock identity/species/maturity/feeds retained
+PASS Exact native livestock identity/species/maturity/feeds retained
+PASS Exact native livestock identity/species/maturity/feeds retained
+EARTHROOT MIXED HERDS checks=16 failures=0

@@ -1,0 +1,252 @@
+[
+  {
+    "path": "raw/earthroot-mixed-herd-board.jpg",
+    "bytes": 403787,
+    "sha256": "64581ba4d42e8be16ec9cb1d89491bd35e95262e80c6db279d39e1ff20ffa37e"
+  },
+  {
+    "path": "raw/earthrootmixed_01/capture-3-approach.jpg",
+    "bytes": 149160,
+    "sha256": "c8621d1006d3b303e0576ea03e01a33e7e77b78eab2d46a59ad6a922e31a9ed0"
+  },
+  {
+    "path": "raw/earthrootmixed_01/capture-3-arrived.jpg",
+    "bytes": 131795,
+    "sha256": "15325080ce4dd0345b2b5939950b2b3eb4678ebea6ffac7257dffdbecdf9d8f4"
+  },
+  {
+    "path": "raw/earthrootmixed_01/capture-3-offer.jpg",
+    "bytes": 117629,
+    "sha256": "41926f423813fa5ecd8be2a420b172908e26fb9be065c03b34a121a7ee63b8b7"
+  },
+  {
+    "path": "raw/earthrootmixed_01/command.txt",
+    "bytes": 1172,
+    "sha256": "c1e34ccc86d645c85b5938a8717095b89d642a0c4e5b0f88a6199419f0cf2b8f"
+  },
+  {
+    "path": "raw/earthrootmixed_01/console.log",
+    "bytes": 15903,
+    "sha256": "ed331c23419f7f0421553c25519006b8ade8108e05656022af319278333c770e"
+  },
+  {
+    "path": "raw/earthrootmixed_01/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootmixed_01/godot.log",
+    "bytes": 15820,
+    "sha256": "fc4ddb7c67f9b391fdb2b44c83efce401494a6fa4a036bdcdd70cee75daba74b"
+  },
+  {
+    "path": "raw/earthrootmixed_01/mixed-juveniles.jpg",
+    "bytes": 132202,
+    "sha256": "c64a5e530f6d059d50baf4255410cdaa7050ebe6ceca0a07d39b94ab6af55f6a"
+  },
+  {
+    "path": "raw/earthrootmixed_01/mixed-preview.jpg",
+    "bytes": 132409,
+    "sha256": "a480b1b498e9f9c798d428d34dff6bd30b820a4b50496791a1150f3e4daded58"
+  },
+  {
+    "path": "raw/earthrootmixed_01/mixed-results.json",
+    "bytes": 18214,
+    "sha256": "1a227a09130c575ebdc204e52303f4a077c48719eef5a4a81d7731f95c298a29"
+  },
+  {
+    "path": "raw/earthrootmixed_01/mixed-retained.jpg",
+    "bytes": 132195,
+    "sha256": "ee97fe3fb52122501ddd5d9d301614877dcc64ab88b7d130c790aeb3466c2673"
+  },
+  {
+    "path": "raw/earthrootmixed_01/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootmixed_02coldbefore/command.txt",
+    "bytes": 1228,
+    "sha256": "335d66756a2869ce7192313742d779d08fbce04125eb5b0c3831403640eee426"
+  },
+  {
+    "path": "raw/earthrootmixed_02coldbefore/console.log",
+    "bytes": 1183,
+    "sha256": "2631d24ad4cabcc9d33c44030e0d698b4d3a48af7a660d88c71f473618e1b6af"
+  },
+  {
+    "path": "raw/earthrootmixed_02coldbefore/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootmixed_02coldbefore/godot.log",
+    "bytes": 1161,
+    "sha256": "0c589b0312b0147261f4b9d6ee2ddf724612e136620996f16428ad9f39966de6"
+  },
+  {
+    "path": "raw/earthrootmixed_02coldbefore/mixed-results.json",
+    "bytes": 594,
+    "sha256": "214d3bbe099e65871fd86c656dad362ef8db5bf25258bfe71ffa51db4b3fd277"
+  },
+  {
+    "path": "raw/earthrootmixed_02coldbefore/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootmixed_03coldjuvenile/command.txt",
+    "bytes": 1203,
+    "sha256": "fcd8cc4117135a2be2035215b5843dcf53e039d818bc076f25b0e2e0e3e49b27"
+  },
+  {
+    "path": "raw/earthrootmixed_03coldjuvenile/console.log",
+    "bytes": 1032,
+    "sha256": "95b2e27a6494a701eade9c0e55f048203254ef3cc84796763e56d66368b6b490"
+  },
+  {
+    "path": "raw/earthrootmixed_03coldjuvenile/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootmixed_03coldjuvenile/godot.log",
+    "bytes": 1013,
+    "sha256": "22671ff5a8802dacc6c6be0c1fa20a330281098924dd1e8fbd6b642ec274a269"
+  },
+  {
+    "path": "raw/earthrootmixed_03coldjuvenile/mixed-results.json",
+    "bytes": 684,
+    "sha256": "1231d0851b1482df2235860c31db0c09b0f25a53a5c52e0499f4de18157a0e43"
+  },
+  {
+    "path": "raw/earthrootmixed_03coldjuvenile/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootmixed_04coldterminal/command.txt",
+    "bytes": 1236,
+    "sha256": "a52bf4d476121558542ce4103031aacc8ec8c21ecdd8ff9c1e85bbf7f3360db2"
+  },
+  {
+    "path": "raw/earthrootmixed_04coldterminal/console.log",
+    "bytes": 1032,
+    "sha256": "f1c8ebdd3cf25aceff435515fb946be7bef615d17306ff5fb80944f722b4db7a"
+  },
+  {
+    "path": "raw/earthrootmixed_04coldterminal/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootmixed_04coldterminal/godot.log",
+    "bytes": 1013,
+    "sha256": "b9f33a6835070007e7503542b77574439fff551f554f1afc0dde663c96a61276"
+  },
+  {
+    "path": "raw/earthrootmixed_04coldterminal/mixed-results.json",
+    "bytes": 680,
+    "sha256": "b48d7c8883e812c84ac31bb669ce3cad399c3360790e3a5f877f25678a09a3f9"
+  },
+  {
+    "path": "raw/earthrootmixed_04coldterminal/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootmixed_05offcold/command.txt",
+    "bytes": 1188,
+    "sha256": "8115c8256190e7b250dbd24a976e7fd44a4f9393c1c9508edf26d79e37264c6b"
+  },
+  {
+    "path": "raw/earthrootmixed_05offcold/console.log",
+    "bytes": 1090,
+    "sha256": "f389fa714e237d39734af9b79e679da3412ee0afaa8fdba6d2f78a46d02aaaae"
+  },
+  {
+    "path": "raw/earthrootmixed_05offcold/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootmixed_05offcold/godot.log",
+    "bytes": 1070,
+    "sha256": "69d515ce078d7f9bf813a3520eeea0321c68cc290339800cd260cd606fd57c56"
+  },
+  {
+    "path": "raw/earthrootmixed_05offcold/mixed-results.json",
+    "bytes": 680,
+    "sha256": "50b338c9f86e9871f3c281f3385b50dc0f23b5976cf2d1e0767174151f9183e1"
+  },
+  {
+    "path": "raw/earthrootmixed_05offcold/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootmixed_06offnegative/cold-herd-close.jpg",
+    "bytes": 140905,
+    "sha256": "645fb58b75836928c55d2d4b4430b28b45c08ea86df0510488cc6ff03660fe27"
+  },
+  {
+    "path": "raw/earthrootmixed_06offnegative/cold-herd-overhead.jpg",
+    "bytes": 143079,
+    "sha256": "a51462bb8263bbd65339a5481a7f56b2e92837620718b9ea11617115f94bcdb5"
+  },
+  {
+    "path": "raw/earthrootmixed_06offnegative/command.txt",
+    "bytes": 1226,
+    "sha256": "90bbf7c8bdc5de06bd4fe95f6ae841ed48d1ac42a10e5e5ecccb3dd35fa46df5"
+  },
+  {
+    "path": "raw/earthrootmixed_06offnegative/console.log",
+    "bytes": 1635,
+    "sha256": "a4f050fef99edecf95ac7af8481cc2e14e687b3646a67e20ad901568e55dd42c"
+  },
+  {
+    "path": "raw/earthrootmixed_06offnegative/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootmixed_06offnegative/godot.log",
+    "bytes": 1606,
+    "sha256": "eaecf998221ae62dec7eab8acd01bb507311d2668956e9e0d9bce206a05458af"
+  },
+  {
+    "path": "raw/earthrootmixed_06offnegative/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/mixed-import01.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/mixed-import01.stdout.log",
+    "bytes": 274925,
+    "sha256": "7c8c0f1dafc1cff420817901c40d290eb4952025da39bf7350c12410c445e114"
+  },
+  {
+    "path": "raw/mixed-wrapper01.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/mixed-wrapper01.stdout.log",
+    "bytes": 40,
+    "sha256": "a6b5674cc91db345d81e8647edfe8115426964bcb1372279645bcfc9052e714d"
+  },
+  {
+    "path": "raw/mixed-wrapper02.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/mixed-wrapper02.stdout.log",
+    "bytes": 177,
+    "sha256": "79bd6476fa7c1082d3806b9f05dd9b1f533dd89545cdc41746064153885ac80c"
+  }
+]

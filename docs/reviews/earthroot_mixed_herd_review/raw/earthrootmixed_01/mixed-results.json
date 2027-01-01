@@ -1,0 +1,1048 @@
+{
+	"checks": 33,
+	"events": [
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 1,
+			"species": "BOAR",
+			"tick": 1344
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 2,
+			"species": "DEER",
+			"tick": 1344
+		},
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(238.1345, 369.8426, -2775.922)",
+			"tick": 1494,
+			"type": "DEER"
+		},
+		{
+			"after": 360.25,
+			"assigned_pen": "(229.1345, 369.0943, -2775.922)",
+			"before": 368.25,
+			"handler": 232,
+			"id": 3,
+			"kind": "native_tame",
+			"owner": 0,
+			"paid": 8.0,
+			"success": true,
+			"tick": 2370
+		},
+		{
+			"handler": 232,
+			"id": 3,
+			"kind": "pen_arrival",
+			"position": "(232.8317, 369.4706, -2774.486)",
+			"tick": 2786
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 1,
+			"species": "BOAR",
+			"tick": 4227
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 2,
+			"species": "DEER",
+			"tick": 4227
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 3,
+			"species": "DEER",
+			"tick": 4227
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 4,
+			"species": "BOAR",
+			"tick": 4227
+		},
+		{
+			"allowed": true,
+			"before": 352.25,
+			"cost": 6.0,
+			"daily": 39.0,
+			"kind": "provision_breed_check",
+			"species": "DEER",
+			"tick": 4227
+		},
+		{
+			"amount": 6.0,
+			"cost_kind": "breed_and_pair_feed",
+			"kind": "native_pen_cost",
+			"livestock": 0,
+			"species": "DEER",
+			"tick": 4227
+		},
+		{
+			"after": 346.25,
+			"before": 360.25,
+			"kind": "pen_tick",
+			"new": [
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(228.5575, 369.0917, -2775.92)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.6584, 369.1452, -2775.922)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 3,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(230.5993, 369.2484, -2775.353)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 4,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.0946, 369.0976, -2776.881)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 5,
+					"inside": true,
+					"maturity": 300.0,
+					"owner": 0,
+					"pos": "(229.8345, 369.184, -2775.222)",
+					"rider": 0,
+					"type": "DEER"
+				}
+			],
+			"old": [
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(228.5575, 369.0917, -2775.92)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.6584, 369.1452, -2775.922)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 3,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(230.5993, 369.2484, -2775.353)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 4,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.0946, 369.0976, -2776.881)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"paid": 14.0,
+			"tick": 4227
+		},
+		{
+			"kind": "native_birth",
+			"new": [
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 5,
+					"inside": true,
+					"maturity": 300.0,
+					"owner": 0,
+					"pos": "(229.8345, 369.184, -2775.222)",
+					"rider": 0,
+					"type": "DEER"
+				}
+			],
+			"paid": 14.0,
+			"tick": 4227
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 3,
+			"species": "DEER",
+			"tick": 6027
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 4,
+			"species": "BOAR",
+			"tick": 6027
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 5,
+			"species": "DEER",
+			"tick": 6027
+		},
+		{
+			"allowed": true,
+			"before": 340.25,
+			"cost": 8.0,
+			"daily": 44.0,
+			"kind": "provision_breed_check",
+			"species": "BOAR",
+			"tick": 6027
+		},
+		{
+			"amount": 8.0,
+			"cost_kind": "breed_and_pair_feed",
+			"kind": "native_pen_cost",
+			"livestock": 0,
+			"species": "BOAR",
+			"tick": 6027
+		},
+		{
+			"after": 332.25,
+			"before": 346.25,
+			"kind": "pen_tick",
+			"new": [
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(228.3883, 369.0629, -2776.304)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(230.7565, 369.2513, -2775.628)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 3,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.9931, 369.2153, -2774.835)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 4,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.4995, 369.1083, -2776.457)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 5,
+					"inside": true,
+					"maturity": 180.066666666673,
+					"owner": 0,
+					"pos": "(229.0741, 369.2244, -2775.442)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 6,
+					"inside": true,
+					"maturity": 300.0,
+					"owner": 0,
+					"pos": "(229.8345, 369.184, -2775.222)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"old": [
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(228.3883, 369.0629, -2776.304)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(230.7565, 369.2513, -2775.628)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 3,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.9931, 369.2153, -2774.835)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 4,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.4995, 369.1083, -2776.457)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 5,
+					"inside": true,
+					"maturity": 180.066666666673,
+					"owner": 0,
+					"pos": "(229.0741, 369.2244, -2775.442)",
+					"rider": 0,
+					"type": "DEER"
+				}
+			],
+			"paid": 14.0,
+			"tick": 6027
+		},
+		{
+			"kind": "native_birth",
+			"new": [
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 6,
+					"inside": true,
+					"maturity": 300.0,
+					"owner": 0,
+					"pos": "(229.8345, 369.184, -2775.222)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"paid": 14.0,
+			"tick": 6027
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 5,
+			"species": "DEER",
+			"tick": 7827
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 6,
+			"species": "BOAR",
+			"tick": 7827
+		},
+		{
+			"after": 328.25,
+			"before": 332.25,
+			"kind": "pen_tick",
+			"new": [
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.3754, 369.1688, -2774.565)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.8376, 369.1747, -2775.563)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 3,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.4385, 369.1001, -2776.59)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 4,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(228.4246, 369.1148, -2776.244)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 5,
+					"inside": true,
+					"maturity": 60.0666666666799,
+					"owner": 0,
+					"pos": "(230.4756, 369.2644, -2774.643)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 6,
+					"inside": true,
+					"maturity": 180.066666666673,
+					"owner": 0,
+					"pos": "(228.4398, 369.0619, -2775.145)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"old": [
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.3754, 369.1688, -2774.565)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.8376, 369.1747, -2775.563)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 3,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.4385, 369.1001, -2776.59)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 4,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(228.4246, 369.1148, -2776.244)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 5,
+					"inside": true,
+					"maturity": 60.0666666666799,
+					"owner": 0,
+					"pos": "(230.4756, 369.2644, -2774.643)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 6,
+					"inside": true,
+					"maturity": 180.066666666673,
+					"owner": 0,
+					"pos": "(228.4398, 369.0619, -2775.145)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"paid": 4.0,
+			"tick": 7827
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 5,
+			"species": "DEER",
+			"tick": 9627
+		},
+		{
+			"amount": 2.0,
+			"cost_kind": "feed",
+			"kind": "native_pen_cost",
+			"livestock": 6,
+			"species": "BOAR",
+			"tick": 9627
+		},
+		{
+			"after": 324.25,
+			"before": 328.25,
+			"kind": "pen_tick",
+			"new": [
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.3757, 369.1654, -2774.684)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.3644, 369.124, -2775.786)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 3,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.6017, 369.101, -2776.867)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 4,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(228.5513, 369.1371, -2776.539)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 5,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(230.4756, 369.264, -2774.643)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 6,
+					"inside": true,
+					"maturity": 60.0666666666799,
+					"owner": 0,
+					"pos": "(228.2985, 369.0371, -2775.468)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"old": [
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.3757, 369.1654, -2774.684)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.3644, 369.124, -2775.786)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 3,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.6017, 369.101, -2776.867)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 4,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(228.5513, 369.1371, -2776.539)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 5,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(230.4756, 369.264, -2774.643)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 6,
+					"inside": true,
+					"maturity": 60.0666666666799,
+					"owner": 0,
+					"pos": "(228.2985, 369.0371, -2775.468)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			],
+			"paid": 4.0,
+			"tick": 9627
+		},
+		{
+			"herd": [
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.3757, 369.1654, -2774.684)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.3644, 369.124, -2775.786)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 3,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(229.6017, 369.101, -2776.867)",
+					"rider": 0,
+					"type": "DEER"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 4,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(228.551, 369.1107, -2776.539)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 1,
+					"id": 5,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(230.4756, 369.264, -2774.643)",
+					"rider": 0,
+					"type": "DEER"
+				}
+			],
+			"herd_remaining": 5,
+			"kind": "native_harvest",
+			"tick": 10529
+		}
+	],
+	"failures": 0,
+	"hunt": [
+		{
+			"kind": "pen_harvest_selected",
+			"livestock": 6,
+			"owner": 0,
+			"party": [
+				232,
+				218
+			],
+			"source": "review_hunt_1",
+			"tick": 10529
+		},
+		{
+			"kind": "native_pen_finish",
+			"livestock": 6,
+			"owner": 0,
+			"source": "review_hunt_1",
+			"tick": 10529
+		},
+		{
+			"before": {
+				"bone": 65.0,
+				"faith": 5.0,
+				"fiber": 87.0,
+				"flint": 100.0,
+				"food": 324.25,
+				"hide": 65.0,
+				"obsidian": 0.0,
+				"stone": 100.0,
+				"wood": 615.0
+			},
+			"id": 1,
+			"kind": "native_death_claim",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"position": "(228.2985, 369.0371, -2775.468)",
+			"tick": 10529
+		},
+		{
+			"delta": {
+				"bone": 0.0,
+				"food": 0.0,
+				"hide": 0.0
+			},
+			"id": 1,
+			"kind": "native_deferred",
+			"tick": 10529
+		},
+		{
+			"group": [
+				218,
+				232
+			],
+			"id": 1,
+			"kind": "reserved",
+			"tick": 10530
+		},
+		{
+			"group": [
+				218,
+				232
+			],
+			"id": 1,
+			"kind": "picked_up",
+			"tick": 10890
+		},
+		{
+			"id": 1,
+			"kind": "arrived",
+			"owner": 0,
+			"store": "(209.1345, 367.1646, -2775.922)",
+			"tick": 11538
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "raw_hearth",
+			"owner": 0,
+			"position": "(210.6178, 367.44, -2771.357)",
+			"tick": 11538
+		},
+		{
+			"hearth": "(209.1345, 367.1646, -2775.922)",
+			"id": 1,
+			"kind": "cook_started",
+			"tick": 11542,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "raw_prepared",
+			"seconds": 3.03333333333333,
+			"tick": 11722,
+			"unit": 218
+		},
+		{
+			"actual": "(210.1987, 367.4337, -2769.988)",
+			"focus": "(207.9816, 367.1874, -2771.16)",
+			"id": 1,
+			"kind": "spit_started",
+			"tick": 11738,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "cooked",
+			"output": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"seconds": 6.03333333333332,
+			"tick": 11916,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 11918,
+			"unit": 218
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 12092
+		},
+		{
+			"credited": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"tick": 12092
+		}
+	],
+	"observed": [
+		{
+			"singles": {
+				"BOAR": {
+					"eligible": [
+						1
+					],
+					"retain": [
+						1
+					],
+					"selected": 0,
+					"surplus": [],
+					"total": 1
+				},
+				"DEER": {
+					"eligible": [
+						2
+					],
+					"retain": [
+						2
+					],
+					"selected": 0,
+					"surplus": [],
+					"total": 1
+				}
+			}
+		},
+		{
+			"births": [
+				{
+					"kind": "native_birth",
+					"new": [
+						{
+							"bonded": 0,
+							"feeds": 0,
+							"id": 5,
+							"inside": true,
+							"maturity": 300.0,
+							"owner": 0,
+							"pos": "(229.8345, 369.184, -2775.222)",
+							"rider": 0,
+							"type": "DEER"
+						}
+					],
+					"paid": 14.0,
+					"tick": 4227
+				},
+				{
+					"kind": "native_birth",
+					"new": [
+						{
+							"bonded": 0,
+							"feeds": 0,
+							"id": 6,
+							"inside": true,
+							"maturity": 300.0,
+							"owner": 0,
+							"pos": "(229.8345, 369.184, -2775.222)",
+							"rider": 0,
+							"type": "BOAR"
+						}
+					],
+					"paid": 14.0,
+					"tick": 6027
+				}
+			],
+			"selected_id": 6,
+			"surplus_preview": {
+				"BOAR": {
+					"eligible": [
+						1,
+						4,
+						6
+					],
+					"retain": [
+						1,
+						4
+					],
+					"selected": 6,
+					"surplus": [
+						6
+					],
+					"total": 3
+				},
+				"DEER": {
+					"eligible": [
+						2,
+						3,
+						5
+					],
+					"retain": [
+						2,
+						3
+					],
+					"selected": 5,
+					"surplus": [
+						5
+					],
+					"total": 3
+				}
+			}
+		}
+	]
+}

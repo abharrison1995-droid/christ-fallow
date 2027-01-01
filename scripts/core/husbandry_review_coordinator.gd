@@ -17,6 +17,11 @@ var harvest_requested:=false
 var events:Array=[]
 var next_capture:=0
 var harvested_once:=false
+var preferred_breed_species:String:
+	get:
+		return str(pen.review_preferred_breed_species) if is_instance_valid(pen) else ""
+	set(value):
+		if is_instance_valid(pen) and value in ["","DEER","BOAR"]:pen.review_preferred_breed_species=value
 
 func setup(game_state:Node,hunt_review:RefCounted,home:Node3D)->void:
 	state=game_state;hunt=hunt_review;pen=home
@@ -79,7 +84,7 @@ func allow_optional_breeding(species_name:String,cost:float)->bool:
 
 func _try_select()->void:
 	if not capture_enabled or is_instance_valid(target) or Engine.get_physics_frames()<next_capture:return
-	if pen.get_herd().size()>=mini(2,Farming.PEN_CAPACITY+Perks.get_pen_extra_capacity(state.factions[0])):return
+	if not _can_add_capture():return
 	if not can_fund_tame():return
 	var prey:Array=state.wildlife_container.get_children().filter(func(a):return _can_select(a))
 	if prey.is_empty():return
@@ -106,10 +111,51 @@ func reconcile()->void:
 ## Reserve exactly the selected candidate. Before native selection, prevent a
 ## nearby ordinary hunger hunt racing the current capture demand.
 func should_preserve(animal:Node)->bool:
-	return enabled() and capture_enabled and (animal==target or (not is_instance_valid(target) and pen.get_herd().size()<2 and _can_select(animal) and can_fund_tame()))
+	return enabled() and capture_enabled and (animal==target or (not is_instance_valid(target) and (_can_add_capture() if mixed_herd_enabled() else pen.get_herd().size()<2) and _can_select(animal) and can_fund_tame()))
 
 func note_pen_cost(kind:String,species_name:String,amount:float,livestock:int=0)->void:
 	if enabled():_event("native_pen_cost",{"cost_kind":kind,"species":species_name,"amount":amount,"livestock":livestock})
+
+func mixed_herd_enabled()->bool:
+	return enabled() and "--earthroot-mixed-herd-review" in OS.get_cmdline_user_args()
+
+func _can_add_capture()->bool:
+	var herd:Array=pen.get_herd()
+	var capacity:int=Farming.PEN_CAPACITY+Perks.get_pen_extra_capacity(state.factions[0])
+	if not mixed_herd_enabled():return herd.size()<mini(2,capacity)
+	return herd.size()<capacity and herd.filter(func(a):return a.animal_type==species).size()<2
+
+func breeding_order(candidates:Array)->Array:
+	var ordered:Array=candidates.duplicate()
+	if mixed_herd_enabled() and preferred_breed_species in ordered:
+		ordered.erase(preferred_breed_species);ordered.push_front(preferred_breed_species)
+	return ordered
+
+func _healthy_adult(a:Node,kind:String)->bool:
+	return is_instance_valid(a) and a.owner_faction==0 and not a.is_dead and a.animal_type==kind and str(a.regional_species).is_empty() and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and float(a.hp)>=float(a.max_hp)*.75 and int(a.missed_rations)<Farming.MISSED_RATION_LIMIT and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS
+
+## Pure preview against the exact native owner, pen and IDs. No changes/credit.
+func surplus_preview()->Dictionary:
+	var result:Dictionary={}
+	if not mixed_herd_enabled():return result
+	for kind in ["DEER","BOAR"]:
+		var all:Array=pen.get_herd().filter(func(a):return a.animal_type==kind)
+		var eligible:Array=all.filter(func(a):return _healthy_adult(a,kind))
+		eligible.sort_custom(func(a,b):return int(a.livestock_id)<int(b.livestock_id))
+		var ids:Array=eligible.map(func(a):return int(a.livestock_id))
+		result[kind]={"total":all.size(),"eligible":ids,"retain":ids.slice(0,mini(2,ids.size())),"surplus":ids.slice(2),"selected":int(ids[2]) if ids.size()>2 else 0}
+	return result
+
+func surplus_candidate()->Node:
+	if not mixed_herd_enabled():return null
+	var preview:Dictionary=surplus_preview()
+	var chosen:int=int(preview.get(species,{}).get("selected",0))
+	for animal in pen.get_herd():
+		if chosen>0 and int(animal.livestock_id)==chosen:return animal
+	return null
+
+func validates_mixed_harvest(animal:Node,actual_pen:Node)->bool:
+	return mixed_herd_enabled() and harvest_requested and actual_pen==pen and is_instance_valid(animal) and surplus_candidate()==animal
 
 func request_harvest()->bool:
 	if not enabled() or harvested_once:return false
@@ -124,8 +170,11 @@ func try_work(u:Node,_delta:float)->bool:
 	if not enabled() or not _eligible(u):return false
 	reconcile()
 	if auto_harvest and not harvested_once and not is_instance_valid(target):
-		var adults:Array=pen.get_herd().filter(func(a):return a.animal_type==species and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS)
-		if adults.size()>=3:request_harvest()
+		if mixed_herd_enabled():
+			if is_instance_valid(surplus_candidate()):request_harvest()
+		else:
+			var adults:Array=pen.get_herd().filter(func(a):return a.animal_type==species and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS)
+			if adults.size()>=3:request_harvest()
 	_try_select()
 	if not is_instance_valid(target) or int(u.unit_id)!=handler_id:return false
 	if target.is_dead or (target.owner_faction<0 and target.global_position.distance_to(pen.global_position)>55.0):

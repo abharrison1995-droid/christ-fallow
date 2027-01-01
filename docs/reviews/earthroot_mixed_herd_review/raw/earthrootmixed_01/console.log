@@ -1,0 +1,83 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated mixed herd source only
+PASS Fresh isolated native campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2811 ms
+PASS Actual title Continue
+PASS Native world/nav ready
+PASS Actual dry native pen fixture
+PASS Actual native empty constructed pen
+PASS Staged native domestication: one boar and one deer, true owner/pen IDs
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 1, &"kind": "native_pen_cost", &"tick": 1344 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "DEER", "amount": 2.0, "livestock": 2, &"kind": "native_pen_cost", &"tick": 1344 }
+PASS Native same-species rules reject cross-species singles
+PASS Mixed singles provide neither eligible surplus
+PASS Native pen-clock/preference snapshot before next capture
+PASS Clear native wild DEER 3 fixture
+PASS Real unowned healthy DEER 3
+HUSBANDRY REVIEW { "handler": 232, "type": "DEER", "position": "(238.1345, 369.8426, -2775.922)", &"kind": "capture_selected", &"tick": 1494 }
+HERD DIAGNOSTIC tick=0 target=(238.1345, 369.8446, -2775.922) handler=232 herd=2
+HERD DIAGNOSTIC tick=600 target=(256.5033, 370.658, -2783.811) handler=232 herd=2
+HUSBANDRY REVIEW { "success": true, "handler": 232, "paid": 8.0, "id": 3, "owner": 0, "assigned_pen": "(229.1345, 369.0943, -2775.922)", "before": 368.25, "after": 360.25, &"kind": "native_tame", &"tick": 2370 }
+HERD DIAGNOSTIC tick=1200 target=(240.011, 369.9916, -2775.71) handler=232 herd=3
+HUSBANDRY REVIEW { "handler": 232, "id": 3, "position": "(232.8317, 369.4706, -2774.486)", &"kind": "pen_arrival", &"tick": 2786 }
+PASS Native NPC paid and tamed DEER 3
+PASS Every actual tame roll charged existing cost exactly once
+PASS Native exact tamed ID actually walked into its assigned pen 3
+PASS Actual herd grows through capture, no ownership injection
+PASS Actual mixed capture grows deer while original boar retained
+PASS Actual two native adults per species, second boar staged
+PASS Native preferred pen saved before scheduled birth
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 1, &"kind": "native_pen_cost", &"tick": 4227 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "DEER", "amount": 2.0, "livestock": 2, &"kind": "native_pen_cost", &"tick": 4227 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "DEER", "amount": 2.0, "livestock": 3, &"kind": "native_pen_cost", &"tick": 4227 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 4, &"kind": "native_pen_cost", &"tick": 4227 }
+HUSBANDRY REVIEW { "species": "DEER", "before": 352.25, "daily": 39.0, "cost": 6.0, "allowed": true, &"kind": "provision_breed_check", &"tick": 4227 }
+HUSBANDRY REVIEW { "cost_kind": "breed_and_pair_feed", "species": "DEER", "amount": 6.0, "livestock": 0, &"kind": "native_pen_cost", &"tick": 4227 }
+HUSBANDRY REVIEW { "before": 360.25, "after": 346.25, "paid": 14.0, "old": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 1, "owner": 0, "pos": "(228.5575, 369.0917, -2775.92)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 2, "type": "DEER", "maturity": 0.0, "feeds": 1, "owner": 0, "pos": "(229.6584, 369.1452, -2775.922)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 3, "type": "DEER", "maturity": 0.0, "feeds": 0, "owner": 0, "pos": "(230.5993, 369.2484, -2775.353)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 4, "type": "BOAR", "maturity": 0.0, "feeds": 0, "owner": 0, "pos": "(229.0946, 369.0976, -2776.881)", "inside": true, "bonded": 0, "rider": 0 }], "new": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(228.5575, 369.0917, -2775.92)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 2, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.6584, 369.1452, -2775.922)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 3, "type": "DEER", "maturity": 0.0, "feeds": 1, "owner": 0, "pos": "(230.5993, 369.2484, -2775.353)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 4, "type": "BOAR", "maturity": 0.0, "feeds": 1, "owner": 0, "pos": "(229.0946, 369.0976, -2776.881)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 5, "type": "DEER", "maturity": 300.0, "feeds": 0, "owner": 0, "pos": "(229.8345, 369.184, -2775.222)", "inside": true, "bonded": 0, "rider": 0 }], &"kind": "pen_tick", &"tick": 4227 }
+HUSBANDRY REVIEW { "new": [{ "id": 5, "type": "DEER", "maturity": 300.0, "feeds": 0, "owner": 0, "pos": "(229.8345, 369.184, -2775.222)", "inside": true, "bonded": 0, "rider": 0 }], "paid": 14.0, &"kind": "native_birth", &"tick": 4227 }
+PASS Actual paid scheduled birth honors deer preference
+PASS Actual native mixed juvenile save and boar preference
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "DEER", "amount": 2.0, "livestock": 3, &"kind": "native_pen_cost", &"tick": 6027 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 4, &"kind": "native_pen_cost", &"tick": 6027 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "DEER", "amount": 2.0, "livestock": 5, &"kind": "native_pen_cost", &"tick": 6027 }
+HUSBANDRY REVIEW { "species": "BOAR", "before": 340.25, "daily": 44.0, "cost": 8.0, "allowed": true, &"kind": "provision_breed_check", &"tick": 6027 }
+HUSBANDRY REVIEW { "cost_kind": "breed_and_pair_feed", "species": "BOAR", "amount": 8.0, "livestock": 0, &"kind": "native_pen_cost", &"tick": 6027 }
+HUSBANDRY REVIEW { "before": 346.25, "after": 332.25, "paid": 14.0, "old": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(228.3883, 369.0629, -2776.304)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 2, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(230.7565, 369.2513, -2775.628)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 3, "type": "DEER", "maturity": 0.0, "feeds": 1, "owner": 0, "pos": "(229.9931, 369.2153, -2774.835)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 4, "type": "BOAR", "maturity": 0.0, "feeds": 1, "owner": 0, "pos": "(229.4995, 369.1083, -2776.457)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 5, "type": "DEER", "maturity": 180.066666666673, "feeds": 0, "owner": 0, "pos": "(229.0741, 369.2244, -2775.442)", "inside": true, "bonded": 0, "rider": 0 }], "new": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(228.3883, 369.0629, -2776.304)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 2, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(230.7565, 369.2513, -2775.628)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 3, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.9931, 369.2153, -2774.835)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 4, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.4995, 369.1083, -2776.457)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 5, "type": "DEER", "maturity": 180.066666666673, "feeds": 0, "owner": 0, "pos": "(229.0741, 369.2244, -2775.442)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 6, "type": "BOAR", "maturity": 300.0, "feeds": 0, "owner": 0, "pos": "(229.8345, 369.184, -2775.222)", "inside": true, "bonded": 0, "rider": 0 }], &"kind": "pen_tick", &"tick": 6027 }
+HUSBANDRY REVIEW { "new": [{ "id": 6, "type": "BOAR", "maturity": 300.0, "feeds": 0, "owner": 0, "pos": "(229.8345, 369.184, -2775.222)", "inside": true, "bonded": 0, "rider": 0 }], "paid": 14.0, &"kind": "native_birth", &"tick": 6027 }
+PASS Actual second scheduled paid birth honors changed boar preference
+PASS Actual native capacity filled, no extra artificial stock
+PASS Actual juvenile surplus rejected
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "DEER", "amount": 2.0, "livestock": 5, &"kind": "native_pen_cost", &"tick": 7827 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 6, &"kind": "native_pen_cost", &"tick": 7827 }
+HUSBANDRY REVIEW { "before": 332.25, "after": 328.25, "paid": 4.0, "old": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.3754, 369.1688, -2774.565)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 2, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.8376, 369.1747, -2775.563)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 3, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.4385, 369.1001, -2776.59)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 4, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(228.4246, 369.1148, -2776.244)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 5, "type": "DEER", "maturity": 60.0666666666799, "feeds": 0, "owner": 0, "pos": "(230.4756, 369.2644, -2774.643)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 6, "type": "BOAR", "maturity": 180.066666666673, "feeds": 0, "owner": 0, "pos": "(228.4398, 369.0619, -2775.145)", "inside": true, "bonded": 0, "rider": 0 }], "new": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.3754, 369.1688, -2774.565)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 2, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.8376, 369.1747, -2775.563)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 3, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.4385, 369.1001, -2776.59)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 4, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(228.4246, 369.1148, -2776.244)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 5, "type": "DEER", "maturity": 60.0666666666799, "feeds": 0, "owner": 0, "pos": "(230.4756, 369.2644, -2774.643)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 6, "type": "BOAR", "maturity": 180.066666666673, "feeds": 0, "owner": 0, "pos": "(228.4398, 369.0619, -2775.145)", "inside": true, "bonded": 0, "rider": 0 }], &"kind": "pen_tick", &"tick": 7827 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "DEER", "amount": 2.0, "livestock": 5, &"kind": "native_pen_cost", &"tick": 9627 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 6, &"kind": "native_pen_cost", &"tick": 9627 }
+HUSBANDRY REVIEW { "before": 328.25, "after": 324.25, "paid": 4.0, "old": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.3757, 369.1654, -2774.684)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 2, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.3644, 369.124, -2775.786)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 3, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.6017, 369.101, -2776.867)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 4, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(228.5513, 369.1371, -2776.539)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 5, "type": "DEER", "maturity": 0.0, "feeds": 0, "owner": 0, "pos": "(230.4756, 369.264, -2774.643)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 6, "type": "BOAR", "maturity": 60.0666666666799, "feeds": 0, "owner": 0, "pos": "(228.2985, 369.0371, -2775.468)", "inside": true, "bonded": 0, "rider": 0 }], "new": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.3757, 369.1654, -2774.684)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 2, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.3644, 369.124, -2775.786)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 3, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.6017, 369.101, -2776.867)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 4, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(228.5513, 369.1371, -2776.539)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 5, "type": "DEER", "maturity": 0.0, "feeds": 1, "owner": 0, "pos": "(230.4756, 369.264, -2774.643)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 6, "type": "BOAR", "maturity": 60.0666666666799, "feeds": 0, "owner": 0, "pos": "(228.2985, 369.0371, -2775.468)", "inside": true, "bonded": 0, "rider": 0 }], &"kind": "pen_tick", &"tick": 9627 }
+PASS Both native juveniles mature naturally and capacity stays six
+PASS Explicit stable surplus preview retains two healthy per species
+PASS Staged bonded surplus protected through native request
+PASS Staged ridden surplus protected
+HUNT REVIEW { "owner": 0, "source": "review_hunt_1", "livestock": 6, "party": [232, 218], &"kind": "pen_harvest_selected", &"tick": 10529 }
+HUNT REVIEW { "source": "review_hunt_1", "livestock": 6, "owner": 0, &"kind": "native_pen_finish", &"tick": 10529 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "position": "(228.2985, 369.0371, -2775.468)", "before": { "bone": 65.0, "faith": 5.0, "fiber": 87.0, "flint": 100.0, "food": 324.25, "hide": 65.0, "obsidian": 0.0, "stone": 100.0, "wood": 615.0 }, &"kind": "native_death_claim", &"tick": 10529 }
+HUNT REVIEW { "id": 1, "delta": { "food": 0.0, "hide": 0.0, "bone": 0.0 }, &"kind": "native_deferred", &"tick": 10529 }
+HUSBANDRY REVIEW { "herd_remaining": 5, "herd": [{ "id": 1, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.3757, 369.1654, -2774.684)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 2, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.3644, 369.124, -2775.786)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 3, "type": "DEER", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(229.6017, 369.101, -2776.867)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 4, "type": "BOAR", "maturity": 0.0, "feeds": 2, "owner": 0, "pos": "(228.551, 369.1107, -2776.539)", "inside": true, "bonded": 0, "rider": 0 }, { "id": 5, "type": "DEER", "maturity": 0.0, "feeds": 1, "owner": 0, "pos": "(230.4756, 369.264, -2774.643)", "inside": true, "bonded": 0, "rider": 0 }], &"kind": "native_harvest", &"tick": 10529 }
+PASS Exact native surplus preview admitted by existing harvest path
+HUNT REVIEW { "id": 1, "group": [218, 232], &"kind": "reserved", &"tick": 10530 }
+HUNT REVIEW { "id": 1, "group": [218, 232], &"kind": "picked_up", &"tick": 10890 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.1345, 367.1646, -2775.922)", &"kind": "arrived", &"tick": 11538 }
+HUNT REVIEW { "id": 1, "owner": 0, "position": "(210.6178, 367.44, -2771.357)", "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "raw_hearth", &"tick": 11538 }
+HUNT REVIEW { "id": 1, "unit": 218, "hearth": "(209.1345, 367.1646, -2775.922)", &"kind": "cook_started", &"tick": 11542 }
+HUNT REVIEW { "id": 1, "unit": 218, "seconds": 3.03333333333333, &"kind": "raw_prepared", &"tick": 11722 }
+HUNT REVIEW { "id": 1, "unit": 218, "focus": "(207.9816, 367.1874, -2771.16)", "actual": "(210.1987, 367.4337, -2769.988)", &"kind": "spit_started", &"tick": 11738 }
+HUNT REVIEW { "id": 1, "seconds": 6.03333333333332, "unit": 218, "output": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "cooked", &"tick": 11916 }
+HUNT REVIEW { "id": 1, "unit": 218, &"kind": "prepared_picked_up", &"tick": 11918 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 12092 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 12092 }
+PASS Actual preview ID matches native slaughter
+PASS Native exact one surplus payload delivered
+PASS Other species and two native breeding stock retained
+PASS Actual native mixed terminal save
+EARTHROOT MIXED HERDS checks=33 failures=0

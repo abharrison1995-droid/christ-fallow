@@ -78,6 +78,9 @@ func register_pen_harvest(animal:Node,pen:Node3D)->bool:
 	if animal.maturity_remaining>0.0 or animal.rider_unit_id!=0 or animal.bonded_rider_id!=0 or not animal in pen.get_herd() or animal.global_position.distance_to(pen.global_position)>4.0:return false
 	var adults:Array=pen.get_herd().filter(func(a):return a.animal_type==animal.animal_type and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and a.global_position.distance_to(pen.global_position)<=4.0)
 	if adults.size()<3:return false
+	if "--earthroot-mixed-herd-review" in OS.get_cmdline_user_args() and state.has_meta("earthroot_husbandry_review"):
+		var mixed:Variant=state.get_meta("earthroot_husbandry_review")
+		if mixed.pen==pen and mixed.mixed_herd_enabled() and not mixed.validates_mixed_harvest(animal,pen):return false
 	for row in rows.values():
 		if row.owner==fid and row.phase!="delivered":return false
 	var ids:Array=state.get_faction_units(fid,true).map(func(u):return int(u.unit_id))

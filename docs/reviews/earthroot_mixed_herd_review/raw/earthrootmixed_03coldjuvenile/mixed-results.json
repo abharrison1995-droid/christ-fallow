@@ -1,0 +1,51 @@
+{
+	"checks": 13,
+	"events": [],
+	"failures": 0,
+	"hunt": [
+		{
+			"kind": "cargo_restored",
+			"rows": 0,
+			"source_next": 1,
+			"tick": 1283
+		}
+	],
+	"observed": [
+		{
+			"clock": 0.0499999999982919,
+			"herd": [
+				{
+					"feeds": 2,
+					"id": 1,
+					"maturity": 0.0,
+					"type": "BOAR"
+				},
+				{
+					"feeds": 2,
+					"id": 2,
+					"maturity": 0.0,
+					"type": "DEER"
+				},
+				{
+					"feeds": 1,
+					"id": 3,
+					"maturity": 0.0,
+					"type": "DEER"
+				},
+				{
+					"feeds": 1,
+					"id": 4,
+					"maturity": 0.0,
+					"type": "BOAR"
+				},
+				{
+					"feeds": 0,
+					"id": 5,
+					"maturity": 300.0,
+					"type": "DEER"
+				}
+			],
+			"preference": "BOAR"
+		}
+	]
+}

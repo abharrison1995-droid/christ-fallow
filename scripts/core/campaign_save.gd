@@ -815,6 +815,7 @@ static func _unpack_farm_building(building: Dictionary, legacy_clock: bool) -> b
 	if not _matches(building, {"crop_stage": TYPE_INT, "crop_progress": TYPE_FLOAT, "crop_work": TYPE_FLOAT,
 		"crop_tended": TYPE_BOOL, "pen_clock": TYPE_FLOAT}, false):
 		return false
+	if building.has("review_preferred_breed_species") and (building.get("building_type")!="ANIMAL_PEN" or int(building.get("faction_id",-1))!=0 or typeof(building.review_preferred_breed_species)!=TYPE_STRING or building.review_preferred_breed_species not in ["DEER","BOAR"]):return false
 	var stage := int(building.get("crop_stage", Farming.CropStage.EMPTY))
 	if not Farming.CropStage.values().has(stage):
 		return false
