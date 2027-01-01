@@ -16,6 +16,9 @@ var stock := {"wood": 0, "stone": 0, "fiber": 0}
 var residents := {}
 var buildings: Array[Node3D] = []
 var xp := 0.0
+# Presentation-only review; not a second ration/food system.
+var supper_arrivals: Dictionary = {}
+var supper_targets: Dictionary = {}
 
 
 static func count(mask: int) -> int:
@@ -147,12 +150,19 @@ func tick(camp, state, delta: float) -> void:
 					stock[need] += state.colony_simulation.gather_load(need)
 	camp.marker.text = "Camp liberated · %d survived\n%s" % [builders, _status()]
 	if nearby:
-		_work(camp, delta)
+		if "--liberated-supper-review" in OS.get_cmdline_user_args() and completed == PLAN.size() and state.current_phase == GameData.SchedulePhase.DUSK_HEARTH:
+			_supper(camp, state, delta)
+		else:
+			supper_arrivals.clear()
+			supper_targets.clear()
+			_work(camp, delta)
 	elif not residents.is_empty():
 		for actor in residents.values():
 			camp.model.remove_child(actor)
 			actor.queue_free()
 		residents.clear()
+		supper_arrivals.clear()
+		supper_targets.clear()
 
 
 func _status() -> String:
@@ -200,3 +210,46 @@ func _work(camp, delta: float) -> void:
 		if tool != null:
 			tool.visible = cargo.is_empty() and action != "RELAX_TALK"
 		Life.Carry.sync(actor, cargo, 1.0, not cargo.is_empty(), false)
+
+# Use the actual rebuilt hearth, stable lanes and native animation kit.
+# This is an ordinary visual dusk gathering in the neutral authored settlement;
+# the native neutral record has no Food balance, so do not pay or credit anything.
+func _supper(camp, state, delta:float)->void:
+	if buildings.is_empty() or not is_instance_valid(buildings[0]) or not buildings[0].is_constructed:
+		return
+	var hearth:Vector3=buildings[0].global_position
+	var sorted_lanes:Array=residents.keys()
+	sorted_lanes.sort()
+	var index:=0
+	for lane in sorted_lanes:
+		var actor:Node3D=residents[lane]
+		var angle:=(index-(sorted_lanes.size()-1)*.5)*.74
+		var target:Vector3=supper_targets.get(lane,Vector3.INF)
+		index+=1
+		if not target.is_finite():
+			for radius in [3.2,3.5]:
+				for shift in [0.0,.23,-.23,.46,-.46,.9,-.9]:
+					var point:Vector3=state.valley_nav.ground(hearth+Vector3.BACK.rotated(Vector3.UP,angle+shift)*radius)
+					if not point.is_finite() or state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(point)):continue
+					if supper_targets.values().any(func(p):return p.distance_to(point)<1.45):continue
+					if not state.valley_nav.can_start_leg(actor.global_position,point):continue
+					target=point;break
+				if target.is_finite():break
+			if target.is_finite():supper_targets[lane]=target
+		if not target.is_finite():continue
+		var offset:Vector3=(target-actor.global_position).slide(Vector3.UP)
+		var walking:=offset.length()>.2
+		var facing:Vector3=offset if walking else (hearth-actor.global_position).slide(Vector3.UP)
+		actor.rotation.y=rotate_toward(actor.rotation.y,atan2(-facing.x,-facing.z),6.0*delta)
+		if walking:
+			var next:Vector3=state.valley_nav.ground(actor.global_position+offset.limit_length(2.2*delta))
+			if next.is_finite() and state.valley_nav.can_start_leg(actor.global_position,target):actor.global_position=next
+			else:supper_targets.erase(lane)
+			actor.update_action("WALK",1.6,delta,false)
+		else:
+			var motion:="RELAX_EAT" if int(lane)%2==0 else "RELAX_TALK"
+			actor.update_action(motion,0.0,delta,false)
+			supper_arrivals[int(lane)]=motion
+		var tool:=actor._skeleton.get_node_or_null("Weapon") as Node3D
+		if tool!=null:tool.hide()
+		Life.Carry.sync(actor,"",1.0,false,false)

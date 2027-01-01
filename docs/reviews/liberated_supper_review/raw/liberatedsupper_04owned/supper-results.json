@@ -1,0 +1,19 @@
+{
+	"checks": 13,
+	"eligible": 5,
+	"failures": 0,
+	"fed": 2,
+	"meal_id": 258,
+	"ration": [
+		{
+			"after": 198.0,
+			"before": 204.0,
+			"day": 1,
+			"kind": "native_ration",
+			"owner": 8,
+			"paid": 6.0,
+			"required": 6.0,
+			"tick": 1294
+		}
+	]
+}

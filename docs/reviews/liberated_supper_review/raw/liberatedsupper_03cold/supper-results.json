@@ -1,0 +1,20 @@
+{
+	"arrived": [
+		3,
+		4,
+		5
+	],
+	"checks": 17,
+	"distances": [
+		3.11408066749573,
+		3.09301018714905,
+		3.08479189872742
+	],
+	"failures": 0,
+	"ids": [
+		"first_liberation:3",
+		"first_liberation:4",
+		"first_liberation:5"
+	],
+	"scope": "neutral authored survivor animation; no neutral food simulation"
+}

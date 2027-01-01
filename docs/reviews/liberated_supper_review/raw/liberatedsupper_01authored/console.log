@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated real campaign fixture only
+PASS Clean isolated save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2625 ms
+PASS Actual title Continue
+PASS Native world ready
+PASS Native authored win and rebuilt camp from genuine previous verifier
+PASS Player actually saved near recovered camp
+PASS Existing stable survivors and built native fire/store/lodge mounted
+PASS Same survivor lanes as genuine liberation
+PASS Native schedule reached dusk
+FAIL Every actual surviving lane approaches original hearth
+FAIL All visible survivors stand/relax around native fire [3.11115956306458, 3.07800364494324, 2.23366689682007]
+PASS Existing eat/chat animation states used
+PASS Presentation does not invent neutral food or change recovery stock
+PASS No duplicate residents, reward or reactivated encounter
+PASS No repeated liberation history event during dusk
+PASS Actual save after ordinary dusk
+PASS Dawn returns to original routine
+LIBERATED SUPPER checks=17 failures=2

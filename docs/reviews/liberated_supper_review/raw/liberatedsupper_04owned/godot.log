@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated real campaign fixture only
+PASS Clean isolated save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2839 ms
+PASS Actual title Continue
+PASS Native world ready
+PASS Actual local independent adult workers
+PASS Real ordinary settlement native dusk
+PASS Actual independent native resident eats at own hearth
+PASS Native once-per-day dusk marker on arrived workers
+PASS No extra day/ration during dusk presentation
+PASS Actual pre-midnight ordinary dusk save
+HUNT REVIEW { "owner": 0, "day": 1, "before": 372.25, "after": 338.25, "required": 34.0, "paid": 34.0, &"kind": "native_ration", &"tick": 1294 }
+HUNT REVIEW { "owner": 7, "day": 1, "before": 460.75, "after": 447.75, "required": 13.0, "paid": 13.0, &"kind": "native_ration", &"tick": 1294 }
+HUNT REVIEW { "owner": 8, "day": 1, "before": 204.0, "after": 198.0, "required": 6.0, "paid": 6.0, &"kind": "native_ration", &"tick": 1294 }
+PASS Actual native midnight settled exactly one day
+PASS Actual exact single local native daily ration
+PASS No duplicate local ration
+LIBERATED SUPPER checks=13 failures=0
