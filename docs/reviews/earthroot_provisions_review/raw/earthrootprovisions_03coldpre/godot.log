@@ -1,0 +1,525 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated native trained herd source only
+PASS Fresh native generated campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2627 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1292 }
+PASS Actual title Continue
+PASS Native world/nav ready
+PASS Actual credited saved Food retained at cold load
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'owner_faction' on a base object of type 'Dictionary'.
+   at: <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [1] _cold_provisions (res://scripts/tools/verify_earthroot_provisions_review.gd:186)
+       [2] _run (res://scripts/tools/verify_earthroot_provisions_review.gd:35)
+PASS Actual trained livestock identities retained
+PASS Native live member identities retained and unique
+PASS Transient review coordinator does not replay a spent offer on Continue
+PASS No second capture coordinator or negative stock after reload
+EARTHROOT PROVISIONS checks=9 failures=0

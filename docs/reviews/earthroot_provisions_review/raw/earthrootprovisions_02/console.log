@@ -1,0 +1,55 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Opt-in generated native trained herd source only
+PASS Fresh native generated campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2673 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1346 }
+PASS Actual title Continue
+PASS Native world/nav ready
+PASS Actual previous native pen
+PASS Actual previously trained boars are counted by native forecast
+PASS One genuine existing resident available for scout group
+PASS Actual native travel group launch using existing unit
+PASS Native abstract traveler preserves exact resident ID
+PASS Forecast includes native traveler and mount exactly once: 40.0 vs old 38.0
+PASS Actual native forecast plus original pen buffer
+PASS Two real trained adults provide existing same-species breed candidate
+PASS Fixture uses true native spend to stage one-unit short after feeds
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 4, &"kind": "native_pen_cost", &"tick": 1355 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 5, &"kind": "native_pen_cost", &"tick": 1355 }
+HUSBANDRY REVIEW { "species": "BOAR", "before": 49.0, "daily": 40.0, "cost": 10.0, "allowed": false, &"kind": "provision_breed_check", &"tick": 1355 }
+PASS Native optional birth blocked after standard feeds
+PASS Mandatory native feed remains unchanged
+PASS Fixture funds native forecast and optional breed budget
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 4, &"kind": "native_pen_cost", &"tick": 1355 }
+HUSBANDRY REVIEW { "cost_kind": "feed", "species": "BOAR", "amount": 2.0, "livestock": 5, &"kind": "native_pen_cost", &"tick": 1355 }
+HUSBANDRY REVIEW { "species": "BOAR", "before": 60.0, "daily": 40.0, "cost": 10.0, "allowed": true, &"kind": "provision_breed_check", &"tick": 1355 }
+HUSBANDRY REVIEW { "cost_kind": "breed_and_pair_feed", "species": "BOAR", "amount": 10.0, "livestock": 0, &"kind": "native_pen_cost", &"tick": 1355 }
+PASS Existing native paid breeding makes one genuine young
+PASS Native reserve survives optional paid birth
+PASS Actual clear review fixture for second empty pen
+PASS Native dry selected wild candidate position
+PASS Actual unowned wild boar near selected empty pen
+PASS Fixture is exactly one Food short of full native reserve/offer
+PASS Native selector refuses one unit short, no reserved prey
+PASS Exact forecast plus original buffer and native offer cost
+HUSBANDRY REVIEW { "handler": 232, "type": "BOAR", "position": "(242.8832, 368.7956, -2800.671)", &"kind": "capture_selected", &"tick": 1356 }
+PASS Exactly funded native selector admits real target
+PASS Native spend after selection, before actual approach
+PASS Native save during unspent selected approach
+HUSBANDRY REVIEW { "before": 54.0, "daily": 40.0, "reserve": 48.0, "cost": 8.0, "handler": 232, &"kind": "provision_tame_refused", &"tick": 1890 }
+PASS Live native approach blocks unspent offer when reserve falls
+PASS Fixture funds actual native attempt and reserve buffer
+PASS Distinct native wild boar for independent paid roll
+HUSBANDRY REVIEW { "handler": 232, "type": "BOAR", "position": "(244.6711, 368.9326, -2800.575)", &"kind": "capture_selected", &"tick": 2010 }
+HUSBANDRY REVIEW { "success": false, "handler": 232, "paid": 8.0, "id": 0, "owner": -1, "assigned_pen": "<null>", "before": 166.0, "after": 158.0, &"kind": "native_tame", &"tick": 3022 }
+PASS Actual native tame roll pays exact eight once, success or rejection
+PASS Actual offer leaves forecast protected
+PASS Actual native campaign saved after optional purchase
+HUNT REVIEW { "owner": 0, "day": 1, "before": 158.0, "after": 124.0, "required": 34.0, "paid": 34.0, &"kind": "native_ration", &"tick": 3024 }
+HUNT REVIEW { "owner": 7, "day": 1, "before": 467.0, "after": 454.0, "required": 13.0, "paid": 13.0, &"kind": "native_ration", &"tick": 3024 }
+HUNT REVIEW { "owner": 8, "day": 1, "before": 499.0, "after": 493.0, "required": 6.0, "paid": 6.0, &"kind": "native_ration", &"tick": 3024 }
+PASS Actual native single midnight ration, no new guard debit
+PASS Actual native campaign saved across midnight
+EARTHROOT PROVISIONS checks=35 failures=0

@@ -1,0 +1,16 @@
+{
+	"checks": 9,
+	"failures": 0,
+	"herd_events": [],
+	"observations": [
+		{
+			"actual_after": 54.0,
+			"before": 54.0,
+			"cold_food": 54.0,
+			"trained": [
+				1,
+				2
+			]
+		}
+	]
+}

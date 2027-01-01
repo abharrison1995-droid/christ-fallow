@@ -1103,7 +1103,12 @@ func _feed_and_breed() -> void:
 		var needs_feed := maxi(0, 2 - int(fed_adults.get(species, 0)))
 		var cost := Farming.BREED_COST + float(needs_feed) * Farming.FEED_COST
 		var trained: Array = trained_pairs.get(species, [])
-		if trained.size() >= needs_feed and GameState.spend_resources(faction_id, {"food": cost}):
+		if trained.size() < needs_feed:
+			continue
+		if "--earthroot-provisions-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review"):
+			var pilot:Variant=GameState.get_meta("earthroot_husbandry_review")
+			if pilot.pen==self and not pilot.allow_optional_breeding(species,cost):continue
+		if GameState.spend_resources(faction_id, {"food": cost}):
 			if "--earthroot-husbandry-review" in OS.get_cmdline_user_args() and GameState.has_meta("earthroot_husbandry_review") and GameState.get_meta("earthroot_husbandry_review").pen==self:
 				GameState.get_meta("earthroot_husbandry_review").note_pen_cost("breed_and_pair_feed",species,cost)
 			for i in range(needs_feed):

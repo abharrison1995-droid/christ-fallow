@@ -1,0 +1,187 @@
+{
+	"checks": 35,
+	"failures": 0,
+	"herd_events": [
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(242.8832, 368.7956, -2800.671)",
+			"tick": 1356,
+			"type": "BOAR"
+		},
+		{
+			"before": 54.0,
+			"cost": 8.0,
+			"daily": 40.0,
+			"handler": 232,
+			"kind": "provision_tame_refused",
+			"reserve": 48.0,
+			"tick": 1890
+		},
+		{
+			"handler": 232,
+			"kind": "capture_selected",
+			"position": "(244.6711, 368.9326, -2800.575)",
+			"tick": 2010,
+			"type": "BOAR"
+		},
+		{
+			"after": 158.0,
+			"assigned_pen": "<null>",
+			"before": 166.0,
+			"handler": 232,
+			"id": 0,
+			"kind": "native_tame",
+			"owner": -1,
+			"paid": 8.0,
+			"success": false,
+			"tick": 3022
+		}
+	],
+	"observations": [
+		{
+			"forecast": 40.0,
+			"older_estimate": 38.0,
+			"reserve": 56.0,
+			"trained_mounts": 2,
+			"traveler": 220
+		},
+		{
+			"breed_denied": [
+				{
+					"allowed": false,
+					"before": 49.0,
+					"cost": 10.0,
+					"daily": 40.0,
+					"kind": "provision_breed_check",
+					"species": "BOAR",
+					"tick": 1355
+				}
+			],
+			"mandatory": [
+				{
+					"amount": 2.0,
+					"cost_kind": "feed",
+					"kind": "native_pen_cost",
+					"livestock": 4,
+					"species": "BOAR",
+					"tick": 1355
+				},
+				{
+					"amount": 2.0,
+					"cost_kind": "feed",
+					"kind": "native_pen_cost",
+					"livestock": 5,
+					"species": "BOAR",
+					"tick": 1355
+				}
+			]
+		},
+		{
+			"breed_allowed": [
+				{
+					"allowed": true,
+					"before": 60.0,
+					"cost": 10.0,
+					"daily": 40.0,
+					"kind": "provision_breed_check",
+					"species": "BOAR",
+					"tick": 1355
+				}
+			],
+			"herd": [
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 1,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(235.8027, 369.7056, -2774.901)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 2,
+					"id": 2,
+					"inside": true,
+					"maturity": 0.0,
+					"owner": 0,
+					"pos": "(236.8932, 369.8007, -2774.656)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 4,
+					"inside": true,
+					"maturity": 95.6666666666783,
+					"owner": 0,
+					"pos": "(236.5604, 369.731, -2775.707)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 5,
+					"inside": true,
+					"maturity": 215.666666666651,
+					"owner": 0,
+					"pos": "(235.4891, 369.6511, -2775.961)",
+					"rider": 0,
+					"type": "BOAR"
+				},
+				{
+					"bonded": 0,
+					"feeds": 0,
+					"id": 6,
+					"inside": true,
+					"maturity": 300.0,
+					"owner": 0,
+					"pos": "(236.8345, 369.7706, -2775.222)",
+					"rider": 0,
+					"type": "BOAR"
+				}
+			]
+		},
+		{
+			"new_candidate": "(245.8832, 369.0038, -2800.671)",
+			"original_candidate": "@CharacterBody3D@7361:<CharacterBody3D#2114969464058>"
+		},
+		{
+			"guard_refused": true,
+			"offers": [
+				{
+					"after": 158.0,
+					"assigned_pen": "<null>",
+					"before": 166.0,
+					"handler": 232,
+					"id": 0,
+					"kind": "native_tame",
+					"owner": -1,
+					"paid": 8.0,
+					"success": false,
+					"tick": 3022
+				}
+			]
+		},
+		{
+			"after": 118.0,
+			"native_midnight": [
+				{
+					"after": 124.0,
+					"before": 158.0,
+					"day": 1,
+					"kind": "native_ration",
+					"owner": 0,
+					"paid": 34.0,
+					"required": 34.0,
+					"tick": 3024
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,312 @@
+[
+  {
+    "path": "raw/earthroot-provisions-board.jpg",
+    "bytes": 400544,
+    "sha256": "5cc73666c9b69be0d067f70d421c8c14701ed83d12b4b88acf3fb6cd23cecdf9"
+  },
+  {
+    "path": "raw/earthrootprovisions_01/breed-allowed.jpg",
+    "bytes": 139536,
+    "sha256": "fa5752ada6f27dee1d9a0b127d9f55c7d1ba7884a91523f7d7241f428c36919c"
+  },
+  {
+    "path": "raw/earthrootprovisions_01/breed-denied.jpg",
+    "bytes": 139171,
+    "sha256": "77dc9d487008d6c143a6ba598452e7e5de84f8e87bf1cd8df381e5d2c03f9076"
+  },
+  {
+    "path": "raw/earthrootprovisions_01/command.txt",
+    "bytes": 1176,
+    "sha256": "5ffbfe2c8ba5722260e70c80b66c7a147e3a34ac5088c4e32990e4c57b6b95c7"
+  },
+  {
+    "path": "raw/earthrootprovisions_01/console.log",
+    "bytes": 3191,
+    "sha256": "22f8369185d9bc5559a18226dada0ad1b1e3e465536731576a8abdf0b99a4159"
+  },
+  {
+    "path": "raw/earthrootprovisions_01/exit.txt",
+    "bytes": 4,
+    "sha256": "186a919b8c7cb84aebf4e53c70cd1cc028a93a1d183ee29dd6e10cd18a714577"
+  },
+  {
+    "path": "raw/earthrootprovisions_01/godot.log",
+    "bytes": 3149,
+    "sha256": "09de4f0b548a95ea684d2594fba58563a8eae2ca4325e4c4a3d9c6d3b12742cf"
+  },
+  {
+    "path": "raw/earthrootprovisions_01/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootprovisions_02/breed-allowed.jpg",
+    "bytes": 139377,
+    "sha256": "4892c3cd6b1b3b7aeada9ddea1dc914b69ca82ed5fad9d9b001c42358bfc4fa0"
+  },
+  {
+    "path": "raw/earthrootprovisions_02/breed-denied.jpg",
+    "bytes": 139055,
+    "sha256": "1aba2c0e9073fdec5fda22b28fd36a822fd513d2b27f5d1c94fcb914b67384ff"
+  },
+  {
+    "path": "raw/earthrootprovisions_02/command.txt",
+    "bytes": 1176,
+    "sha256": "c9bee337122483073d1aba0b263f3fef27471ac4e4965c7d226cc0a47e01fc2d"
+  },
+  {
+    "path": "raw/earthrootprovisions_02/console.log",
+    "bytes": 4397,
+    "sha256": "5b7e5e705421a46611040d525d4359a7c2600555798600969c84c872b4b8104a"
+  },
+  {
+    "path": "raw/earthrootprovisions_02/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootprovisions_02/godot.log",
+    "bytes": 4342,
+    "sha256": "e563ed412c5aa6c46b6ba1ff9ea6fac40a20f6bdd7218fa2b092611c45b1daca"
+  },
+  {
+    "path": "raw/earthrootprovisions_02/native-offer.jpg",
+    "bytes": 129147,
+    "sha256": "93a72bdb5117a1e3788552ee3ac732e38654c81d43170e52e202fe82eac41422"
+  },
+  {
+    "path": "raw/earthrootprovisions_02/provisions-results.json",
+    "bytes": 3327,
+    "sha256": "e776ed0020d650cffdf00e7c6f5a701a2dfa207baa374459a642cfe084cc03d8"
+  },
+  {
+    "path": "raw/earthrootprovisions_02/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootprovisions_03coldpre/command.txt",
+    "bytes": 1183,
+    "sha256": "dd7a65d25e0bc7f24e9bfbf4b39c407ef2a1da4a932c94b53ec542c239bf4965"
+  },
+  {
+    "path": "raw/earthrootprovisions_03coldpre/console.log",
+    "bytes": 812,
+    "sha256": "1247981734b897b1f054f1b68fa4eac62119007def863700bccbcf3de41016b1"
+  },
+  {
+    "path": "raw/earthrootprovisions_03coldpre/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootprovisions_03coldpre/godot.log",
+    "bytes": 43807,
+    "sha256": "64db7a79aa62c1fe2638193dfcdf8ad5751ca73f4eebf5e3ddd93e0e7b46c17a"
+  },
+  {
+    "path": "raw/earthrootprovisions_03coldpre/provisions-results.json",
+    "bytes": 183,
+    "sha256": "5b1765410da451ddc796947800b40b9e4631278fa4d7495985d9556529044e46"
+  },
+  {
+    "path": "raw/earthrootprovisions_03coldpre/stderr.log",
+    "bytes": 43520,
+    "sha256": "df87363a237074123d363e9f040ddf9e3cc5cec83e34d6e8b37d655bad127336"
+  },
+  {
+    "path": "raw/earthrootprovisions_04coldpost/command.txt",
+    "bytes": 1188,
+    "sha256": "299afb9c0affa2c4b27215f90be275cc96257d3283467c842a7fcb3baa252b8b"
+  },
+  {
+    "path": "raw/earthrootprovisions_04coldpost/console.log",
+    "bytes": 247,
+    "sha256": "da73040d7fd5981d81585585d1fd54eac91132cac829282e3292f36e355e536a"
+  },
+  {
+    "path": "raw/earthrootprovisions_04coldpost/godot.log",
+    "bytes": 242,
+    "sha256": "c73d60ce759e609c092c30edb6238b378a1a448af6405aed6edcdc11ea8da6a1"
+  },
+  {
+    "path": "raw/earthrootprovisions_04coldpost/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootprovisions_07coldpre/command.txt",
+    "bytes": 1183,
+    "sha256": "2c836bcccf9268e65c6594652160860fc8502bdc61a34f447aebbdcc08c60a8e"
+  },
+  {
+    "path": "raw/earthrootprovisions_07coldpre/console.log",
+    "bytes": 828,
+    "sha256": "3c70a04fea5db57d67a59996439280aaf152e7381d9ce350da310cdf9c74566d"
+  },
+  {
+    "path": "raw/earthrootprovisions_07coldpre/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootprovisions_07coldpre/godot.log",
+    "bytes": 813,
+    "sha256": "d2a3dd8d630d5aa8ef4642949e07e6157969b4c80548dde2baf9c22d6ad45665"
+  },
+  {
+    "path": "raw/earthrootprovisions_07coldpre/provisions-results.json",
+    "bytes": 183,
+    "sha256": "5b1765410da451ddc796947800b40b9e4631278fa4d7495985d9556529044e46"
+  },
+  {
+    "path": "raw/earthrootprovisions_07coldpre/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootprovisions_08coldpost/command.txt",
+    "bytes": 1188,
+    "sha256": "ce3ca472d3637bc1dfd9c7dccf5349892264ce44407da7f0f1acb1895e6613ed"
+  },
+  {
+    "path": "raw/earthrootprovisions_08coldpost/console.log",
+    "bytes": 828,
+    "sha256": "c1fc629bafa2aad0ff3b2bbe526aa17d48c171de6794cf021025dd2df6e3e7de"
+  },
+  {
+    "path": "raw/earthrootprovisions_08coldpost/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootprovisions_08coldpost/godot.log",
+    "bytes": 813,
+    "sha256": "42057cbd6f7fb2282d91612e1513a2fb1b0cb629f703b46b0a809df8481dfa17"
+  },
+  {
+    "path": "raw/earthrootprovisions_08coldpost/provisions-results.json",
+    "bytes": 186,
+    "sha256": "803ce8412a8342f0c3224b078f6e24f633297585ab24e5121af283f436ae7b8b"
+  },
+  {
+    "path": "raw/earthrootprovisions_08coldpost/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootprovisions_09coldmidnight/command.txt",
+    "bytes": 1241,
+    "sha256": "6f3b7043f82e661fbc5f5d236c0ab9455a820ad3c86349ef572241f32e80d751"
+  },
+  {
+    "path": "raw/earthrootprovisions_09coldmidnight/console.log",
+    "bytes": 828,
+    "sha256": "f42773a3f0d518bee8bb3532dd14562112dc01f4aa29580ea6fcaa8ec6878f39"
+  },
+  {
+    "path": "raw/earthrootprovisions_09coldmidnight/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootprovisions_09coldmidnight/godot.log",
+    "bytes": 813,
+    "sha256": "3c40ad7c4dab84c76be43d017c46a272477919bccd7b0be64d057a84c56c00f2"
+  },
+  {
+    "path": "raw/earthrootprovisions_09coldmidnight/provisions-results.json",
+    "bytes": 186,
+    "sha256": "7c9ae85fc644ad3b8caffcf16b5535373475048cc62091ed873ef852f1d200be"
+  },
+  {
+    "path": "raw/earthrootprovisions_09coldmidnight/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/earthrootprovisions_10off/cold-herd-close.jpg",
+    "bytes": 140890,
+    "sha256": "5bc397346949f9c5e844532a0e62ffe9249181be65da25645660c93f236066d2"
+  },
+  {
+    "path": "raw/earthrootprovisions_10off/cold-herd-overhead.jpg",
+    "bytes": 143137,
+    "sha256": "1d82f823556e43fdd652a08699a8e6a2f394be27d6a4fa93185ddd556ad7c577"
+  },
+  {
+    "path": "raw/earthrootprovisions_10off/command.txt",
+    "bytes": 1182,
+    "sha256": "add2751fb5be6a0b273ab1ced4884f9b757950a8ca7ddf02cd1b5e8378744f25"
+  },
+  {
+    "path": "raw/earthrootprovisions_10off/console.log",
+    "bytes": 1635,
+    "sha256": "2d9da1bfb0c6942831ff64b99e96024537413b6313c3fd3e297198f1406970f2"
+  },
+  {
+    "path": "raw/earthrootprovisions_10off/exit.txt",
+    "bytes": 3,
+    "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  {
+    "path": "raw/earthrootprovisions_10off/godot.log",
+    "bytes": 1606,
+    "sha256": "b855a4c3aa8e7da20e60ad6f83883ccb1f58088839b1a305545be8f193fc32a4"
+  },
+  {
+    "path": "raw/earthrootprovisions_10off/stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/provisions-final.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/provisions-final.stdout.log",
+    "bytes": 37,
+    "sha256": "07717039fb5461c2b4b0cbef1b587e3ffb7759f1104885868cbde0d4ab6ebda4"
+  },
+  {
+    "path": "raw/provisions-final2.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/provisions-final2.stdout.log",
+    "bytes": 150,
+    "sha256": "83db99cb349b6156d2ce34187c905fe31267c0b5cc096eaa02dbe048b31019d5"
+  },
+  {
+    "path": "raw/provisions-import01.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/provisions-import01.stdout.log",
+    "bytes": 259278,
+    "sha256": "e3c3c2695cdbcfc31461435d4e62fee615687dd73ac6f4ad0bf47b79697bd33f"
+  },
+  {
+    "path": "raw/provisions-wrapper01.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/provisions-wrapper01.stdout.log",
+    "bytes": 46,
+    "sha256": "4b731347c975af9365e347203f1edc61198662c7ef77bb99e74b409f49fc81b1"
+  },
+  {
+    "path": "raw/provisions-wrapper02.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/provisions-wrapper02.stdout.log",
+    "bytes": 30,
+    "sha256": "028b858cf37f58594ad34f786bbcb64802c3fa23b6c85c117d788b5c92a49569"
+  }
+]

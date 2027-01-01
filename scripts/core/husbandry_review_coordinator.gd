@@ -57,13 +57,30 @@ func _clear_target()->void:
 func clear_world()->void:
 	_clear_target();capture_enabled=false;auto_harvest=false;harvest_requested=false
 
+func provisions_enabled()->bool:
+	return enabled() and "--earthroot-provisions-review" in OS.get_cmdline_user_args()
+
 func _reserve_food()->float:
-	return Upkeep.food_required(state.factions[0],state.get_faction_units(0,true),Upkeep.trained_mounts(state,0))+float(pen.get_herd().size()+1)*Farming.FEED_COST+Farming.BREED_COST
+	var forecast:float=state.get_daily_food_cost(0) if provisions_enabled() else Upkeep.food_required(state.factions[0],state.get_faction_units(0,true),Upkeep.trained_mounts(state,0))
+	# Existing contemplated pen-feed and breeding buffer, not a reserved duplicate balance.
+	return forecast+float(pen.get_herd().size()+1)*Farming.FEED_COST+Farming.BREED_COST
+
+func can_fund_tame()->bool:
+	return float(state.factions[0].resources.food)>=Farming.TAME_COST+_reserve_food()
+
+## Native mandatory feed has already run. Only optional breeding is deferred.
+func allow_optional_breeding(species_name:String,cost:float)->bool:
+	if not provisions_enabled():return true
+	var daily:float=state.get_daily_food_cost(0)
+	var before:float=state.factions[0].resources.food
+	var yes:=before>=daily+cost
+	_event("provision_breed_check",{"species":species_name,"before":before,"daily":daily,"cost":cost,"allowed":yes})
+	return yes
 
 func _try_select()->void:
 	if not capture_enabled or is_instance_valid(target) or Engine.get_physics_frames()<next_capture:return
 	if pen.get_herd().size()>=mini(2,Farming.PEN_CAPACITY+Perks.get_pen_extra_capacity(state.factions[0])):return
-	if float(state.factions[0].resources.food)<Farming.TAME_COST+_reserve_food():return
+	if not can_fund_tame():return
 	var prey:Array=state.wildlife_container.get_children().filter(func(a):return _can_select(a))
 	if prey.is_empty():return
 	prey.sort_custom(func(a,b):return a.global_position.distance_squared_to(pen.global_position)<b.global_position.distance_squared_to(pen.global_position))
@@ -89,7 +106,7 @@ func reconcile()->void:
 ## Reserve exactly the selected candidate. Before native selection, prevent a
 ## nearby ordinary hunger hunt racing the current capture demand.
 func should_preserve(animal:Node)->bool:
-	return enabled() and capture_enabled and (animal==target or (not is_instance_valid(target) and pen.get_herd().size()<2 and _can_select(animal) and float(state.factions[0].resources.food)>=Farming.TAME_COST+_reserve_food()))
+	return enabled() and capture_enabled and (animal==target or (not is_instance_valid(target) and pen.get_herd().size()<2 and _can_select(animal) and can_fund_tame()))
 
 func note_pen_cost(kind:String,species_name:String,amount:float,livestock:int=0)->void:
 	if enabled():_event("native_pen_cost",{"cost_kind":kind,"species":species_name,"amount":amount,"livestock":livestock})
@@ -132,7 +149,10 @@ func try_work(u:Node,_delta:float)->bool:
 		u._steer_toward(at,u.move_speed*(.62 if stalking else .88),true);return true
 	u.velocity.x=0.0;u.velocity.z=0.0;u._face_point(at)
 	if target._tame_cooldown>0.0:return true
-	if float(state.factions[0].resources.food)<Farming.TAME_COST+_reserve_food() or target.review_nearest_husbandry_pen(0)!=pen or target.has_meta("review_hunt_source_token"):_clear_target();return false
+	if not can_fund_tame():
+		if provisions_enabled():_event("provision_tame_refused",{"before":float(state.factions[0].resources.food),"daily":state.get_daily_food_cost(0),"reserve":_reserve_food(),"cost":Farming.TAME_COST,"handler":handler_id})
+		_clear_target();return false
+	if target.review_nearest_husbandry_pen(0)!=pen or target.has_meta("review_hunt_source_token"):_clear_target();return false
 	var before:float=state.factions[0].resources.food
 	u.village_emote="RELAX_GESTURE";u.village_emote_seconds=.9
 	var success:bool=target.attempt_tame(u)
