@@ -1,0 +1,19 @@
+{
+	"checks": 8,
+	"events": [
+		{
+			"kind": "cargo_restored",
+			"rows": 1,
+			"source_next": 2,
+			"tick": 1301
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 1303,
+			"unit": 225
+		}
+	],
+	"failures": 1,
+	"result": {}
+}

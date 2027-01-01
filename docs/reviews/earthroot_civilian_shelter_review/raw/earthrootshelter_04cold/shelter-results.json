@@ -1,0 +1,42 @@
+{
+	"checks": 10,
+	"events": [
+		{
+			"kind": "cargo_restored",
+			"rows": 1,
+			"source_next": 2,
+			"tick": 1270
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 1281,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 1455
+		},
+		{
+			"credited": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"tick": 1455
+		}
+	],
+	"failures": 0,
+	"result": {}
+}

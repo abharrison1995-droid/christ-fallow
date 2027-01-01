@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated native prepared-food fixture only
+PASS Clean isolated generated campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2719 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1281 }
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 1283 }
+PASS Actual title Continue
+PASS Native world and actual cargo coordinator ready
+PASS Original prepared cargo, shelter flag absent
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 1475 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 1475 }
+PASS Original native prepared delivery unchanged
+PASS No opt-in shelter behavior in original path
+EARTHROOT SHELTER checks=7 failures=0

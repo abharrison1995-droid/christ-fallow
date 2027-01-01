@@ -283,8 +283,10 @@ func _processing_work(u:Node,row:Dictionary,delta:float)->bool:
 			_clear_pose(row.party,fid)
 			row.ready_carrier=int(available[0]) if not available.is_empty() else 0
 			row.ready_held=false
+			row.erase("shelter")
 			if is_instance_valid(row.prop):row.prop.global_position=row.position+Vector3.UP*.12
 		if int(u.unit_id)!=int(row.ready_carrier):u.velocity.x=0.0;u.velocity.z=0.0;return true
+		if _finish_shelter(u,row,delta):return true
 		u.is_crouching=false
 		if not row.get("ready_held",false):
 			if u.global_position.distance_to(row.position)>1.4:u._steer_toward(row.position,u.move_speed*.7,true);return true
@@ -550,3 +552,82 @@ func restore_snapshot(raw:Dictionary)->bool:
 		rows[id]={"id":id,"owner":owner,"site":site,"type":str(item.type),"position":at,"prop":prop,"phase":"delivered" if terminal else ("station" if claim.state==Ledger.STATION else ("ready" if claim.state==Ledger.READY else "pickup")),"carriers":[],"required":int(claim.required),"party":item.party.duplicate(),"native_visual":null}
 	_event("cargo_restored",{"rows":rows.size(),"source_next":serial})
 	return true
+
+## Called only from the native civilian threat branch. Never changes the threat,
+## combat damage, self-defense decision, ownership, or ledger state.
+func shelter_prepared(u:Node,threat:Node,fleeing:bool)->bool:
+	if "--earthroot-civilian-shelter-review" not in OS.get_cmdline_user_args():return false
+	var row:=_row_for_unit(u)
+	if row.is_empty() or row.phase!="ready" or int(row.get("ready_carrier",0))!=int(u.unit_id):return false
+	if not is_instance_valid(threat):return false
+	if not row.get("ready_held",false) and not row.has("shelter") and not row.get("shelter_threat_drop",false):return false
+	if bool(row.get("ready_held",false)):
+		row.shelter_threat_drop=true
+		row.position=u.global_position
+		row.ready_held=false
+		_clear_pose([int(u.unit_id)],int(u.faction_id))
+		if is_instance_valid(row.prop):row.prop.global_position=row.position+Vector3.UP*.12
+		_event("prepared_threat_drop",{"id":row.id,"unit":int(u.unit_id),"pos":str(row.position),"payload":ledger.inspect_claim(row.id,row.site,row.owner).input})
+	if not fleeing:return false # native immediate self-defense wins unchanged
+	if row.get("shelter_failed",false):return false
+	if not row.has("shelter"):
+		var at:=_shelter_point(u,threat)
+		if not at.is_finite():return false # leave native camp flee intact
+		row.shelter={"unit":int(u.unit_id),"point":at,"arrived":false,"hold":1.2,"deadline":Engine.get_physics_frames()+1200}
+		_event("prepared_shelter_start",{"id":row.id,"unit":int(u.unit_id),"point":str(at)})
+	return _move_shelter(u,row,0.0)
+
+func _shelter_point(u:Node,threat:Node)->Vector3:
+	var housing:Script=load("res://scripts/core/housing_system.gd")
+	var nav=state.valley_nav
+	var selected:=Vector3.INF
+	var score:=INF
+	var threat_position:Vector3=threat.global_position
+	var own:Vector3=u.global_position
+	for hut in state.get_faction_buildings(u.faction_id,"SLEEPING_HUT",true):
+		if not is_instance_valid(hut):continue
+		for at:Vector3 in housing.rest_slots(state,hut,int(u.faction_id)):
+			if not at.is_finite() or at.distance_to(threat_position)<own.distance_to(threat_position)+.6:continue
+			if nav.is_cell_blocked(nav.world_to_cell(at)):continue
+			var a:Vector3=(at-hut.global_position).slide(Vector3.UP).normalized()
+			var b:Vector3=(threat_position-hut.global_position).slide(Vector3.UP).normalized()
+			if a.dot(b)>-.3:continue
+			var dist:=own.distance_to(at)
+			if dist<score:score=dist;selected=at
+	return selected
+
+func _move_shelter(u:Node,row:Dictionary,_delta:float)->bool:
+	var shelter:Dictionary=row.shelter
+	var target:Vector3=shelter.point
+	if not target.is_finite():return false
+	if Engine.get_physics_frames()>int(shelter.deadline) and not shelter.arrived:
+		_event("prepared_shelter_route_failed",{"id":row.id,"unit":int(u.unit_id)})
+		row.erase("shelter")
+		row.shelter_failed=true
+		return false
+	if u.global_position.distance_to(target)>.75:
+		u._steer_toward(target,u.move_speed*1.05,true)
+		return true
+	u.velocity.x=0.0;u.velocity.z=0.0
+	if not shelter.arrived:
+		shelter.arrived=true
+		_event("prepared_shelter_arrived",{"id":row.id,"unit":int(u.unit_id),"point":str(target)})
+	return true
+
+func _finish_shelter(u:Node,row:Dictionary,delta:float)->bool:
+	if not row.has("shelter"):
+		row.erase("shelter_failed")
+		row.erase("shelter_threat_drop")
+		return false
+	var shelter:Dictionary=row.shelter
+	if int(shelter.unit)!=int(u.unit_id):row.erase("shelter");return false
+	# Only reached after existing native threat response declined. Walk to the
+	# safe position and wait briefly, then resume original ground pickup.
+	if not shelter.arrived:return _move_shelter(u,row,delta)
+	shelter.hold=maxf(0.0,float(shelter.hold)-delta)
+	if shelter.hold>0.0:
+		u.velocity.x=0.0;u.velocity.z=0.0;return true
+	_event("prepared_shelter_resume",{"id":row.id,"unit":int(u.unit_id)})
+	row.erase("shelter")
+	row.erase("shelter_threat_drop")
+	return false

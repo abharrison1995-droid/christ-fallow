@@ -1,0 +1,33 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS Generated native prepared-food fixture only
+PASS Clean isolated generated campaign slot
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2661 ms
+HUNT REVIEW { "rows": 1, "source_next": 2, &"kind": "cargo_restored", &"tick": 1272 }
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 1273 }
+PASS Actual title Continue
+PASS Native world and actual cargo coordinator ready
+PASS One actual existing prepared payload
+PASS Original prepared cargo, not yet credited
+PASS One actual native prepared carrier
+SHELTER PREFLIGHT candidates=158 range=9.90836524963379 chosen=(213.2314, 367.5523, -2776.141)
+PASS Dry staged hostile approach allowing a reachable exterior shelter
+PASS Actual hostile native warrior, no forced attack/damage
+HUNT REVIEW { "id": 1, "unit": 225, "pos": "(210.0224, 367.414, -2770.042)", "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "prepared_threat_drop", &"tick": 1291 }
+HUNT REVIEW { "id": 1, "unit": 225, "point": "(219.0581, 368.4307, -2766.644)", &"kind": "prepared_shelter_start", &"tick": 1291 }
+PASS Native threat put down same uncredited prepared payload
+PASS Actual ground bundle retained
+PASS Genuine save during dropped cargo threat
+HUNT REVIEW { "id": 1, "unit": 225, "point": "(219.0581, 368.4307, -2766.644)", &"kind": "prepared_shelter_arrived", &"tick": 1383 }
+PASS Actual native civilian threat was observed
+PASS Original carrier reached an actual reachable exterior shelter
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_shelter_resume", &"tick": 1455 }
+HUNT REVIEW { "id": 1, "unit": 225, &"kind": "prepared_picked_up", &"tick": 1579 }
+HUNT REVIEW { "id": 1, "owner": 0, "store": "(209.8026, 367.6506, -2754.743)", &"kind": "prepared_arrived", &"tick": 1747 }
+HUNT REVIEW { "id": 1, "owner": 0, "payload": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, "credited": { "food": 30.0, "hide": 10.0, "bone": 7.5 }, &"kind": "deposited", &"tick": 1747 }
+PASS Native threat subsided and original cargo route resumes
+PASS Exact original payload credited once after interruption
+PASS Duplicate payout rejected
+PASS Native terminal campaign save
+EARTHROOT SHELTER checks=18 failures=0

@@ -1,0 +1,150 @@
+{
+	"checks": 18,
+	"events": [
+		{
+			"kind": "cargo_restored",
+			"rows": 1,
+			"source_next": 2,
+			"tick": 1297
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 1299,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_threat_drop",
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"pos": "(210.0246, 367.4108, -2770.181)",
+			"tick": 1317,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_shelter_start",
+			"point": "(219.0581, 368.4307, -2766.644)",
+			"tick": 1317,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_shelter_arrived",
+			"point": "(219.0581, 368.4307, -2766.644)",
+			"tick": 1409,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_shelter_resume",
+			"tick": 1481,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_picked_up",
+			"tick": 1599,
+			"unit": 225
+		},
+		{
+			"id": 1,
+			"kind": "prepared_arrived",
+			"owner": 0,
+			"store": "(209.8026, 367.6506, -2754.743)",
+			"tick": 1769
+		},
+		{
+			"credited": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"id": 1,
+			"kind": "deposited",
+			"owner": 0,
+			"payload": {
+				"bone": 7.5,
+				"food": 30.0,
+				"hide": 10.0
+			},
+			"tick": 1769
+		}
+	],
+	"failures": 0,
+	"result": {
+		"actual_no_damage_injection": true,
+		"carrier": 225,
+		"enemy_departure_staged": true,
+		"events": [
+			{
+				"id": 1,
+				"kind": "prepared_threat_drop",
+				"payload": {
+					"bone": 7.5,
+					"food": 30.0,
+					"hide": 10.0
+				},
+				"pos": "(210.0246, 367.4108, -2770.181)",
+				"tick": 1317,
+				"unit": 225
+			},
+			{
+				"id": 1,
+				"kind": "prepared_shelter_start",
+				"point": "(219.0581, 368.4307, -2766.644)",
+				"tick": 1317,
+				"unit": 225
+			},
+			{
+				"id": 1,
+				"kind": "prepared_shelter_arrived",
+				"point": "(219.0581, 368.4307, -2766.644)",
+				"tick": 1409,
+				"unit": 225
+			},
+			{
+				"id": 1,
+				"kind": "prepared_shelter_resume",
+				"tick": 1481,
+				"unit": 225
+			},
+			{
+				"id": 1,
+				"kind": "prepared_picked_up",
+				"tick": 1599,
+				"unit": 225
+			},
+			{
+				"id": 1,
+				"kind": "prepared_arrived",
+				"owner": 0,
+				"store": "(209.8026, 367.6506, -2754.743)",
+				"tick": 1769
+			},
+			{
+				"credited": {
+					"bone": 7.5,
+					"food": 30.0,
+					"hide": 10.0
+				},
+				"id": 1,
+				"kind": "deposited",
+				"owner": 0,
+				"payload": {
+					"bone": 7.5,
+					"food": 30.0,
+					"hide": 10.0
+				},
+				"tick": 1769
+			}
+		],
+		"hp_after": 106.121393692026,
+		"hp_before": 106.121393692026,
+		"initial_food": 372.25
+	}
+}
