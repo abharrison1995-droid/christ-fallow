@@ -58,7 +58,7 @@ func _walk(x: float, z: float) -> bool:
 
 func _story() -> void:
 	for i in 2:
-		_press(KEY_ESCAPE)
+		_skip_story_scene()
 		await _steps(6)
 	_bind_world()
 	if not _check(host.story.beat == "joined" and hud.dialogue() != null, "Kou-ugh joins before party lesson"):

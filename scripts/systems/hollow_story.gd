@@ -4,6 +4,8 @@ const Rescue = preload("res://scripts/systems/barrius_rescue.gd")
 const DenScene = preload("res://scripts/systems/ash_horn_scene.gd")
 const Rig = preload("res://scripts/entities/crag_born_trial.gd")
 const COMPANION_ID := "kou_ugh"
+const FilmLook = preload("res://scripts/ui/fallow_theme.gd")
+const FilmTheme = preload("res://scripts/ui/iron_oxblood_theme.gd")
 const PROLOGUE_END := 5.4
 const WAKE_END := 13.4
 
@@ -23,6 +25,11 @@ var holding := false
 var regrouping := false
 var lessons: Array[String] = []
 var filming := false
+var transition_review := "--opening-transition-review" in OS.get_cmdline_user_args()
+var film_paused := false
+var film_pause_button: Button
+var film_next_button: Button
+var film_skip_button: Button
 var original: Camera3D
 var camera: Camera3D
 var original_pose: Transform3D
@@ -77,6 +84,7 @@ func _lock_camera() -> bool:
 			hidden.append(popup)
 			popup.hide()
 	filming = true
+	film_paused = false
 	process_mode = PROCESS_MODE_ALWAYS
 	old_tree_pause = get_tree().paused
 	get_tree().paused = true
@@ -235,6 +243,25 @@ func _overlay() -> void:
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption = Caption.new()
 	layer.add_child(caption)
+	if transition_review:
+		var controls := HBoxContainer.new()
+		controls.name = "FilmControls"
+		controls.theme = FilmTheme.shared()
+		controls.add_theme_constant_override("separation", 8)
+		layer.add_child(controls)
+		controls.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		controls.offset_left = -380
+		controls.offset_right = -24
+		controls.offset_top = 24
+		controls.alignment = BoxContainer.ALIGNMENT_END
+		film_pause_button = FilmLook.button("Pause scene", _toggle_film_pause)
+		film_next_button = FilmLook.button("Next line", _next_film_line)
+		film_skip_button = FilmLook.button("Skip scene", _skip_film)
+		for button: Button in [film_pause_button, film_next_button, film_skip_button]:
+			controls.add_child(button)
+		film_pause_button.grab_focus()
+		_refresh_film_controls()
+		return
 	var skip := Button.new()
 	skip.text = "Skip scene"
 	layer.add_child(skip)
@@ -243,8 +270,101 @@ func _overlay() -> void:
 	skip.pressed.connect(_advance)
 
 
+## Deliberate scene navigation never changes the existing world/encounter pause owner.
+func _film_cursor() -> float:
+	if den_scene != null:
+		return den_scene.elapsed
+	if rescue.stage == "listening":
+		return rescue.elapsed
+	return elapsed
+
+
+func _next_film_boundary() -> float:
+	var lines: Array = []
+	if survivors != null:
+		lines = [5.5]
+	elif contact_camp != null:
+		lines = [1.45, 3.05]
+	elif warning_camp != null:
+		lines = [2.8]
+	elif rescue.stage == "listening":
+		lines = [1.9]
+	elif den_scene != null:
+		if not den_scene.rising:
+			lines = [2.25, 6.25]
+	elif beat == "wake":
+		lines = [4.25, 6.5, 8.0, 9.45]
+	for at in lines:
+		if float(at) > _film_cursor() + 0.00001:
+			return float(at)
+	return -1.0
+
+
+func _refresh_film_controls() -> void:
+	if not transition_review or not is_instance_valid(film_pause_button):
+		return
+	var stopped: bool = den_scene.stopped if den_scene != null else film_paused
+	film_pause_button.text = ("Resume" if stopped else "Pause") + " scene"
+	film_pause_button.tooltip_text = "Pause or resume [%s]" % Preferences.keybind_text("pause")
+	film_next_button.disabled = _next_film_boundary() < 0.0 or GameState.is_pipeline_warmup_pending()
+
+
+func _toggle_film_pause() -> void:
+	if not filming:
+		return
+	if den_scene != null:
+		den_scene.toggle_pause()
+	else:
+		film_paused = not film_paused
+	_refresh_film_controls()
+
+
+func _next_film_line() -> void:
+	if not filming or GameState.is_pipeline_warmup_pending():
+		return
+	var at := _next_film_boundary()
+	if at < 0.0:
+		return
+	if den_scene != null:
+		# Update only the authored shot at its next caption, including its existing reveal cue.
+		var stopped: bool = den_scene.stopped
+		den_scene.stopped = false
+		den_scene.elapsed = at
+		den_scene.advance(self, 0.0)
+		den_scene.stopped = stopped
+	elif rescue.stage == "listening":
+		rescue.elapsed = at
+		rescue.advance(self, 0.0)
+	else:
+		elapsed = at
+		if survivors != null:
+			_survivor_shot(0.0)
+		elif contact_camp != null:
+			_contact_shot(0.0)
+		elif warning_camp != null:
+			_camp_warning(0.0)
+		elif beat == "wake":
+			_wake(0.0)
+	_refresh_film_controls()
+
+
+func _skip_film() -> void:
+	if filming:
+		film_paused = false
+		_advance()
+		if filming:
+			_refresh_film_controls()
+
+
 func _input(event: InputEvent) -> void:
 	if not filming:
+		return
+	if transition_review:
+		# Cancel and the live pause key only pause/resume; skipping is an explicit action.
+		if event.is_action_pressed("ui_cancel", true) or (event is InputEventKey and event.keycode == Preferences.get_keybind("pause")):
+			get_viewport().set_input_as_handled()
+			if event.is_pressed() and not event.is_echo():
+				_toggle_film_pause()
 		return
 	if den_scene != null and event is InputEventKey and event.pressed and not event.echo and event.keycode == Preferences.get_keybind("pause"):
 		get_viewport().set_input_as_handled()
@@ -349,6 +469,13 @@ func _process(delta: float) -> void:
 			rescue.follow(self, delta)
 			_route()
 		return
+	if transition_review:
+		_refresh_film_controls()
+		if film_paused:
+			# Keep bounded terrain streaming alive behind a paused prologue loading screen.
+			if beat == "prologue" and is_instance_valid(GameState.world_node._terrain):
+				GameState.world_node._terrain.stream(chief.global_position, chief.global_position)
+			return
 	if survivors != null:
 		_survivor_shot(delta)
 		return
@@ -463,6 +590,7 @@ func _advance() -> void:
 		chief.set_first_person_view(false)
 		camera.make_current()
 		beat = "wake"
+		film_paused = false
 		elapsed = 0
 		_spawn_guide()
 		_wake(0)
@@ -484,6 +612,7 @@ func restore() -> void:
 	if not filming:
 		return
 	filming = false
+	film_paused = false
 	survivors = null
 	speaker_rig = null
 	contact_camp = null

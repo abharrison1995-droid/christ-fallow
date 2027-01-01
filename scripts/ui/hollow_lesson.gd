@@ -1,6 +1,7 @@
 extends "res://scripts/ui/menu_overlay.gd"
 ## The campaign overlay already owns focus, the cursor and input blocking.
 signal closed
+signal combat_choice(accepted: bool)
 
 var video: VideoStreamPlayer
 var still: TextureRect
@@ -9,6 +10,9 @@ var resume: Button
 var _owns_pause := false
 var _guard_review := false
 var _guard_hint: Label
+var _consent_review := false
+var _consent_sent := false
+var back_button: Button
 
 
 ## Only the next action is shown. The old movement and settlement panels retain their bindings.
@@ -60,6 +64,7 @@ func _binding(id: String) -> String:
 func open(spec: Dictionary) -> void:
 	var id := str(spec.lesson)
 	_guard_review = id == "guard" and "--opening-shield-lesson-review" in OS.get_cmdline_user_args()
+	_consent_review = id == "tainted" and "--opening-transition-review" in OS.get_cmdline_user_args()
 	var lesson: Array = LESSONS.get(id, [])
 	var outside: bool = spec.lesson == "settlement"
 	name = "HollowLesson"
@@ -67,7 +72,7 @@ func open(spec: Dictionary) -> void:
 	var title := "A place of your own" if outside else "Your first steps"
 	if not lesson.is_empty():
 		title = lesson[0]
-	var bounds := Vector2(670, 452) if outside else Vector2(1140, 620 if _guard_review else 562)
+	var bounds := Vector2(670, 452) if outside else Vector2(1140, 620 if _guard_review or _consent_review else 562)
 	setup(title, bounds, Color(0.03, 0.02, 0.01, 0.51))
 	set_process(_guard_review)
 	var rows := [
@@ -96,6 +101,8 @@ func open(spec: Dictionary) -> void:
 		]
 		_guard_hint = intro
 		_update_guard_hint()
+	if _consent_review:
+		intro.text = "Liberate tainted camps to rid the legion of Nameless's influence. These tribespeople are possessed, distinct from willing worshippers and demons. Begin the fight only when ready; otherwise back away before returning."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.add_theme_font_size_override("font_size", 21)
 	intro.add_theme_color_override("font_color", Color("f4e4c8"))
@@ -142,9 +149,16 @@ func open(spec: Dictionary) -> void:
 		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.add_child(detail)
-	resume = Look.button("Continue   [Enter]", _resume, &"PrimaryButton")
-	footer.add_child(resume)
-	resume.grab_focus()
+	if _consent_review:
+		back_button = Look.button("Back away", _back_away)
+		footer.add_child(back_button)
+		resume = Look.button("Begin fight", _confirm_combat, &"PrimaryButton")
+		footer.add_child(resume)
+		back_button.grab_focus()
+	else:
+		resume = Look.button("Continue   [Enter]", _resume, &"PrimaryButton")
+		footer.add_child(resume)
+		resume.grab_focus()
 
 
 func _update_guard_hint() -> void:
@@ -235,6 +249,25 @@ func _input(event: InputEvent) -> void:
 
 
 func handle_key(event: InputEventKey) -> bool:
+	if _consent_review:
+		if event.keycode in [KEY_TAB, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
+			return false
+		if event.keycode == KEY_ESCAPE:
+			if event.pressed and not event.echo:
+				_back_away()
+			return true
+		if event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			if event.echo:
+				return true
+			if resume.has_focus() or back_button.has_focus():
+				if event.pressed:
+					if resume.has_focus():
+						_confirm_combat()
+					else:
+						_back_away()
+				return true
+			return false
+		return true
 	if event.keycode in [KEY_TAB, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
 		return false
 	if event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and not resume.has_focus():
@@ -245,6 +278,25 @@ func handle_key(event: InputEventKey) -> bool:
 
 
 func _resume() -> void:
+	if _consent_review:
+		_back_away()
+	else:
+		closed.emit()
+
+
+func _confirm_combat() -> void:
+	_send_combat_choice(true)
+
+
+func _back_away() -> void:
+	_send_combat_choice(false)
+
+
+func _send_combat_choice(accepted: bool) -> void:
+	if not _consent_review or _consent_sent:
+		return
+	_consent_sent = true
+	combat_choice.emit(accepted)
 	closed.emit()
 
 

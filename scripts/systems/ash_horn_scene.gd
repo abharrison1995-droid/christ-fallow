@@ -41,11 +41,14 @@ func begin(story, second: bool) -> void:
 		if is_instance_valid(item) and item.visible:
 			story.hidden.append(item)
 			item.hide()
-	pause_button = Button.new()
-	pause_button.text = "Pause"
-	story.layer.add_child(pause_button)
-	pause_button.position = Vector2(32,24)
-	pause_button.pressed.connect(toggle_pause)
+	if story.transition_review:
+		pause_button = story.film_pause_button
+	else:
+		pause_button = Button.new()
+		pause_button.text = "Pause"
+		story.layer.add_child(pause_button)
+		pause_button.position = Vector2(32,24)
+		pause_button.pressed.connect(toggle_pause)
 	bar = Bar.new()
 	story.layer.add_child(bar)
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)

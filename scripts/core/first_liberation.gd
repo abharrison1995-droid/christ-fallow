@@ -12,6 +12,7 @@ const FAR := 125.0
 const BUFFER := 32.0
 const SCOUT := 24.0
 const CONTACT := 13.0
+const CONTACT_REENTRY := CONTACT + 3.0
 # The six bits index stable work lanes, never transient HumanUnit instance IDs.
 var living := 63
 var sheltered := false
@@ -95,6 +96,8 @@ func restore(state, data: Dictionary) -> void:
 		village = Recovery.new()
 		village.restore(data.rebuild)
 	contact = data.get("contact", "")
+	if contact == "deferred" and not _transition_review():
+		contact = "lesson"
 	warning_pending = data.get("warning_pending") == true
 	life.clock = float(data.get("shift_time", 0.0))
 	if stage == "searching":
@@ -234,6 +237,11 @@ func tick(state, delta: float) -> void:
 	if stage == "reported" and is_instance_valid(chief) and chief.global_position.distance_to(point) <= SCOUT:
 		stage = "scouted"
 		state.push_log("Six workers and a possessed chieftain. Prepare your party before approaching.", "warning")
+	if contact == "deferred":
+		if is_instance_valid(chief) and chief.global_position.distance_to(point) > CONTACT_REENTRY:
+			contact = "lesson"
+		else:
+			return
 	if warning_pending or stage != "scouted" or not state.shrines._eligible_leader(state, chief) \
 			or chief.global_position.distance_to(point) > CONTACT or not is_instance_valid(life.chief) \
 			or state.is_pipeline_warmup_pending() or state.hud_controller.blocks_world_input() \
@@ -254,7 +262,26 @@ func show_lesson(state) -> void:
 	contact = "lesson"
 	var box: Control = state.hud_controller.open_dialogue({"lesson": "tainted"})
 	if is_instance_valid(box):
-		box.closed.connect(_dismissed, CONNECT_ONE_SHOT)
+		if _transition_review():
+			box.combat_choice.connect(_combat_choice, CONNECT_ONE_SHOT)
+			box.tree_exiting.connect(_defer_unanswered_lesson, CONNECT_ONE_SHOT)
+		else:
+			box.closed.connect(_dismissed, CONNECT_ONE_SHOT)
+
+
+func _transition_review() -> bool:
+	return "--opening-transition-review" in OS.get_cmdline_user_args()
+
+
+func _combat_choice(accepted: bool) -> void:
+	if contact == "lesson":
+		contact = "hostile" if accepted else "deferred"
+
+
+func _defer_unanswered_lesson() -> void:
+	# Modal replacement, teardown or generic cancellation is never combat consent.
+	if contact == "lesson":
+		contact = "deferred"
 
 
 func _dismissed() -> void:

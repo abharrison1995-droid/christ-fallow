@@ -7,7 +7,7 @@ func _story() -> void:
 		var invalid := CampaignSave._unpack_opening_cavern({"state": "pending", "active": true, "story_beat": "joined", "boss_defeated": true, "pen_stage": bad})
 		_check(not invalid.has("pen_stage"), "Invalid rescue state cannot create a party member")
 	for i in 2:
-		_press(KEY_ESCAPE)
+		_skip_story_scene()
 		await _steps(6)
 	var room: Node = state.opening_cavern()
 	var chief: CharacterBody3D = state.get_faction_leader(0)
@@ -37,6 +37,19 @@ func _story() -> void:
 	if not _check(is_instance_valid(boss) and boss.hp == 180 and room._gate.visible,"Masked 180 and closed gate"):
 		return
 	_check(not room.hire_captive() and not room.open_captive_dialogue(chief) and not room.emerge(chief, pc), "No pre-boss bypass")
+	if transition_review:
+		await _pause_story_sample(room.story, "Den intro")
+		_click_button(room.story.film_next_button)
+		await _steps(3)
+		_check(room.story.den_scene.stopped and room.story.caption.text == "why we’re yet to take the vow?", "Next den question with world held")
+		_click_button(room.story.film_next_button)
+		await _steps(3)
+		_check(room.story.den_scene.stopped and room.story.den_scene.revealed and room.story.caption.text == "fool", "Next line retains native reveal and cue")
+		_check(room.story.film_next_button.disabled, "Final den cue remains visible")
+		if DisplayServer.get_name() != "headless":
+			await _dialogue_shot("den-paused-reveal")
+		_click_button(room.story.film_pause_button)
+		await _steps(3)
 	for i in 800:
 		if not paused:
 			break
@@ -74,6 +87,13 @@ func _story() -> void:
 	pc = state.player_controller
 	hud = state.hud_controller
 	_check(paused and room.story.rescue.stage == "listening", "Restored the pending scene")
+	if transition_review:
+		await _pause_story_sample(room.story, "Rescue listening")
+		_click_button(room.story.film_next_button)
+		await _steps(3)
+		_check(room.story.film_paused and room.story.caption.text == "Kou-ugh\nBy the exit.", "Rescue Next retains exact second line")
+		_click_button(room.story.film_pause_button)
+		await _steps(3)
 	if button:
 		_check(_press_button(room.story.layer, "Skip scene"), "Skip by button")
 	else:
@@ -245,12 +265,15 @@ func _verify_founding(button: bool) -> void:
 	if not state.factions[0].is_founded:
 		return
 	_check(stock.wood == wood - 8 and stock.stone == stone - 6, "First fire charges exactly 8 wood and 6 stone")
+	var first_person_trial := transition_review and "--o2-first-person-check" in OS.get_cmdline_user_args()
 	for frame in 360:
 		if room.story.warning_camp != null:
 			break
 		await process_frame
 	if not _check(room.story.warning_camp != null and paused and state.is_paused and not state.hud_controller.visible, "Kou-ugh interrupts once after a valid first fire"):
 		return
+	if first_person_trial:
+		_check(pc.is_first_person and room.story.first_person and not chief.is_first_person_hidden(), "Warning captures real first-person intent while staging visible chief")
 	var clock: float = state.time_of_day
 	var saved_camera: Camera3D = room.story.original
 	var at := chief.global_position
@@ -260,7 +283,7 @@ func _verify_founding(button: bool) -> void:
 	_check(clock == state.time_of_day and chief.global_position == at and room.story.caption.text.contains("Kou-ugh"), "Player, HUD and clock held for warning")
 	_check(state.save_game() and _saved_block().first_camp.warning_pending, "Pending warning saved")
 	if button:
-		_press(KEY_ESCAPE)
+		_skip_story_scene()
 		await _steps(5)
 		_check(not paused and not state.is_paused and root.get_camera_3d() == saved_camera, "Escape restores the gameplay camera")
 		preferences.set_value("reduced_motion", true)
@@ -272,6 +295,19 @@ func _verify_founding(button: bool) -> void:
 		saved_camera = room.story.original
 		if not _check(room.story.warning_camp != null and room.story.calm, "Cold Continue resumes warning with reduced motion"):
 			return
+	if transition_review:
+		var old_pause_key: int = preferences.get_keybind("pause")
+		if first_person_trial:
+			preferences.set_keybind("pause",KEY_F6)
+		await _pause_story_sample(room.story, "Camp warning")
+		if first_person_trial:
+			_check(room.story.film_pause_button.tooltip_text.contains(preferences.keybind_text("pause")), "Cinematic pause follows remapped key")
+			preferences.set_keybind("pause",old_pause_key)
+		_click_button(room.story.film_next_button)
+		await _steps(3)
+		_check(room.story.film_paused and room.story.caption.text == "Six workers. One possessed chieftain.", "Warning Next preserves the authored reveal")
+		_click_button(room.story.film_pause_button)
+		await _steps(3)
 	for frame in 300:
 		if room.story.elapsed > 3.1 or not room.story.filming:
 			break
@@ -290,6 +326,10 @@ func _verify_founding(button: bool) -> void:
 			break
 		await process_frame
 	_check(not paused and not state.is_paused and state.hud_controller.visible and root.get_camera_3d() == saved_camera and not state.shrines.camp.warning_pending, "Report returns camera, controls and HUD")
+	if first_person_trial:
+		_check(pc.is_first_person and chief.is_first_person_hidden() and root.get_camera_3d() == saved_camera, "Warning restores actual first-person camera and view model")
+		if DisplayServer.get_name() != "headless":
+			await _dialogue_shot("first-person-warning-return")
 	await _steps(4)
 	var home: Vector3 = state.factions[0].camp_position
 	var xp: float = PerkSystem.get_xp(state.factions[0])

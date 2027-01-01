@@ -634,7 +634,7 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 			if result.has("first_camp") and result.first_camp.stage != "free":
 				if camp.get("warning_pending") is bool and camp.warning_pending:
 					result.first_camp.warning_pending = true
-				elif result.first_camp.stage == "scouted" and camp.get("contact") in ["meeting", "lesson", "hostile"]:
+				elif result.first_camp.stage == "scouted" and camp.get("contact") in ["meeting", "lesson", "hostile", "deferred"]:
 					result.first_camp.contact = camp.contact
 				var shift: Variant = camp.get("shift_time")
 				if (shift is float or shift is int) and is_finite(float(shift)) and float(shift) >= 0.0 and float(shift) < 72.0:

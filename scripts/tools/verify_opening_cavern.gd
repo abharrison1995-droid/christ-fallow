@@ -545,6 +545,11 @@ func _found_campfire(use_build_button: bool) -> void:
 	var founded_at: Vector3 = state.factions[0].get("camp_position", camp)
 	_check(state.factions[0]["is_founded"] == true and founded_at.distance_to(camp) > 25.0,
 		"A Campfire founds the tribe well away from the Awakening clearing")
+	if "--opening-transition-review" in OS.get_cmdline_user_args() and "--o2-first-person-check" in OS.get_cmdline_user_args():
+		if not controller.is_first_person:
+			_press(preferences.get_keybind("pov_toggle"))
+		await _steps(3)
+		_check(controller.is_first_person and leader.is_first_person_hidden() and not state.is_paused, "Before warning, actual POV key enters first-person")
 	await _steps(25)
 	var guide_ok: bool = not hud._tutorial_panel.visible if state.tutorial_skipped else (state.tutorial_step == 3
 		and hud._tutorial_title.text.begins_with("Awakening Guide") and hud._tutorial_progress.text.contains("Healing Shack"))

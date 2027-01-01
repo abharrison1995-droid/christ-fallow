@@ -81,7 +81,16 @@ func _verify_founding(button: bool) -> void:
 	hud = state.hud_controller
 	chief = state.get_faction_leader(0)
 	_check(story.filming and camp.contact == "meeting", "Interrupted challenge restarts")
-	if button:
+	if transition_review:
+		await _pause_story_sample(story, "First meeting")
+		_click_button(story.film_next_button)
+		await _steps(3)
+		_check(story.caption.text == "..." and story.film_paused and rules.active.is_empty(), "Next meeting line is the silent reply")
+		_click_button(story.film_next_button)
+		await _steps(3)
+		_check(story.caption.text == "WE CAN SMELL OUR OWN" and story.film_paused and rules.active.is_empty(), "Next final challenge cannot arm attack")
+		_skip_story_scene()
+	elif button:
 		_press(KEY_ESCAPE)
 	else:
 		await _steps(90)
@@ -98,11 +107,14 @@ func _verify_founding(button: bool) -> void:
 		_click_button(lesson.toggle)
 		await _steps(3)
 		_check(lesson.video.is_playing(), "Play on request")
-		lesson.resume.grab_focus()
+		if transition_review:
+			lesson.back_button.grab_focus()
+		else:
+			lesson.resume.grab_focus()
 		preferences.set_value("reduced_motion", false)
 	old_clock = camp.life.clock
 	await _steps(90)
-	_check(lesson.resume.has_focus() and lesson.video.loop and lesson.video.stream != null and lesson.video.volume_db <= -80, "Focused, muted camp lesson")
+	_check((lesson.back_button.has_focus() if transition_review else lesson.resume.has_focus()) and lesson.video.loop and lesson.video.stream != null and lesson.video.volume_db <= -80, "Focused, muted camp lesson")
 	_check(old_clock == camp.life.clock and rules.active.is_empty() and not rules.start(state, camp.ID, chief) and state.save_game(), "No advance or raid during lesson, save pending")
 	if not await _cold_continue("during lesson"):
 		return
@@ -112,7 +124,68 @@ func _verify_founding(button: bool) -> void:
 	lesson = state.hud_controller.dialogue()
 	if not _check(camp.contact == "lesson" and lesson != null and rules.active.is_empty(), "Pending lesson without repeated challenge"):
 		return
-	if button:
+	if transition_review:
+		var before_food: float = state.factions[0].resources.food
+		var before_xp: float = PerkSystem.get_xp(state.factions[0])
+		_check(lesson.back_button.has_focus() and lesson.resume.text == "Begin fight", "Positive consent is not default focus")
+		if DisplayServer.get_name() != "headless":
+			await _dialogue_shot("first-camp-explicit-consent")
+			var old_size := root.size
+			var old_scale: float = preferences.get_value("ui_scale")
+			root.size = Vector2i(1280,720)
+			preferences.set_value("ui_scale",1.1)
+			await _steps(12)
+			_check(lesson.get_global_rect().encloses(lesson.frame.get_global_rect()) and lesson.frame.get_global_rect().encloses(lesson.resume.get_global_rect()), "Consent controls fit small large UI")
+			await _dialogue_shot("first-camp-consent-1280-large")
+			root.size = old_size
+			preferences.set_value("ui_scale",old_scale)
+			await _steps(8)
+		_press(KEY_ESCAPE)
+		await _steps(30)
+		_check(camp.contact == "deferred" and rules.active.is_empty() and state.hud_controller.dialogue() == null, "Escape backs away without reopening or attacking")
+		if DisplayServer.get_name() != "headless":
+			await _dialogue_shot("first-camp-deferred-safe")
+		_check(state.save_game() and _saved_block().first_camp.contact == "deferred", "Deferred choice is saved")
+		if not await _cold_continue("after declining first fight"):
+			return
+		camp = rules.camp
+		life = camp.life
+		chief = state.get_faction_leader(0)
+		hud = state.hud_controller
+		_check(camp.contact == "deferred" and rules.active.is_empty() and hud.dialogue() == null, "Cold Continue remembers no fight near camp")
+		for action: String in ["back", "replace", "enter"]:
+			await _stand(chief, state.valley_nav.ground(point + Vector3.BACK * 18.0))
+			await _steps(6)
+			_check(camp.contact == "lesson" and rules.active.is_empty(), "Retreat rearms offer only: " + action)
+			await _stand(chief, state.valley_nav.ground(point + Vector3.BACK * 11.5))
+			await _steps(6)
+			lesson = hud.dialogue()
+			if not _check(lesson != null and camp.contact == "lesson" and lesson.back_button.has_focus(), "Return to explicit offer: " + action):
+				return
+			if action == "back":
+				_click_button(lesson.back_button)
+			elif action == "replace":
+				hud.open_dialogue({"lesson": "travel"})
+				await _steps(3)
+				_press(KEY_ESCAPE)
+			else:
+				_press(KEY_ENTER)
+			await _steps(12)
+			_check(camp.contact == "deferred" and rules.active.is_empty(), "No combat after non-consent: " + action)
+		_check(state.factions[0].resources.food == before_food and PerkSystem.get_xp(state.factions[0]) == before_xp, "Declining never grants reward")
+		await _stand(chief, state.valley_nav.ground(point + Vector3.BACK * 18.0))
+		await _steps(6)
+		await _stand(chief, state.valley_nav.ground(point + Vector3.BACK * 11.5))
+		await _steps(6)
+		lesson = hud.dialogue()
+		if not _check(lesson != null and lesson.back_button.has_focus(), "Final offer requires deliberate choice"):
+			return
+		if button:
+			_click_button(lesson.resume)
+		else:
+			lesson.resume.grab_focus()
+			_press(KEY_ENTER)
+	elif button:
 		_click_button(lesson.resume)
 	else:
 		_press(KEY_ENTER)
@@ -195,10 +268,18 @@ func _verify_founding(button: bool) -> void:
 	var film = state.opening_cavern().story
 	if not _check(village != null and film.survivors == village and film.caption.text == "FUARK... shady horned man offers you dinolager you say no.. thank you kind sir.", "Saved survivor speech resumes with exact line"):
 		return
-	await _steps(330)
+	if transition_review:
+		await _pause_story_sample(film, "Survivor")
+		_click_button(film.film_next_button)
+		await _steps(3)
+		_check(film.film_paused and film.film_next_button.disabled, "Final survivor line stays paused")
+		_click_button(film.film_pause_button)
+		await _steps(3)
+	else:
+		await _steps(330)
 	_check(film.caption.text == "We'll rebuild this place in your name, you need any help at all, give me a UGH, ok?", "Exact survivor promise")
 	if button:
-		_press(KEY_ESCAPE)
+		_skip_story_scene()
 	else:
 		await _steps(410)
 	await _steps(8)

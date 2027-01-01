@@ -1691,6 +1691,8 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 			hud._objective_label.text = "Defeat the possessed chieftain to liberate the camp."
 		elif camp.stage == "scouted":
 			hud._objective_label.text = "Regroup and return to the tainted camp." if camp.contact == "hostile" else "Prepare before entering the tainted camp."
+			if camp.contact == "deferred":
+				hud._objective_label.text = "Back away from the camp. Return when ready."
 		else:
 			hud._objective_label.text = "Find the tainted camp. Open the map [%s] and select Track camp." % Preferences.keybind_text("world_map")
 		return

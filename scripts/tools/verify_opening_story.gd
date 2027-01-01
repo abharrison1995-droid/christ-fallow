@@ -1,5 +1,26 @@
 extends "res://scripts/tools/verify_opening_cavern.gd"
 
+var transition_review := "--opening-transition-review" in OS.get_cmdline_user_args()
+
+
+func _skip_story_scene() -> void:
+	var film: Node = state.opening_cavern().story
+	if transition_review and is_instance_valid(film) and film.filming:
+		_click_button(film.film_skip_button)
+	else:
+		_press(KEY_ESCAPE)
+
+
+func _pause_story_sample(film: Node, context: String) -> void:
+	_press(preferences.get_keybind("pause"))
+	await _steps(2)
+	var at: float = film._film_cursor()
+	var pose: Transform3D = film.camera.global_transform
+	var clock: float = state.time_of_day
+	await _steps(24)
+	_check(film.filming and film._film_cursor() == at and film.camera.global_transform == pose and state.time_of_day == clock and paused and state.is_paused, context + ": pause freezes scene and world")
+
+
 func _run() -> void:
 	var scratch := OS.get_environment("CHRIST_FALLOW_QA_APPDATA").replace("\\", "/").rstrip("/")
 	if scratch.is_empty() or not OS.get_user_data_dir().replace("\\", "/").begins_with(scratch + "/") or FileAccess.file_exists(SAVE_PATH):
@@ -50,18 +71,60 @@ func _story() -> void:
 	_check(film.beat == "prologue" and paused and state.is_paused, "Cold Continue restores prologue")
 	var original: Camera3D = film.original
 	var before: String = film.chief.unit_name
+	if transition_review:
+		_check(film.film_next_button.disabled, "No fictitious dialogue in prologue")
+		await _pause_story_sample(film, "Prologue live P")
+		_click_button(film.film_pause_button)
+		await _steps(5)
+		_check(not film.film_paused and film.filming, "Explicit Resume scene")
+		_key(KEY_ESCAPE,true)
+		await _steps(3)
+		var escape_at: float = film.elapsed
+		await _steps(24)
+		_key(KEY_ESCAPE,false)
+		_check(film.filming and film.film_paused and film.elapsed == escape_at and film.beat == "prologue", "Held Escape pauses, never skips or advances")
+		_click_button(film.film_pause_button)
+		await _steps(3)
 	await _shot(film, 0.95, "run")
 	if DisplayServer.get_name() != "headless":
 		_check(not state.world_node._terrain._visible.is_empty(), "Cold prologue has rendered terrain")
 	await _shot(film, 2.2, "tainted")
 	await _shot(film, 3.6, "change")
 	await _shot(film, 4.4, "fall")
-	film.elapsed = 5.39
+	if transition_review:
+		await _pause_story_sample(film, "Prologue before Skip")
+		_skip_story_scene()
+	else:
+		film.elapsed = 5.39
 	await _steps(3)
 	_check(host.active and film.beat == "wake" and paused, "Awakening inside the real cave")
 	_check(host._interact_target(Layout.ENTRY) != "entry" and host._interior.has_node("StoryRockfall"), "Blocked entrance matches cave-in")
 	await _shot(film, 2.0, "buck")
 	_check(state.save_game() and _saved_block().get("story_beat") == "wake", "Save while waking")
+	if transition_review:
+		await _pause_story_sample(film, "Wake")
+		for line: String in [before + "\nwell that’s just my buck.", "Kou-ugh\n…", before + "\n…", "Kou-ugh\nanywho… the entrance caved in behind me so we better get a wriggle on."]:
+			print("NEXT before: ", film.elapsed, " boundary=",film._next_film_boundary()," enabled=",not film.film_next_button.disabled," paused=",film.film_paused)
+			_click_button(film.film_next_button)
+			await _steps(3)
+			print("NEXT after: ",film.elapsed," paused=",film.film_paused," actual=",JSON.stringify(film.caption.text)," expected=",JSON.stringify(line))
+			_check(film.caption.text == line and film.film_paused, "Next line exactly once: " + line)
+		_check(film.film_next_button.disabled, "Last line does not silently skip")
+		if DisplayServer.get_name() != "headless":
+			await _dialogue_shot("wake-paused-final-line")
+			var old_size := root.size
+			var old_scale: float = preferences.get_value("ui_scale")
+			root.size = Vector2i(1280,720)
+			preferences.set_value("ui_scale",1.1)
+			await _steps(12)
+			for control: Button in [film.film_pause_button, film.film_next_button, film.film_skip_button]:
+				_check(root.get_visible_rect().encloses(control.get_global_rect()), "Small large-UI cinematic control fits: " + control.text)
+			await _dialogue_shot("wake-paused-1280-large")
+			root.size = old_size
+			preferences.set_value("ui_scale",old_scale)
+			await _steps(8)
+		_click_button(film.film_pause_button)
+		await _steps(3)
 	await _shot(film, 5.0, "chief")
 	_check(film.caption.text == before + "\nwell that’s just my buck.", "Selected name and exact joke")
 	await _shot(film, 7.1, "silence")
@@ -80,7 +143,7 @@ func _story() -> void:
 		return
 	film = state.opening_cavern().story
 	_check(film.beat == "wake" and paused and state.is_paused, "Cold Continue resumes pending scene")
-	_press(KEY_ESCAPE)
+	_skip_story_scene()
 	await _steps(3)
 	_check(film.beat == "joined" and not paused and state.hud_controller.dialogue() != null, "Scene Skip reaches lesson")
 	_press(KEY_ESCAPE)
