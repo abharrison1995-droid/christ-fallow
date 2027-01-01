@@ -1,0 +1,143 @@
+{
+  "kind": "read_only_source_contract_audit",
+  "checks": 17,
+  "no_native_encounters_added": true,
+  "rows": [
+    {
+      "check": "independent three-owner fixture",
+      "path": "scripts/tools/earthroot_settlement_network.gd",
+      "line": 61,
+      "text": "owners = [0, town_owner, tribe_owner]",
+      "sha256": "1440c392b2ddb1309be45b9e1051ee7d45dfa0d6caf6e9eeaec201bc64465703",
+      "consequence": "Native capital/town/tribal layout is independent owner demo only"
+    },
+    {
+      "check": "actual fixture tiers",
+      "path": "scripts/tools/earthroot_settlement_network.gd",
+      "line": 65,
+      "text": "var populations := [30, 12, 6]",
+      "sha256": "1440c392b2ddb1309be45b9e1051ee7d45dfa0d6caf6e9eeaec201bc64465703",
+      "consequence": "Existing native test population, not a conquest trial"
+    },
+    {
+      "check": "settlement site lookup",
+      "path": "scripts/core/settlement_registry.gd",
+      "line": 66,
+      "text": "func site_for_faction(fid: int) -> String:",
+      "sha256": "c471244d1812c74025910234bba320de5b81246da02a2f41206f0e98ebcce94a",
+      "consequence": "Returns first owner site; unsuitable multisite title arbitration"
+    },
+    {
+      "check": "single physical store",
+      "path": "scripts/core/raid_loot_review.gd",
+      "line": 30,
+      "text": "if pits.size()!=1:return null",
+      "sha256": "f79d30b56959b9fc2dfdcf0991b0cebb8b38bb7c032c80856c2d3e6a4ab52eac",
+      "consequence": "Current loot proof assumes one intact real pit per owner"
+    },
+    {
+      "check": "site stock scope",
+      "path": "scripts/tools/food_stock_review.gd",
+      "line": 11,
+      "text": "if ownersites.size()!=1 or not state.factions.has(fid):return {\"valid\":false,\"food\":0.0,\"due\":0.0,\"band\":0}",
+      "sha256": "b9492f149db9ccb833a6b5968d6ed15a13614890b10565fa755c2cada4ff754c",
+      "consequence": "Stock UI and reserve authority require one active site"
+    },
+    {
+      "check": "dynamic owners scope",
+      "path": "scripts/core/raid_review_rules.gd",
+      "line": 17,
+      "text": "return not pair.is_empty() and home>=7 and target>=7 and home!=target and home==int(pair.get(\"attacker\",-1)) and target==int(pair.get(\"defender\",-1))",
+      "sha256": "b656a153d3e914e371814e4330818d3cd505555f3080a97ae16f470da644c30f",
+      "consequence": "Player not in R2+ exact review pair"
+    },
+    {
+      "check": "offscreen excluded",
+      "path": "scripts/core/raid_review_rules.gd",
+      "line": 46,
+      "text": "if state.colony_simulation.is_simplified(home) or state.colony_simulation.is_simplified(target):return {\"why\":\"detail\"}",
+      "sha256": "b656a153d3e914e371814e4330818d3cd505555f3080a97ae16f470da644c30f",
+      "consequence": "Abstract simulation cannot certify physical contact or custody"
+    },
+    {
+      "check": "current native settlement trigger",
+      "path": "scripts/core/diplomacy_conquest_rules.gd",
+      "line": 459,
+      "text": "if not ((not has_camp and not has_totem) or leader == null or wiped_out):",
+      "sha256": "355f097e2ecf6bb83b224437f6f3bb68d8edb84fdc7bb3d81c035800c0e14a2d",
+      "consequence": "Native collapse/succession remains separate from loot"
+    },
+    {
+      "check": "native succession",
+      "path": "scripts/core/diplomacy_conquest_rules.gd",
+      "line": 479,
+      "text": "elif leader == null and (has_camp or has_totem) and ensure_rival_leader(state, target_faction_id) != null:",
+      "sha256": "355f097e2ecf6bb83b224437f6f3bb68d8edb84fdc7bb3d81c035800c0e14a2d",
+      "consequence": "Actual native chief restoration may happen before collapse"
+    },
+    {
+      "check": "native third party collapse",
+      "path": "scripts/core/diplomacy_conquest_rules.gd",
+      "line": 482,
+      "text": "mark_faction_eliminated_by_third_party(state, target_faction_id, attacker_faction_id)",
+      "sha256": "355f097e2ecf6bb83b224437f6f3bb68d8edb84fdc7bb3d81c035800c0e14a2d",
+      "consequence": "No general title transfer here"
+    },
+    {
+      "check": "native political scope",
+      "path": "scripts/core/earthroot_polity_review.gd",
+      "line": 107,
+      "text": "return \"site_conquest_authority_unproven\"",
+      "sha256": "612207f083843d29ce2c70be336447735f650df8f4cd3afd0416ba175b611e6c",
+      "consequence": "Explicit R5 no-go for title transfer"
+    },
+    {
+      "check": "native tribe allegiance",
+      "path": "scripts/entities/human_unit.gd",
+      "line": 1720,
+      "text": "original_faction_id = new_faction_id",
+      "sha256": "e8f1fae081ac3b0565c9b1687e51936db2836d0eda64d8c8dbe63771ca7168ac",
+      "consequence": "Conversion destructively overwrites original identity"
+    },
+    {
+      "check": "native wound preservation hazard",
+      "path": "scripts/entities/human_unit.gd",
+      "line": 1726,
+      "text": "is_wounded = false",
+      "sha256": "e8f1fae081ac3b0565c9b1687e51936db2836d0eda64d8c8dbe63771ca7168ac",
+      "consequence": "Conversion must not simulate office"
+    },
+    {
+      "check": "player parley account",
+      "path": "scripts/core/raid_parley_rules.gd",
+      "line": 68,
+      "text": "if not state.spend_resources(0, {key: amount}):",
+      "sha256": "7f3c3b4db53b393bc68f99e5dd99a534062e6f82efdd987f4fc198f8f4e56b16",
+      "consequence": "Player-specific tribute exchange remains unchanged"
+    },
+    {
+      "check": "player tribute destination",
+      "path": "scripts/core/diplomacy_conquest_rules.gd",
+      "line": 91,
+      "text": "var dest: Vector3 = state.factions[0][\"camp_position\"]",
+      "sha256": "355f097e2ecf6bb83b224437f6f3bb68d8edb84fdc7bb3d81c035800c0e14a2d",
+      "consequence": "Existing fiscal dispatch is not dynamic-overlord routing"
+    },
+    {
+      "check": "existing three-owner evidence",
+      "path": "docs/reviews/earthroot_settlement_network/REVIEW.md",
+      "line": 30,
+      "text": "Actual `earthrootnet_growncold01` cold title Continue from the generated Day 12 grown fixture returned **28/28, exit 0, empty stderr**. Exact Day 12 resource/identity/house progress/bed claims and stable site IDs matched at load; native midnight and dawn correctly ended the harvest festival. On actual following ordinary night, every eligible resident arrived simultaneously at their assigned bed: capital 31/31, town 11/11, tribe 7/7 (the native next-day hook also produced the next tribal child). All preexisting claims were unchanged. The failed festival-night assertions and intermittent child arrival from `growth03` are retained as diagnostic evidence; no sleep or festival logic changed. Condition: verify normal festival behavior visually and a full unaccelerated economy cycle on integration; exact demographic energy/resource balance is not established. 108/108 selected coexistence + cold save checks (59 + 21 + 28; repeat cold assertions included) plus 50/52 diagnostic grown fixture checks (2 known stage-specific physical rest observations resolved on the genuine ordinary night, not hidden). Native construction, accounting and natural birth checks passed in that diagnostic. Capital food starvation is not a pass for economic balance. No changes to battle, resource rates or native festival behavior. Conditional GO for isolated three-owner site network and growth candidate only; Big Steve owns integration. EN2\u20134 separate.",
+      "sha256": "7b254a4e317743185b4a0621f2ca2c3791d50e9e834a1908dce3938b768c7841",
+      "consequence": "Inherited qualification, not new encounter evidence"
+    },
+    {
+      "check": "nomination gate",
+      "path": "scripts/core/earthroot_polity_review.gd",
+      "line": 90,
+      "text": "r.candidate=id;r.decision=\"awaiting_jurisdiction\"",
+      "sha256": "612207f083843d29ce2c70be336447735f650df8f4cd3afd0416ba175b611e6c",
+      "consequence": "Foreign deputy nomination not appointment"
+    }
+  ]
+}
