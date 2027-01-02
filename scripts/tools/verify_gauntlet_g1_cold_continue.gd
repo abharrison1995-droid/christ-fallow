@@ -11,7 +11,10 @@ func _exercise() -> void:
 	dest.store_buffer(bytes)
 	dest.close()
 	var raw:Dictionary=JSON.parse_string(bytes.get_string_from_utf8())
-	var expected_stock:Dictionary=raw.factions["0"].stockpile.duplicate(true)
+	# Native canonical decoded types, not unnormalized JSON numeric variants.
+	var normalized:Dictionary=load("res://scripts/core/campaign_save.gd").unpack(raw.duplicate(true))
+	if not check(not normalized.is_empty(),"Native canonical snapshot decoded"):return
+	var expected_stock:Dictionary=normalized.factions[0].stockpile.duplicate(true)
 	for field in load("res://scripts/core/campaign_save.gd").OPTIONAL_STOCKPILE_FIELDS:
 		if not expected_stock.has(field):expected_stock[field]=0
 	var timestamp:=FileAccess.get_modified_time(path)
@@ -20,6 +23,8 @@ func _exercise() -> void:
 	press(_shell._title,"Continue")
 	await wait_launch()
 	check(_game.game_active and not _game.is_custom_battle() and _game.gauntlet_stage==int(raw.gauntlet_stage),"Cold native Continue campaign stage")
-	check(_game.factions[0].stockpile==expected_stock and is_equal_approx(float(_game.factions[0].xp),float(raw.factions["0"].xp)),"Cold Continue exact saved stock and campaign XP")
+	print("G1R COLD stock expected=",expected_stock," actual=",_game.factions[0].stockpile," raw XP=",raw.factions["0"].xp," actual=",_game.factions[0].xp)
+	check(_game.factions[0].stockpile==expected_stock,"Cold Continue exact normalized stock")
+	check(is_equal_approx(float(_game.factions[0].xp),float(raw.factions["0"].xp)),"Cold Continue exact campaign XP")
 	check(bytes_of(path)==bytes and FileAccess.get_modified_time(path)==timestamp, "Cold native Continue does not change QA save bytes/time")
 	await _return_to_title("cold Continue")
