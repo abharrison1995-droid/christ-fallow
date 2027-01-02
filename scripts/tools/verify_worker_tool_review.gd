@@ -92,6 +92,17 @@ func _exercise()->void:
 		resources.fiber=0.0
 		var quote:String=Tool.service_quote(_state)
 		_check("1 Wood, 1 Stone, 1 Fiber" in quote and "Waiting for materials" in quote,"Actual native recipe and shortage visible")
+		var hud:Control=_state.hud_controller;hud.activate_campaign()
+		_shoo_ferals(bench.global_position)
+		_place(_leader,bench.global_position+Vector3.FORWARD*2.7)
+		_key(KEY_E);await _steps(8)
+		var drawer:Control=hud._drawer_views.get("COLONY")
+		_check(is_instance_valid(drawer) and drawer._weapon_bench==bench,"Actual weapon bench opens during shortage")
+		if is_instance_valid(drawer):
+			var labels:Array=drawer.find_children("*","Label",true,false)
+			_check(labels.any(func(l):return "Waiting for materials; nothing charged." in l.text),"Actual bench renders exact service refusal and cost")
+			await _shot("s5-tool-quote")
+		hud.close_drawer()
 		await _steps(120)
 		_check(int(r.service_id)==0 and not Smith.pending(_state) and resources.fiber==0.0,"Native no-fiber case never reserves or spends")
 		resources.fiber=original_fiber
