@@ -1,7 +1,6 @@
 extends "res://scripts/tools/verify_personal_party_review.gd"
 const Gear=preload("res://scripts/core/party_gear_review.gd")
 const Orders=preload("res://scripts/core/personal_party_orders.gd")
-const Panels=preload("res://scripts/ui/hud_panels.gd")
 
 func _exercise()->void:
 	for tick in 1800:
@@ -63,13 +62,14 @@ func _exercise()->void:
 	_check(root.get_visible_rect().encloses(hud._party_strip_btn.get_global_rect()),"Compact roster fits 1280x720 large UI")
 	hud.close_drawer();await _steps(4)
 	# Isolated session predicate probe only, not a live arena load.
-	var session:int=_state.session_kind
+	var panels=load("res://scripts/ui/hud_panels.gd")
+	var session:String=_state.session_kind
 	_state.session_kind=_state.SESSION_CUSTOM_BATTLE
-	Panels.sync_personal_party_strip(hud)
+	panels.sync_personal_party_strip(hud)
 	hud.toggle_drawer("PARTY")
 	_check(not hud._party_strip_btn.visible and hud._active_tab!="PARTY","Custom battle predicate hides and blocks party strip")
 	_state.session_kind=session
-	Panels.sync_personal_party_strip(hud)
+	panels.sync_personal_party_strip(hud)
 	_check(hud._party_strip_btn.visible and _ids()==ids,"Campaign predicate restores same roster, no state loss")
 	for u in members:_check(Party.send_home(_state,u),"Actual member begins normal home return")
 	for tick in 1800:
