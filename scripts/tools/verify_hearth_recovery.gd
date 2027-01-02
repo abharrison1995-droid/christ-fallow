@@ -10,7 +10,6 @@ func _resume_saved_hunt(raw:Dictionary,mode:String)->void:
 	if not _check(hunt.hearth_recovery_enabled() and original.state=="station" and row.phase=="station" and hunt.rows.size()==1,"Same actual raw station claim loaded"):return
 	var at:Vector3=row.position
 	var prop:Node3D=row.prop
-	var before:Dictionary=state.factions[fid].resources.duplicate(true)
 	var fires:Array=state.get_faction_buildings(fid,"CAMPFIRE",true)
 	if not _check(fires.size()==1,"One actual original completed hearth"):return
 	_setup_view()
@@ -43,15 +42,21 @@ func _resume_saved_hunt(raw:Dictionary,mode:String)->void:
 		if row.phase=="station" and hunt.events.any(func(e):return e.kind=="raw_hearth"):break
 	if not _check(row.phase=="station" and row.position.distance_to(fire.global_position)<8.5 and row.position.distance_to(at)>6.0,"Original carcass physically carried to replacement hearth"):return
 	_check(hunt.events.filter(func(e):return e.kind=="picked_up").size()==1 and hunt.ledger.inspect_claim(id,row.site,fid).input==original.input,"Same source and exact original input through actual repickup")
+	# Wait until native raw preparation reaches the cooking transition, then block the ring.
+	for tick in 900:
+		await physics_frame
+		if int(row.get("cook_step",0))==1:break
+	if not _check(row.phase=="station" and int(row.get("cook_step",0))==1,"Native raw prep completed before spit obstruction"):return
 	# Actual native navigation footprint covers the replacement cooking ring.
 	var closure:=Node3D.new()
 	root.add_child(closure)
 	var roast:Node3D=fire.get("_settlement_props").get_node_or_null("roast_spit") if is_instance_valid(fire.get("_settlement_props")) else null
 	closure.global_position=roast.global_position if is_instance_valid(roast) else fire.global_position
-	nav.register_building_obstacle(closure,"PALISADE_WALL",4.0)
+	nav.register_building_obstacle(closure,"PALISADE_WALL",12.0)
+	_check(nav.is_cell_blocked(nav.world_to_cell(closure.global_position)) and nav.is_cell_blocked(nav.world_to_cell(closure.global_position+Vector3.RIGHT*3.4)),"Actual native cooking ring cells blocked")
 	for tick in 1800:
 		await physics_frame
-		if row.get("recovery_hold","")=="Clear a safe preparation or cooking spot":break
+		if row.get("recovery_hold","")=="Clear a safe preparation or cooking spot" or row.phase=="delivered":break
 	_check(row.phase=="station" and row.get("recovery_hold","")=="Clear a safe preparation or cooking spot" and hunt.ledger.preview_deposit(id,row.site,fid).is_empty(),"Blocked prep/spit remains uncredited; waiting reason")
 	await _steps(120)
 	nav.unregister_building_obstacle(closure);closure.queue_free()
