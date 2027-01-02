@@ -6,6 +6,7 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const PenReview=preload("res://scripts/core/modular_pen_review.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const Upkeep = preload("res://scripts/core/colony_upkeep.gd")
+const Forecast=preload("res://scripts/core/food_forecast_review.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const WorkerAI = preload("res://scripts/entities/unit_ai_routines.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
@@ -153,6 +154,7 @@ static func _populate_farms(drawer: VBoxContainer) -> void:
 
 static func _update_farm_status(drawer: VBoxContainer) -> void:
 	var lines := PackedStringArray()
+	if Forecast.enabled():lines.append(Forecast.summary(GameState,0))
 	var fields := GameState.get_faction_buildings(0, "CROP_FIELD", true)
 	var blocked_fields := {}
 	for unit in GameState.get_faction_units(0):
@@ -179,13 +181,15 @@ static func _update_farm_status(drawer: VBoxContainer) -> void:
 			if animal.is_trained_mount(0):
 				trained += 1
 		lines.append("Animal Pen %d  ·  %d/%d animals  ·  %d trained mounts" % [i + 1, herd.size(), pen_cap, trained])
+		if Forecast.enabled():lines.append("  "+Forecast.pen_summary(GameState,pens[i]))
 	var roosts := GameState.get_faction_buildings(0, "SKY_ROOST", true)
 	for i in range(roosts.size()):
 		var flyers: Array = roosts[i].get_herd()
 		var trained := flyers.filter(func(animal: Node) -> bool: return animal.is_trained_mount(0)).size()
 		lines.append("Sky Roost %d  ·  %d/%d flyers  ·  %d trained mounts" % [i + 1, flyers.size(), Farming.ROOST_CAPACITY, trained])
+		if Forecast.enabled():lines.append("  "+Forecast.pen_summary(GameState,roosts[i]))
 	var mounts := Upkeep.trained_mounts(GameState, 0)
-	if not mounts.is_empty():
+	if not mounts.is_empty() and not Forecast.enabled():
 		lines.append("Mount rations · %.0f Food at midnight" % Upkeep.mount_food_required(mounts))
 	drawer._farm_label.text = "\n".join(lines) if not lines.is_empty() else "Build a Crop Field or Animal Pen in [B] Build."
 	_update_mount_rows(drawer, mounts.filter(func(animal: Variant) -> bool: return animal is Node))

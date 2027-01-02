@@ -1626,6 +1626,10 @@ static func update_top_bar(hud: Control) -> void:
 		(hud._resource_values[key] as Label).text = val_text
 		if hud._popover_resource_values.has(key):
 			(hud._popover_resource_values[key] as Label).text = val_text
+		if key=="food" and preload("res://scripts/core/food_forecast_review.gd").enabled():
+			var food_hint:String=preload("res://scripts/core/food_forecast_review.gd").summary(GameState,0)
+			(hud._resource_values[key] as Label).tooltip_text=food_hint
+			if hud._popover_resource_values.has(key):(hud._popover_resource_values[key] as Label).tooltip_text=food_hint
 
 	hud._stock_label.text = "Tier %d | Spears:%d Knives:%d Bows:%d Clubs:%d Javs:%d Armor:%d" % [
 		int(f0.get("tech_tier", 1)), int(stock.get("spears", 0)), int(stock.get("knives", 0)), int(stock.get("bows", 0)), int(stock.get("clubs", 0)), int(stock.get("javelins", 0)), int(stock.get("armor", 0))

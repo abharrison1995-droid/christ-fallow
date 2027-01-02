@@ -542,6 +542,9 @@ func _populate_colony_roster(units: Array) -> void:
 	var cap_lbl := Look.label("%d tribesfolk  ·  Housing %d/%d  ·  %.1f Food/day" % [
 		units.size(), units.size(), mini(housing_cap, max_cap), GameState.get_daily_food_cost(0),
 	], &"SectionTitle", 18)
+	if preload("res://scripts/core/food_forecast_review.gd").enabled():
+		cap_lbl.text=cap_lbl.text.replace("Food/day","Food at midnight (est.)")
+		cap_lbl.tooltip_text=preload("res://scripts/core/food_forecast_review.gd").summary(GameState,0)
 	cap_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	recruit_row.add_child(cap_lbl)
 
