@@ -1,0 +1,826 @@
+{
+  "revision": "433554d25597f90774137968ba3701326a6e9a52",
+  "method": "Console, command and exit SHA-256 matched pinned receipt; no legacy/pilot flags. Historical runs, not new tests.",
+  "traces": [
+    {
+      "species": "embercrest_badlands/mojave_desert_tortoise",
+      "case": "ls-qual-badlands-combined-live-1798776179",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/BADLANDS_PAIR_COMBINED_RECEIPTS.json",
+      "receipt_key": "badlands-combined-live",
+      "console_sha256": "d42393d59ccbed795b00d455c54156ba092a9bbfdf0b1026a4f3b2134aa47b85",
+      "command_sha256": "873cc6168858e6b60bde8d6ca77b4798f8ca91a94c02b3d0458e915a86291b0c",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 87,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 85,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "embercrest_badlands/texas_horned_lizard",
+      "case": "ls-qual-badlands-combined-live-1798776179",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/BADLANDS_PAIR_COMBINED_RECEIPTS.json",
+      "receipt_key": "badlands-combined-live",
+      "console_sha256": "d42393d59ccbed795b00d455c54156ba092a9bbfdf0b1026a4f3b2134aa47b85",
+      "command_sha256": "873cc6168858e6b60bde8d6ca77b4798f8ca91a94c02b3d0458e915a86291b0c",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 167,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 86,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "splitstone_canyon/chuckwalla",
+      "case": "ls-qual-chuck-combined-live-1798774374",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/CHUCK_AND_FOUR_BIRDS_RECEIPTS.json",
+      "receipt_key": "chuck-combined-live",
+      "console_sha256": "d55eaa7a8f670e73bb9179e46638659cf7d45716df37661664ca67630caee806",
+      "command_sha256": "41b4c27cf5dda2ff8c3e20418ca6a1075c240d755f758e795ce2a0c336d5b2b3",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 82,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 86,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "reedwater_shore/painted_turtle",
+      "case": "ls-qual-combined-aquatic-default-1798765266",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_AQUATIC_RECEIPTS.json",
+      "receipt_key": "combined-aquatic-default",
+      "console_sha256": "0ce66853f5e7261a1ffcef4bffb4477cdce87dcef28a3ce1fc4f9280d1e082e0",
+      "command_sha256": "62246827f3ed78ba98539d102c6d8ab2461f070cbcf9f2a7381648204a55eab6",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 83,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 85,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "reedwater_shore/north_american_river_otter",
+      "case": "ls-qual-combined-aquatic-default-1798765266",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_AQUATIC_RECEIPTS.json",
+      "receipt_key": "combined-aquatic-default",
+      "console_sha256": "0ce66853f5e7261a1ffcef4bffb4477cdce87dcef28a3ce1fc4f9280d1e082e0",
+      "command_sha256": "62246827f3ed78ba98539d102c6d8ab2461f070cbcf9f2a7381648204a55eab6",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 207,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 85,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "reedwater_shore/northern_pike",
+      "case": "ls-qual-combined-aquatic-default-1798765266",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_AQUATIC_RECEIPTS.json",
+      "receipt_key": "combined-aquatic-default",
+      "console_sha256": "0ce66853f5e7261a1ffcef4bffb4477cdce87dcef28a3ce1fc4f9280d1e082e0",
+      "command_sha256": "62246827f3ed78ba98539d102c6d8ab2461f070cbcf9f2a7381648204a55eab6",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 266,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 86,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/european_grass_snake",
+      "case": "ls-qual-combined-aquatic-fallback-1798765479",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_AQUATIC_RECEIPTS.json",
+      "receipt_key": "combined-aquatic-fallback",
+      "console_sha256": "6beb5f7861701d63316910e55a0b4342b66fc9e981d90fd9b359cf9fd9937dee",
+      "command_sha256": "07d59a0e74c0ff04a0d2e27b90596cc7e2bfbf29a8718bc6b7f9d9b19e184301",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 13,
+      "clip": "Strike",
+      "authored": true,
+      "duration_s": 0.83333331346512,
+      "moving_frames": 86,
+      "attack_frames": 84,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "reedwater_shore/knightia",
+      "case": "ls-qual-combined-aquatic-fallback-1798765479",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_AQUATIC_RECEIPTS.json",
+      "receipt_key": "combined-aquatic-fallback",
+      "console_sha256": "6beb5f7861701d63316910e55a0b4342b66fc9e981d90fd9b359cf9fd9937dee",
+      "command_sha256": "07d59a0e74c0ff04a0d2e27b90596cc7e2bfbf29a8718bc6b7f9d9b19e184301",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 20,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 85,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/paenemarmota",
+      "case": "ls-qual-combined-next-eden2-1798763926",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_NEXT_RECEIPTS.json",
+      "receipt_key": "combined-next-eden2",
+      "console_sha256": "83022d026f736e3523342f56e5e43daeccf5f10fa51778f9472fd2cd9ec326b4",
+      "command_sha256": "0bd570cc607ce5488e71f0ffe05c764e5a9b116e2d9f11d6b68afcfd7240c0b1",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 82,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 85,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/european_hedgehog",
+      "case": "ls-qual-combined-next-eden2-1798763926",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_NEXT_RECEIPTS.json",
+      "receipt_key": "combined-next-eden2",
+      "console_sha256": "83022d026f736e3523342f56e5e43daeccf5f10fa51778f9472fd2cd9ec326b4",
+      "command_sha256": "0bd570cc607ce5488e71f0ffe05c764e5a9b116e2d9f11d6b68afcfd7240c0b1",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 157,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 85,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/harvest_mouse",
+      "case": "ls-qual-combined-next-eden2-1798763926",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_NEXT_RECEIPTS.json",
+      "receipt_key": "combined-next-eden2",
+      "console_sha256": "83022d026f736e3523342f56e5e43daeccf5f10fa51778f9472fd2cd9ec326b4",
+      "command_sha256": "0bd570cc607ce5488e71f0ffe05c764e5a9b116e2d9f11d6b68afcfd7240c0b1",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 232,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 86,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/psittacosaurus",
+      "case": "ls-qual-combined-repeat-11-1798769048",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "11",
+      "console_sha256": "e165910cad3b6d338b97416428bf3f196d04806e98563ff7ed21071524a98fe4",
+      "command_sha256": "749ec2b9c575c5056c4033ec2455d1538ba4506f4896b1de6045d898c15acc54",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 92,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 103,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        98,
+        173
+      ]
+    },
+    {
+      "species": "awakening_valley/red_fox",
+      "case": "ls-qual-combined-repeat-11-1798769048",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "11",
+      "console_sha256": "e165910cad3b6d338b97416428bf3f196d04806e98563ff7ed21071524a98fe4",
+      "command_sha256": "749ec2b9c575c5056c4033ec2455d1538ba4506f4896b1de6045d898c15acc54",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 218,
+      "clip": "Bite",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 87,
+      "attack_frames": 75,
+      "windup_frames": null,
+      "damage_ticks": [
+        82,
+        157
+      ]
+    },
+    {
+      "species": "awakening_valley/european_hare",
+      "case": "ls-qual-combined-repeat-11-1798769048",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "11",
+      "console_sha256": "e165910cad3b6d338b97416428bf3f196d04806e98563ff7ed21071524a98fe4",
+      "command_sha256": "749ec2b9c575c5056c4033ec2455d1538ba4506f4896b1de6045d898c15acc54",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 344,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 86,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/nuralagus",
+      "case": "ls-qual-combined-repeat-11-1798769048",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "11",
+      "console_sha256": "e165910cad3b6d338b97416428bf3f196d04806e98563ff7ed21071524a98fe4",
+      "command_sha256": "749ec2b9c575c5056c4033ec2455d1538ba4506f4896b1de6045d898c15acc54",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 470,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 85,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/psittacosaurus",
+      "case": "ls-qual-combined-repeat-29-1798769108",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "29",
+      "console_sha256": "4357925f486d0f3e56bb1421c59f0433608f1b0a7542c3ce718cb89c06515246",
+      "command_sha256": "5e3ba8eb2e0b0fbfc51c53871012d20776a50219289d595691329adf7b3c8af8",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 92,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 104,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        98,
+        173
+      ]
+    },
+    {
+      "species": "awakening_valley/red_fox",
+      "case": "ls-qual-combined-repeat-29-1798769108",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "29",
+      "console_sha256": "4357925f486d0f3e56bb1421c59f0433608f1b0a7542c3ce718cb89c06515246",
+      "command_sha256": "5e3ba8eb2e0b0fbfc51c53871012d20776a50219289d595691329adf7b3c8af8",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 218,
+      "clip": "Bite",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 88,
+      "attack_frames": 75,
+      "windup_frames": null,
+      "damage_ticks": [
+        82,
+        157
+      ]
+    },
+    {
+      "species": "awakening_valley/european_hare",
+      "case": "ls-qual-combined-repeat-29-1798769108",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "29",
+      "console_sha256": "4357925f486d0f3e56bb1421c59f0433608f1b0a7542c3ce718cb89c06515246",
+      "command_sha256": "5e3ba8eb2e0b0fbfc51c53871012d20776a50219289d595691329adf7b3c8af8",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 344,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 86,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/nuralagus",
+      "case": "ls-qual-combined-repeat-29-1798769108",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "29",
+      "console_sha256": "4357925f486d0f3e56bb1421c59f0433608f1b0a7542c3ce718cb89c06515246",
+      "command_sha256": "5e3ba8eb2e0b0fbfc51c53871012d20776a50219289d595691329adf7b3c8af8",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 470,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 86,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/psittacosaurus",
+      "case": "ls-qual-combined-repeat-47-1798769167",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "47",
+      "console_sha256": "5e2a8a3d8e1090175585894bc96b68d7bcc729109726b1d604b0518811624d32",
+      "command_sha256": "2017d96eeeb53758d2b8f6c147f292e38ea033d72c84aba556ee2b878b8f3902",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 92,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 104,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        98,
+        173
+      ]
+    },
+    {
+      "species": "awakening_valley/red_fox",
+      "case": "ls-qual-combined-repeat-47-1798769167",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "47",
+      "console_sha256": "5e2a8a3d8e1090175585894bc96b68d7bcc729109726b1d604b0518811624d32",
+      "command_sha256": "2017d96eeeb53758d2b8f6c147f292e38ea033d72c84aba556ee2b878b8f3902",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 218,
+      "clip": "Bite",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 87,
+      "attack_frames": 75,
+      "windup_frames": null,
+      "damage_ticks": [
+        82,
+        157
+      ]
+    },
+    {
+      "species": "awakening_valley/european_hare",
+      "case": "ls-qual-combined-repeat-47-1798769167",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "47",
+      "console_sha256": "5e2a8a3d8e1090175585894bc96b68d7bcc729109726b1d604b0518811624d32",
+      "command_sha256": "2017d96eeeb53758d2b8f6c147f292e38ea033d72c84aba556ee2b878b8f3902",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 344,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 86,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/nuralagus",
+      "case": "ls-qual-combined-repeat-47-1798769167",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json",
+      "receipt_key": "47",
+      "console_sha256": "5e2a8a3d8e1090175585894bc96b68d7bcc729109726b1d604b0518811624d32",
+      "command_sha256": "2017d96eeeb53758d2b8f6c147f292e38ea033d72c84aba556ee2b878b8f3902",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 470,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 86,
+      "attack_frames": 0,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "earthroot_highlands/irish_elk",
+      "case": "ls-qual-earthroot-combined-final-1798779825",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/EARTHROOT_FIVE_COMBINED_RECEIPTS.json",
+      "receipt_key": "earthroot-combined-final",
+      "console_sha256": "2b4b60320cb2e607bafb0d923ba0157dfdf21ee0619c1ea62ba133bf40bb7d12",
+      "command_sha256": "fafe6bddb51e477beeac4ad8a664994ed6338f94cabdd04627454ea1f4b84a27",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 174,
+      "clip": "AntlerGore",
+      "authored": true,
+      "duration_s": 0.89999997615814,
+      "moving_frames": 85,
+      "attack_frames": 88,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "earthroot_highlands/plains_zebra",
+      "case": "ls-qual-earthroot-combined-final-1798779825",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/EARTHROOT_FIVE_COMBINED_RECEIPTS.json",
+      "receipt_key": "earthroot-combined-final",
+      "console_sha256": "2b4b60320cb2e607bafb0d923ba0157dfdf21ee0619c1ea62ba133bf40bb7d12",
+      "command_sha256": "fafe6bddb51e477beeac4ad8a664994ed6338f94cabdd04627454ea1f4b84a27",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 273,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 85,
+      "attack_frames": 0,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "earthroot_highlands/european_mouflon",
+      "case": "ls-qual-earthroot-combined-final-1798779825",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/EARTHROOT_FIVE_COMBINED_RECEIPTS.json",
+      "receipt_key": "earthroot-combined-final",
+      "console_sha256": "2b4b60320cb2e607bafb0d923ba0157dfdf21ee0619c1ea62ba133bf40bb7d12",
+      "command_sha256": "fafe6bddb51e477beeac4ad8a664994ed6338f94cabdd04627454ea1f4b84a27",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 373,
+      "clip": "HeadButt",
+      "authored": true,
+      "duration_s": 0.76666665077209,
+      "moving_frames": 85,
+      "attack_frames": 80,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "earthroot_highlands/steppe_bison",
+      "case": "ls-qual-earthroot-combined-final-1798779825",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/EARTHROOT_FIVE_COMBINED_RECEIPTS.json",
+      "receipt_key": "earthroot-combined-final",
+      "console_sha256": "2b4b60320cb2e607bafb0d923ba0157dfdf21ee0619c1ea62ba133bf40bb7d12",
+      "command_sha256": "fafe6bddb51e477beeac4ad8a664994ed6338f94cabdd04627454ea1f4b84a27",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 474,
+      "clip": "Attack",
+      "authored": true,
+      "duration_s": 0.96666663885117,
+      "moving_frames": 103,
+      "attack_frames": 75,
+      "windup_frames": 0,
+      "damage_ticks": [
+        98,
+        173
+      ]
+    },
+    {
+      "species": "earthroot_highlands/wild_yak",
+      "case": "ls-qual-earthroot-combined-final-1798779825",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/EARTHROOT_FIVE_COMBINED_RECEIPTS.json",
+      "receipt_key": "earthroot-combined-final",
+      "console_sha256": "2b4b60320cb2e607bafb0d923ba0157dfdf21ee0619c1ea62ba133bf40bb7d12",
+      "command_sha256": "fafe6bddb51e477beeac4ad8a664994ed6338f94cabdd04627454ea1f4b84a27",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 574,
+      "clip": "Attack",
+      "authored": true,
+      "duration_s": 0.96666663885117,
+      "moving_frames": 103,
+      "attack_frames": 75,
+      "windup_frames": 0,
+      "damage_ticks": [
+        98,
+        173
+      ]
+    },
+    {
+      "species": "embercrest_badlands/gila_monster",
+      "case": "ls-qual-gila-combined-live-1798786976",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/GILA_COMBINED_RECEIPTS.json",
+      "receipt_key": "gila-combined-live",
+      "console_sha256": "de2a21fc1d1cc27a96b6d1661985a5a63cd38933314480b097704fc618d6caa1",
+      "command_sha256": "fad067fc5666edda8eb469c3ae337f6e44a7a2a191a67b6a214996d5f1bd0322",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 88,
+      "clip": "Bite",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 86,
+      "attack_frames": 76,
+      "windup_frames": null,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "splitstone_canyon/leptictidium",
+      "case": "ls-qual-overlay-pair-final-1798781604",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/OVERLAY_PAIR_COMBINED_RECEIPTS.json",
+      "receipt_key": "overlay-pair-final",
+      "console_sha256": "857410622781a2f95bd77fceb363fc797020652282ed294e799540c35e5ee1cf",
+      "command_sha256": "86e38453a049a06c53dbd181cfd08fe6e5f8445fd7fe92577ab8ddf6b7241e9c",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 200,
+      "clip": "Bite",
+      "authored": false,
+      "duration_s": 0.0,
+      "moving_frames": 85,
+      "attack_frames": 0,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "crown_peaks/harrington_goat",
+      "case": "ls-qual-overlay-pair-final-1798781604",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/OVERLAY_PAIR_COMBINED_RECEIPTS.json",
+      "receipt_key": "overlay-pair-final",
+      "console_sha256": "857410622781a2f95bd77fceb363fc797020652282ed294e799540c35e5ee1cf",
+      "command_sha256": "86e38453a049a06c53dbd181cfd08fe6e5f8445fd7fe92577ab8ddf6b7241e9c",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 300,
+      "clip": "HeadButt",
+      "authored": true,
+      "duration_s": 0.83333331346512,
+      "moving_frames": 85,
+      "attack_frames": 84,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "siltfen_marsh/spinosaurus",
+      "case": "ls-qual-siltfen-combined-live-1798777954",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SILTFEN_PAIR_COMBINED_RECEIPTS.json",
+      "receipt_key": "siltfen-combined-live",
+      "console_sha256": "5309734a8d9e2e4b04049166bed2aebcd07c57fe1d0dbb9c3fa66a838697b220",
+      "command_sha256": "27ccd611f462f96d20f185e549343ef0b96458792dd17e5a4d99832fd1da7052",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 96,
+      "clip": "FishStrike",
+      "authored": true,
+      "duration_s": 1.37999999523163,
+      "moving_frames": 93,
+      "attack_frames": 95,
+      "windup_frames": 20,
+      "damage_ticks": [
+        100,
+        188
+      ]
+    },
+    {
+      "species": "siltfen_marsh/koolasuchus",
+      "case": "ls-qual-siltfen-combined-live-1798777954",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SILTFEN_PAIR_COMBINED_RECEIPTS.json",
+      "receipt_key": "siltfen-combined-live",
+      "console_sha256": "5309734a8d9e2e4b04049166bed2aebcd07c57fe1d0dbb9c3fa66a838697b220",
+      "command_sha256": "27ccd611f462f96d20f185e549343ef0b96458792dd17e5a4d99832fd1da7052",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 179,
+      "clip": "Bite",
+      "authored": true,
+      "duration_s": 0.76666665077209,
+      "moving_frames": 93,
+      "attack_frames": 58,
+      "windup_frames": 20,
+      "damage_ticks": [
+        100,
+        188
+      ]
+    },
+    {
+      "species": "awakening_valley/european_grass_snake",
+      "case": "ls-qual-snake-combined-default-1798785271",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SNAKE_COMBINED_RECEIPTS.json",
+      "receipt_key": "snake-combined-default",
+      "console_sha256": "b0a586ac62023877597e554f9df9d05f7f4ebfb3c38ee4f9f8085cf3a74fa8d6",
+      "command_sha256": "68333cf4f0370f1f56bd57e4c7c1e966a4b4f94cf12797f73eafc00c32cbd569",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 78,
+      "clip": "Strike",
+      "authored": true,
+      "duration_s": 0.83333331346512,
+      "moving_frames": 85,
+      "attack_frames": 84,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "awakening_valley/european_grass_snake",
+      "case": "ls-qual-snake-combined-default-1798785271",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SNAKE_COMBINED_RECEIPTS.json",
+      "receipt_key": "snake-combined-default",
+      "console_sha256": "b0a586ac62023877597e554f9df9d05f7f4ebfb3c38ee4f9f8085cf3a74fa8d6",
+      "command_sha256": "68333cf4f0370f1f56bd57e4c7c1e966a4b4f94cf12797f73eafc00c32cbd569",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 148,
+      "clip": "Strike",
+      "authored": true,
+      "duration_s": 0.83333331346512,
+      "moving_frames": 85,
+      "attack_frames": 84,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "embercrest_badlands/sidewinder",
+      "case": "ls-qual-snake-combined-default-1798785271",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SNAKE_COMBINED_RECEIPTS.json",
+      "receipt_key": "snake-combined-default",
+      "console_sha256": "b0a586ac62023877597e554f9df9d05f7f4ebfb3c38ee4f9f8085cf3a74fa8d6",
+      "command_sha256": "68333cf4f0370f1f56bd57e4c7c1e966a4b4f94cf12797f73eafc00c32cbd569",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 219,
+      "clip": "Strike",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 85,
+      "attack_frames": 76,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "embercrest_badlands/sidewinder",
+      "case": "ls-qual-snake-combined-default-1798785271",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SNAKE_COMBINED_RECEIPTS.json",
+      "receipt_key": "snake-combined-default",
+      "console_sha256": "b0a586ac62023877597e554f9df9d05f7f4ebfb3c38ee4f9f8085cf3a74fa8d6",
+      "command_sha256": "68333cf4f0370f1f56bd57e4c7c1e966a4b4f94cf12797f73eafc00c32cbd569",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 289,
+      "clip": "Strike",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 86,
+      "attack_frames": 76,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "siltfen_marsh/titanoboa",
+      "case": "ls-qual-snake-combined-default-1798785271",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SNAKE_COMBINED_RECEIPTS.json",
+      "receipt_key": "snake-combined-default",
+      "console_sha256": "b0a586ac62023877597e554f9df9d05f7f4ebfb3c38ee4f9f8085cf3a74fa8d6",
+      "command_sha256": "68333cf4f0370f1f56bd57e4c7c1e966a4b4f94cf12797f73eafc00c32cbd569",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 361,
+      "clip": "Strike",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 93,
+      "attack_frames": 54,
+      "windup_frames": 20,
+      "damage_ticks": [
+        100,
+        188
+      ]
+    },
+    {
+      "species": "siltfen_marsh/titanoboa",
+      "case": "ls-qual-snake-combined-default-1798785271",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SNAKE_COMBINED_RECEIPTS.json",
+      "receipt_key": "snake-combined-default",
+      "console_sha256": "b0a586ac62023877597e554f9df9d05f7f4ebfb3c38ee4f9f8085cf3a74fa8d6",
+      "command_sha256": "68333cf4f0370f1f56bd57e4c7c1e966a4b4f94cf12797f73eafc00c32cbd569",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 432,
+      "clip": "Strike",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 93,
+      "attack_frames": 54,
+      "windup_frames": 20,
+      "damage_ticks": [
+        100,
+        188
+      ]
+    },
+    {
+      "species": "siltfen_marsh/cottonmouth",
+      "case": "ls-qual-snake-combined-default-1798785271",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SNAKE_COMBINED_RECEIPTS.json",
+      "receipt_key": "snake-combined-default",
+      "console_sha256": "b0a586ac62023877597e554f9df9d05f7f4ebfb3c38ee4f9f8085cf3a74fa8d6",
+      "command_sha256": "68333cf4f0370f1f56bd57e4c7c1e966a4b4f94cf12797f73eafc00c32cbd569",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 503,
+      "clip": "Strike",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 86,
+      "attack_frames": 76,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    },
+    {
+      "species": "siltfen_marsh/cottonmouth",
+      "case": "ls-qual-snake-combined-default-1798785271",
+      "receipt_path": "docs/reviews/visual_wildlife_activation_31/SNAKE_COMBINED_RECEIPTS.json",
+      "receipt_key": "snake-combined-default",
+      "console_sha256": "b0a586ac62023877597e554f9df9d05f7f4ebfb3c38ee4f9f8085cf3a74fa8d6",
+      "command_sha256": "68333cf4f0370f1f56bd57e4c7c1e966a4b4f94cf12797f73eafc00c32cbd569",
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "console_line": 573,
+      "clip": "Strike",
+      "authored": true,
+      "duration_s": 0.69999998807907,
+      "moving_frames": 86,
+      "attack_frames": 76,
+      "windup_frames": 0,
+      "damage_ticks": [
+        81,
+        156
+      ]
+    }
+  ]
+}

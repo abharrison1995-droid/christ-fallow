@@ -1,0 +1,353 @@
+CHRIST FALLOW — GAME ENCYCLOPEDIA: ORGANIZED INDEX & REFERENCE GUIDE
+=====================================================================
+
+DERIVED INDEX NOTICE (NOT A NEW RUNTIME EXTRACTION):
+This guide reorganizes data strictly from the pinned source pack extracted on 2 January 2027:
+- Content catalogue revision: 433554d25597f90774137968ba3701326a6e9a52
+- Baseline revision: b48597257dd5cca72a25246fa881dd50c6c9dad8
+- Independent verification: B3/INDEPENDENT_REVIEW.md (672 static checks passed; 0 new Godot/GPU/playthrough runs)
+- Future naming addendum: P7_APPROVED_NAMES.txt (recorded 2 January 2027; P7 implementation PENDING)
+- Refresh note: Luna will update/replace the snapshot catalogue after P7's actual rename pass is applied and validated.
+
+EPISTEMIC STATUS LABELS USED IN THIS NOTEBOOK:
+[CURRENT DATA]   — Static code/data extraction pinned to commit 433554d25597f90774137968ba3701326a6e9a52.
+[HIST EVIDENCE]  — Prior hash-matched chase logs or P1 receipts (e.g., attack_trace_evidence.json; 28 species / 41 observations). Not new runtime proofs.
+[PLANNED / P7]   — Owner-approved future names (P7_APPROVED_NAMES.txt) or design-only records (planned_*). NOT active in pinned runtime snapshot.
+[UNKNOWN]        — Unverified attack semantics, reach/windup, strike causality, or staged interiors (unknowns.csv & TEST_PLAN.md).
+
+1. CATALOGUE COUNTS (293 UNIQUE STABLE IDs) [CURRENT DATA]
+----------------------------------------------------------
+- arena boss: 5
+- arena encounter: 15
+- arena enemy: 4
+- boss wildlife: 13
+- cave: 5
+- cave boss: 3
+- cave enemy: 10
+- cave fauna: 1
+- core wildlife: 10
+- debug encounter: 1
+- enemy archetype: 11
+- interior shrine: 2
+- neutral cave resident: 3
+- planned design: 6
+- regional wildlife: 160
+- rival faction: 6
+- settlement encounter: 1
+- shrine candidate: 32
+- shrine event: 5
+- Total unique IDs: 293
+- Regional wildlife: 160 (69 seed-eligible in ordinary two-pick route; 91 registered-only / excluded)
+- Motion adapters: 46 (6 exact-surface handoffs when active); snake ground fits: 4
+- Attack candidate static comparison (regional 160): 38 matches, 60 differs, 62 no eligible clip
+- Historical chase traces: 28 species, 41 observations (132 regional species remain static inferences only)
+
+2. WORLD, REGIONS & LINEAGES CROSSWALK ([CURRENT DATA] + [PLANNED / P7])
+------------------------------------------------------------------------
+Game title: Christ Fallow (unchanged)
+World name: [CURRENT DATA] Crown Ridges  ->  [PLANNED / P7] Golgothugh (locked 28 Dec 2026)
+
+Regions (8 total; 5 mainland + 3 outer barrier isles):
+- ID `home` | Old: Awakening Valley | Approved P7: Eden | Mainland Region | Biome: valley | Resource: river clay | Anchor coords: [110, -90]
+- ID `forest` | Old: Sunbough Forest | Approved P7: Kiriath-Kearim | Mainland Region | Biome: forest | Resource: heartwood | Anchor coords: [-1610, -590]
+- ID `shore` | Old: Reedwater Shore | Approved P7: Galeolee | Mainland Region | Biome: shore | Resource: fish and reeds | Anchor coords: [1840, 280]
+- ID `ridge` | Old: Earthroot Highlands | Approved P7: Zinai | Mainland Region | Biome: highlands | Resource: flint and stone | Anchor coords: [320, -2730]
+- ID `badlands` | Old: Embercrest Badlands | Approved P7: Noland | Outer Barrier Isle | Biome: volcanic | Resource: obsidian | Anchor coords: [-610, 2510]
+- ID `canyon` | Old: Splitstone Canyon | Approved P7: Wadis | Mainland Region | Biome: canyon | Resource: red ochre | Anchor coords: [950, 1480]
+- ID `peaks` | Old: Crown Peaks | Approved P7: Zephaniah Heights | Outer Barrier Isle | Biome: mountain | Resource: chert | Anchor coords: [-1100, -1530]
+- ID `marsh` | Old: Siltfen Marsh | Approved P7: Bissahlund | Outer Barrier Isle | Biome: marsh | Resource: bog iron | Anchor coords: [1770, 1175]
+
+Lineages (8 — wrappers dropped in P7_APPROVED_NAMES.txt; [PLANNED / P7]):
+- `GOLIATH` -> Goliath (Noland (old: Embercrest Badlands))
+- `SWIFT_KIN` -> Faefolk (Galeolee (old: Reedwater Shore))
+- `STALKER` -> Elfolk (Kiriath-Kearim (old: Sunbough Forest))
+- `CRAG_BORN` -> Zinain (Zinai (old: Earthroot Highlands))
+- `ASH_WALKER` -> Ashfolk (Wadis (old: Splitstone Canyon))
+- `FEN_TIDAL` -> Mirefolk (Bissahlund (old: Siltfen Marsh))
+- `PEAKSMEN` -> Fellmen (Zephaniah Heights (old: Crown Peaks))
+- `CAVEMAN` -> Deep-Kin (Non-playable cave/nomad marauders)
+
+3. CAVES & CAVE PROGRESSION ([CURRENT DATA] + [PLANNED / P7])
+-------------------------------------------------------------
+- ID `hollow_bark_cave` | Old: Hollow Bark Cave | Approved P7: Rootwarren | Region (old): Sunbough Forest | Status: staged exterior; interior planned
+  Location: [-1518,673] | Prerequisites: exterior landmark only; no playable interior identified
+  XP: — | Rewards: not implemented | Mechanics: compact interior explicitly planned; no invented enemies or reward
+- ID `stonehand_cave` | Old: Stonehand Cave | Approved P7: Flint Breach | Region (old): Earthroot Highlands | Status: staged exterior; interior planned
+  Location: [-113,-2681] | Prerequisites: exterior landmark only; no playable interior identified
+  XP: — | Rewards: not implemented | Mechanics: compact interior explicitly planned; no invented enemies or reward
+- ID `hollow_jaw_bone_cave` | Old: Hollow Jaw Bone Cave | Approved P7: Marrow Vault | Region (old): Splitstone Canyon | Status: implemented (playable)
+  Location: [604,1972] | Prerequisites: enter pilot via existing mouth and eligible commander; regional liberation gate
+  XP: — | Rewards: 8 flint seam; 20 flint Painted Shrine + Chronicle; cave-kin recruitment; normal eligible wildlife harvest | Mechanics: Torch 180 fuel, 1.2/s; one 90 refill; 52 s flood cycle; bear opens return shortcut, persistent v5 expedition.
+- ID `high_throat_bone_cave` | Old: High Throat Bone Cave | Approved P7: Glacial Ossuary | Region (old): Crown Peaks | Status: staged exterior; interior planned
+  Location: [-980,-1812] | Prerequisites: exterior landmark only; no playable interior identified
+  XP: — | Rewards: not implemented | Mechanics: compact interior explicitly planned; no invented enemies or reward
+- ID `waking_hollow` | Old: The Waking Hollow | Approved P7: The Waking Hollow (locked; unchanged) | Region (old): Awakening Valley | Status: implemented (playable)
+  Location: runtime mouth near camp 0; internal origin (12600, 0, 12000); return/exit near (101.52,-86.45) | Prerequisites: opening/new campaign; route and tutorial checkpoints; defeat Ash Horn, claim bundle, rescue Barrius, leave
+  XP: level 2 milestone via top-up to next-level threshold | Rewards: {"food":5.0,"hide":1.0} | Mechanics: Opening is separate from authored exterior landmarks; seals after exit. On this pinned branch existing dialogue/costs apply; other branch work not assumed live.
+
+Additional P7-approved cave display names (NOT existing runtime records; [PLANNED / P7]):
+- Old placeholder: Cinder Maw Vent | Approved P7: Furnace Vein | Status: new · unassigned | Region: Noland (old: Embercrest Badlands). No new keys or placements approved.
+- Old placeholder: Drowned Root Grotto | Approved P7: Peat Chapel | Status: optional · unassigned | Region: Bissahlund (old: Siltfen Marsh). Optional grotto remains optional.
+
+Neutral Cave Residents (3, non-enemy; [CURRENT DATA]):
+- `deeproot_listener` | Deeproot Listener | Region: Splitstone Canyon | Location: {"cave":"Hollow Jaw","local":[37,0.04,10]} | Nonenemy cave-kin; adults offer food recruitment, child excluded. Included to distinguish noncombatants.
+- `gloomcap_tender` | Gloomcap Tender | Region: Splitstone Canyon | Location: {"cave":"Hollow Jaw","local":[41,0.04,11]} | Nonenemy cave-kin; adults offer food recruitment, child excluded. Included to distinguish noncombatants.
+- `gloomcap_child` | Gloomcap Child | Region: Splitstone Canyon | Location: {"cave":"Hollow Jaw","local":[46,0.04,14]} | Nonenemy cave-kin; adults offer food recruitment, child excluded. Included to distinguish noncombatants.
+
+Cave Fauna (1, peaceful crawl route; [CURRENT DATA]):
+- `salamander` | Blind Cave Salamander | Region: Splitstone Canyon | HP: 48.0 | Speed: 0.43 | Base XP: 2 | Damage: 0 | Cave-specific actor HP and contact overrides; bear unlocks shrine; normal eligible kill rewards inherited from base except encounter exclusions.
+
+4. SHRINES ([CURRENT DATA])
+---------------------------
+Interior Shrines (2):
+- `hj_painted_shrine` | Painted Shrine | Region: Splitstone Canyon | Status: implemented | XP: no separate explicit shrine XP | Rewards: 20 flint once + Chronicle; return shortcut | claim and guardian defeat persist; regional liberation objective
+- `waking_boss_altar` | Ash Horn challenge shrine | Region: Awakening Valley | Status: implemented | XP: — | Rewards: no standalone shrine reward; final boss loot | opening encounter trigger, not a surface rotating event
+
+Shrine Events (5 — rotating / seed-selected on surface shrines):
+- `event:beast_onslaught` | Beast Onslaught | XP: tier XP | one wave, clamp(danger+1,2,5); regional HABITATS; 60m leash; danger=ring tier + rank-1 +1 if level>=7; threatened pressure adds danger
+- `event:apex_hunt` | Apex Hunt | XP: tier XP | one regional apex; stats scale .70+.15*danger; 60m leash; danger=ring tier + rank-1 +1 if level>=7; threatened pressure adds danger
+- `event:raid_waves` | Raid Waves | XP: tier XP | 2 waves, 3 at danger>=4; 2.5 s between; odd cave raiders; clamp(danger,2,5) per wave; 60m leash; danger=ring tier + rank-1 +1 if level>=7; threatened pressure adds danger
+- `event:hold_the_ritual` | Hold the Ritual | XP: tier XP | 24+6*danger seconds, max 3 waves; 60m leash; danger=ring tier + rank-1 +1 if level>=7; threatened pressure adds danger
+- `event:possession` | The Horned One | XP: 0 | Horned Demon and Shrine Worshipper; villager is non-target scenery; win by demon defeat/wounding; 60m leash; danger=ring tier + rank-1 +1 if level>=7; threatened pressure adds danger
+
+Surface Shrine Candidates (32 total; NOT 32 simultaneous encounters; 3 clears max, 3-day dormancy):
+- Awakening Valley (P7: Eden) [2]: `home_shrine_01`, `home_shrine_02`
+- Crown Peaks (P7: Zephaniah Heights) [6]: `peaks_shrine_01`, `peaks_shrine_02`, `peaks_shrine_03`, `peaks_shrine_04`, `peaks_shrine_05`, `peaks_shrine_06`
+- Earthroot Highlands (P7: Zinai) [3]: `ridge_shrine_01`, `ridge_shrine_02`, `ridge_shrine_03`
+- Embercrest Badlands (P7: Noland) [3]: `badlands_shrine_01`, `badlands_shrine_02`, `badlands_shrine_03`
+- Reedwater Shore (P7: Galeolee) [3]: `shore_shrine_01`, `shore_shrine_02`, `shore_shrine_03`
+- Siltfen Marsh (P7: Bissahlund) [6]: `marsh_shrine_01`, `marsh_shrine_02`, `marsh_shrine_03`, `marsh_shrine_04`, `marsh_shrine_05`, `marsh_shrine_06`
+- Splitstone Canyon (P7: Wadis) [6]: `canyon_shrine_01`, `canyon_shrine_02`, `canyon_shrine_03`, `canyon_shrine_04`, `canyon_shrine_05`, `canyon_shrine_06`
+- Sunbough Forest (P7: Kiriath-Kearim) [3]: `forest_shrine_01`, `forest_shrine_02`, `forest_shrine_03`
+
+5. BOSSES, DEMONS, FACTIONS & SPECIAL ENCOUNTERS
+------------------------------------------------
+5A. Cave Bosses (3) [CURRENT DATA]:
+- `cave_bear_alpha` | Cave Bear Alpha | Region: Splitstone Canyon | HP: 480.0 | Damage: 25.0 | Base XP: 75 | Attacks: Swipe + shared BEAR specials
+  Rule/Notes: Cave-specific actor HP and contact overrides; bear unlocks shrine; normal eligible kill rewards inherited from base except encounter exclusions.  | Scene: res://assets/models/review_or8/bears/hollow_jaw_brown_bear.glb
+- `ash_horn` | Ash Horn (armed) | Region: Awakening Valley | HP: 180.0 | Damage: 12 thrust; 8 bash (3 against guard) | Base XP: shared final milestone, no separate phase reward | Attacks: Thrust, Shield Bash; phase 2+ shared spear/leap
+  Rule/Notes: guard 0.55 s/1.7 s cooldown; stagger 2.6 s at <=30%; transforms on defeat | Scene: —
+- `ash_horn_ascendant` | Ash Horn Ascendant | Region: Awakening Valley | HP: 210.0 | Damage: — | Base XP: opening level milestone top-up on completed progression | Attacks: phase 1 slam/leap; phase 2 shockwave/charge/leap; phase 3 charge/slam/leap/shockwave
+  Rule/Notes: shared phase warnings; last victory opens gate; separate loot/rescue | Scene: —
+
+5B. Boss Wildlife (13) [CURRENT DATA]:
+- `core:MAMMOTH` | Woolly Mammoth | Base HP: 520.0 | Base Damage: 34.0 | Base XP: 75 | Attack: Stomp | Notes: HP phase profile HEAVY when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:WINTER_MAMMOTH_ALPHA` | Winter Mammoth Alpha | Base HP: 520.0 | Base Damage: 34.0 | Base XP: 75 | Attack: Stomp | Notes: HP phase profile HEAVY when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:CAVE_BEAR` | Giant Cave Bear | Base HP: 410.0 | Base Damage: 29.0 | Base XP: 75 | Attack: Swipe | Notes: HP phase profile HEAVY when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:EMBERCREST_RAPTOR` | Embercrest Velociraptor | Base HP: 145.0 | Base Damage: 18.0 | Base XP: 75 | Attack: Pounce | Notes: HP phase profile POUNCER when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:CROWNED_STAG` | Crowned Stag | Base HP: 275.0 | Base Damage: 24.0 | Base XP: 75 | Attack: AntlerCharge | Notes: HP phase profile STAG when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:SHADOW_STALKER` | Shadow Stalker | Base HP: 320.0 | Base Damage: 31.0 | Base XP: 75 | Attack: ShadowPounce | Notes: HP phase profile POUNCER when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:MIRE_LEVIATHAN` | Mire Leviathan | Base HP: 405.0 | Base Damage: 35.0 | Base XP: 75 | Attack: TailSlam | Notes: HP phase profile HURLER when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:IRON_AUROCHS` | Iron Aurochs | Base HP: 390.0 | Base Damage: 38.0 | Base XP: 75 | Attack: TrampleCharge | Notes: HP phase profile HEAVY when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:OCHRE_TERRORBIRD` | Ochre Terrorbird | Base HP: 355.0 | Base Damage: 33.0 | Base XP: 75 | Attack: BeakCleave | Notes: HP phase profile POUNCER when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:FROST_MEGACEROPS` | Frost Megacerops | Base HP: 520.0 | Base Damage: 43.0 | Base XP: 75 | Attack: HornToss | Notes: HP phase profile HEAVY when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:BOG_SNAPPER` | Bog Snapper | Base HP: 445.0 | Base Damage: 34.0 | Base XP: 75 | Attack: CrushClamp | Notes: HP phase profile SPITTER when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:SANDJAW_TYRANNOSAURUS` | Sandjaw Tyrannosaurus | Base HP: 720.0 | Base Damage: 46.0 | Base XP: 75 | Attack: Bite | Notes: HP phase profile HURLER when eligible; excludes owned creatures. Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+- `core:GLASSFIN` | Glassfin | Base HP: 480.0 | Base Damage: 30.0 | Base XP: 75 | Attack: TailSweep or Stomp, selected by target position | Notes: Base stats before runtime ring, enemy level, arena or shrine modifiers; hunt XP only on ordinary eligible kills.
+
+5C. Arena Bosses (5), Arena Enemies (4), Arena Encounters (15) [CURRENT DATA]:
+- [Arena Boss] `arena:4:human:0` | Goliath Grand Champion | HP: dynamic human stats | XP: bout reward only | Attacks: WAR_CLUB | —
+- [Arena Boss] `gauntlet:3` | Flint Jaw | HP: dynamic human stats | XP: 30 | Attacks: War Club; CHAMPION phase specials | temporary double; gauntlet rewards stage*10 XP
+- [Arena Boss] `gauntlet:6` | Ridge Breaker | HP: dynamic human stats | XP: 60 | Attacks: War Club; CHAMPION phase specials | temporary double; gauntlet rewards stage*10 XP
+- [Arena Boss] `gauntlet:9` | Sky Talon | HP: dynamic human stats | XP: 90 | Attacks: War Club; CHAMPION phase specials | temporary double; gauntlet rewards stage*10 XP
+- [Arena Boss] `gauntlet:10` | The Last Horn | HP: dynamic human stats | XP: 100 | Attacks: War Club; CHAMPION phase specials | temporary double; gauntlet rewards stage*10 XP
+- [Arena Enemy] `arena:2:human:0` | Bone-Cave Brute | HP: dynamic human stats | XP: bout reward only | Attacks: GameData.WarriorClass.BRUTE
+- [Arena Enemy] `arena:2:human:1` | Flintmask Scout | HP: 100.0 | XP: bout reward only | Attacks: GameData.WarriorClass.JAVELINEER
+- [Arena Enemy] `arena:4:human:1` | Sun-Stalker Elite | HP: dynamic human stats | XP: bout reward only | Attacks: HUNTING_BOW
+- [Arena Enemy] `arena:4:human:2` | Ash-Walker Elite | HP: dynamic human stats | XP: bout reward only | Attacks: FLINT_DIRK
+Arena Tiers / Encounters (5 standard + 10 gauntlet):
+- `arena:1` | Beasts of the Scrub | XP reward: 45 | Rewards: {"resources":{"food":25,"hide":12,"bone":8},"xp":45,"train_xp":20,"gear":[],"champion":false}
+- `arena:2` | Bone-Cave Raiders | XP reward: 55 | Rewards: {"resources":{"flint":18,"stone":15},"xp":55,"train_xp":30,"gear":["armor","knives"],"champion":false}
+- `arena:3` | Apex Megafauna | XP reward: 80 | Rewards: {"resources":{"food":40,"hide":24,"bone":20},"xp":80,"train_xp":45,"gear":["pelt_mantle"],"champion":true}
+- `arena:4` | Rival Grand Champions | XP reward: 110 | Rewards: {"resources":{"faith":25},"xp":110,"train_xp":60,"gear":["obsidian_cleavers"],"champion":true}
+- `arena:5` | Titan of the Valley | XP reward: 150 | Rewards: {"resources":{"food":90,"hide":30,"bone":35},"xp":150,"train_xp":85,"gear":["obsidian_plate","great_spears"],"champion":true}
+- `gauntlet_stage:1` | Grand Arena gauntlet 1/10 | XP reward: 10 | Rewards: {"xp":10,"train_xp":10,"champion":false}
+- `gauntlet_stage:2` | Grand Arena gauntlet 2/10 | XP reward: 20 | Rewards: {"xp":20,"train_xp":10,"champion":false}
+- `gauntlet_stage:3` | Grand Arena gauntlet 3/10 — Flint Jaw | XP reward: 30 | Rewards: {"xp":30,"train_xp":10,"champion":false}
+- `gauntlet_stage:4` | Grand Arena gauntlet 4/10 | XP reward: 40 | Rewards: {"xp":40,"train_xp":10,"champion":false}
+- `gauntlet_stage:5` | Grand Arena gauntlet 5/10 | XP reward: 50 | Rewards: {"xp":50,"train_xp":10,"champion":false}
+- `gauntlet_stage:6` | Grand Arena gauntlet 6/10 — Ridge Breaker | XP reward: 60 | Rewards: {"xp":60,"train_xp":10,"champion":false}
+- `gauntlet_stage:7` | Grand Arena gauntlet 7/10 | XP reward: 70 | Rewards: {"xp":70,"train_xp":10,"champion":false}
+- `gauntlet_stage:8` | Grand Arena gauntlet 8/10 | XP reward: 80 | Rewards: {"xp":80,"train_xp":10,"champion":false}
+- `gauntlet_stage:9` | Grand Arena gauntlet 9/10 — Sky Talon | XP reward: 90 | Rewards: {"xp":90,"train_xp":10,"champion":false}
+- `gauntlet_stage:10` | Grand Arena gauntlet 10/10 — The Last Horn | XP reward: 100 | Rewards: {"xp":100,"train_xp":10,"champion":true}
+
+5D. Enemy Archetypes (11 — includes demons, worshippers, raiders, bands) [CURRENT DATA]:
+- `possessed_chieftain` | Possessed chieftain | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | camp chief scale 1.35+danger*.12; spear or class kit
+- `tainted_worker` | Tainted worker | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | up to six living residents; 0.5 stat scale
+- `horned_demon` | Horned Demon | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | scale 1.35+danger*.12; masked model; shrine possession leader
+- `shrine_worshipper` | Shrine Worshipper | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | 0.75 scale, index 2 javelin class
+- `cave_raider` | Cave Raider | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | caveman brute or javelin every third; odd shrine raid wave
+- `nomad_raider` | Nomad Raider | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | Crag Born spear or javelin every third; even wave / ritual
+- `nomad_warband` | Nomad warband | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | 3–5; first 395s after grace, breaks after 125s or half down; spear/club/sling
+- `feral_caveman` | Nomadic Caveman | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | dynamic hostility, subdue/captive and food recruitment; not all ferals hostile
+- `rebel` | Outcast rebel | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | former colony member, revolt; stats retained rather than fixed
+- `wild_band_hostile` | Hostile wild band member | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | seeded band relation and professions; may become hostile or negotiable
+- `animal_raid` | Animal raid pack | XP: context-dependent: ordinary eligible human 18, leader 75; shrine/arena event exclusions | 3–6; first 245s after grace, follow ups 490–730s; base pool expands at levels 5/9; rare alpha
+
+5E. Settlement & Debug Encounters [CURRENT DATA]:
+- [settlement encounter] `first_liberation` | First tainted camp | Location: near first campfire | XP: 0 | Possessed chief and up to six living workers; defeat/wound chief. This branch does not assert OR9 compatibility.
+- [debug encounter] `combat_sandbox` | Combat Test Sandbox | Location: player settlement | XP: temporary practice loan; no normal enemy rewards | Selectable humans and base wildlife types, not campaign encounters; no fabricated fixed spawn.
+
+5F. Rival Factions (6) [CURRENT DATA]:
+- `faction:1` | Crag-Goliaths | Region: Embercrest Badlands | XP: ordinary eligible warrior 18; leader 75 | Aggressive conqueror who marches heavy Goliath spear walls against weak neighbors.
+- `faction:2` | Sun-Stalkers | Region: Sunbough Forest | XP: ordinary eligible warrior 18; leader 75 | Devout archers who cherish tribes of matching faith and launch crusades against heretics.
+- `faction:3` | Swift-Fang Clan | Region: Reedwater Shore | XP: ordinary eligible warrior 18; leader 75 | Fast-breeding raiders who ambush unguarded bases when your army leaves home.
+- `faction:4` | Earth-Root Tribe | Region: Earthroot Highlands | XP: ordinary eligible warrior 18; leader 75 | Fortified builders who favor peaceful alliances and defend their fertile basin fiercely.
+- `faction:5` | Nomadic Cavemen | Region: variable | XP: ordinary eligible warrior 18; leader 75 | Un-enlightened cave marauders who raid settlements at will. Capture and enlighten them!
+- `faction:6` | The Outcast Rebels | Region: variable | XP: ordinary eligible warrior 18; leader 75 | Former members of your tribe who revolted and formed a rival warband targeting your colony.
+
+5G. Future Demonic Infestation Archetypes (3 — P5–P8+ expansion) [PLANNED / P7]:
+- Bligh-Kin — Tribespeople possessed by demonic powers (not region-specific).
+- Hallowed Worshipper — Other tribespeople who have willingly turned to demon worship.
+- Chieftain of Soil — Variations of Chieftains taken by demon worship.
+
+6. WILDLIFE & ENEMIES SUMMARY ([CURRENT DATA])
+----------------------------------------------
+Core Wildlife (10):
+- `core:DEER` | Stag / Deer | Base HP: 55.0 | Base Damage: 4.0 | Base XP: 2 | Attack: Bite
+- `core:BOAR` | Tusked Boar | Base HP: 85.0 | Base Damage: 11.0 | Base XP: 2 | Attack: Bite
+- `core:SLATEBACK_BOAR` | Slateback Boar | Base HP: 130.0 | Base Damage: 16.0 | Base XP: 2 | Attack: Bite
+- `core:REEDJAW` | Reedjaw | Base HP: 135.0 | Base Damage: 18.0 | Base XP: 10 | Attack: Bite
+- `core:WOLF` | Dire Wolf | Base HP: 95.0 | Base Damage: 14.0 | Base XP: 10 | Attack: Bite
+- `core:SABERTOOTH` | Sabertooth Tiger | Base HP: 160.0 | Base Damage: 22.0 | Base XP: 10 | Attack: Bite
+- `core:WOOLLY_RHINOCEROS` | Woolly Rhinoceros | Base HP: 310.0 | Base Damage: 24.0 | Base XP: 2 | Attack: Charge
+- `core:TRICERATOPS` | Triceratops | Base HP: 480.0 | Base Damage: 34.0 | Base XP: 2 | Attack: Bite
+- `core:AZHDARCHID` | Azhdarchid Pterosaur | Base HP: 260.0 | Base Damage: 0.0 | Base XP: 2 | Attack: Bite
+- `core:TERATORN` | Teratorn | Base HP: 120.0 | Base Damage: 0.0 | Base XP: 2 | Attack: Bite
+
+Cave Enemies (10):
+- `waking_whelp` | Cave Lion | Region: Awakening Valley | HP: 98.0 | Damage: 12.0 | Base XP: 0 | Attack: Pounce | Notes: guardable named clip contact and hit stop; no hunt XP or loot; persistent defeat flag
+- `waking_gallery_a` | Gallery Hyena | Region: Awakening Valley | HP: 44.0 | Damage: 4.0 | Base XP: 0 | Attack: Snap | Notes: guardable named clip contact and hit stop; no hunt XP or loot; persistent defeat flag
+- `waking_gallery_b` | Gallery Hyena | Region: Awakening Valley | HP: 44.0 | Damage: 4.0 | Base XP: 0 | Attack: Snap | Notes: guardable named clip contact and hit stop; no hunt XP or loot; persistent defeat flag
+- `giant_bat` | Giant Cave Bat | Region: Splitstone Canyon | HP: 88.0 | Damage: 10.0 | Base XP: 10 | Attack: Swoop | Notes: Cave-specific actor HP and contact overrides; bear unlocks shrine; normal eligible kill rewards inherited from base except encounter exclusions. Torch in Bone Hall within 9 m triggers Ward 2.2 s; no attack with lit torch.
+- `cave_lion_alpha` | Cave Lion Alpha | Region: Splitstone Canyon | HP: 265.0 | Damage: 16.0 | Base XP: 10 | Attack: Pounce | Notes: Cave-specific actor HP and contact overrides; bear unlocks shrine; normal eligible kill rewards inherited from base except encounter exclusions.
+- `cave_hyena_den` | Den Hyena | Region: Splitstone Canyon | HP: 220.0 | Damage: 12.0 | Base XP: 10 | Attack: Snap | Notes: Cave-specific actor HP and contact overrides; bear unlocks shrine; normal eligible kill rewards inherited from base except encounter exclusions.
+- `entrance_hyena` | Passage Hyena | Region: Splitstone Canyon | HP: 65.0 | Damage: 7.0 | Base XP: 10 | Attack: Snap | Notes: Cave-specific actor HP and contact overrides; bear unlocks shrine; normal eligible kill rewards inherited from base except encounter exclusions.
+- `hall_hyena` | Bone Hall Hyena | Region: Splitstone Canyon | HP: 72.0 | Damage: 8.0 | Base XP: 10 | Attack: Snap | Notes: Cave-specific actor HP and contact overrides; bear unlocks shrine; normal eligible kill rewards inherited from base except encounter exclusions.
+- `flood_hyena` | Bank Hyena | Region: Splitstone Canyon | HP: 72.0 | Damage: 8.0 | Base XP: 10 | Attack: Snap | Notes: Cave-specific actor HP and contact overrides; bear unlocks shrine; normal eligible kill rewards inherited from base except encounter exclusions.
+- `alpha_hyena` | Den Scavenger | Region: Splitstone Canyon | HP: 78.0 | Damage: 8.0 | Base XP: 10 | Attack: Snap | Notes: Cave-specific actor HP and contact overrides; bear unlocks shrine; normal eligible kill rewards inherited from base except encounter exclusions.
+
+Regional Wildlife (160) breakdown by region:
+- Awakening Valley (P7: Eden): 20 total | 11 seed-eligible | 9 registered-only | 0 motion adapters | 8 with historical chase traces
+- Crown Peaks (P7: Zephaniah Heights): 20 total | 10 seed-eligible | 10 registered-only | 6 motion adapters | 1 with historical chase traces
+- Earthroot Highlands (P7: Zinai): 20 total | 14 seed-eligible | 6 registered-only | 15 motion adapters | 5 with historical chase traces
+- Embercrest Badlands (P7: Noland): 20 total | 7 seed-eligible | 13 registered-only | 0 motion adapters | 4 with historical chase traces
+- Reedwater Shore (P7: Galeolee): 20 total | 6 seed-eligible | 14 registered-only | 0 motion adapters | 4 with historical chase traces
+- Siltfen Marsh (P7: Bissahlund): 20 total | 6 seed-eligible | 14 registered-only | 0 motion adapters | 4 with historical chase traces
+- Splitstone Canyon (P7: Wadis): 20 total | 6 seed-eligible | 14 registered-only | 14 motion adapters | 2 with historical chase traces
+- Sunbough Forest (P7: Kiriath-Kearim): 20 total | 9 seed-eligible | 11 registered-only | 11 motion adapters | 0 with historical chase traces
+
+Regional Wildlife by base archetype (`base_type`):
+- BOAR: 18
+- CAVE_BEAR: 3
+- DEER: 80
+- MAMMOTH: 5
+- REEDJAW: 9
+- SABERTOOTH: 16
+- SLATEBACK_BOAR: 20
+- WOLF: 9
+(Full 160-species records with exact HP/damage/XP/scene/fallback/SHA-256 live in NOTEBOOKLM_DIGEST.txt and catalogue.csv.)
+
+7. ATTACKS, TELEGRAPHS, BOSS PHASES & QUIRKS
+--------------------------------------------
+Boss Phase Thresholds [CURRENT DATA]: [0.65, 0.3] | Recovery: 1.15 s | Phase Cooldowns: [3.1, 2.4, 1.7] s
+Boss Moves (7):
+- `slam` (Ground slam): shape=ring, windup=1.0 s, travel=0.0 s, reach=3.5 m, width=3.2 m, damage_mult=1.1
+- `shockwave` (Shockwave): shape=ring, windup=1.15 s, travel=0.0 s, reach=4.4 m, width=4.2 m, damage_mult=1.15
+- `leap` (Leap slam): shape=ring, windup=1.05 s, travel=0.52 s, reach=6.0 m, width=2.1 m, damage_mult=1.15
+- `charge` (Charge): shape=lane, windup=0.95 s, travel=0.44 s, reach=6.0 m, width=1.05 m, damage_mult=1.05
+- `rock` (Rock throw): shape=lane, windup=0.95 s, travel=0.0 s, reach=10.0 m, width=0.65 m, damage_mult=0.75
+- `spine` (Spine volley): shape=lane, windup=1.05 s, travel=0.0 s, reach=10.0 m, width=1.25 m, damage_mult=0.4
+- `spear` (Spear throw): shape=lane, windup=1.05 s, travel=0.0 s, reach=7.0 m, width=0.65 m, damage_mult=0.85
+Boss Profiles (8):
+- `HEAVY`: P1=['charge'], P2=['slam', 'charge'], P3=['shockwave', 'charge', 'slam']
+- `STAG`: P1=['charge'], P2=['slam', 'charge'], P3=['leap', 'slam', 'charge']
+- `POUNCER`: P1=['leap'], P2=['leap', 'charge'], P3=['leap', 'charge', 'slam']
+- `HURLER`: P1=['charge'], P2=['rock', 'charge'], P3=['rock', 'slam', 'charge']
+- `SPITTER`: P1=['charge'], P2=['spine', 'charge'], P3=['spine', 'slam', 'charge']
+- `BEAR`: P1=['slam'], P2=['leap', 'slam'], P3=['leap', 'charge', 'slam']
+- `CHAMPION`: P1=['charge'], P2=['slam', 'charge'], P3=['spear', 'slam', 'leap']
+- `ASH_HORN`: P1=[], P2=['spear'], P3=['spear', 'leap']
+
+Glassfin Named Strike Windows [CURRENT DATA]:
+- `TAIL_SWEEP`: {"window": [0.691667, 1.004167], "damage": 1.0, "boxes": [["Tail5", [0.0, 0.15, 0.095], [1.3, 0.58, 0.92]]]}
+- `STOMP`: {"window": [0.733333, 0.804167], "damage": 1.35, "boxes": [["FootFore.L", [0.0, -0.035, -0.085], [0.43, 0.26, 0.56]], ["FootFore.R", [0.0, -0.035, -0.085], [0.43, 0.26, 0.56]]]}
+
+Flintmask Scout Stats [CURRENT DATA]:
+- {"hp": 100.0, "speed": 7.4, "damage": 13.0, "cooldown": 0.85, "reach": 1.9, "armor": 4.0}
+
+Key Behavioral Quirks & Static-vs-Runtime Caveats:
+- Hollow Jaw Giant Cave Bat (`giant_bat`): Torch in Bone Hall within 9 m triggers Ward 2.2 s; no attack with lit torch. [CURRENT DATA]
+- Native flight & swimming: 0 of 160 regional wildlife initialize the native flight controller or native regional swim controller. A regional Swim/Slither/Takeoff clip does NOT prove corresponding AI. [CURRENT DATA]
+- 6 motion adapters with exact-surface handoff when active [CURRENT DATA]: `earthroot_highlands/plains_zebra`, `earthroot_highlands/european_mouflon`, `earthroot_highlands/steppe_bison`, `earthroot_highlands/wild_yak`, `splitstone_canyon/leptictidium`, `crown_peaks/harrington_goat`
+- 4 snake routes with scoped ground fit [CURRENT DATA]: `awakening_valley/european_grass_snake`, `embercrest_badlands/sidewinder`, `siltfen_marsh/titanoboa`, `siltfen_marsh/cottonmouth`
+- Attack candidate comparison (160 regional wildlife) [CURRENT DATA — STATIC]: 38 match first candidate, 60 differ from first candidate, 62 have no eligible clip (timed fallback retained). Different name does NOT prove broken attack; matching name does NOT prove strike semantics.
+- Historical Chase Trace Evidence (`attack_trace_evidence.json`) [HIST EVIDENCE]: 28 species / 41 observations matched pinned receipt SHA-256 hashes (no legacy/pilot flags). Records clip selection, duration, movement frames, and damage ticks — does NOT prove clip depicts a strike or caused the hit! The other 132 regional species remain static inferences.
+  * `awakening_valley/european_grass_snake` (3 trace(s)): Strike (authored=True, dur=0.833s, ticks=2)
+  * `awakening_valley/european_hare` (3 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `awakening_valley/european_hedgehog` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `awakening_valley/harvest_mouse` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `awakening_valley/nuralagus` (3 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `awakening_valley/paenemarmota` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `awakening_valley/psittacosaurus` (3 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `awakening_valley/red_fox` (3 trace(s)): Bite (authored=True, dur=0.7s, ticks=2)
+  * `crown_peaks/harrington_goat` (1 trace(s)): HeadButt (authored=True, dur=0.833s, ticks=2)
+  * `earthroot_highlands/european_mouflon` (1 trace(s)): HeadButt (authored=True, dur=0.767s, ticks=2)
+  * `earthroot_highlands/irish_elk` (1 trace(s)): AntlerGore (authored=True, dur=0.9s, ticks=2)
+  * `earthroot_highlands/plains_zebra` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `earthroot_highlands/steppe_bison` (1 trace(s)): Attack (authored=True, dur=0.967s, ticks=2)
+  * `earthroot_highlands/wild_yak` (1 trace(s)): Attack (authored=True, dur=0.967s, ticks=2)
+  * `embercrest_badlands/gila_monster` (1 trace(s)): Bite (authored=True, dur=0.7s, ticks=2)
+  * `embercrest_badlands/mojave_desert_tortoise` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `embercrest_badlands/sidewinder` (2 trace(s)): Strike (authored=True, dur=0.7s, ticks=2)
+  * `embercrest_badlands/texas_horned_lizard` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `reedwater_shore/knightia` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `reedwater_shore/north_american_river_otter` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `reedwater_shore/northern_pike` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `reedwater_shore/painted_turtle` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `siltfen_marsh/cottonmouth` (2 trace(s)): Strike (authored=True, dur=0.7s, ticks=2)
+  * `siltfen_marsh/koolasuchus` (1 trace(s)): Bite (authored=True, dur=0.767s, ticks=2)
+  * `siltfen_marsh/spinosaurus` (1 trace(s)): FishStrike (authored=True, dur=1.38s, ticks=2)
+  * `siltfen_marsh/titanoboa` (2 trace(s)): Strike (authored=True, dur=0.7s, ticks=2)
+  * `splitstone_canyon/chuckwalla` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+  * `splitstone_canyon/leptictidium` (1 trace(s)): Bite (authored=False, dur=0.0s, ticks=2)
+
+8. HP, XP, RING SCALING & REWARDS RULES ([CURRENT DATA])
+--------------------------------------------------------
+- Ring scale multipliers (`mechanics.json`): home = 1.0x, middle = 1.15x, outer = 1.35x
+- `apply_ring_scale` rule (from `catalogue.csv`): multiplies HP/damage by ring scale and `1 + 0.025 * max(0, level - 1 - included_ring_steps)`. Included steps: home=0, middle=1, outer=2.
+- Base stats warning: HP, damage, speed and yields are BASE values before runtime ring, enemy level, rare alpha, shrine, arena or cave modifiers.
+- Hunt XP eligibility rule (from `catalogue.csv`): Ordinary unowned kill — killer faction must exist, differ from owner, and not be faction 5. Base 2 XP (non-aggro) / 10 XP (territorial); boss wildlife base 75 XP. Arena, shrine, and opening foes (`waking_whelp`, `waking_gallery_a`, `waking_gallery_b`) are excluded from ordinary hunt XP. GameState checks exhaustion for faction 0, applies faction-ring multiplier, and caps level progress.
+- Human/faction kill XP (where eligible): ordinary human 18 XP, leader 75 XP (per `enemy archetype` / `rival faction` records).
+- Separate encounter rewards:
+  * Opening cave (`waking_hollow`): Ash Horn transforms from `ash_horn` (180 HP) to `ash_horn_ascendant` (210 HP); completion grants level 2 milestone top-up + {"food":5.0,"hide":1.0}.
+  * Hollow Jaw (`hollow_jaw_bone_cave`): 8 flint seam; 20 flint Painted Shrine + Chronicle; cave-kin recruitment; bear unlocks return shortcut/shrine.
+  * First tainted camp (`first_liberation`): XP 0.
+  * Surface shrines: 45, 55, 80, 110, 150 XP by clamped danger tier; `event:possession` (The Horned One) grants 0 XP.
+  * Arena bouts: 45 / 55 / 80 / 110 / 150 XP; Gauntlet stages 1–10: `stage * 10` XP (10 to 100 XP). Individual kill/harvest XP excluded.
+  * Combat Sandbox (`combat_sandbox`): temporary practice loan; no normal enemy rewards.
+
+9. PLANNED FEATURES (DESIGN-ONLY ON THIS BASELINE) [PLANNED / P7]
+-----------------------------------------------------------------
+- `planned_cave_interiors` | Three exterior cave interiors | Status: planned (design only on this baseline) | Source: ["docs/design/worldbuilding/WORLDBUILDING_PLAN.md@433554d25597f90774137968ba3701326a6e9a52#L1"]
+- `planned_flying_ecology` | Three-tier regional skies and aggressive swoop hazards | Status: planned (design only on this baseline) | Source: ["docs/design/worldbuilding/WORLDBUILDING_PLAN.md@433554d25597f90774137968ba3701326a6e9a52#L1"]
+- `planned_road_ambush` | Rotational chokepoint and reactive ambushes | Status: planned (design only on this baseline) | Source: ["docs/design/worldbuilding/WORLDBUILDING_PLAN.md@433554d25597f90774137968ba3701326a6e9a52#L1"]
+- `planned_wild_duel` | Hostile band champion duels | Status: planned (design only on this baseline) | Source: ["docs/design/worldbuilding/WORLDBUILDING_PLAN.md@433554d25597f90774137968ba3701326a6e9a52#L1"]
+- `planned_apex_trophies` | Unique apex trophy equipment and camp monuments | Status: planned (design only on this baseline) | Source: ["docs/design/worldbuilding/WORLDBUILDING_PLAN.md@433554d25597f90774137968ba3701326a6e9a52#L1"]
+- `planned_chiefdoms` | Regional chiefdoms / vice-chieftains | Status: planned (design only on this baseline) | Source: ["docs/design/worldbuilding/WORLDBUILDING_PLAN.md@433554d25597f90774137968ba3701326a6e9a52#L1"]
+- Approved P7 names in P7_APPROVED_NAMES.txt (world, 8 regions, 8 lineages, 3 future demonic infestation archetypes, 6 cave display names) remain PENDING implementation until P7 rename pass lands.
+- Other Batch 4/5 proposals and canonical locations are NOT automatically approved.
+
+10. UNKNOWNS & PROPOSED VERIFICATION ([UNKNOWN])
+------------------------------------------------
+- `unknowns.csv`: 160 regional wildlife entries requiring live strike/reach/windup/contact checks (132 with 0 historical traces; 28 with >=1 historical trace).
+- Key open checks from `TEST_PLAN.md` (all proposed, none run in this refresh):
+  1. Per-species strike animation vs display gesture vs timed fallback (visible contact + deliberate miss at reachable distance).
+  2. Compare the 28 historical trace IDs against current contract; keep original run context.
+  3. 46 motion adapters separately from base selection (near/far handoff, terrain suspension/recovery, lodged shafts, Continue with legacy flags, 6 exact-surface handoffs, 4 snake ground fits).
+  4. Native flight/swimming only on controllers implementing them (nonregional flyers, Hollow Jaw bat); Glassfin named strike windows.
+  5. Seed eligibility (69 vs 91 registered-only); explicit fixtures for staged species.
+  6. Verify 3 staged cave interiors remain unavailable; Waking Hollow & Hollow Jaw entry/retreat/save restore; Painted Shrine one-time claim.
+  7. Shrine event rewards/danger scaling/cooldowns; arena/sandbox reward exclusion; Ash Horn two-form progression.
+  8. Human stats from role, lineage, equipment and level in relevant context.

@@ -1,0 +1,161 @@
+id,name,attack_candidate_comparison,historical_trace_count,test_needed
+awakening_valley/elk_wapiti,Wapiti Elk,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+awakening_valley/western_horse,Western Horse,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/stockoceros,Stockoceros,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/dryosaurus,Dryosaurus,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/hypsilophodon,Hypsilophodon,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/orodromeus,Orodromeus,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/struthiomimus,Struthiomimus,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/maiasaura,Maiasaura,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/jefferson_ground_sloth,Ground Sloth,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+awakening_valley/glyptotherium,Glyptotherium,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/psittacosaurus,Psittacosaurus,no eligible clip,3,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/red_fox,Red Fox,matches first candidate,3,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+awakening_valley/barn_owl,Barn Owl,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/grey_partridge,Grey Partridge,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/european_hare,Valley Hare,no eligible clip,3,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/nuralagus,Giant Hare,no eligible clip,3,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/paenemarmota,Giant Marmot,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/european_hedgehog,Hedgehog,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/harvest_mouse,Harvest Mouse,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+awakening_valley/european_grass_snake,Grass Snake,differs from first candidate,3,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+sunbough_forest/roe_deer,Roe Deer,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/heterodontosaurus,Heterodontosaurus,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/sinosauropteryx,Sinosauropteryx,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/sivatherium,Sivatherium,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/chalicotherium,Chalicotherium,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/american_mastodon,Forest Mastodon,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+sunbough_forest/brachiosaurus_fernback,Fernback Brachiosaurus,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/stegosaurus_mossplate,Mossplate Stegosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+sunbough_forest/gigantopithecus,Gigantopithecus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+sunbough_forest/brown_bear,Brown Bear,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+sunbough_forest/eurasian_lynx,Forest Lynx,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+sunbough_forest/amphicyon,Bear-Dog,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+sunbough_forest/allosaurus,Forest Allosaurus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+sunbough_forest/european_badger,Forest Badger,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+sunbough_forest/pine_marten,Pine Marten,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/red_squirrel,Red Squirrel,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/mesopithecus,Canopy Monkey,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/microraptor,Microraptor,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/tawny_owl,Tawny Owl,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+sunbough_forest/wild_turkey,Wild Turkey,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/oryctodromeus,Oryctodromeus,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/anzu,Anzu,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+reedwater_shore/parasaurolophus_reedbank,Reedbank Parasaurolophus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+reedwater_shore/scelidosaurus,Scelidosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+reedwater_shore/giant_beaver,Giant Beaver,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+reedwater_shore/stupendemys,Stupendemys,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+reedwater_shore/baryonyx,Baryonyx,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+reedwater_shore/champsosaurus,Champsosaurus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+reedwater_shore/north_american_river_otter,River Otter,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/painted_turtle,Painted Turtle,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/common_kingfisher,Kingfisher,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/common_loon,Shore Loon,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/great_crested_grebe,Crested Grebe,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/osprey,Osprey,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/archaeopteryx,Archaeopteryx,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/pterodaustro,Pterodaustro,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/rhamphorhynchus,Rhamphorhynchus,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/lake_sturgeon,Lake Sturgeon,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/northern_pike,Northern Pike,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+reedwater_shore/knightia,Knightia,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+earthroot_highlands/irish_elk,Irish Elk,differs from first candidate,1,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/saiga,Steppe Saiga,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+earthroot_highlands/plains_zebra,Highland Zebra,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+earthroot_highlands/european_mouflon,Highland Mouflon,differs from first candidate,1,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/steppe_bison,Steppe Bison,differs from first candidate,1,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/wild_yak,Wild Yak,differs from first candidate,1,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/toxodon,Toxodon,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/titanohyrax,Titanohyrax,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+earthroot_highlands/iguanodon,Iguanodon,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/pachycephalosaurus,Pachycephalosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/ankylosaurus,Ankylosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/styracosaurus,Styracosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/paraceratherium,Paraceratherium,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/diplodocus,Highland Diplodocus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+earthroot_highlands/homotherium,Scimitar Cat,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+earthroot_highlands/albertosaurus,Albertosaurus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+earthroot_highlands/corsac_fox,Corsac Fox,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+earthroot_highlands/common_kestrel,Highland Kestrel,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+earthroot_highlands/great_bustard,Great Bustard,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+earthroot_highlands/european_ground_squirrel,Ground Squirrel,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+splitstone_canyon/desert_bighorn_sheep,Canyon Bighorn,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+splitstone_canyon/macrauchenia,Macrauchenia,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+splitstone_canyon/coelophysis,Coelophysis,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+splitstone_canyon/kentrosaurus,Kentrosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+splitstone_canyon/therizinosaurus,Therizinosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+splitstone_canyon/amargasaurus,Amargasaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+splitstone_canyon/cougar,Canyon Cougar,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+splitstone_canyon/cave_hyena,Cave Hyena,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+splitstone_canyon/golden_jackal,Canyon Jackal,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+splitstone_canyon/daeodon,Daeodon,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+splitstone_canyon/arctodus,Short-Faced Bear,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+splitstone_canyon/dilophosaurus,Dilophosaurus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+splitstone_canyon/acrocanthosaurus,Acrocanthosaurus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+splitstone_canyon/megalania,Megalania,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+splitstone_canyon/bearded_vulture,Bearded Vulture,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+splitstone_canyon/canyon_wren,Canyon Wren,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+splitstone_canyon/ringtail,Ringtail,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+splitstone_canyon/rock_hyrax,Rock Hyrax,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+splitstone_canyon/leptictidium,Leptictidium,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+splitstone_canyon/chuckwalla,Chuckwalla,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+crown_peaks/siberian_ibex,Siberian Ibex,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/himalayan_tahr,Himalayan Tahr,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/harrington_goat,Mountain Goat,differs from first candidate,1,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/broad_fronted_moose,Broad-Fronted Moose,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/leaellynasaura,Leaellynasaura,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/bootherium,Helmeted Muskox,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/woolly_rhinoceros,Woolly Rhinoceros,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/edmontosaurus,Edmontosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/pachyrhinosaurus,Pachyrhinosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/scolosaurus,Scolosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+crown_peaks/snow_leopard,Snow Leopard,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+crown_peaks/cave_lion,Cave Lion,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+crown_peaks/wolverine,Mountain Wolverine,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+crown_peaks/cryolophosaurus,Cryolophosaurus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+crown_peaks/nanuqsaurus,Nanuqsaurus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+crown_peaks/golden_eagle,Golden Eagle,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+crown_peaks/alpine_chough,Alpine Chough,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+crown_peaks/rock_ptarmigan,Rock Ptarmigan,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+crown_peaks/giant_pika,Giant Pika,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+crown_peaks/himalayan_marmot,Alpine Marmot,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+embercrest_badlands/pronghorn,Badlands Pronghorn,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+embercrest_badlands/camelops,Camelops,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+embercrest_badlands/oviraptor,Oviraptor,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+embercrest_badlands/collared_peccary,Collared Peccary,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+embercrest_badlands/protoceratops,Protoceratops,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+embercrest_badlands/doedicurus,Doedicurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+embercrest_badlands/uintatherium,Uintatherium,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+embercrest_badlands/coyote,Badlands Coyote,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+embercrest_badlands/hyaenodon,Hyaenodon,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+embercrest_badlands/inostrancevia,Inostrancevia,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+embercrest_badlands/fasolasuchus,Fasolasuchus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+embercrest_badlands/utahraptor,Utahraptor,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+embercrest_badlands/ceratosaurus,Ceratosaurus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+embercrest_badlands/carnotaurus,Carnotaurus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+embercrest_badlands/blackcrown,Blackcrown,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+embercrest_badlands/greater_roadrunner,Roadrunner,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+embercrest_badlands/mojave_desert_tortoise,Desert Tortoise,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+embercrest_badlands/gila_monster,Gila Monster,matches first candidate,1,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+embercrest_badlands/sidewinder,Sidewinder,differs from first candidate,2,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+embercrest_badlands/texas_horned_lizard,Horned Lizard,no eligible clip,1,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+siltfen_marsh/capybara,Marsh Capybara,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+siltfen_marsh/corythosaurus,Corythosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/ouranosaurus,Ouranosaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/moeritherium,Moeritherium,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/diprotodon,Diprotodon,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/nigersaurus,Nigersaurus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/fishing_cat,Fishing Cat,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+siltfen_marsh/austroraptor,Austroraptor,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+siltfen_marsh/suchomimus,Suchomimus,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/spinosaurus,Spinosaurus,differs from first candidate,1,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/deinosuchus,Deinosuchus,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+siltfen_marsh/titanoboa,Titanoboa,differs from first candidate,2,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/koolasuchus,Koolasuchus,matches first candidate,1,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+siltfen_marsh/beelzebufo,Beelzebufo,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+siltfen_marsh/alligator_snapping_turtle,Snapping Turtle,matches first candidate,0,"Observe selected clip, strike contact/reach and windup; name match alone does not prove a strike."
+siltfen_marsh/cottonmouth,Cottonmouth,differs from first candidate,2,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/alligator_gar,Alligator Gar,no eligible clip,0,Observe timed fallback and real strike contact/reach; no eligible authored candidate in contract.
+siltfen_marsh/great_blue_heron,Great Blue Heron,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/roseate_spoonbill,Roseate Spoonbill,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."
+siltfen_marsh/shoebill,Marsh Shoebill,differs from first candidate,0,"Observe selected clip, strike contact/reach and windup; candidate differs from archetype label."

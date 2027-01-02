@@ -1,0 +1,1404 @@
+{
+  "revision": "433554d25597f90774137968ba3701326a6e9a52",
+  "baseline": "b48597257dd5cca72a25246fa881dd50c6c9dad8",
+  "overhaul_o0_ancestor": "63076d15472ef99bc87475b936bdc1f862772311",
+  "source_sha256": {
+    "data/world/crown_ridges.tres": "590c645fbe1040a9e4f9d3229e2dceeea30951c20a80f2493442b1b6e58fa214",
+    "docs/design/worldbuilding/WORLDBUILDING_PLAN.md": "ce51010c1c5af06cd08da42a7e05f7f9f3faf9970d214f29a175fa2d8daf9181",
+    "docs/reviews/astra_p5_campaign_20270101/A3-regional-catalogue-check.csv": "44ea14891c5b39a5ec64a300625cf6ef8358d5baaeab7a5bc1746a58ca5ea03c",
+    "docs/reviews/b3_content_catalogue/build_catalogue.py": "4496b8f1254a15ba076fb57caf6e4c878ae0734a8da4eaeb0dc2f76ab11646ec",
+    "docs/reviews/b3_content_catalogue/catalogue.json": "df7b4a12b1d9bdd9566f150476f65906a5688948ad17c3e17eb2247beea7e2c5",
+    "docs/reviews/visual_wildlife_activation_31/ACTIVATION_LEDGER.csv": "e67f001c80135aa6bd105c6ff603c8a115644d07ed1fd01f40b486b08de2e979",
+    "docs/reviews/visual_wildlife_activation_31/BADLANDS_PAIR_COMBINED_RECEIPTS.json": "55f5ce6511cba93a9160b83e87dc6fc5536f4d957342b512b4a12ce5c08b1458",
+    "docs/reviews/visual_wildlife_activation_31/BIRD_FAST_RECEIPTS.json": "bc6626bda05290cc82a3ccc7f30b6a6d36c6b648724c4e886934b957582c76d4",
+    "docs/reviews/visual_wildlife_activation_31/BIRD_NEXT_RECEIPTS.json": "3f06d8c280d2ea39788ae96414afb2c2bf507e973db2617bd2695eef757c2645",
+    "docs/reviews/visual_wildlife_activation_31/BIRD_NINE_CACHE_RECEIPTS.json": "3e648ac1cd9429e3723bd5cba8947feef8baa68aa984d7558251df8bb058a70e",
+    "docs/reviews/visual_wildlife_activation_31/BIRD_NINE_DEFAULT_RECEIPTS.json": "e88c8e8704e8a79f42546b89a951aa34e8707820ba049f418062227358af2084",
+    "docs/reviews/visual_wildlife_activation_31/BIRD_REMAINING_PILOT_RECEIPTS.json": "2bdb80c14a87b406875ae4ed33fa19b1d23648a4822a0b326e6138aeb9c777fb",
+    "docs/reviews/visual_wildlife_activation_31/BIRD_SKIN_PILOT_RECEIPTS.json": "d694b7a7012e780356d75bb2d73c88c5cf0e170b8330fd48c266c6ef2339b18d",
+    "docs/reviews/visual_wildlife_activation_31/CHUCK_AND_FOUR_BIRDS_RECEIPTS.json": "d3edd51e4c000292b8a7858d7c9c466c9f5c5ae068dee775a4d235919a1294aa",
+    "docs/reviews/visual_wildlife_activation_31/COMBINED_AQUATIC_RECEIPTS.json": "142204c86208fd520f1224151d27b89540ed27f7a50ed171be90991c56348296",
+    "docs/reviews/visual_wildlife_activation_31/COMBINED_NEXT_RECEIPTS.json": "8967d7c7359c461981f42af00a07d28f2840d1166c714594691d41d4f33d027b",
+    "docs/reviews/visual_wildlife_activation_31/COMBINED_REPEAT_RECEIPTS.json": "b27ca3ddd61c9c24de5f57232a1153ff2cf6009c03e53a035aa3db7b3d708029",
+    "docs/reviews/visual_wildlife_activation_31/COMBINED_SKIN_RECEIPTS.json": "4e1ebb48dc1eb90b4f6e9f5fa81cd8758263a15cafedf77b79c555417dfa18e8",
+    "docs/reviews/visual_wildlife_activation_31/EARTHROOT_FIVE_COMBINED_RECEIPTS.json": "f0cc8bf47a5a361ad98e0ee2593331d8f0891bb780d0cd2fe574c782e70c2323",
+    "docs/reviews/visual_wildlife_activation_31/GILA_COMBINED_RECEIPTS.json": "98a2af005524dccacd400e0efd6d1cb7814eb0806d810afff8bafccc2a20320f",
+    "docs/reviews/visual_wildlife_activation_31/KNIGHTIA_COMBINED_RECEIPTS.json": "683b8411e6ca6045bf0dea196a2d9caa1473c5c223103c690846e9b19cce7414",
+    "docs/reviews/visual_wildlife_activation_31/OVERLAY_PAIR_COMBINED_RECEIPTS.json": "c02b108bf20506115ffb280f3db489492b1ea6f7138ef214ccd780a98f80e647",
+    "docs/reviews/visual_wildlife_activation_31/P1_FINAL_SELECTION_RECEIPTS.json": "578f5e291995aa4b4762636d4e36797b0009fb7be4bee8e7d7b9a662b20b5bef",
+    "docs/reviews/visual_wildlife_activation_31/PTERODAUSTRO_DEFAULT_RECEIPTS.json": "3b306e3e67b436f357dea988d07b87ca59e5ef1306e9e256eee401ae03a0f336",
+    "docs/reviews/visual_wildlife_activation_31/PTEROSAUR_PILOT_RECEIPTS.json": "7e77c9b70579ab170ffd638bf4f3fb18a8c7613becf5e6133ccd4056e0fe1bb7",
+    "docs/reviews/visual_wildlife_activation_31/SAIGA_AND_HELD_BIRD_PILOT_RECEIPTS.json": "f9dc389d4227940838c4f0e1ecb7a03081f987fe6be51fc830b38b1ba0964d6b",
+    "docs/reviews/visual_wildlife_activation_31/SILTFEN_PAIR_COMBINED_RECEIPTS.json": "df5717cb68e7cc7341373699115a5154d08e2cb37f1b1e9191c425ece4eb1469",
+    "docs/reviews/visual_wildlife_activation_31/SNAKE_COMBINED_RECEIPTS.json": "079809821e310b35d7363efdeb01495994a7bcc70d1b7dd6f224c723512791b2",
+    "docs/reviews/visual_wildlife_activation_31/THREE_BIRDS_COMBINED_RECEIPTS.json": "a09244cfc8413d4cd76770ffda1e45b74a71b27bf85735e6cbb0799e906f5dcd",
+    "scripts/core/animal_raid_director.gd": "7aa5ed9da57181209cf2b76d146138cda2b949daeccf321e58b8bfd50a5529d5",
+    "scripts/core/arena_finish.gd": "365aea2751b553e759e1d27474234935c5dd463b10fc496033b3a0f1b1099313",
+    "scripts/core/arena_rules.gd": "ed4cd9d33ad72b02b0d551cedeaca33f770e014c9637b6f3a123ee6fafec6315",
+    "scripts/core/boss_mechanics.gd": "e75d6cdb65aafa82d652c8d246d5e3f23f2aa853d5d1c589af308afb0ea7e324",
+    "scripts/core/combat_sandbox.gd": "63df05aaba7ce7daf8352a5e620c54209a5a87cf065e668e98c15feb5bb78146",
+    "scripts/core/distance_ring_rules.gd": "7e0fa2c448133182fa61a006266b0ede7ad8ffadad7d495edf5206155f72b6d1",
+    "scripts/core/faction_registry.gd": "f2dc988297484eb5a6b3a3b6980b5edd5167f760d56723fb0e1df7d7fd795a8e",
+    "scripts/core/farming_rules.gd": "cee2b122d87406d4d254f5443568c83465f65fe1bdbe93f1a53ca92e4162869b",
+    "scripts/core/feral_recruitment.gd": "9b23ce20e277369a2f0d690cf498594cc7d88a5ffaac7d9da4c0b2cb636097a7",
+    "scripts/core/first_liberation.gd": "85ddc0832c7a30e981f22d789690fc2cad6caa2958360986aa5be778c53d25a4",
+    "scripts/core/game_data.gd": "61ab0bd5c68a7f6e8a730e3bb716b24b38ba507d635d21f69c23655e73645f36",
+    "scripts/core/game_state.gd": "e1bbc08042d87dbb66d862e135b91c547853faa3313a0e8317ce057095679eac",
+    "scripts/core/grand_bouts.gd": "79326e9842307c7eae3f9247b6ba4e85013dd89d59e99bae6b5bab2a785b1957",
+    "scripts/core/infestation.gd": "863994417a8ac1652bcf66c055b4866cd795a141293231fb3b0cf8755f24f711",
+    "scripts/core/nomadic_raid_director.gd": "dd16df81f141e3a164bdcda109c8905ff9474d2f6f60ecbc7c3950de25f6efb6",
+    "scripts/core/regional_liberation.gd": "cdf743803bea6df3a9b84375038d8aaf27c8a06bceb4e5d2300a654c42dafd70",
+    "scripts/core/regional_visual_art.gd": "bb50c848936de383bfa560fc7d0a1ab2b610451abcfc324257ff385dc3a31966",
+    "scripts/core/regional_visual_contracts.json": "f8318158d6989d8a417f583de336492c70a67a8caa16fa8e54b4ea9df069582b",
+    "scripts/core/regional_wildlife_catalog.gd": "4809c4c41c258591d85212d3ecb57269d93beafd5e8a5fa20752cb768cd25e73",
+    "scripts/core/shrine_rules.gd": "0605c04cd7c7b78cb11354af2920214ab7547669e4430d9df11b374ab6ea42f5",
+    "scripts/core/wild_bands.gd": "3e292f6af09116af56da39144cd68bdf8a59cae23ca3f0f691eaa9391994b3cf",
+    "scripts/core/world_layout.gd": "f0e2a62452a2291f8721a46fb9501886534e3f391994e64d3d64238f600260c5",
+    "scripts/core/world_mesh_builder.gd": "55dd355f90a6550394c3db8df79f24454617f3575ca9efaeec679057d46c9644",
+    "scripts/core/world_placement.gd": "0a313e3f60f9ea7887e517a69b852e8e586054e950c254dc0afafecf6b41d794",
+    "scripts/entities/cave_art.gd": "6aa60b3f057748f0a16c78cc34fb2efd58c840f4336f4713c58a3a996174728e",
+    "scripts/entities/flight_controller.gd": "475beac2730f5bc04b2278dde7082efc4eab46005c3805c2f7d0068e8b2e5acc",
+    "scripts/entities/glassfin_strikes.gd": "33a19f11b8152cf4c1e61c5d518fe0ed163cfd68dfa3a972944ad696901df4c6",
+    "scripts/entities/human_unit.gd": "afdc92a775d2ce25f83eb11cd884fc0d3512268be175cb4e07ae868fe8ae2093",
+    "scripts/entities/unit_stats.gd": "617dd5ea6de61368fd1b76b64ad6124e8948b495a0f2ded34169b938119c387d",
+    "scripts/entities/wildlife_contact.gd": "030d0bad247038cdc18b92c82e93400ba585ad773f7c8901832b3748d72a8ea4",
+    "scripts/entities/wildlife_contact_profiles.json": "4a2fca339ad10d07fc129c61938fb49b6c5767b9d14d89a93d30447f16d12dda",
+    "scripts/entities/wildlife_contact_selection.gd": "fc3f72f8e10811afa3bf5926ad0dac8d5b48aa2bf3e526f134cfa8e8618fa530",
+    "scripts/entities/wildlife_entity.gd": "b4bf4eb476b8781979e760bbf4bb665c9ae34d6e2e204edb5aaefe06137d0259",
+    "scripts/entities/wildlife_exposed_skin.gd": "35a843ab2570955e098fa7c11b2ebb3a3565f8c6ec1d974a71ad1cc8debb25eb",
+    "scripts/entities/wildlife_snake_ground_fit.gd": "dee2767b1cfd627c49dca530d8d18e89117eb5dac19388c933b7e0b1097cf863",
+    "scripts/systems/cave_expedition.gd": "b69250297ea0d3b4fbb469ef0b93bd4bb0a0419999693091e90687cc360b870f",
+    "scripts/systems/hollow_jaw_bear.gd": "110d8cca5b1131881ce32f04739e62be917e0871ccd0c04fb6793d9a8fe499c2",
+    "scripts/systems/hollow_jaw_fauna.gd": "88476400145bb1548dc6d1e5586e6db84268496e7fc61666025fe8d6e3ba96a6",
+    "scripts/systems/hollow_jaw_layout.gd": "afa3dc155af9360147c5f6cb6d72b6bb747b770c5940a2e9dcb8c658337cc406",
+    "scripts/systems/opening_cavern.gd": "cb3e03c215abad20216f4d665a1b75af58f6a233472b350a581b08b210f8acdd",
+    "scripts/systems/opening_cavern_boss.gd": "608448b061592846d13ee3b4683442626ecd3eb595e867dd8d724127aba3f34f",
+    "scripts/systems/opening_cavern_foes.gd": "5d4b5c273ebbe5126dbf8a6a0c5e4f02d3c956cf2bf3937b12a001463d565785",
+    "scripts/systems/opening_cavern_layout.gd": "98baabda40ec43d5ba36bb06bd0fe112064371b75672ad2fe77fb39f72f86768",
+    "scripts/systems/seasonal_surface.gd": "0b7cc9d29445e9624651b10c124ef79960b34512cabc38c685e91910315f800b",
+    "scripts/systems/world_spawners.gd": "a22bb9a2eb29137b25bbca353f223981a6f51c5641b0c0dcd19799621b4fb827"
+  },
+  "asset_blobs": {
+    "assets/models/cave/wildlife/hollow_jaw_brown_bear.glb": {
+      "git_blob": "f9e85868a14b08b3b2158d62e5d9ebca17f9ac7d",
+      "sha256": "60cfb5a03eedb92b6fc9491c930f65254f0936d42d7677cac134feb07051b001"
+    },
+    "assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb": {
+      "git_blob": "5233632349a783ad5e8d1e9877f14bb31d34e2f3",
+      "sha256": "a5a43d244d0d2f43b053870392eee1adb026f73ff056dd47cf27a420209be25b"
+    },
+    "assets/models/cave/wildlife/hollow_jaw_cave_lion.glb": {
+      "git_blob": "d759cc2f426112d7025e37bdb798ee6313eaa1da",
+      "sha256": "77d75cbb21a077b13db370e84951c0d4b41c109d09fa7034204c00df74971510"
+    },
+    "assets/models/cave/wildlife/hollow_jaw_cave_salamander.glb": {
+      "git_blob": "eabb4254cef396463dd49f985212b6a1a430b78c",
+      "sha256": "641ed1d4c5527e43ca4a5ff41bd97914e9041c7a642d0084e4d7c2b472eddf65"
+    },
+    "assets/models/cave/wildlife/hollow_jaw_giant_bat.glb": {
+      "git_blob": "e5d0077ebea7c5d2aa36c9da9cadd7b2eb9aced7",
+      "sha256": "dea9ee85ae78a9d68dd3ee28964a6adbb62300879fef4e31a6edf54ef3b0d495"
+    },
+    "assets/models/final_four/shore/archaeopteryx.glb": {
+      "git_blob": "0c356959766e43cbafa9c7f5ca5c857cc4c4ddb2",
+      "sha256": "e6dcb8654ae0f2470198ad57991ff3701a3f7b794bc7d73a2d256317b63bb3fd"
+    },
+    "assets/models/final_four/shore/great_crested_grebe.glb": {
+      "git_blob": "4470fb0c95f5a6495395810af5cae0dd639b947d",
+      "sha256": "280a9b820d3280bd271bdea2f78bae2ca9bfee737e002ae9ace759a2b01947f0"
+    },
+    "assets/models/final_four/shore/knightia.glb": {
+      "git_blob": "0cb2a088f2a6b19d011f3712ad200deff3a0ac45",
+      "sha256": "014ea2dba9b6f14152daafa5fccebd265ac1a596feb37ba7ea60dcc17bef8e8e"
+    },
+    "assets/models/final_four/shore/lake_sturgeon.glb": {
+      "git_blob": "6b8e43777f86eb5a1a7d12797b7e708e15d7724b",
+      "sha256": "aaba5461a882363ecded15526db7dcc50f33f1a89b75b9e1781620a5f79ddb8b"
+    },
+    "assets/models/final_four/shore/northern_pike.glb": {
+      "git_blob": "87657f57d8f79468a30866df20e0c96bcdc27598",
+      "sha256": "2fb334defb921f7033d04c133d2c067e28bc2cc6de622696860cd5b05de59580"
+    },
+    "assets/models/final_four/shore/osprey.glb": {
+      "git_blob": "6f44ebc9b19fd3e7e91f9d40a66467901e586680",
+      "sha256": "c339e25a29cc49b7fda06a565be42d6712c7bb53b4f64c25c961bd7391b27a11"
+    },
+    "assets/models/final_four/shore/pterodaustro.glb": {
+      "git_blob": "49dcb24ef6511c811f5195d542220e75830e3e95",
+      "sha256": "31c3377cff411e736c94f6384f230a9387b0559328aaded59c0e57ca1694ce2c"
+    },
+    "assets/models/final_four/shore/rhamphorhynchus.glb": {
+      "git_blob": "780ab67c17596f7b75c8c0c4c350345c80b07bd9",
+      "sha256": "b71cfed4fcb188375b2fd712adebcff00bec02c5542c64ba010b481a1e99d182"
+    },
+    "assets/models/geometry62/crown_peaks/himalayan_tahr.glb": {
+      "git_blob": "a2472d4a999f0fa4701200d1e9aa62925656377f",
+      "sha256": "e776c9ce49642d3f5fb506455b614242a54d96efebb8714983ab31c1e1fb1230"
+    },
+    "assets/models/geometry62/crown_peaks/leaellynasaura.glb": {
+      "git_blob": "f26a9af4c3743a505de46e23ec7214018f9257e1",
+      "sha256": "8ffad5b95f5b001e89cc125a23f13fc3529317b96364873d6c252894605a6e06"
+    },
+    "assets/models/geometry62/crown_peaks/nanuqsaurus.glb": {
+      "git_blob": "b035f8eceb72ff309d0a45a6a7e1ddcda7822bea",
+      "sha256": "6256824483d3c47cc748ad984774ec6a7551fbb348b870b041a2c4530d155728"
+    },
+    "assets/models/geometry62/crown_peaks/pachyrhinosaurus.glb": {
+      "git_blob": "714742969b215386f32bd3f3724ca3af560373a2",
+      "sha256": "1b5696c0cd2a59a5d815f49a9e5cfb575c15fd2c1680dcfc2dc45a960a401055"
+    },
+    "assets/models/geometry62/crown_peaks/rock_ptarmigan.glb": {
+      "git_blob": "dbc5573ed6a0c7651176a104064318cde463e2a8",
+      "sha256": "265ce87c5a86ed307464a747f60f91f3352a067b4fb5956a5fe5c7e641c8cad7"
+    },
+    "assets/models/geometry62/crown_peaks/scolosaurus.glb": {
+      "git_blob": "8ada0105afe173d5e1ffb98cdc6e8675f61f6b13",
+      "sha256": "18d68e31178ec9af8066a1adabfbd9886ad49e3b3cc809d6f2ccca3961f40956"
+    },
+    "assets/models/geometry62/crown_peaks/siberian_ibex.glb": {
+      "git_blob": "15d412be0a15e2eea89f4dc67cb224e5ed26fb13",
+      "sha256": "f32fbb3e56f2aa682b06761b6499421c9dde01a114a1a539e1739c9023a632bb"
+    },
+    "assets/models/geometry62/crown_peaks/snow_leopard.glb": {
+      "git_blob": "a6bbf64f2455a6f89c03b684f707e98cdb618a35",
+      "sha256": "f94112b171b7d396b494729df1842cc2fb793600478895128d9a2eca66b55da2"
+    },
+    "assets/models/geometry62/crown_peaks/wolverine.glb": {
+      "git_blob": "8aac7c9f5cc0d29f867266d739e18f1105b97564",
+      "sha256": "220de17776accdbe9b6aa0e026d82772fc0a6a9265f7c535ed3c3be516f4e8d7"
+    },
+    "assets/models/geometry62/crown_peaks/woolly_rhinoceros.glb": {
+      "git_blob": "d912bdd9ef0d1c184d19d83f6d48b970626951f1",
+      "sha256": "36434abb0dc4ebf06a69c3be6536f93eb4a9b9d377ef9d5813e2f2e23cf228cc"
+    },
+    "assets/models/geometry62/embercrest_badlands/blackcrown.glb": {
+      "git_blob": "8662e423144e2873c4a81e6d682af0e6868aced8",
+      "sha256": "616dca50d50612361677a2d5e785a875f66237a2136fadc22dcb41b388e8b82d"
+    },
+    "assets/models/geometry62/embercrest_badlands/camelops.glb": {
+      "git_blob": "cc822529c2e23d63ab0267efda3579572c76f255",
+      "sha256": "8739842306d6d17e8abd78911b81a31b029318efcfbb2f7095d826cca124993a"
+    },
+    "assets/models/geometry62/embercrest_badlands/carnotaurus.glb": {
+      "git_blob": "fa95d5426323dc55228f048161627d131c48aed7",
+      "sha256": "938f39d262c5719ada55925b08197713c2b5260a604b4b846e3d792c8ced6777"
+    },
+    "assets/models/geometry62/embercrest_badlands/ceratosaurus.glb": {
+      "git_blob": "f75028cfe33aebfc9f117cc191a78467c727a68a",
+      "sha256": "df6a914cc2ed1c7e7d007d4b21509538a239fa2457a465f1162dbc2daefc5249"
+    },
+    "assets/models/geometry62/embercrest_badlands/collared_peccary.glb": {
+      "git_blob": "02e6a8f01f930e129765d6e84978637ea56cf866",
+      "sha256": "348a3adb8b8f303540634e4b0fec8c0e6b54ef488769f524b7fd2335923944d8"
+    },
+    "assets/models/geometry62/embercrest_badlands/coyote.glb": {
+      "git_blob": "6a9114736356bf44e34f978da65af672845ebed9",
+      "sha256": "7853d0fd74a72d692ca0d30397686076ca7516eb48b944ac8722ecb7338a0357"
+    },
+    "assets/models/geometry62/embercrest_badlands/doedicurus.glb": {
+      "git_blob": "73b4a3f1a53b0b0f39d9674a3e7656322983811a",
+      "sha256": "359eb42a84c8fa80c8d7fde63dc771ba56ad9c74180a3664cc4d1c3cd872daa9"
+    },
+    "assets/models/geometry62/embercrest_badlands/fasolasuchus.glb": {
+      "git_blob": "6d958231e1e47fb00073ffb9430d12b45c2ef7ba",
+      "sha256": "c0e2e978ba8fb4581fba81ba7b0922543bb6fc3c074a75ec31501c1e23dda31c"
+    },
+    "assets/models/geometry62/embercrest_badlands/gila_monster.glb": {
+      "git_blob": "845b937a79854484d16026bbc3465c7043ecc935",
+      "sha256": "1664a0afe862525d7d7e12d88c7ca418720046c29cdbbe2fa556d67d61a10fe4"
+    },
+    "assets/models/geometry62/embercrest_badlands/greater_roadrunner.glb": {
+      "git_blob": "eef88d24a5a2e570bdda8c44dc1ff444c2a46ef6",
+      "sha256": "2b199133cac51e68ba56434aaf7eafce3a51b908f892c0be9173062f34732e04"
+    },
+    "assets/models/geometry62/embercrest_badlands/hyaenodon.glb": {
+      "git_blob": "f376e463dc0433e9c6af52b5dcab21b836b0b5c3",
+      "sha256": "ea1dc380dc9baeb09d4d4d9622cfed576ad8da167a110458582e833591d263eb"
+    },
+    "assets/models/geometry62/embercrest_badlands/inostrancevia.glb": {
+      "git_blob": "53263d1c349757ca79735c4b17e6e775a1959bd6",
+      "sha256": "59ba0bf010b653d2c6742906a00ffda694eebf3a1a453566efea2fb6f3f0b66f"
+    },
+    "assets/models/geometry62/embercrest_badlands/mojave_desert_tortoise.glb": {
+      "git_blob": "7125f0c8e1400e83ba46f147d728315a435c247b",
+      "sha256": "78b26609efd1d91a43c36c5e46f5e01dbc110c89b8fb10ad7cfa7269768bdaa2"
+    },
+    "assets/models/geometry62/embercrest_badlands/oviraptor.glb": {
+      "git_blob": "629b85bdff1d6bb2244c1d2bc029150bdcadddc0",
+      "sha256": "bf7659c526b10be9ae6230545293d9a3606af4c06ec1befc0c2def7ef88dd8c7"
+    },
+    "assets/models/geometry62/embercrest_badlands/pronghorn.glb": {
+      "git_blob": "ca9fc6eaa45a48af2adeb8ef10da4dbd84e8f0f6",
+      "sha256": "b9478d98e35cf481d389f93b37d31334ac5762a79d4ad882927f05815efab06d"
+    },
+    "assets/models/geometry62/embercrest_badlands/protoceratops.glb": {
+      "git_blob": "050e98690fe42eb6b2bec0f021f8430486b1896d",
+      "sha256": "848fa00d02cbe7718bcb990e05b243ffefec8d75d8a4de95c5064ae3f8c7565e"
+    },
+    "assets/models/geometry62/embercrest_badlands/sidewinder.glb": {
+      "git_blob": "a96257648e689621e01792e060fa1bb2a219cdc1",
+      "sha256": "1ad7ff0ade04b98ce2a1bed47f2baff2860bec6adb5722a694b35793c0fa33f8"
+    },
+    "assets/models/geometry62/embercrest_badlands/texas_horned_lizard.glb": {
+      "git_blob": "a1b99bea48948d10d9fc8abefc08b19736889fe9",
+      "sha256": "e8965cd1d06a5644a85e62af65d25cba0a1120ba5edafc018b822dc298829342"
+    },
+    "assets/models/geometry62/embercrest_badlands/uintatherium.glb": {
+      "git_blob": "54bf0186672e839a61417ec4608a87b0e0fe605f",
+      "sha256": "e91031f9926178a315e2cf0413965631328f3bcaf5def9d99a092f62809d4e2c"
+    },
+    "assets/models/geometry62/embercrest_badlands/utahraptor.glb": {
+      "git_blob": "af3257c32e6047b64b2609060f963959450d0525",
+      "sha256": "deb1e8d4f96a940e545d0a392b63a654ff73735538a0fda1aa42c65d54be275e"
+    },
+    "assets/models/geometry62/hollow/hollow_jaw_cave_salamander.glb": {
+      "git_blob": "9fdc97f044519b0ef9ca10bba3d44d6e502ffbf6",
+      "sha256": "091f3c22a76875317a39faffe4b1d9251d0f1746f556d78a6b3a7d6360c3a5a7"
+    },
+    "assets/models/geometry62/hollow/hollow_jaw_giant_bat.glb": {
+      "git_blob": "cdc61070d6695f63a22c15999f30492cbab29281",
+      "sha256": "adbe80cb2d9c344c3feba4ae618d5c84bd74f6c964ae8b157ade82f62f31e8b7"
+    },
+    "assets/models/geometry62/siltfen_marsh/alligator_gar.glb": {
+      "git_blob": "b2f33a3f71a4262a8e56a3596d00a7709fd923e5",
+      "sha256": "1388300748c1f39623e7238c55414e4792b2f5d9b669884edc6a9fd97a2e199e"
+    },
+    "assets/models/geometry62/siltfen_marsh/alligator_snapping_turtle.glb": {
+      "git_blob": "3f2048ae3d5e5a51b56d47bbb4606d83cf059076",
+      "sha256": "cec4ac64546086dd41c4d1cfd61bb11e5ed3b447c7e6f2374c8a0386f66559b1"
+    },
+    "assets/models/geometry62/siltfen_marsh/austroraptor.glb": {
+      "git_blob": "4700ce534c05ef39336433bef1b573a60da27b94",
+      "sha256": "84856cfe5e9f76ff1af93a284179cc24c759fd63cffbd478542040ea2cd2986e"
+    },
+    "assets/models/geometry62/siltfen_marsh/beelzebufo.glb": {
+      "git_blob": "acf01fbf9ffe2c080318df9517f245483b2e779a",
+      "sha256": "abca105862a0342029c2a5131447a0fdd91456344ea542e48397e1df665f7336"
+    },
+    "assets/models/geometry62/siltfen_marsh/capybara.glb": {
+      "git_blob": "aaa2bb770340683382b5a0128cccb7411b6c6903",
+      "sha256": "1925edc91ade62074f7a11e48d2f25287ba567b8ff71d807f79546301d07791b"
+    },
+    "assets/models/geometry62/siltfen_marsh/corythosaurus.glb": {
+      "git_blob": "fc9ad7f9a9e134d91e9ee5ea7ab11413c9b33d8f",
+      "sha256": "3cbd8e75010fbf6bc72506d1e8d2f8e7bdacdefb0faff867e900e1772fc0b184"
+    },
+    "assets/models/geometry62/siltfen_marsh/cottonmouth.glb": {
+      "git_blob": "8289c26b1d1e0eaa4735c73eaa96bdd1610e5833",
+      "sha256": "64235c1490a3c638cbf78b7a04dd5c1acf9d31a54f8491d98f2be52796be86de"
+    },
+    "assets/models/geometry62/siltfen_marsh/deinosuchus.glb": {
+      "git_blob": "e58c457bbf8b2effdab04101ed354afaee60d0dc",
+      "sha256": "74d828c3878f802ddc4781cecdbcba0363a70a05b18bd9f4dc0325103dbd1ac5"
+    },
+    "assets/models/geometry62/siltfen_marsh/diprotodon.glb": {
+      "git_blob": "f2dfa17a2b2dd8b29746899396106a7b1084bb7c",
+      "sha256": "9b2fc75d4c3f87d49498083ef138880f0c611c09a6162d6d654b85bab949f58d"
+    },
+    "assets/models/geometry62/siltfen_marsh/fishing_cat.glb": {
+      "git_blob": "54bdc540071a16679dd5566f4c2107d0e927bffa",
+      "sha256": "a30547ee20371360c72daf4ff8df0cc791b1f4305b4e15af89f367e0869df5e7"
+    },
+    "assets/models/geometry62/siltfen_marsh/great_blue_heron.glb": {
+      "git_blob": "255111876d2547da4beb04617542603399bbab02",
+      "sha256": "92d4f26da4f03633e35caa0f216c05b60006ce89cf12ab147825a71dc2b6c30f"
+    },
+    "assets/models/geometry62/siltfen_marsh/koolasuchus.glb": {
+      "git_blob": "b98dd2696f805cf220284943abee7a2981890167",
+      "sha256": "33f427a7fdbc9fe076c2cd9a65cbd2ed5c1e81da0954f91c5b47f912d492ab98"
+    },
+    "assets/models/geometry62/siltfen_marsh/moeritherium.glb": {
+      "git_blob": "ee18e114fe547275c5f39bf0ba615e4404f074d0",
+      "sha256": "cc21b55776783372213ec12745ac4e4795f2553a0700d948ac0d2dabac23d4e8"
+    },
+    "assets/models/geometry62/siltfen_marsh/nigersaurus.glb": {
+      "git_blob": "f583010134dbe15e28a0a2e1094ed6fea41fccac",
+      "sha256": "92f15be14fb3ebc1b30d92de1b760171f183b9275386788839a9528ba66aa966"
+    },
+    "assets/models/geometry62/siltfen_marsh/ouranosaurus.glb": {
+      "git_blob": "da8017b7c0b60d080be84752154f3e1b187fc7ce",
+      "sha256": "e0d3fff66df439cc6b3e9114464d5282d057f1d37f58f50c06cb2923c2d69dac"
+    },
+    "assets/models/geometry62/siltfen_marsh/roseate_spoonbill.glb": {
+      "git_blob": "a8ce520b89aa9b647db22a2a0c43b2ad023e2a02",
+      "sha256": "c8d46201308962c6d52cd147511979d3746b14a213f0fe22505fdae7afcb9277"
+    },
+    "assets/models/geometry62/siltfen_marsh/shoebill.glb": {
+      "git_blob": "2454b85ff3d7b478b73a59b0155d51519f912b5d",
+      "sha256": "ba9cc2afdb2cdbcf2fd811e750e2d28e631a80f923dd253629a15341ac3bf6af"
+    },
+    "assets/models/geometry62/siltfen_marsh/spinosaurus.glb": {
+      "git_blob": "035aa60aadfeb060bf1621596928642a8af65250",
+      "sha256": "e3909b13bdc0f10b632ff95234ee89bbc68e5ed2addceeccc7bc2ede6c55e4ab"
+    },
+    "assets/models/geometry62/siltfen_marsh/suchomimus.glb": {
+      "git_blob": "dd0f62586736d1d113f404da572c15db642b9185",
+      "sha256": "0f6f7538156f4407ffaa60e667c2848eb9eb5210f96cebac60f6129a0af229ee"
+    },
+    "assets/models/geometry62/siltfen_marsh/titanoboa.glb": {
+      "git_blob": "3690d8248aab512e7f6a5977e927f0af03e63b5c",
+      "sha256": "20523a5d93b3e568cb0d067a7999a6b4e11895ae9a9e12d43bae1ad00dd4a891"
+    },
+    "assets/models/regional_review/crown_peaks/alpine_chough.glb": {
+      "git_blob": "c57d1804c515c0fb3ca6673f327adb355231c0f7",
+      "sha256": "67acc108229a65201ba208e58f8df1a349689ea3ef5a1254281178c278aeedbe"
+    },
+    "assets/models/regional_review/crown_peaks/bootherium.glb": {
+      "git_blob": "4025f83e15a38756e9bcf4ee5c38dfadc3e9ccbf",
+      "sha256": "5d6555d6e570b3dd3317e9ab24145a28c2a8576b00595fc06951ec83b4a6cf0a"
+    },
+    "assets/models/regional_review/crown_peaks/broad_fronted_moose.glb": {
+      "git_blob": "00ac6be2069c5babe165f2b29bd2e5a4bbfca44e",
+      "sha256": "e48b5cbd4027c98d390ed37ad810c680db2abc803757e862fb4e7d7f3505d93d"
+    },
+    "assets/models/regional_review/crown_peaks/cave_lion.glb": {
+      "git_blob": "a58981960f0d262d1aa04e943ddf736ecf564494",
+      "sha256": "61d83f86dc8925d28c49cde951dc5bf614faea741471d7bd87eb8383c4948a61"
+    },
+    "assets/models/regional_review/crown_peaks/cryolophosaurus.glb": {
+      "git_blob": "e12c1a440cc0b4bc4025cf9f59c3a62b72d5dea6",
+      "sha256": "8dcb633d60d32dccd7f913f04bc6980754de4601f67deed067af86fa20761c96"
+    },
+    "assets/models/regional_review/crown_peaks/edmontosaurus.glb": {
+      "git_blob": "f515e54c1101934df715202ce593f65d46564a79",
+      "sha256": "e17ec2923d79f35b628069848bf9e0cc576165a8f90444bf2c1443d7c7cdb532"
+    },
+    "assets/models/regional_review/crown_peaks/giant_pika.glb": {
+      "git_blob": "39593d854e5c1fc60000a930d7b5caa40b369b08",
+      "sha256": "6e881027651046d868ffb4e5a9bf0b013a83bbfea962e54c8edf81363e09c030"
+    },
+    "assets/models/regional_review/crown_peaks/golden_eagle.glb": {
+      "git_blob": "5e94fb017edcf68aae43ee2fdd6ae79e01d5ad26",
+      "sha256": "4be76cf24bc9520c37459b49044e68fc6c7e5e7b79f434f7b483cd32675e1753"
+    },
+    "assets/models/regional_review/crown_peaks/harrington_goat.glb": {
+      "git_blob": "3f6211d5d0f75deb652dd82a4d549e960cba6718",
+      "sha256": "a42a4c72f90d6dbbb63cbe10694b3e16e12da3f44bb35ed551000f628bf96a40"
+    },
+    "assets/models/regional_review/crown_peaks/himalayan_marmot.glb": {
+      "git_blob": "c28ff45c8988f6942a159f151a05e69a6623b34f",
+      "sha256": "055c2a7c05ababd36b13d203e7e3dab054e7264dabcfc01613f80bde7e02718e"
+    },
+    "assets/models/regional_review/earthroot_highlands/albertosaurus.glb": {
+      "git_blob": "4bb6e7ef614069783c662744340145df2a663574",
+      "sha256": "335f0a15bd979964816312ab5657ecdcefbff828a6249d1ff00ba447ef594551"
+    },
+    "assets/models/regional_review/earthroot_highlands/ankylosaurus.glb": {
+      "git_blob": "460c82f4e6ee9790cf97fe2a508864f6f8bbb008",
+      "sha256": "850fe2c6e6daf0f33f05875ce801e243b087bc213c3228511222273e71be9f25"
+    },
+    "assets/models/regional_review/earthroot_highlands/common_kestrel.glb": {
+      "git_blob": "45767be3d751d1dfbacc56ec7bd64e05fb726cd8",
+      "sha256": "7f91c564f9a7a94fa86b0a33eceab92076f15d86201262f1b670ae1fa4800a77"
+    },
+    "assets/models/regional_review/earthroot_highlands/corsac_fox.glb": {
+      "git_blob": "8fa00001058fd345cf75184192c195d6012fdb04",
+      "sha256": "df3a137f8497a553ff7e7caa6b876d503fdc290581db16fcc1d48f5b2d316beb"
+    },
+    "assets/models/regional_review/earthroot_highlands/diplodocus.glb": {
+      "git_blob": "a61e4957f09ad14819ad7ce94209485cd35cbb1f",
+      "sha256": "c551b0951a5f8ae062f81d26903a4508bcf257b230100826826132309ef9242a"
+    },
+    "assets/models/regional_review/earthroot_highlands/european_ground_squirrel.glb": {
+      "git_blob": "eba879bffb32eec2cb0fc66a255237e363e3f204",
+      "sha256": "eb5d7c9cf54f58aac82c033787e8a1d817b9dca1a7db37cd356c1f7d8910a123"
+    },
+    "assets/models/regional_review/earthroot_highlands/european_mouflon.glb": {
+      "git_blob": "e8151437a26e90b48313056ba705c16ec7efb5ea",
+      "sha256": "ea4d9cdf756ed0072f7d45f840670ee22ad2ab23cd96471b216d66b03dcd435a"
+    },
+    "assets/models/regional_review/earthroot_highlands/great_bustard.glb": {
+      "git_blob": "7b8fe9e18fa882ceb622b8b28adda5a8a4cf6a46",
+      "sha256": "7d2021fca45c74b34bf06cfce70ae9ed7685ccd7326a2335d5af7ad8ec4cb16a"
+    },
+    "assets/models/regional_review/earthroot_highlands/homotherium.glb": {
+      "git_blob": "68bb09f4596105a7fd8143007dc29aaea5faaca8",
+      "sha256": "394498c39f7a232e6c6d4aed492b4070470bf260bf951d4f73c8711b0272a166"
+    },
+    "assets/models/regional_review/earthroot_highlands/iguanodon.glb": {
+      "git_blob": "f92bd8a9f8b3e32b498871d71d2a3a123cadc696",
+      "sha256": "ec91bb163186ef092e6f555f1b51f6e2e1ce71fdad80aa28564e72fe1cf1cd4f"
+    },
+    "assets/models/regional_review/earthroot_highlands/irish_elk.glb": {
+      "git_blob": "78dc599acaa794c4417754b3a2a83b5fe164ac44",
+      "sha256": "12d137cff7cab8f6c361c6319effa8e1a89f49529474d90fe573f288e7fee79e"
+    },
+    "assets/models/regional_review/earthroot_highlands/pachycephalosaurus.glb": {
+      "git_blob": "3597c83c17ead8f94ff55261a04e78fb6e5eecc3",
+      "sha256": "3bb0aa37f3327ffeebdb2849913d5e228227d31f506e7103af9f15543f339ba3"
+    },
+    "assets/models/regional_review/earthroot_highlands/paraceratherium.glb": {
+      "git_blob": "031691510f809db5eed271d5632c1feb4540c239",
+      "sha256": "40b910128c2241eab32275e6af109e16b066b47b6dd34fe8fbd29ced593be655"
+    },
+    "assets/models/regional_review/earthroot_highlands/plains_zebra.glb": {
+      "git_blob": "bb66e6aaf4e17a214e5f07e95009d9124f64ffd3",
+      "sha256": "e4b535b9c9cd51c3bead8912f863b166fe5ca9f858987a2eaaf9c563e6b7f664"
+    },
+    "assets/models/regional_review/earthroot_highlands/saiga.glb": {
+      "git_blob": "c7cd7b55b8342dc2e58c3fa50d6f9d456acd18c4",
+      "sha256": "5e1fda9b46ddf109d15f32f9fe71acfbff1fdf1442dae1315865d3a013932611"
+    },
+    "assets/models/regional_review/earthroot_highlands/steppe_bison.glb": {
+      "git_blob": "3e980d21c0d522c8e4b8fd59fdb7265f25e08e33",
+      "sha256": "07550f1fb6dd3ede9d71cbd5383eaf823cc3c596c217cfc84bbc59efd05b21e7"
+    },
+    "assets/models/regional_review/earthroot_highlands/styracosaurus.glb": {
+      "git_blob": "86d9e6441c1c7eba5ba3aabe53e33fde38c97c09",
+      "sha256": "dab41fb3e1986773dee3a011e68cdffcdbd12931ba5838211e7b706c19811a21"
+    },
+    "assets/models/regional_review/earthroot_highlands/titanohyrax.glb": {
+      "git_blob": "f36991250a0b2b5bf11e5fae54c323c8a97069ea",
+      "sha256": "e39dd632a0780a8a20e14d305e90a5ba62e0b5983ede7cdcfbcde681a79401ea"
+    },
+    "assets/models/regional_review/earthroot_highlands/toxodon.glb": {
+      "git_blob": "f7d912533c66ba0a26e707b76fd42192599eb1d8",
+      "sha256": "68c8dbb68cf287f31a06fe13b6fa7045b4e7d0e6d36143aa007da9d8b7673432"
+    },
+    "assets/models/regional_review/earthroot_highlands/wild_yak.glb": {
+      "git_blob": "a69a540518eec0aa30ca633f17612720f3d20be1",
+      "sha256": "467b07c8b5c582100483f998bfb2d7aa8e8c0e0fa7f4a51d644947e323fa9158"
+    },
+    "assets/models/regional_review/splitstone_canyon/acrocanthosaurus.glb": {
+      "git_blob": "07f532072fe1739e7119252b53f81ccd6f33190e",
+      "sha256": "23f4159acda7a550c2dbc9bde62d142eae33df79b03cdf76ac3c913ca648ced8"
+    },
+    "assets/models/regional_review/splitstone_canyon/amargasaurus.glb": {
+      "git_blob": "4f172c4ed66482b2bc9fc7037295773c216cd230",
+      "sha256": "23f88e887842666dcc040fcf6b063669ec81071510196b6727a7782735212233"
+    },
+    "assets/models/regional_review/splitstone_canyon/arctodus.glb": {
+      "git_blob": "be5f05cc66b7763ce9a957e35b30f86020a9ae0a",
+      "sha256": "efca76858ff116e7aa588cb3055cfddf8b4bc807e4322a5742e5c736a3f854a9"
+    },
+    "assets/models/regional_review/splitstone_canyon/bearded_vulture.glb": {
+      "git_blob": "a1733c8af70c56bf3eaaa76ea282e4757e88501f",
+      "sha256": "a4f5890789602d4107360ddf57044e46cc4f367759a9a4c3e21199aa81367060"
+    },
+    "assets/models/regional_review/splitstone_canyon/canyon_wren.glb": {
+      "git_blob": "31a17836324b713c188f3bc2c1125063e4bf444b",
+      "sha256": "97591d93893753b565879bb5ea80bc25efadfe931bfe9fba97cd7fb93277b9e1"
+    },
+    "assets/models/regional_review/splitstone_canyon/cave_hyena.glb": {
+      "git_blob": "2555e29a7e05e449ee8c9e903297c1476cf2fd10",
+      "sha256": "2be0112ee5c74fba42ff1907f1c1cfd40dc238270bb0245d46a172b2bd38ba6d"
+    },
+    "assets/models/regional_review/splitstone_canyon/chuckwalla.glb": {
+      "git_blob": "e508243fd0545e1fb1846e94b2256f909b8d1e04",
+      "sha256": "fdfb62450ea698fd36edca465b718a8f2ff30c085655c137558299f06e819a8a"
+    },
+    "assets/models/regional_review/splitstone_canyon/coelophysis.glb": {
+      "git_blob": "ba5ae88cbb3e01f0e3198c65bd6f18df6816c677",
+      "sha256": "d99e36f51f437723fb5b0a765579fd6c1c50d5ced035d7744f7aafafa991eaf0"
+    },
+    "assets/models/regional_review/splitstone_canyon/cougar.glb": {
+      "git_blob": "58d7c272c340bdf29ec8107e2c33d7baf817aba2",
+      "sha256": "924b069cc4cddaf0886efdf862211758e600a6f81f0f204ca595af11b3bab4f6"
+    },
+    "assets/models/regional_review/splitstone_canyon/daeodon.glb": {
+      "git_blob": "53caf825976500ec57d970af66d8a7700571bf40",
+      "sha256": "0cbdbbd1d7289579438abd8eed41dd328404c3a325a671c42462ef05b5e63c62"
+    },
+    "assets/models/regional_review/splitstone_canyon/desert_bighorn_sheep.glb": {
+      "git_blob": "d7bc182f9e715f8e37a5d940d9f8b94f4a864c65",
+      "sha256": "ec620ef574cfc0e0a4dcdc3ce87089096bdfda1e221accc23e68582d34032a6e"
+    },
+    "assets/models/regional_review/splitstone_canyon/dilophosaurus.glb": {
+      "git_blob": "6a6fa6febfca9eab6ab7b19d680739e2119fcaa6",
+      "sha256": "2475ad52daf4cbd9d705fd47aeedfa835c5249d2fe7bc14e4ba17449979cdb06"
+    },
+    "assets/models/regional_review/splitstone_canyon/golden_jackal.glb": {
+      "git_blob": "775d947f0190401bbee9088678f0a8b2c697e8df",
+      "sha256": "0ddc703939aa1529614654eb887bac156e432248c5707c372984360a5a76980b"
+    },
+    "assets/models/regional_review/splitstone_canyon/kentrosaurus.glb": {
+      "git_blob": "a847af6159d0ad44b1631ae17470163d7a0b3fb5",
+      "sha256": "da1345465221a033e77b48c2d5630588837aba157ea9c788ced4803076295b52"
+    },
+    "assets/models/regional_review/splitstone_canyon/leptictidium.glb": {
+      "git_blob": "d39bdf9aeb28f4df5b8c6f750941bd5827a2bdf5",
+      "sha256": "7c93ec7ac7e0f1bbcda12dfe506b370f84e9cf612fd2dc10b56f54efaa9c5b7e"
+    },
+    "assets/models/regional_review/splitstone_canyon/macrauchenia.glb": {
+      "git_blob": "4215f492cbce0926103bac7485aecf97cbe112b9",
+      "sha256": "105ce004d85bad9c0bd715ef1eab8376bb3d38816657f4c590472ba2e0b3b176"
+    },
+    "assets/models/regional_review/splitstone_canyon/megalania.glb": {
+      "git_blob": "12fa10cf3f4b2c99cac99b8de8c17f0495b809f9",
+      "sha256": "065b9aa6f37300e472ccca22005b9d2ec952efa978191167eccb6c2fd49f440c"
+    },
+    "assets/models/regional_review/splitstone_canyon/ringtail.glb": {
+      "git_blob": "86c3f1ace53aed681d683b0815b8bde713741ac2",
+      "sha256": "f5fae080bdcc9f907133a9ad2f8bc619bd1931244be6aa538d1442a21a543847"
+    },
+    "assets/models/regional_review/splitstone_canyon/rock_hyrax.glb": {
+      "git_blob": "b34018097c308fcaf2cc59202842dc044fab1133",
+      "sha256": "d71fd12fc21319ab3de30a485f15fbf1b094758f8ec6c57fcc39a7569a7e0a67"
+    },
+    "assets/models/regional_review/splitstone_canyon/therizinosaurus.glb": {
+      "git_blob": "e364cffcce012eb8cdb785648c974bdb1f8edfb8",
+      "sha256": "a864b3c0bd5882605c598a168a2f5b3fc515697bfee7ea8be9395140de11acd1"
+    },
+    "assets/models/regional_review/sunbough_forest/allosaurus.glb": {
+      "git_blob": "718ef12c7874bc1b71ded9f1d5224ec93cfd72ee",
+      "sha256": "a1fdd32eb2b56d8311c55969e5e8fb7e3c6107bcd1a9e63d8f41d7cd8bbeb753"
+    },
+    "assets/models/regional_review/sunbough_forest/american_mastodon.glb": {
+      "git_blob": "80ba2a865174e6a7e90d143d56c5ac522544dde2",
+      "sha256": "9213ab4f4fa66c6dba2cbbcfd7337c11044252c210ed95db886a917d619e5e31"
+    },
+    "assets/models/regional_review/sunbough_forest/amphicyon.glb": {
+      "git_blob": "8aa8be0bdb776636dcf563e109f247039eadf64e",
+      "sha256": "4e8df8935c768c50a517ccd26ccfa8052f4c66563993eb16b8225f5ef7898f21"
+    },
+    "assets/models/regional_review/sunbough_forest/brachiosaurus_fernback.glb": {
+      "git_blob": "5700c9d0836b7a7e5680c426a935a7ea6112ffc3",
+      "sha256": "e1f4f3f2a3af923aaadd2c3aace8e6db3f11af115bacf7ce98c3e7cb53505be7"
+    },
+    "assets/models/regional_review/sunbough_forest/brown_bear.glb": {
+      "git_blob": "02cc7deb7b0b8297bede5c42e8714b7027f585b5",
+      "sha256": "331b619dd883c4f067b376e6f637c07814b8481fb8bc20b036b5e6feb851ce47"
+    },
+    "assets/models/regional_review/sunbough_forest/chalicotherium.glb": {
+      "git_blob": "2d6d1068da8f8bce7a8244aa8dbf1d39afd6292a",
+      "sha256": "067a710798009edd2762bb66f3becba9eb8d9b2611e69dca2f651e7df9daca52"
+    },
+    "assets/models/regional_review/sunbough_forest/eurasian_lynx.glb": {
+      "git_blob": "fc6973173a7885e8bd6a74f1eb2e83ca584b8f06",
+      "sha256": "a4c049857c63158bc9e9e5bc883bda3709e7f2aabad6b9e206408d50d15d6c7b"
+    },
+    "assets/models/regional_review/sunbough_forest/european_badger.glb": {
+      "git_blob": "1014fdbeb7a34a1060433c4310ad489f1230dde1",
+      "sha256": "2b4b536e4927a1a73956cbd6d293d0c5bbce0c8ceb0c51cb9fce2746d4cb005d"
+    },
+    "assets/models/regional_review/sunbough_forest/gigantopithecus.glb": {
+      "git_blob": "eb41d3346a6763dd9d4a6bbce38d60950b6ab4e4",
+      "sha256": "d639b87da17c4bbbb4768d06a121bdfcdad554f9aa26aaf9db9a7e8426c7d858"
+    },
+    "assets/models/regional_review/sunbough_forest/heterodontosaurus.glb": {
+      "git_blob": "036a38f90b601e868aecbef7e50b33df61f94189",
+      "sha256": "23ef2abb7742486b3ce3842763924673beb71e4cd2548be2b2f8b1a5c3d8ac2d"
+    },
+    "assets/models/regional_review/sunbough_forest/mesopithecus.glb": {
+      "git_blob": "8545ed55b2b25d17d0db343fc3811c0122827644",
+      "sha256": "3e5e786200a679cd9d142d8892bead7c5ea5302a8306b2ba02026b9440f86494"
+    },
+    "assets/models/regional_review/sunbough_forest/microraptor.glb": {
+      "git_blob": "790006db439335ec386d34b8da834c1257ff37ff",
+      "sha256": "e67dedd8d59828a464184551e090e8742ca1715025cc3c5e48fa0340e2ebebba"
+    },
+    "assets/models/regional_review/sunbough_forest/pine_marten.glb": {
+      "git_blob": "8ef80543ec79bc7c928eeac4649293b60d691128",
+      "sha256": "e0a8d5bd11138b984f26db13da85fd49ba119963fe908675e3e9f9330debbd3b"
+    },
+    "assets/models/regional_review/sunbough_forest/red_squirrel.glb": {
+      "git_blob": "f496560e696f06bb904d087854b4bea76e01dcd1",
+      "sha256": "6bd5b6802a1a467afc2d1be9784135c579711ec4fc5d309db128adad33ed2e7d"
+    },
+    "assets/models/regional_review/sunbough_forest/roe_deer.glb": {
+      "git_blob": "1958aee0beb09d2176161a70abd102a468cced3a",
+      "sha256": "a5fd50d85ca9c94f3e4df3e8feef135726835ab9b2697891110cc97b157b7096"
+    },
+    "assets/models/regional_review/sunbough_forest/sinosauropteryx.glb": {
+      "git_blob": "a27a2df6fa2f243bbeb3fee6f8482142f5bfb6cd",
+      "sha256": "8e5f0c6c60ccc3b75a12ab09db9f56766287ec73710f0c458753f87ec0945786"
+    },
+    "assets/models/regional_review/sunbough_forest/sivatherium.glb": {
+      "git_blob": "3ea3e01824f1e087ff418ee132e249cbbef87a10",
+      "sha256": "7c82df1d682bf7e6d21c9842d801ae4a24416a746c637028f13b5f56be5a6445"
+    },
+    "assets/models/regional_review/sunbough_forest/stegosaurus_mossplate.glb": {
+      "git_blob": "b61b297d15f27140412ac1594a43c5912f9346cd",
+      "sha256": "008b5ca90afb45f7d900f27eeb9ba30e1438e30fd6fada1d086c6034e5df912b"
+    },
+    "assets/models/regional_review/sunbough_forest/tawny_owl.glb": {
+      "git_blob": "d220552d882e0106e49d3a01db09ca954e7dea0a",
+      "sha256": "8cdd0cf5402ee65ce42877f4a4de812b0cdde1f3d09fe0e705b13ac3657bc76f"
+    },
+    "assets/models/regional_review/sunbough_forest/wild_turkey.glb": {
+      "git_blob": "dd13c97c4b844ba75ddee68cc4a48cfa86760266",
+      "sha256": "2fff1093147e49c3729bea48dd91adcbbef06878dcfc6f5d5dbdbb0c1402f8c0"
+    },
+    "assets/models/review_or8/bears/hollow_jaw_brown_bear.glb": {
+      "git_blob": "a4825331d02dfd57bc61d862349fba2f30525ec0",
+      "sha256": "4776742eefbdeaee7b265c57db41169ea3b1980537822dabf722e370a31dc8e6"
+    },
+    "assets/models/review_or8/eden/barn_owl.glb": {
+      "git_blob": "3ac31853a59bbb3eb1b19d4c0cc3daa6943d333f",
+      "sha256": "ceedc3eff60872a1a3640854403e374566a29697760ceb20e0c02e0aeec98850"
+    },
+    "assets/models/review_or8/eden/european_grass_snake.glb": {
+      "git_blob": "d8a4d9989e124f3441c117497f1aac1bd7d7a318",
+      "sha256": "cce317cbb5fee7f031ccb75f927758193a95d799cd804fa5aa0cd1e8e419040c"
+    },
+    "assets/models/review_or8/eden/european_hare.glb": {
+      "git_blob": "58ec67ffffbdb61f4abcb6cce2087a4ce0d11323",
+      "sha256": "871abbc0fb0f30c7346f3b82a1a9862b38853ef7b074ed11cbc72be632b50d53"
+    },
+    "assets/models/review_or8/eden/european_hedgehog.glb": {
+      "git_blob": "f98a7eb343efe3b82b356a626b0f45e454d5771b",
+      "sha256": "d61910de3248381b117f68e1b89cf34e72339d989087983c0a5f6d8e2baa8fe3"
+    },
+    "assets/models/review_or8/eden/glyptotherium.glb": {
+      "git_blob": "f5469ec62489221303c4845d15861b1722c1a77b",
+      "sha256": "b4b71a19396d16fcaf1e6a52dc30ad4e6c9b5eaf48a80afbeb75973c53b068ba"
+    },
+    "assets/models/review_or8/eden/grey_partridge.glb": {
+      "git_blob": "5a27f539d3825846c1eb58db21656b9ab80288be",
+      "sha256": "744c860a8557d71ecb2c8a1862389c9fdc409af337aa8edb85c2163a2092967c"
+    },
+    "assets/models/review_or8/eden/harvest_mouse.glb": {
+      "git_blob": "e3356fdd78c7e0c250cf4a46602795fa6c6f9dd1",
+      "sha256": "124cca554a7a924bcb42fc8e5aa61a9da534170b01e62cc62cc6f06f8bd9a09d"
+    },
+    "assets/models/review_or8/eden/jefferson_ground_sloth.glb": {
+      "git_blob": "2de94bb5f5860eb3ef3cc224d9396c4cc3c3f7db",
+      "sha256": "54d838dd6c04731a6c984b48427f0fe648bfb1f03568b2094d638c789c8a8f1c"
+    },
+    "assets/models/review_or8/eden/maiasaura.glb": {
+      "git_blob": "6b1849888da749dbda5de850a0f8e5df7261690c",
+      "sha256": "6c35602b3aab43584258a88a34e86c577d515beb41f98ede4d6d88bd4ec70c43"
+    },
+    "assets/models/review_or8/eden/nuralagus.glb": {
+      "git_blob": "b5fb65de37813e6abeb7ff0cb3756e06ea2f6ad1",
+      "sha256": "5493caa46cd04c2ab78cf84b7ddddd91a17da35a7371fe0fe5286e787fcbd5ba"
+    },
+    "assets/models/review_or8/eden/paenemarmota.glb": {
+      "git_blob": "c5f64fa481feb7fc4566c8d856c240a0c702b3ac",
+      "sha256": "decc62a3ed648464b6441d3abd8b78f549fe507b1753d941170b678cbe653122"
+    },
+    "assets/models/review_or8/eden/psittacosaurus.glb": {
+      "git_blob": "b1988539e6f7077bfcaccbd31c9e523782304e91",
+      "sha256": "1bf41f9f70358273dc37dc7ddf9a3eac31eeed49a56ddcba31a526c72b026574"
+    },
+    "assets/models/review_or8/eden/red_fox.glb": {
+      "git_blob": "da1f971609501a434ff6a751ce4e4e63b091ae78",
+      "sha256": "a14415609c56387920fff3cec87a8310e86c9ab25a01b459b8dd8dbda8779d12"
+    },
+    "assets/models/review_or8/eden/struthiomimus.glb": {
+      "git_blob": "69c9e08e53a5118dfc0b14cd68edd5b97c492e28",
+      "sha256": "18d6f4436519922175058ab5531144f6b99a1702ac967ddbcbc5980e76c306d3"
+    },
+    "assets/models/review_or8/reedwater/anzu.glb": {
+      "git_blob": "20e482662cf1231c77b54ec869d9ac430587015b",
+      "sha256": "eb33bcd2dca82942d73da8ddb4670833ba32a0b3feb47dd84551a79fc445c752"
+    },
+    "assets/models/review_or8/reedwater/baryonyx.glb": {
+      "git_blob": "4f537e3d84c4900aea5a236e66c8aa2a06cb1717",
+      "sha256": "2d2f7b23d66337c8204c45e32eaaa53b3f7966418f342bcb5b1c15bd1fed64ba"
+    },
+    "assets/models/review_or8/reedwater/champsosaurus.glb": {
+      "git_blob": "d5eb4e1da106a5694a8894dda450f57bd9b0a07c",
+      "sha256": "c617d743d529fbef9883480307f64b943e5c3db681a23e50ab9e962b4f0e9bfe"
+    },
+    "assets/models/review_or8/reedwater/common_kingfisher.glb": {
+      "git_blob": "b51e973039c09501cdc14fb86a4ecdd6c537e0f9",
+      "sha256": "603f4831e71b402968500b2c7f473444b5b8317203f21da10007965a48185a67"
+    },
+    "assets/models/review_or8/reedwater/common_loon.glb": {
+      "git_blob": "7f7eb60122570c7f2a41775d81eb387fa7bb700f",
+      "sha256": "95b6d9874fd479f43dc9f884be61a7b159c25f39904700e312cee27cdfafe48b"
+    },
+    "assets/models/review_or8/reedwater/giant_beaver.glb": {
+      "git_blob": "8c1417bbd9960ae99405eac21f34ec933bb08064",
+      "sha256": "325fe2f78fe23b3f13c333fffd86db451d342a55683c51d84ff682344deb1c5e"
+    },
+    "assets/models/review_or8/reedwater/north_american_river_otter.glb": {
+      "git_blob": "c66b59970759a8d3b303696fcd294c69f4b32300",
+      "sha256": "015ce86a05e2d74eebac1a5e336b4010be66fa3d28a63d163c9bec330c59ed16"
+    },
+    "assets/models/review_or8/reedwater/oryctodromeus.glb": {
+      "git_blob": "ac5967534111ed9326d83b1c122f5135005f4369",
+      "sha256": "d563b833ee33f9ef7497cf200fd2fe3a35de7d56c69099d5f550a9d9b7131cea"
+    },
+    "assets/models/review_or8/reedwater/painted_turtle.glb": {
+      "git_blob": "bb2d8afe6077f3365630c202852c6aecdc67211e",
+      "sha256": "a46f8c897e43cf3a4e7bdd1e6cb1806d531ba5bba88639552a13e1eb8a8d35b1"
+    },
+    "assets/models/review_or8/reedwater/parasaurolophus_reedbank.glb": {
+      "git_blob": "e9c51845568f2a43c9693e32d328862ae40e6d66",
+      "sha256": "7ec2902d64c90f4dcd615db00917cf71db80250cceb7b671600977804415a0cc"
+    },
+    "assets/models/review_or8/reedwater/scelidosaurus.glb": {
+      "git_blob": "65df75074edcf8bf4eabfd06c94a60be662d9adc",
+      "sha256": "314f1cc5e4ebb0441dd2f230b2ebdc60c32bc5959ce14579659d46d1659a6233"
+    },
+    "assets/models/review_or8/reedwater/stupendemys.glb": {
+      "git_blob": "fe08c9f372b5e5b7266a483a0dd3c1b8b011ddbd",
+      "sha256": "12077af664c277fd669a73786084abd407c57d4cd6320d6787dd2909b0d212af"
+    },
+    "assets/models/wildlife/regional/awakening_valley/barn_owl.glb": {
+      "git_blob": "c03f74911dc6ec30d38dff8c97fa52e719d61767",
+      "sha256": "9fa9f3321c3fd5f3398a16206cbaaaa739a291e71728c010b7c929f4c3ce85e2"
+    },
+    "assets/models/wildlife/regional/awakening_valley/dryosaurus.glb": {
+      "git_blob": "f6ef1f235ca4b1b49ab8416ebd6d9505136de783",
+      "sha256": "c1958b63ef24151cb12695941cbe617a0f550affcb330ece1cabe52486bdae75"
+    },
+    "assets/models/wildlife/regional/awakening_valley/elk_wapiti.glb": {
+      "git_blob": "5482959120fddab6e149bf4aea704817e7fcc2ae",
+      "sha256": "718132ccee57c49d72d7cd5a39390fc3a7f6109a3431195c4a0b10d0f13f1f08"
+    },
+    "assets/models/wildlife/regional/awakening_valley/european_grass_snake.glb": {
+      "git_blob": "d91717e78d14607178b81b549b382b33472b6714",
+      "sha256": "3fd6a5421e751702f42d6467ceb059299f6a4360eecb33feb6fe5c6de5fe586d"
+    },
+    "assets/models/wildlife/regional/awakening_valley/european_hare.glb": {
+      "git_blob": "8c08ca106615f990834960459564434095628774",
+      "sha256": "50a898ae6709692fc8533c5d13b39929fc74bf77316306284b61cbf6fa66325e"
+    },
+    "assets/models/wildlife/regional/awakening_valley/european_hedgehog.glb": {
+      "git_blob": "6faf87226abb238f3ea504a47f6ebf13de97af45",
+      "sha256": "72d2d91dfe8732ecd251cd43e81fed29885be1f74c3c3718c37e2400324db262"
+    },
+    "assets/models/wildlife/regional/awakening_valley/glyptotherium.glb": {
+      "git_blob": "394f5cc83940075133e37403ea79894e4083b382",
+      "sha256": "efb39de4b9b2112290f7085341d32e4803d0e862fa9c7394be943cc9483c4eb5"
+    },
+    "assets/models/wildlife/regional/awakening_valley/grey_partridge.glb": {
+      "git_blob": "a8cbed2b16386814d08530c7a7309ce9a487359b",
+      "sha256": "214996011cfd5804a673a3df0455d14a1e9a53b78415b266db0931850bc2aa62"
+    },
+    "assets/models/wildlife/regional/awakening_valley/harvest_mouse.glb": {
+      "git_blob": "4ad0d3232dd71a54d166e90e3958789e00d3ecb5",
+      "sha256": "92c58bdc920542a14c6eca3db15e0e26be8d09e5971f57f2b675c954ae13fe5e"
+    },
+    "assets/models/wildlife/regional/awakening_valley/hypsilophodon.glb": {
+      "git_blob": "05cfaeff5f6304531b7b9e579c903152749ec51f",
+      "sha256": "39e625575dd2543d35cec39a7433eede8f14841e4254923e7822114e2c781802"
+    },
+    "assets/models/wildlife/regional/awakening_valley/jefferson_ground_sloth.glb": {
+      "git_blob": "c7b28d35173d72b855331a320fd3f95b28bab1b7",
+      "sha256": "73ce4c36ec4dd47121a0addba1782850530becb1d0908322ee0b145523364528"
+    },
+    "assets/models/wildlife/regional/awakening_valley/maiasaura.glb": {
+      "git_blob": "11a59c1f91a986ce987fdf135647c558f6d283b9",
+      "sha256": "1db7f63239b1cb233ff0c8ba542ffa2f3475282fea7a8a7a592bd34a44d25864"
+    },
+    "assets/models/wildlife/regional/awakening_valley/nuralagus.glb": {
+      "git_blob": "9d0bce49a674bd90a10695f4ba0b1b55da51f902",
+      "sha256": "32902e934c9d067d0b40cc9bc8f375ec43a2873d588a43505d9afeefb6312ccc"
+    },
+    "assets/models/wildlife/regional/awakening_valley/orodromeus.glb": {
+      "git_blob": "1a6dba336e64c0f8badc78a439e82f21831d7de3",
+      "sha256": "271c4c89cdcf0d3a8a03f91dafef3d4548513f6bae281f38af7c64c47fac7b25"
+    },
+    "assets/models/wildlife/regional/awakening_valley/paenemarmota.glb": {
+      "git_blob": "a579ef21d408c7729785614a8b3ebb3e2ff30433",
+      "sha256": "c62d53ac3fd5c5132d81d202e45a5b13d4c01c8c2390f22f2310b3cbc91b55d7"
+    },
+    "assets/models/wildlife/regional/awakening_valley/psittacosaurus.glb": {
+      "git_blob": "fb8e0ad85d68907ac16d100e6f97e5a93e87fc9c",
+      "sha256": "b3ed92f4a81493b6d0f28b9437c819e2ac2f6aebaf6e03b69e7553b48dca9571"
+    },
+    "assets/models/wildlife/regional/awakening_valley/red_fox.glb": {
+      "git_blob": "4c921786c891189f8e19b2bc9294c607341af362",
+      "sha256": "bdcb37ac2a1a2312d76988527c6e43805ef2254f0e7273d37d3fefc7c1358447"
+    },
+    "assets/models/wildlife/regional/awakening_valley/stockoceros.glb": {
+      "git_blob": "becb398289e350758481d1b7cad8ca7eb158699f",
+      "sha256": "fa5ea38c84cae7b1d0f66e965a0667420b9deb72fc6cd906dfd39651b3f7b9e5"
+    },
+    "assets/models/wildlife/regional/awakening_valley/struthiomimus.glb": {
+      "git_blob": "b390eb26757fcf4dd72201911b3765192998fd92",
+      "sha256": "1c0aa3d50a79ead55ff3a9bdc8c493931bd8b0b1ec46d56cf571e62b0c0b2aad"
+    },
+    "assets/models/wildlife/regional/awakening_valley/western_horse.glb": {
+      "git_blob": "91c770e26483da8d4e5a09738c0d760744a49af0",
+      "sha256": "d1ce021811358681d3a1f81c80d71b7c6fab2228bdbbab455ed0a83efbbe221b"
+    },
+    "assets/models/wildlife/regional/crown_peaks/alpine_chough.glb": {
+      "git_blob": "3ac31a9243dadc609e9ad3b91a8a48dc51155ef5",
+      "sha256": "2e8111371be94faad84c446ec674a4dd63b3b249045a25f77c9139a6e9e62463"
+    },
+    "assets/models/wildlife/regional/crown_peaks/bootherium.glb": {
+      "git_blob": "01f2822595f14facb3aad69893c8a6c7b8780ce0",
+      "sha256": "ae41d9e9c420bee1e4521e56d6a974d5a1c4bf6d3c8e76778973d492916c4c1a"
+    },
+    "assets/models/wildlife/regional/crown_peaks/broad_fronted_moose.glb": {
+      "git_blob": "70266ad7ad9311d3c940e9b72427a7bea1609b7a",
+      "sha256": "1b67de5ae59306f384b3d43808b2561575c2d541ea8626339f21c9b59e5cbf31"
+    },
+    "assets/models/wildlife/regional/crown_peaks/cave_lion.glb": {
+      "git_blob": "d117e5e3949e6853a78205428e5deb5fc7816862",
+      "sha256": "34c4927d20b848d3654050b885c05d66dbe27a4b2aa11bfb6ef9e1f098b928ce"
+    },
+    "assets/models/wildlife/regional/crown_peaks/cryolophosaurus.glb": {
+      "git_blob": "132f7cb90b92b397ca3a3d32891999f662a77d39",
+      "sha256": "1ee62ad50b55b0f2c5c0d0ce52df9ae48bb89012ab5bfde6165d8bdc6ea5a2a8"
+    },
+    "assets/models/wildlife/regional/crown_peaks/edmontosaurus.glb": {
+      "git_blob": "ee1ea42f708633e61430576ba82543bd276cb76f",
+      "sha256": "7e038b636b2ec397b16e114b827c2499ca5f722a4387dc2b9d3d28b833978548"
+    },
+    "assets/models/wildlife/regional/crown_peaks/giant_pika.glb": {
+      "git_blob": "d0440b8408c40b20961281a60fdb1b75c1f99080",
+      "sha256": "a2a233da9765beabff82de2920f4a7459b9cf9f8cfcbac0ca1165bda13440c6d"
+    },
+    "assets/models/wildlife/regional/crown_peaks/golden_eagle.glb": {
+      "git_blob": "d865c725ca6049af582a8ebf47efbf09c7c69b88",
+      "sha256": "cbd363cb02d340dad28d6f7facc669ee8decadf2d9add316c17f6fd0cf62cc4a"
+    },
+    "assets/models/wildlife/regional/crown_peaks/harrington_goat.glb": {
+      "git_blob": "9d9b2425058733fd4d152c150fbb84dab9800367",
+      "sha256": "450a570ec0e7aef35b68aed7b756da662d3e369fb9c0b7c40f86c1ded44e1dd1"
+    },
+    "assets/models/wildlife/regional/crown_peaks/himalayan_marmot.glb": {
+      "git_blob": "fc61b6d038f86fa3278c3d20886562e9c74c2cac",
+      "sha256": "712afca79ba415fd9e482d492c5f7918717f2bef937b2358cdbc94116966a0cd"
+    },
+    "assets/models/wildlife/regional/crown_peaks/himalayan_tahr.glb": {
+      "git_blob": "872da978b7e562b74f500f4e52eec1c42c4e3615",
+      "sha256": "3f8b718419f86dbc6688f4a3c637c168c1f2fade64ca1e7cb24b2ba5f1630636"
+    },
+    "assets/models/wildlife/regional/crown_peaks/leaellynasaura.glb": {
+      "git_blob": "26239992a673dfabc7e99a3defd036abad8d7103",
+      "sha256": "a768bcbd4db0adb83fb4eb41cb9a597be52af95bb91d729f4fbd2bcbc33d5350"
+    },
+    "assets/models/wildlife/regional/crown_peaks/nanuqsaurus.glb": {
+      "git_blob": "3267966ea81e4558c42cdc8f089a019d37d10c84",
+      "sha256": "e8c93ea16bc2c0bb28c1ca47033149b25f92e965c1c1912cae8363c788a804d0"
+    },
+    "assets/models/wildlife/regional/crown_peaks/pachyrhinosaurus.glb": {
+      "git_blob": "174d4524437e5571811dd5c8fdff0f324750ae8d",
+      "sha256": "45846d22d11394494d303394bd51533dd057b0eccfc181e8fc7c980fcb65731e"
+    },
+    "assets/models/wildlife/regional/crown_peaks/rock_ptarmigan.glb": {
+      "git_blob": "5f375449599344c0f70c86e08d8b979ee476fb32",
+      "sha256": "f26e078f35bdefc65d34aea4e3066a7c44444593f50ca45abf483ee6367baafb"
+    },
+    "assets/models/wildlife/regional/crown_peaks/scolosaurus.glb": {
+      "git_blob": "11a6f94dc869e6fded10e6d123ef4720947852c8",
+      "sha256": "eb12aee3875c1cfbeca74477f97cb01af144cddb4eec7c6a4b8a2661dece698c"
+    },
+    "assets/models/wildlife/regional/crown_peaks/siberian_ibex.glb": {
+      "git_blob": "b30695990a1f95a4f4538e2e79b378c0e56d0770",
+      "sha256": "2254d6781568677742ce2b7cafc66132bfe7b7d2804e1595862b1f2b9b735f70"
+    },
+    "assets/models/wildlife/regional/crown_peaks/snow_leopard.glb": {
+      "git_blob": "ff195f46841b70ff2fbdcfba273430c701ddeeac",
+      "sha256": "29b5f0a7830efd33c325e6bdeaa86c982dd4b95fb68f3ef6612cee7f496f5016"
+    },
+    "assets/models/wildlife/regional/crown_peaks/wolverine.glb": {
+      "git_blob": "219ccd67cca07ed1a99843994d3ff6d0f1e6b395",
+      "sha256": "ab2c22d57c780aa7d2738c06a8db52a7e7623adbda3c8dfcea3ef236751f4e63"
+    },
+    "assets/models/wildlife/regional/crown_peaks/woolly_rhinoceros.glb": {
+      "git_blob": "4d54617b363cedf8fa21d6657adf7c61d34a5457",
+      "sha256": "090739529b8b0d8e0eaaeadf9f718e16b22c32f3c9559de99bdc369d7b1da8ab"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/albertosaurus.glb": {
+      "git_blob": "6c2165658faa9382457ded5ac55fb5df55ffba3f",
+      "sha256": "3ecf564ab299520ccb708b4601424247f3f8cd896063b3fdee78eb1ca142e2b0"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/ankylosaurus.glb": {
+      "git_blob": "04d636b38f55cd2be822c6e0e33bf740a66035fb",
+      "sha256": "ddc2dc719cdb35f61ca4fe4a44fee2478b2ecc3879fa1696de0de4d023efa4db"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/common_kestrel.glb": {
+      "git_blob": "bf08253551b3f2df7335f4abbdf970d9f6f89dc5",
+      "sha256": "1e9606edaeeca372673b7f9501dfe917073fc5d823af3b4ae88eedb5a83b3573"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/corsac_fox.glb": {
+      "git_blob": "a0db8d4c850ebabc08b1c9d54db7c40198741b47",
+      "sha256": "603dce81408b8e06cc5ef8ddc80b9071ee7919063386c453c4fe0c0b29a2435c"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/diplodocus.glb": {
+      "git_blob": "8b07219c56d0190c51a0bacd4000ef0f3da76d73",
+      "sha256": "de4819b767ca2870a8d73dda51efd890188cc5dac54d23aadf014175b69b6379"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/european_ground_squirrel.glb": {
+      "git_blob": "516849fd95f8b3bb9519716b419068d0c6d5c9be",
+      "sha256": "700595ae7a0e5cd7d952b4286ffec188a8ea8a17a2251cf4421aba376317123e"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/european_mouflon.glb": {
+      "git_blob": "416299181ecae9047e9439ee1239652d62287048",
+      "sha256": "f4a4b08850c6941cc89d2c01b59a77393c5f58910fa69a3ff49b8a326c070ed0"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/great_bustard.glb": {
+      "git_blob": "99f1bbcfe20331a292d7040c9e1e339bfd04fae2",
+      "sha256": "039d4b6bdc9ee4bffcf91d085be008ff4e29d64a216bb08b16afe1abfb46aea0"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/homotherium.glb": {
+      "git_blob": "e032cf8e3dc452ded09bcd4f65753a0958dd9870",
+      "sha256": "d00bd3c00bf0f5ce0f55dca60bd9b8c1ffee9222bf7a7ee6cba0ecb4cf6c48cd"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/iguanodon.glb": {
+      "git_blob": "f1c835e9bff673aaf4d59ee5fab238b298978459",
+      "sha256": "d065015cd5121d888041e135ccef99df599e255db3aadf2cc57016dd0e89b25c"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/irish_elk.glb": {
+      "git_blob": "4f33a47c8490e70640cb0928c1f8434522e4ed83",
+      "sha256": "8f4e271b7d09d1f35b6d69dc3a0d7910087a6435b354df009b8e2dbb1b631f97"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/pachycephalosaurus.glb": {
+      "git_blob": "82f2cadffc00c14a3d888933544e2efe4105f0db",
+      "sha256": "dc94dff039d161c383b09a80f0e0b7f186b45829b1d4260bd9bba53049e7f874"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/paraceratherium.glb": {
+      "git_blob": "cc9620375b0f64e9cd37acb4a39fac15f8d70d03",
+      "sha256": "ce3cb01f6aa2b521e64d011a5f18d3cc247e4b1a52b2b787e80a8bb5df7221f2"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/plains_zebra.glb": {
+      "git_blob": "ea73af5a45e22e15f0a02423246715d8cd5ebfb0",
+      "sha256": "c447dede658f89af622c5a4e28520cc18552bd7d559fd4deb43a82930421b1d4"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/saiga.glb": {
+      "git_blob": "61bbef918a077d81b69cc1cafc4c4bbfc6406f5f",
+      "sha256": "6b5021c1e35d60888864dfd1fd993628544e50d28318051fdfc6443f39fb15d7"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/steppe_bison.glb": {
+      "git_blob": "48cac0b6f2b3e9b8e5d8edbc1bbef6ab27044c7f",
+      "sha256": "2b5f2899b3dd2a65c89d116724485de8df76c3cc29c4883de9aa71130e5eee6e"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/styracosaurus.glb": {
+      "git_blob": "66db9915591f1beaad793e77cf2ff2e9660b4a22",
+      "sha256": "20b55468f7d8e619525d008a2a898a4a55dabe4c42489a77272f8e27cdb573bb"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/titanohyrax.glb": {
+      "git_blob": "6ace3577eda6fd60151c5e7ee0e365a7186c677e",
+      "sha256": "3255801fa46f2f78f9d9aa4affc2e130634f69aaf1e625a06a6d25fdea3d0e3c"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/toxodon.glb": {
+      "git_blob": "12e9ef30f93951ad78a127b4cc28042fe4523da3",
+      "sha256": "3dcf30c5b553ace2d58058203b4d7049198537b5642494019efd9acc0f9ed73b"
+    },
+    "assets/models/wildlife/regional/earthroot_highlands/wild_yak.glb": {
+      "git_blob": "9bd529612819f4fa86267694af3d077d8844cc9b",
+      "sha256": "f5e8510fa1400aac5dd8836cb6a5807917697f89ee1ad96f7413450cc90bfce5"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/blackcrown.glb": {
+      "git_blob": "192d8d8f9790e3d7bfa77756d9e6ad551b7a8b1c",
+      "sha256": "219b0ef45d2b13fbdaef038c59361c6f60b15846c7d7adc8001c8868adadd523"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/camelops.glb": {
+      "git_blob": "9d718536f075896fd9cf021f8ee8b657a078f54a",
+      "sha256": "fc098658e6156db88abc2e0ccddcff012ad2aab23c5278c8ba7e0ea5b2891ae2"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/carnotaurus.glb": {
+      "git_blob": "1744ef4c8f50da991b3def3bb939a7011be86b51",
+      "sha256": "a6c98b7031a69e3b6854dc414824494725357aa501041690c7351d0f33c51b77"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/ceratosaurus.glb": {
+      "git_blob": "0860f1137d8234d4a88335cad1724e397109c9fb",
+      "sha256": "c7c87e9a74fab81798b4d08c12e74feaf4ecc0afdca85924949785b12de247a8"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/collared_peccary.glb": {
+      "git_blob": "33471292b992c4af81fa442a827d2aad4bf27aee",
+      "sha256": "cdae36c7b03a77b75099e25e910c9197a049f568da229c35ac786922312d9a6a"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/coyote.glb": {
+      "git_blob": "75e127872a9a42c254fac3309d9d9e4cea510882",
+      "sha256": "19e15f03d280b141e96ea377f0065ea3d86957c90508366bca5a76f214040a90"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/doedicurus.glb": {
+      "git_blob": "dbdce9a11a261227b9c119cd9dbb5e904ccb63e8",
+      "sha256": "479821bd8471d0ad6c5a37a2f877a8e301ac720454039126a99fe5c1f7ae6bc2"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/fasolasuchus.glb": {
+      "git_blob": "a7a98ab3dadc543307ee38be0ed9e7e91d7b82cd",
+      "sha256": "1abd72c92809fffe1a231f404fa49056e07e55b7424591ba93d94b4de28d88ac"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/gila_monster.glb": {
+      "git_blob": "ebec4a867624a607b47988ab121cd306b5c5cc09",
+      "sha256": "400fb576546848e225be80f038f30211eb7f3d0a6a90146cc078b25afc2963e2"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/greater_roadrunner.glb": {
+      "git_blob": "6612090ecccf6e5d1e5d2f32d5ea8d8b4b8e8824",
+      "sha256": "0d749aa344bc53711375d8ed616ff4f85c924387e6f31f403708878151ab302f"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/hyaenodon.glb": {
+      "git_blob": "e83e0e82cdc80284107f4f3d184e25e6d96d2569",
+      "sha256": "3f55ff80e167392a34cf2c1e80144c9584e0d4cfbce8d4366d790d7fff3a2ed1"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/inostrancevia.glb": {
+      "git_blob": "081d5e10b928609aa1ee9e346e36119773902a62",
+      "sha256": "2b05e10e90e0c0e846706ab2570105fd342cd24f749fdadbc1d6fdf3bace84b5"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/mojave_desert_tortoise.glb": {
+      "git_blob": "49cabea607f981663e2fdcb10f57cd4e348883a3",
+      "sha256": "60d11e2a610ac72b12937bfd474fe9295961b9aeff3fb1d54634c154487e9ca5"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/oviraptor.glb": {
+      "git_blob": "7d6c444ad0bacc199aa321b2144934ff3f507fb0",
+      "sha256": "9ab024f045b7db2032e50cdcb7c104b427b0341c52a91edef269bf6f6e8b1e14"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/pronghorn.glb": {
+      "git_blob": "d0e86f22ac121e32378f27267345789545a947cf",
+      "sha256": "fea0fc67b779eb0f1132e74ab948f161c7e233c7a51dc758d8503bdd9b7e60a0"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/protoceratops.glb": {
+      "git_blob": "5e8490de85df4d01948bd35f4f08ffd04f1522ea",
+      "sha256": "dd3f07a7581ee1a7eb44ab7bdae210ae55bdc29420d26fd4cfac33e8299aacde"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/sidewinder.glb": {
+      "git_blob": "1f4724f3d07043f9b2c7cede56d4bf170c2b2b81",
+      "sha256": "9e15996a05819a1fd37f18bec63180d677ba5834933db5d36a6cf30f67a3f8ed"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/texas_horned_lizard.glb": {
+      "git_blob": "679d435d4c4e181d5c7457dc22b67f42de94bf62",
+      "sha256": "a4b6771ba6d9cef28ec157dedde39301fb988185fc35f3a9d24fb1246d211681"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/uintatherium.glb": {
+      "git_blob": "b9eb23ecdd7377a1dfcc854718f914680056f5db",
+      "sha256": "1409e51cc5e9bafabede34f8886498284825e7f7d9a5d84db3fdf3247739d327"
+    },
+    "assets/models/wildlife/regional/embercrest_badlands/utahraptor.glb": {
+      "git_blob": "14c3068d9fa224a0f597ed06b8ae29b53dd19b1c",
+      "sha256": "d75716989ee9846f7701f58bf69213b17b192e4012df552219b9265e8d0221be"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/anzu.glb": {
+      "git_blob": "a822f4b6a3ca9aaf8bb44df770528cd01fc8bb25",
+      "sha256": "b10cfb06d45311adcf9cad1737b68a0f4ca4bfa51707ae2f2db4302768ef528e"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/archaeopteryx.glb": {
+      "git_blob": "0521b4c913da8551c2dcdc6aa93e8f05132fdde2",
+      "sha256": "6e5cc00cdfd619e7ef918a5d9305d892784314445bc6e96a92c45f39553a23a0"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/baryonyx.glb": {
+      "git_blob": "ce641077c7a7bedfa15e41f3da5d55596929bc46",
+      "sha256": "2ebf8cc3f640a5de8abf1261f2d95bc0700464e500b1500725dff9e712a086e3"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/champsosaurus.glb": {
+      "git_blob": "c797517937141150f6794d76ed11c27af535416c",
+      "sha256": "fb91de96090d6d3c152b3a6f682a738f948b75ccfb0e62a334c8570a76cebfb1"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/common_kingfisher.glb": {
+      "git_blob": "e5d2fa85feaed70a782b4e7aed22ae146f4bfe3b",
+      "sha256": "da1aa57e511961bcc04b9c753934459657220c791e125f5e503e1c4d77a8103c"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/common_loon.glb": {
+      "git_blob": "a6a38da016fd0d928cc4ee60209fcbff1b8140a5",
+      "sha256": "aea13b4376fd3154b1967694e63e58a289726b8e8740f75badb4d8803a01f6c9"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/giant_beaver.glb": {
+      "git_blob": "0d9120499873c4650c52cd7f77863f9155e61d25",
+      "sha256": "b2bd77430ce38f38b2435c13d27ddc3b8b5eb3d82549f72b804620e7fbf564e6"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/great_crested_grebe.glb": {
+      "git_blob": "10b792999039b7f5378969e46de2bed066e2aa01",
+      "sha256": "741ea637a05cff25e9da60131f0dc42c5a933de5d41f361da07ef25d0e160e45"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/knightia.glb": {
+      "git_blob": "4955853d4f3c5acdfd14e1fd9d04dbfe38dd2c4b",
+      "sha256": "498e7431c3f474bd9d95fc41f84123d86f2482d33c4b588d341a0996a347e4a1"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/lake_sturgeon.glb": {
+      "git_blob": "1149cf1ac198a8be1a8268dd84f6c77a991cc981",
+      "sha256": "6934b4ac1ad0dcd0cfbccbb723c67f33663022d3d66a8360fffa55fb89344687"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/north_american_river_otter.glb": {
+      "git_blob": "3321e5b601c5a2f2b9f4f8743e7b6097006b716c",
+      "sha256": "b33f4e566f75a67f44e1e3eba50726a186dd0dc38910570c92fc1d3c2047048a"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/northern_pike.glb": {
+      "git_blob": "31a96408d95578819d56a69d338354e8f0acfb09",
+      "sha256": "98c2ee9aede3ce3310272c68245e7abd9d856ae13e2967a42a7385bb6636fa8b"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/oryctodromeus.glb": {
+      "git_blob": "5df1dd5f31d274818cc7f637518ec832aac60945",
+      "sha256": "6e7bde38bc00bd87456f35d2af9792a0220f736be4de4eeebc200b5d8a0ebc3f"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/osprey.glb": {
+      "git_blob": "354f2af3480d2a70009d4223b99ba3397c93d9be",
+      "sha256": "c4782b139488af05865c3aaf3d4164b346c5c174c912d23ae272f9e4004f0548"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/painted_turtle.glb": {
+      "git_blob": "8988d282356902503a0a6b75e8422e64142a191b",
+      "sha256": "a3ae8c93f0b807ff908f492682546846d41b23d8a38366c54a7bd226cc8ff82d"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/parasaurolophus_reedbank.glb": {
+      "git_blob": "81c302a64af34fa55f635324903a0f7b87f0e4a6",
+      "sha256": "c431a21e582ce22bd970137f31564a687ea338339656cc1899721b0af2023359"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/pterodaustro.glb": {
+      "git_blob": "ba3878a1b52a8413ff337fb4450a0aae7a7325c1",
+      "sha256": "3f438997fba40b592d2038485c781d2c1b5c46d09e65e18f994d28158bef0fb1"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/rhamphorhynchus.glb": {
+      "git_blob": "bfda2d7793e1faa09c0bf2201e7196fcac882f3d",
+      "sha256": "7d73310ab51baa23932865fa533d137a6eb261e93ab6a92c10f576b5c4ed0e0b"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/scelidosaurus.glb": {
+      "git_blob": "661d4084bf79a9a0894a6cca4db07788fc832c16",
+      "sha256": "18c7ef09d31c3c8eee970ee217f2b0e1fd01a92ecacc206e5f68535897d79f47"
+    },
+    "assets/models/wildlife/regional/reedwater_shore/stupendemys.glb": {
+      "git_blob": "fd932e1307ef8e0a114836262d95caef2ba357c5",
+      "sha256": "af30794748732328a24184b66e528cbcffdbad86b1ac2b222c5115cd7cb5b251"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/alligator_gar.glb": {
+      "git_blob": "1f3d7c7cc6ba853129d929948932a9cc1f56e28d",
+      "sha256": "2ebbfe8bc577491e3b61deea8134cb87b7d00cb84b8df58e527e573eb1a8af65"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/alligator_snapping_turtle.glb": {
+      "git_blob": "f435ceeedff4860c3f310fbddecc0baf3a9b0c13",
+      "sha256": "294bc9d590ce79a0409948f5f03e4e93799bdecf130467fe7cdc21cfed83160c"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/austroraptor.glb": {
+      "git_blob": "533a5ff48dc419ba07d97d2dd99209b9a01b8b8b",
+      "sha256": "c7370d3ffda145d29932e510a2351e3f00be143a030e140fb51db659e7373e39"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/beelzebufo.glb": {
+      "git_blob": "cbc38b0e8e1afd4d3e2bc870945bdab095cb2b69",
+      "sha256": "51be8aae73157ae5e619c1ebd0076288edea9fc0225eb9d06b9bf04aa9e2298d"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/capybara.glb": {
+      "git_blob": "d5d67262d25b3e25e0702764c474d88468ee49c6",
+      "sha256": "70fe1fa4687ef3d55d7d814b219ae8ebdbac734e717659d524402b2ff4cbb97a"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/corythosaurus.glb": {
+      "git_blob": "1814189269ec89fb7a2e12f86d9296040b65b77e",
+      "sha256": "ed04fb10cad5c044b5186727e5975f6bb4cf892d642bb3c66bfe5132579d74c5"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/cottonmouth.glb": {
+      "git_blob": "0a5d4ff12ab265a78a0e46470db73d787d509f52",
+      "sha256": "dedc4bb2010204accf544931deeac36a59f61af305e0e3b9383857856c92bf54"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/deinosuchus.glb": {
+      "git_blob": "4541dcb2b2812abe3ae63d586fc7a0774cddb771",
+      "sha256": "e2d93e79ee011ce12ef95a96a464ce7e1dfc19bcbf7e955068a3d8540039440f"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/diprotodon.glb": {
+      "git_blob": "fd2da01f52d20046a55571ec623b1b31f044489c",
+      "sha256": "8b812f338f57a5d5d4d869e0fad27e25b686cdb93564020ee1eaad7aad36bfb9"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/fishing_cat.glb": {
+      "git_blob": "f0ce426b23d9eda32a2d694b973414f70c7c6548",
+      "sha256": "b4a6ab9a9c22e4b3e3bd136ec4640d7e3761bd34b5dffdaaeffe6e167f405046"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/great_blue_heron.glb": {
+      "git_blob": "d780aae1f68a78dcff62d627c41c9a2a279e5aa9",
+      "sha256": "36b42b707cfa251e98f38428c1a1dc908ead7f7b94ecda58fed387fc99238250"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/koolasuchus.glb": {
+      "git_blob": "d0e97bb41605f613fb6512377e6ee99ed7036440",
+      "sha256": "30461222e8137024a21197ba6d67009d06063abfd7751742fa6275629909297b"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/moeritherium.glb": {
+      "git_blob": "aae85d8ba96b62c2d074ca8c06746cfdf3be5ff5",
+      "sha256": "6f138923774c9538cca3f7d2fd72eedb6e3441b2c74ee854f3da9220272a4b8a"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/nigersaurus.glb": {
+      "git_blob": "380fca439bf37a4fc5d6c53832adbeaa668624dc",
+      "sha256": "02c1661e71b488473ab78c76bf479f36338b1b613184de31ad0543d554ef23c5"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/ouranosaurus.glb": {
+      "git_blob": "85863feedeb1ed13cc94f54382c3bb06cb2c7c16",
+      "sha256": "b29781e78cdd71d0c9f2c5dba4297b8d0a1625414a0d29001a42c85d342afb51"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/roseate_spoonbill.glb": {
+      "git_blob": "510282b822b7f7de6c2529a1f414c80b5033f32d",
+      "sha256": "7bb77d10d7295aba4af5e6ee8a7018f2bb1ded8e61e8533b18bffb8937bf7765"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/shoebill.glb": {
+      "git_blob": "2101584fd1f22f70b1f88fe7fd814fb632ec9aa0",
+      "sha256": "7dcee457f3c188c8d75c21b9bb861764f45ab71b2fae0b448666cd2af0bc4f68"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/spinosaurus.glb": {
+      "git_blob": "760cc3eb364c0355f448c66b401ef6c215dd80df",
+      "sha256": "810310c8f2648450cb4637c777644d432b06b5216dc77ba0ec4c70d0968acc00"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/suchomimus.glb": {
+      "git_blob": "21ca985d6287d225df015fa39d621c7f83b95444",
+      "sha256": "05966df0845ff656006971aecd0834b87fb5e0db226351bb130f72ee44381645"
+    },
+    "assets/models/wildlife/regional/siltfen_marsh/titanoboa.glb": {
+      "git_blob": "967380261f900003a82cf6a73b5ba697a7eb5bfd",
+      "sha256": "669ac85abd85a9ee510cbbb24549f67aa020c341aedfd004a5d5f8a32a3afc0e"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/acrocanthosaurus.glb": {
+      "git_blob": "0fc5a7e663a19710206a26e3fbd8d9562e927969",
+      "sha256": "ee44e9a419caaf423c56a4e70034bbe51a00fca3031a6401fb178df953dc1363"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/amargasaurus.glb": {
+      "git_blob": "393009a543ecef0dc54cd915b94095112566f4ba",
+      "sha256": "dbe6c9d64f674cd95a55928b539b506885ad7fceb720a462358e0a9720e027e4"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/arctodus.glb": {
+      "git_blob": "9b64e7b7f30f6da740854ae948077f3914c71589",
+      "sha256": "60e63f14f1b20c790253023307b910beed0d58a479a1cc2fd04cfc5d918cec77"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/bearded_vulture.glb": {
+      "git_blob": "d2e716f50a742c9879a86d3e5b7091ab874b2ddb",
+      "sha256": "8f708ddcf295afdb9d1fbfe418058dd10f056586bb06204296415e4c4d2cb1cd"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/canyon_wren.glb": {
+      "git_blob": "f49f87c556f9e6c6624ca4750103db792c5f6c73",
+      "sha256": "117b2fa6491d079a7b948e2947180d8e4d1cb70d5e41e85cbed14fdbfb7c6bd7"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/cave_hyena.glb": {
+      "git_blob": "4dfdd61ae9622ba057271bbe53a516565a40548a",
+      "sha256": "48f1be805cb3dc47827be00ae1136792b04d7e23600f30972eed3a60795643b3"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/chuckwalla.glb": {
+      "git_blob": "408d80d3f3ebe6a0ffccfb5af0bf342a8b2be965",
+      "sha256": "464e6a98cae50a7b7874f5b39bab02687e819ca13ffb3b1599a7217da92ed6ed"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/coelophysis.glb": {
+      "git_blob": "8d38ed9726e6c7034ba53ebcebcff4700ea27deb",
+      "sha256": "c737c4077204379112cc10614d3aaf30bc3c95569aacdb63a4afc40b9b696947"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/cougar.glb": {
+      "git_blob": "0d7c2680b4935efe163924c1c11eec5be8a26658",
+      "sha256": "bb1ee2c2acf323599846c67e05367faf6c464f1ee153c3195c3ba5cf56ff1f23"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/daeodon.glb": {
+      "git_blob": "6b362a4a208e633df85dac1f845c1dca74fc3200",
+      "sha256": "84bd5c1759eff9ed24a6149b34979b48ae26ef6e27aa69173aff7b5320603dcf"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/desert_bighorn_sheep.glb": {
+      "git_blob": "c82713d1fcb3efac76b9753f61f84e67978bb6a7",
+      "sha256": "5b4151c5d07cfb8428eeeffedb57c2b1ebd5cf073dc7c04a0cdb7b38556d0062"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/dilophosaurus.glb": {
+      "git_blob": "9f297aca9d297d06fb3d8f5723b4835bfad92b1f",
+      "sha256": "7995d75d9f2681bf9bf97b991b1038688cd556fa1e14948a7afdf8001e560830"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/golden_jackal.glb": {
+      "git_blob": "56afbd41cc41141aa672ed65770dad4c2e215098",
+      "sha256": "061d8e5e0fec2aebac928d6bccbf850ec6c975ef72f5e6574d0f073eee9983f7"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/kentrosaurus.glb": {
+      "git_blob": "ff8c798c0008c268a10c7bba4f1eeea2df7423e9",
+      "sha256": "c23ac1c6d716f3ffa554377e49f8afd979c48b51721815f76867d3eac5ebb4e3"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/leptictidium.glb": {
+      "git_blob": "8fa0990b375e55961c4701be6bf2ffea2596682a",
+      "sha256": "02aab3b8dd53a66135b62789616da7620cc700f385fdf6f2b347140aadd95b5d"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/macrauchenia.glb": {
+      "git_blob": "7523b2698394586d09b059e9f70fcc8b64909859",
+      "sha256": "066043929ff3a97a31f8dbda9bf9cd1b6e219aaff61cc42dfd64d8f999d867b9"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/megalania.glb": {
+      "git_blob": "f9e0df0ae8f98dbee9908340482d467e63449991",
+      "sha256": "b45ad6d38de2a9c5ee44eec607c07014fc7002913c5a42c6159bb052018efa10"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/ringtail.glb": {
+      "git_blob": "49ee4468763b9a17a6d414d6be59321572312703",
+      "sha256": "00674aa76a49a68ddcb7d9180566b36319ceb36754f8b7aa4cd6b912353553a2"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/rock_hyrax.glb": {
+      "git_blob": "8c071431bbe9822dcfb0994c30f1d30c31f9fc41",
+      "sha256": "731375d18c3109fcb7abc12f3844368a346a2f95aa483551a7e8ad0b71284e27"
+    },
+    "assets/models/wildlife/regional/splitstone_canyon/therizinosaurus.glb": {
+      "git_blob": "7e8029f242d5819eb0b42904599ff692822ba063",
+      "sha256": "783c3d77548040ffbed090c77a0fd62362c966779f050b6d0a6cc6e825e9e1a9"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/allosaurus.glb": {
+      "git_blob": "bd9fb55e43ea6cc6de43d5657f04073453e2870e",
+      "sha256": "f895576c056fe9b933e5bce2c5fed9900ff2ca3d7066ad9ee7bc9984715d3f19"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/american_mastodon.glb": {
+      "git_blob": "7795c69cedd4fe72e5edebde512875578627f747",
+      "sha256": "2c09ef8f9055e1ae7a33cdc45f97ec9b0212c465135dd9c89c5c00f516df910e"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/amphicyon.glb": {
+      "git_blob": "9cecc11832ea1a340e4217ccf03034c81881f6d2",
+      "sha256": "49b673623d4110af7c5a3c352133b50bbe976e5aaca77759ee22cbba3808995d"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/brachiosaurus_fernback.glb": {
+      "git_blob": "4c9a8b657eda0847e1a9a15f25271fdf6295ea60",
+      "sha256": "4feb4ce82bbba2c64365214e0c68b7810fdd7980d5ceb364835cc1ce00ad1468"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/brown_bear.glb": {
+      "git_blob": "bda87ede93e2abf0b0de3961222b6881b942ee5d",
+      "sha256": "cafd8766a701233d4ee7e18a6602718549229f9da1a57a42b229bc7646ef2cf2"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/chalicotherium.glb": {
+      "git_blob": "a3be2e2780b6c5f86879e1398d19d5e95cc9e96d",
+      "sha256": "d366006acd46cd85afc325d3124801bd0d5ec55c0298ae3e7423fb2a0a882228"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/eurasian_lynx.glb": {
+      "git_blob": "8bb15cc58be3608d493b7c77a7d203b7a447ccf6",
+      "sha256": "40998c6867181b1f9a9429945e15cd257f383b53bb0ed0169b1ae72ca430d9c1"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/european_badger.glb": {
+      "git_blob": "4a31b2c49a3533d3f171cda6bf0563fa881b4b26",
+      "sha256": "baa7c5ec17fcda5e69786d40e336fb26bab4e02fc4a656dde73173b309d40b73"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/gigantopithecus.glb": {
+      "git_blob": "0641d89fd0e6e5775d76f3e70501c40c3529eca3",
+      "sha256": "d0950b02635d45f3252a19733b2cad1d855b5acbddd39f378f4683be82c07b1a"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/heterodontosaurus.glb": {
+      "git_blob": "977974aba69205465c7d90dd71cbb5bca0e75c95",
+      "sha256": "56df75f24d719946ed4de48d343152731be831189ed8050e01c2a043d10b5f05"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/mesopithecus.glb": {
+      "git_blob": "d60e71d2f7657a63204a01fb903b528c0a8f5a29",
+      "sha256": "2de9431ee4bbeac3bf779f1d532406b7a13769ecdce783c422cd7b863c61f7e9"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/microraptor.glb": {
+      "git_blob": "31a094cb66ea154f015a077a74c42b40d0eaeeea",
+      "sha256": "bc7d5c23382ab47c614ba24fbbf2d79fb5cf588afe483d64e115bf4fb257ecf7"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/pine_marten.glb": {
+      "git_blob": "58e87350bf49180511528d968bed4502d1b8b982",
+      "sha256": "df60345361917b9f87f7b00ea11e83e26ec169b7a5da00ecbd1eb58be431246b"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/red_squirrel.glb": {
+      "git_blob": "8e2df9f8b0c4cf0509b6089729fa3ee8a9887f63",
+      "sha256": "56fc8095f3a65ce6e0a05f86a99e8f8b97b0523703c1985c0a98bcb753fd6103"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/roe_deer.glb": {
+      "git_blob": "711f855318ad3defbeb4417569f09e95bff467dd",
+      "sha256": "6c00b319f9ffb4548cbe9078ff95a227b988d8dd1e786fe35659239356c7c7fe"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/sinosauropteryx.glb": {
+      "git_blob": "66d1a20b68c580cbc5e16c20f6acdaefd60fd03a",
+      "sha256": "84bbf618ee34dcf55094ea663c2fe03dbbc3391e9a1a8e99e2c68a10402d50b3"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/sivatherium.glb": {
+      "git_blob": "a9c6b5d75a416f71aa147147881afa2465aa3a35",
+      "sha256": "253bc5ac59fc0a837a188fecc21df529d15fde8ce302f9e35caa457255c67bbb"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/stegosaurus_mossplate.glb": {
+      "git_blob": "0b2aed3d36cff5b0f22c21caf4f355e9c6241dcf",
+      "sha256": "6132d1da80d203e7c845e5d2ef54c6aee4128da4db3800a48fdf7343a5dbc02a"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/tawny_owl.glb": {
+      "git_blob": "f6656fdbc6c40976031558791830a79692cbc56d",
+      "sha256": "78bbd9ba19e883d43e447e6028d3bfab21923092ece64e7f491f76fd25e73d7b"
+    },
+    "assets/models/wildlife/regional/sunbough_forest/wild_turkey.glb": {
+      "git_blob": "80746cab2c27bbdf8572c607df636bde468c396e",
+      "sha256": "b1c0092a75405f6762639a1f1dcd58f725771de26f1da5a12fca444bc854ca5c"
+    },
+    "assets/models/wildlife/review30/dryosaurus.scn": {
+      "git_blob": "b54141601f06724c479e158c28e571ecd51613ee",
+      "sha256": "c3038a26a58a4572352f6d79a9066e1e5ebb3748070b113ea4457dbd0ef54d7f"
+    },
+    "assets/models/wildlife/review30/elk_wapiti.scn": {
+      "git_blob": "b49de6dff78b17790420ad0f30283fa74c130d5b",
+      "sha256": "ea363b234aae69b0786375f3545affb0d3fccf41375056516d95bf9da2d8c225"
+    },
+    "assets/models/wildlife/review30/hollow_jaw_cave_hyena.scn": {
+      "git_blob": "f6f2cb0fd0d016717c8a542121892eddaf551f9a",
+      "sha256": "57672a55e308b8fbb79ed3ed6380bd38f8c013f874059120c1ef75ad2d580951"
+    },
+    "assets/models/wildlife/review30/hollow_jaw_cave_lion.scn": {
+      "git_blob": "f5b7bddaad17e603db6687f6c542a394567e19e2",
+      "sha256": "ca2f87b4b9c88f771e9ce67b2c2db8bcd79c11ca4517d9fc57588d432958767f"
+    },
+    "assets/models/wildlife/review30/hypsilophodon.scn": {
+      "git_blob": "217d512dd5c6736104457f0c8b4e1f94d6e954fe",
+      "sha256": "041c2c8b7205287b6c7f113570f06af523e486f95bd769cd1d7a14b2d4c6e36d"
+    },
+    "assets/models/wildlife/review30/orodromeus.scn": {
+      "git_blob": "47330886cea5f1f3b0887baf2cd3b9999f0edf62",
+      "sha256": "78830973fab70d417344eea7df3f0cdfe60bcd773cbee0ffa13b79ee5f740369"
+    },
+    "assets/models/wildlife/review30/stockoceros.scn": {
+      "git_blob": "8c202f4a081a9dfc2abe55d05579ea1a5c8ca2f8",
+      "sha256": "d6403132e4ff137874469b043e77bd9ae47cc2ac1fb5f3d373a64fd3fd9a7f2c"
+    },
+    "assets/models/wildlife/review30/western_horse.scn": {
+      "git_blob": "803fc72f58ba1cb089f00d116acc7c7fca11ad42",
+      "sha256": "3e41bba3f820e4f9a067dcb6421dc41bb86abf376ef4182b96ee47c7f3759af2"
+    }
+  },
+  "receipt_boundary": "Hashes are pinned Git blobs. Receipt contents describe historical runs, not a new runtime test."
+}
