@@ -69,15 +69,14 @@ func _cold_held(g:Dictionary)->void:
 	var loaded:Dictionary=groups_at_load.get(seen_group,{})
 	if not _check(raw.get("review_route_hold",false) and loaded.get("review_route_hold",false),"Native cold Continue restores actual held group"):return
 	var before:float=float(state.daily_report._ensure_faction(home).non_prod_in.food)
-	var events:Array=state.get_meta("earthroot_raid_review_events",[])
 	for tick in 1800:
 		await physics_frame
 		if not g.get("review_route_hold",false) and int(g.route_req_id)<0:break
-	_check(not g.get("review_route_hold",false) and int(g.route_req_id)<0 and events.any(func(e):return e.kind=="raid_route_retry"),"Cold held route re-proven using actual loaded navigation")
+	_check(not g.get("review_route_hold",false) and int(g.route_req_id)<0 and state.get_meta("earthroot_raid_review_events",[]).any(func(e):return e.kind=="raid_route_retry"),"Cold held route re-proven using actual loaded navigation")
 	state.begin_truce(home,target)
 	for tick in 9000:
 		await physics_frame
 		if g.finished:break
-	_check(g.finished and g.leg=="back" and events.filter(func(e):return e.kind=="raid_empty_actual_return" and int(e.group)==seen_group).size()==1,"Cold original group physically returns once")
+	_check(g.finished and g.leg=="back" and state.get_meta("earthroot_raid_review_events",[]).filter(func(e):return e.kind=="raid_empty_actual_return" and int(e.group)==seen_group).size()==1,"Cold original group physically returns once")
 	_check(g.cargo.is_empty() and g.return_cargo.is_empty() and is_equal_approx(before,float(state.daily_report._ensure_faction(home).non_prod_in.food)),"No cold refund or phantom return credit")
 	_check(state.save_game(),"Native cold recovery terminal save")
