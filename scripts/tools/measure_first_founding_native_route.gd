@@ -84,7 +84,7 @@ func _flat_distance(a: Vector3, b: Vector3) -> float:
 
 ## Native map travel for long legs, then normal W input for the final approach.
 ## The waypoint and heading are test automation, not player choice. Do not teleport.
-func _walk_to(point: Vector3, label: String, tolerance: float = 1.0) -> bool:
+func _walk_to(point: Vector3, label: String, tolerance: float = 1.0, optional_probe:bool=false) -> bool:
 	var goal: Vector3 = state.ground_for_overhaul(point)
 	if not goal.is_finite() or not _in_budget():
 		_fail(label + ": invalid or out of budget")
@@ -118,7 +118,7 @@ func _walk_to(point: Vector3, label: String, tolerance: float = 1.0) -> bool:
 	_event("route_leg", {"label": label, "reached": reached, "from": _pos(initial), "goal": _pos(goal),
 		"native_seconds_leg": _elapsed() - begin, "path_metres_sampled": observed_nonteleport_metres - prior_m,
 		"remaining_metres": _flat_distance(leader.global_position, goal), "danger": pc._auto_travel_danger_reason()})
-	if not reached:
+	if not reached and not optional_probe:
 		_fail(label + ": movement goal unreached")
 	return reached
 
@@ -286,13 +286,17 @@ func _collect(key: String) -> void:
 						if not u.is_dead and u.faction_id==-1 and str(u.feral_state) in ["","roaming","wary"] and u.global_position.distance_to(point)<5.0:clear=false;break
 					if clear:alternatives.append(point)
 			alternatives.sort_custom(func(a:Vector3,b:Vector3):return start.distance_squared_to(a)<start.distance_squared_to(b))
-			if not alternatives.is_empty():
-				if not await _walk_to(alternatives[0],"step clear of recruit for "+key,0.45):return
+			for index in mini(alternatives.size(),3):
+				if not pc._auto_travel_danger_reason().is_empty() or not _in_budget():break
+				var reached:bool=await _walk_to(alternatives[index],"step clear of recruit for "+key,0.45,true)
 				await _frames(3)
 				var after_target:Dictionary=interaction.get_active_interact_target(pc)
-				matches=after_target.get("target")==n
-				_event("gather_clear_approach",{"node":id,"matches":matches,"food_unchanged":is_equal_approx(original_food,float(_stock().food)),"actual_kind":after_target.get("kind",""),"shown_conflict":target.get("gather_conflict",false)})
-				if not is_equal_approx(original_food,float(_stock().food)):_fail("Food changed without an offer")
+				matches=after_target.get("target")==n and after_target.get("kind")=="gather"
+				_event("gather_clear_approach",{"node":id,"point_reached":reached,"matches":matches,"food_unchanged":is_equal_approx(original_food,float(_stock().food)),"actual_kind":after_target.get("kind",""),"shown_conflict":target.get("gather_conflict",false)})
+				if not is_equal_approx(original_food,float(_stock().food)):
+					_fail("Food changed without an offer")
+					return
+				if matches:break
 		if matches:
 			break
 		n = null
