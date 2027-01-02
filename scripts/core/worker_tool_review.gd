@@ -3,6 +3,7 @@ extends RefCounted
 const Data=preload("res://scripts/core/game_data.gd")
 const World=preload("res://scripts/core/overhaul_world_layout.gd")
 const KEY="worker_tool_review"
+const RECOVERY_PROP="ToolServiceRecoveryBundle"
 const FLAG="--worker-tools-review"
 const CAPACITY=72
 const WARNING=18
@@ -14,6 +15,9 @@ const RECIPES={
 
 static func enabled()->bool:
 	return FLAG in OS.get_cmdline_user_args()
+
+static func recovery_enabled()->bool:
+	return enabled() and "--whole-day-custody-review" in OS.get_cmdline_user_args()
 
 static func row(state)->Dictionary:
 	return state.factions.get(0,{}).get(KEY,{})
@@ -39,6 +43,8 @@ static func valid(raw:Variant)->bool:
 		return false
 	if not raw.ready.is_empty():
 		if not RECIPES.has(raw.ready.get("kind")) or not _valid_pos(raw.ready.get("depot")) or not _integer(raw.ready.get("id")) or int(raw.ready.id)!=int(raw.service_id) or int(raw.service_id)<=0:
+			return false
+		if raw.ready.has("serial") and (not _integer(raw.ready.serial) or int(raw.ready.serial)!=int(raw.serial)):
 			return false
 	return true
 
@@ -82,11 +88,37 @@ static func _bench(state,at:Vector3)->Node3D:
 			d=at.distance_to(b.global_position)
 	return best
 
+static func _receipt_point(r:Dictionary)->Vector3:
+	return Vector3(r.ready.depot[0],r.ready.depot[1],r.ready.depot[2])
+
+static func _receipt_depot(state,p:Vector3)->Node3D:
+	for kind in ["CAMPFIRE","STORAGE_PIT","FORAGER_LODGE"]:
+		for b in state.get_faction_buildings(0,kind,true):
+			if is_instance_valid(b) and not b.is_destroyed and b.hp>0 and b.global_position.distance_to(p)<0.15:
+				return b
+	return null
+
+static func _sync_recovery_prop(state,r:Dictionary)->void:
+	if not recovery_enabled() or not is_instance_valid(state.world_node):
+		return
+	var prop:=state.world_node.get_node_or_null(RECOVERY_PROP) as Node3D
+	if r.is_empty() or r.ready.is_empty() or _receipt_depot(state,_receipt_point(r))!=null:
+		if prop!=null:
+			state.world_node.remove_child(prop)
+			prop.queue_free()
+		return
+	if prop==null:
+		prop=preload("res://scripts/entities/carry_load.gd").build("bundle")
+		prop.name=RECOVERY_PROP
+		state.world_node.add_child(prop)
+	prop.global_position=state.ground_for_overhaul(_receipt_point(r))+Vector3.UP*0.15
+
 ## A single starter work tool, with a stable resident and serial. It is not a global stock grant.
 static func tick(state)->void:
 	if not enabled() or not state.game_active or state.is_world_held() or state.is_custom_battle():
 		return
 	var r:=row(state)
+	_sync_recovery_prop(state,r)
 	if r.is_empty():
 		for u in state.get_faction_units(0,true):
 			if worker_eligible(u):
@@ -114,6 +146,8 @@ static func delivered(state,order:Dictionary,depot:Node3D)->bool:
 		return false
 	var p:Vector3=depot.global_position
 	r.ready={"kind":str(order.recipe),"id":int(order.id),"depot":[p.x,p.y,p.z]}
+	if recovery_enabled():
+		r.ready.serial=int(order.tool_serial)
 	return true
 
 static func cancelled(state,order:Dictionary)->void:
@@ -130,18 +164,23 @@ static func try_collect(state,u)->bool:
 	var r:=row(state)
 	if r.ready.is_empty():
 		return false
-	var p:=Vector3(r.ready.depot[0],r.ready.depot[1],r.ready.depot[2])
-	var depot:Node3D=null
-	for kind in ["CAMPFIRE","STORAGE_PIT","FORAGER_LODGE"]:
-		for b in state.get_faction_buildings(0,kind,true):
-			if is_instance_valid(b) and not b.is_destroyed and b.hp>0 and b.global_position.distance_to(p)<0.15:
-				depot=b
-				break
-		if depot!=null:
-			break
-	if depot==null:
+	var p:=_receipt_point(r)
+	var depot:=_receipt_depot(state,p)
+	if recovery_enabled():
+		if int(r.ready.id)!=int(r.service_id) or int(r.ready.get("serial",r.serial))!=int(r.serial):
+			return false
+		var so:Dictionary=load("res://scripts/core/smith_order_review.gd").order(state)
+		if int(so.get("id",0))==int(r.ready.id) and (int(so.get("target",0))!=int(r.worker) or int(so.get("tool_serial",0))!=int(r.serial) or so.get("phase")!="delivered"):
+			return false
+	if depot==null and not recovery_enabled():
 		return false # retained receipt, no remote credit
-	if u.global_position.distance_to(p)>float(Data.BUILDINGS[depot.building_type].radius)+1.5:
+	# No replacement stock, teleport or charge: recover at the surviving original drop.
+	var reach:float=float(Data.BUILDINGS[depot.building_type].radius)+1.5 if depot!=null else 2.0
+	if depot==null:
+		if not is_instance_valid(state.world_node):
+			return false
+		_sync_recovery_prop(state,r)
+	if u.global_position.distance_to(p)>reach:
 		u._steer_toward(p,u.move_speed)
 		return true
 	u.velocity.x=0.0
@@ -158,8 +197,9 @@ static func try_collect(state,u)->bool:
 	r.services=int(r.services)+1
 	r.service_id=0
 	r.ready={}
+	_sync_recovery_prop(state,r)
 	state.resources_changed.emit(0)
-	state.push_log(str(u.unit_name)+" collected their serviced work tool from the depot.","success")
+	state.push_log(str(u.unit_name)+(" recovered their serviced tool at the original drop site." if depot==null else " collected their serviced work tool from the depot."),"success")
 	return true
 
 static func summary(state,u)->String:
@@ -167,4 +207,6 @@ static func summary(state,u)->String:
 		return ""
 	var r:=row(state)
 	var status: String=" • at depot" if not r.ready.is_empty() else (" • service pending" if int(r.service_id)>0 else "")
+	if recovery_enabled() and not r.ready.is_empty() and _receipt_depot(state,_receipt_point(r))==null:
+		status=" | recover at lost depot site"
 	return "Work tool: %d/%d%s"%[r.uses,CAPACITY,status]
