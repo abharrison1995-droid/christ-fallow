@@ -74,6 +74,7 @@ func _exercise()->void:
 	if not _check(is_instance_valid(worker) and int(r.worker)==id and int(r.serial)==serial and int(r.service_id)==service and Tool._receipt_point(r).distance_to(original)<0.01 and _state.world_node.has_node(Tool.RECOVERY_PROP),"Same identity and original world bundle after Continue"):return
 	var pre_recovery_fiber:=_stock("fiber")
 	var pre_recovery_stone:=_stock("stone")
+	var pre_consumed:Dictionary=_state.daily_report._ensure_faction(0).consumed.duplicate()
 	_place(worker,_state.ground_for_overhaul(original+Vector3.LEFT*10))
 	worker.set_role_and_class(Data.Role.LUMBERJACK)
 	var initial:Vector3=worker.global_position
@@ -89,6 +90,8 @@ func _exercise()->void:
 	_check(not Tool.try_collect(_state,worker) and int(r.services)==1 and int(Smith.order(_state).id)==service,"No second collection or new commission")
 	print("TOOL RECOVERY stock before=",pre_recovery_fiber,"/",pre_recovery_stone," after=",_stock("fiber"),"/",_stock("stone")," initial=",fiber_before,"/",stone_before)
 	_check(_stock("fiber")>=pre_recovery_fiber and _stock("stone")>=pre_recovery_stone,"Recovery does not spend more materials after cold restore")
+	var post_consumed:Dictionary=_state.daily_report._ensure_faction(0).consumed
+	_check(pre_consumed.wood==post_consumed.wood and pre_consumed.stone==post_consumed.stone and pre_consumed.fiber==post_consumed.fiber,"Native spending ledger confirms no second tool payment")
 	for i in 600:
 		await physics_frame
 		if worker._carry_amount<=0 and not worker._is_working_this_frame:break
