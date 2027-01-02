@@ -12,7 +12,10 @@ func _cold_pre(raw:Dictionary)->void:
 	var native_ids:Array=row.party.duplicate()
 	var others:Array=state.get_faction_units(fid,true).filter(func(u):return not u.is_leader and not u.is_child and not u.is_dead and not u.is_wounded and int(u.unit_id) not in native_ids and u.role==GameData.Role.FORAGER)
 	if not _check(others.size()>=2,"Actual two ordinary resident alternatives"):return
-	var near:Node3D=others[0];var far:Node3D=others[1]
+	var near:Node3D=others[0]
+	var chosen:Array=others.filter(func(u):return int(u.unit_id)==int(_arg("--alternate-worker","232")))
+	if not _check(chosen.size()==1,"Exact second native alternate identity"):return
+	var far:Node3D=chosen[0]
 	state.set_manual_pause(true)
 	for u in state.get_faction_units(fid,true):
 		if not int(u.unit_id) in native_ids and u.role==GameData.Role.HUNTER:
@@ -50,7 +53,7 @@ func _cold_pre(raw:Dictionary)->void:
 	# Enable the reachable second resident, retaining the nearer one as blocked.
 	_check(state.assign_colony_role(far,GameData.Role.HUNTER),"Native assignment of farther reachable alternate")
 	var cleared:=false
-	for tick in 10800:
+	for tick in 4800:
 		await physics_frame
 		if not cleared and row.phase=="carried":
 			# The fixture blocks the alternate's pickup approach, not the rest of
@@ -61,9 +64,11 @@ func _cold_pre(raw:Dictionary)->void:
 	var picks:Array=hunt.events.filter(func(e):return e.kind=="picked_up")
 	_check(picks.size()==1 and picks[0].group.size()==2 and int(far.unit_id) in picks[0].group and not int(near.unit_id) in picks[0].group,"Actual two-person pickup uses reachable alternate, not nearer blocked candidate")
 	var deposits:Array=hunt.events.filter(func(e):return e.kind=="deposited")
-	_check(row.phase=="delivered" and deposits.size()==1 and deposits[0].payload==original.input and deposits[0].credited==original.input,"Exact original raw payload delivered once")
-	_check(hunt.ledger.claim_deposit(row.id,row.site,fid).is_empty(),"No repeat credit")
+	var terminal:bool=row.phase=="delivered" and deposits.size()==1 and deposits[0].payload==original.input and deposits[0].credited==original.input
+	_check(terminal,"Exact original raw payload delivered once")
+	if terminal:_check(hunt.ledger.claim_deposit(row.id,row.site,fid).is_empty(),"No repeat credit")
+	else:_check(hunt.ledger.inspect_claim(row.id,row.site,fid).state!="claimed" and deposits.is_empty(),"Nonterminal cargo remains uncredited; no test deposit invoked")
 	if not cleared:nav.unregister_building_obstacle(closure);closure.queue_free()
 	near.set_physics_process(true)
-	_check(state.save_game(),"Native terminal save after actual paired recovery")
+	_check(state.save_game(),"Native save after actual paired recovery (terminal only if delivered)")
 	print("RAW APPROACH CHECKS ",checks," failures=",failures)
