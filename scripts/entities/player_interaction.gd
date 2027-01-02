@@ -141,6 +141,20 @@ static func early_gather_conflict(p, target: Dictionary) -> String:
 	return ""
 
 
+## Q6: expose the real competing hand pickup; do not alter Interact priority or cost.
+static func gather_conflict_pickup(p, at:Vector3) -> Node3D:
+	if "--whole-day-gather-conflict-review" not in OS.get_cmdline_user_args() or not is_instance_valid(GameState.world_node) or not GameState.world_node.has_method("player_nodes"):
+		return null
+	var best:Node3D=null
+	var d:float=PlayerGathering.MAX_HARVEST_DISTANCE
+	for n:Node3D in GameState.world_node.player_nodes():
+		var distance:float=at.distance_to(n.global_position)
+		if distance<=d and can_harvest_node(p,n):
+			best=n
+			d=distance
+	return best
+
+
 ## Single target authority for the floating Interact keycap: returns the exact target, anchor position,
 ## and 1-2 word verb that try_interact_or_harvest(p) will execute right now, or {} if nothing is in reach.
 static func _fallen_spear(p) -> Node3D:
@@ -394,6 +408,7 @@ static func get_active_interact_target(p) -> Dictionary:
 				nearest_feral = u
 	if nearest_feral != null:
 		var f3 := nearest_feral as Node3D
+		var pickup:Node3D=gather_conflict_pickup(p,leader_unit.global_position)
 		return {
 			"id": "feral:%d" % int(nearest_feral.get("unit_id")),
 			"target": f3,
@@ -401,6 +416,7 @@ static func get_active_interact_target(p) -> Dictionary:
 			"verb": "Offer Food",
 			"label": str(nearest_feral.get("unit_name")),
 			"kind": "feral",
+			"gather_conflict": is_instance_valid(pickup),
 		}
 
 	if p == GameState.player_controller:

@@ -271,6 +271,28 @@ func _collect(key: String) -> void:
 					await RenderingServer.frame_post_draw
 					var name: String = "o4-gather-conflict-" + str(target.get("label", "feral")) + ".png"
 					root.get_texture().get_image().save_png(out_dir.path_join(name))
+		if not matches and target.get("kind")=="feral" and "--whole-day-gather-conflict-review" in OS.get_cmdline_user_args():
+			var original_food:float=float(_stock().food)
+			var start:Vector3=leader.global_position
+			var nav=state.get_overhaul_navigation()
+			var alternatives:Array[Vector3]=[]
+			for radius in [3.0,3.8]:
+				for i in 12:
+					var angle:float=TAU*float(i)/12.0
+					var point:Vector3=state.ground_for_overhaul(n.global_position+Vector3(cos(angle),0,sin(angle))*radius)
+					if point.distance_to(n.global_position)>4.1 or state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(point)) or nav==null or not nav.can_traverse(start,point):continue
+					var clear:bool=true
+					for u:Node3D in state.spatial_index.query_units_in_radius(point,5.2):
+						if not u.is_dead and u.faction_id==-1 and str(u.feral_state) in ["","roaming","wary"] and u.global_position.distance_to(point)<5.0:clear=false;break
+					if clear:alternatives.append(point)
+			alternatives.sort_custom(func(a:Vector3,b:Vector3):return start.distance_squared_to(a)<start.distance_squared_to(b))
+			if not alternatives.is_empty():
+				if not await _walk_to(alternatives[0],"step clear of recruit for "+key,0.45):return
+				await _frames(3)
+				var after_target:Dictionary=interaction.get_active_interact_target(pc)
+				matches=after_target.get("target")==n
+				_event("gather_clear_approach",{"node":id,"matches":matches,"food_unchanged":is_equal_approx(original_food,float(_stock().food)),"actual_kind":after_target.get("kind",""),"shown_conflict":target.get("gather_conflict",false)})
+				if not is_equal_approx(original_food,float(_stock().food)):_fail("Food changed without an offer")
 		if matches:
 			break
 		n = null

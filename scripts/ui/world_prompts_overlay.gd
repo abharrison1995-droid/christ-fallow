@@ -203,6 +203,7 @@ func _rebuild_entries() -> void:
 					"active": true,
 					"key": interact_key,
 					"verb": str(active_target.get("verb", "Interact")),
+					"display_verb": "Offer Food | Move clear to gather" if active_target.get("gather_conflict",false) else str(active_target.get("verb","Interact")),
 					"label": str(active_target.get("label", "")),
 					"kind": str(active_target.get("kind", "")),
 					"screen_pos": proj["pos"] as Vector2,
@@ -873,7 +874,7 @@ func _draw_approach_keycap(kc: Dictionary, font_bold: Font) -> void:
 func _draw_active_keycap(kc: Dictionary, font_bold: Font) -> void:
 	var pos: Vector2 = kc["screen_pos"] as Vector2
 	var key_text: String = str(kc["key"])
-	var verb: String = str(kc["verb"])
+	var verb: String = str(kc.get("display_verb",kc["verb"]))
 	var key_font_size: int = 14
 	var verb_font_size: int = 14
 
@@ -885,6 +886,7 @@ func _draw_active_keycap(kc: Dictionary, font_bold: Font) -> void:
 	var verb_pad_x: float = 9.0
 	var total_w: float = cap_w + gap + v_dim.x + verb_pad_x * 2.0
 	var start_x: float = pos.x - total_w * 0.5
+	if verb!=str(kc["verb"]):start_x=clampf(start_x,8.0,maxf(8.0,_canvas.size.x-total_w-8.0))
 	var top_y: float = pos.y - cap_h * 0.5
 	# The lit prompt rises above a nameplate it would cover, so the name stays readable.
 	var prompt_rect := Rect2(Vector2(start_x - 4.0, top_y - 4.0), Vector2(total_w + 8.0, cap_h + 8.0))
