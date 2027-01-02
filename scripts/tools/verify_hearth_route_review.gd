@@ -5,7 +5,7 @@ func _resume_saved_hunt(raw:Dictionary,mode:String)->void:
 	if not _check(state.has_meta("earthroot_hunt_review") and raw.has("earthroot_hunt_review"),"Actual native raw station loaded"):return
 	hunt=state.get_meta("earthroot_hunt_review")
 	var original:Dictionary=JSON.parse_string(raw.earthroot_hunt_review.ledger).claims[0]
-	var row:Dictionary=hunt.rows[original.id]
+	var row:Dictionary=hunt.rows[int(original.id)]
 	var at:Vector3=row.position
 	var fid:int=row.owner
 	if not _check(hunt.hearth_route_review_enabled() and Pen.enabled() and row.phase=="station","Opt-in same original raw claim and native modular pens"):return
