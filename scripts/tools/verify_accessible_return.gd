@@ -73,6 +73,13 @@ func _exercise()->void:
 		_check(not uid in _ids(),"Returning resident actually removed from party")
 		_key(KEY_ESCAPE);await _steps(10)
 		_check(hud._active_tab=="PARTY" and not drawer._rows.has(uid) and root.gui_get_focus_owner()==hud._drawer_close,"Missing member falls back to Close, no wrong person")
+		var dead_id:int=int(members[1].unit_id)
+		drawer._rows[dead_id].action.grab_focus();_key(KEY_ENTER);await _steps(5)
+		_check(inspector._inspected_unit==members[1],"Second actual resident inspected")
+		members[1]._die(null,-3)
+		await create_timer(1.0).timeout
+		_check(not dead_id in _ids() and not inspector.visible and hud._active_tab=="PARTY","Native permanent death closes inspector and returns surviving roster")
+		_check(root.gui_get_focus_owner()==hud._drawer_close and not drawer._rows.has(dead_id),"Death restores safe Close focus, not a different member")
 	else:
 		_check(inspector._header_close.text=="Close","Legacy inspector remains unchanged")
 		_key(KEY_ESCAPE);await _steps(5)
