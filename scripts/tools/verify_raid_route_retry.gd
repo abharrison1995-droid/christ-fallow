@@ -7,6 +7,9 @@ func _watch_group(_max_ticks:int)->void:
 	var g:Dictionary=tg.groups[seen_group]
 	var nav=state.get_overhaul_navigation()
 	var opt:bool=tg.review_route_retry_enabled()
+	if _arg("--raid-native-cold","")=="1":
+		await _cold_held(g)
+		return
 	var ids:Array=g.live_ids.duplicate()
 	for tick in 2400:
 		await physics_frame
@@ -60,3 +63,21 @@ func _watch_group(_max_ticks:int)->void:
 	_check(events.filter(func(e):return e.kind=="raid_empty_actual_return" and int(e.group)==seen_group).size()==1,"Exactly one genuine native return")
 	_check(g.cargo.is_empty() and g.return_cargo.is_empty() and is_equal_approx(before,float(state.daily_report._ensure_faction(home).non_prod_in.food)),"No invented returning loot or non-production receipt")
 	_check(state.save_game(),"Native final returned group save")
+
+func _cold_held(g:Dictionary)->void:
+	var raw:Dictionary=raw_source.travelling_groups.groups[str(seen_group)]
+	var loaded:Dictionary=groups_at_load.get(seen_group,{})
+	if not _check(raw.get("review_route_hold",false) and loaded.get("review_route_hold",false),"Native cold Continue restores actual held group"):return
+	var before:float=float(state.daily_report._ensure_faction(home).non_prod_in.food)
+	var events:Array=state.get_meta("earthroot_raid_review_events",[])
+	for tick in 1800:
+		await physics_frame
+		if not g.get("review_route_hold",false) and int(g.route_req_id)<0:break
+	_check(not g.get("review_route_hold",false) and int(g.route_req_id)<0 and events.any(func(e):return e.kind=="raid_route_retry"),"Cold held route re-proven using actual loaded navigation")
+	state.begin_truce(home,target)
+	for tick in 9000:
+		await physics_frame
+		if g.finished:break
+	_check(g.finished and g.leg=="back" and events.filter(func(e):return e.kind=="raid_empty_actual_return" and int(e.group)==seen_group).size()==1,"Cold original group physically returns once")
+	_check(g.cargo.is_empty() and g.return_cargo.is_empty() and is_equal_approx(before,float(state.daily_report._ensure_faction(home).non_prod_in.food)),"No cold refund or phantom return credit")
+	_check(state.save_game(),"Native cold recovery terminal save")
