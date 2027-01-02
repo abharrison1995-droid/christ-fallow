@@ -141,11 +141,18 @@ func _exercise()->void:
 		deer.global_position=_state.ground_for_overhaul(pen.to_global(Vector3(0,0,8.5)))
 		_state.spatial_index.update_wildlife(deer)
 	if not _check(deer.owner_faction==0 and resources.food==start_food-attempts*Farming.TAME_COST,"Native deer paid tame uses same pen"):return
+	var busy_review:bool="--whole-day-busy-pen-review" in OS.get_cmdline_user_args()
+	if busy_review:await _position(pen,Vector3(3.0,0,8.0))
 	for i in range(900):
 		await physics_frame
 		if i%8==0:await _capture_frame()
 		if Pen.contains(pen,deer.global_position,-0.35):break
 	if not _check(Pen.contains(pen,deer.global_position,-0.35),"Native deer walks through opening"):return
+	if busy_review:
+		var staged_wood:float=resources.wood;var staged_stone:float=resources.stone
+		var occupied:bool=Pen.occupied_gate(_state,pen)
+		print("BUSY native deer threshold ",pen.to_local(deer.global_position)," boar=",pen.to_local(boar.global_position)," reason=",Pen.expansion_refusal(_state,pen,"width"))
+		_check(occupied and not Pen.expand(_state,pen,"width") and Pen.half_for(pen)==Vector2(6,6) and resources.wood==staged_wood and resources.stone==staged_stone,"Actual entering livestock denies expansion before payment")
 	await _shot("m3-deer-arrival")
 	# Let both native animals clear the threshold before testing a closed gate.
 	for i in range(900):
@@ -179,6 +186,15 @@ func _exercise()->void:
 	await _position(pen,Vector3(0,0,3))
 	boar.sync_ridden_transform(_leader,Vector3.ZERO,0.0)
 	await _steps(5)
+	if busy_review:
+		var initial_gate_reason:=Pen.gate_refusal(_state,pen)
+		print("BUSY reopening initial reason=",initial_gate_reason," boar=",pen.to_local(boar.global_position)," deer=",pen.to_local(deer.global_position))
+		if not initial_gate_reason.is_empty():
+			_check(not Pen.toggle_gate(_state,pen) and not pen.pen_review_gate_open,"Busy gate refusal leaves old geometry")
+			for i in 1800:
+				await physics_frame
+				if Pen.gate_refusal(_state,pen).is_empty():break
+			print("BUSY reopening after natural clearance reason=",Pen.gate_refusal(_state,pen))
 	if not _check(Pen.toggle_gate(_state,pen) and pen.pen_review_gate_open,"Mounted chief can open safe entrance"):return
 	await _walk(KEY_S,130)
 	var mounted_out:float=pen.to_local(_leader.global_position).z
@@ -196,6 +212,8 @@ func _exercise()->void:
 	var uid:int=boar.livestock_id
 	var reason:=Pen.expansion_refusal(_state,pen,"width")
 	var observed_reason:=reason
+	if busy_review and not reason.is_empty():
+		_check(not Pen.expand(_state,pen,"width") and resources.wood==pre_wood and resources.stone==pre_stone and Pen.half_for(pen)==Vector2(6,6),"Busy perimeter refuses without paying")
 	for i in range(1800):
 		if reason.is_empty():break
 		if reason not in ["An actor is too close to the new perimeter.","Clear the gate before expansion."]:break
@@ -208,13 +226,17 @@ func _exercise()->void:
 	await _shot("m3-expanded")
 	var blocker:Node3D=fc.spawn_building("STORAGE_PIT",pen.to_global(Vector3(0,0,-10)),0.0,true)
 	_check(not Pen.expand(_state,pen,"length") and Pen.half_for(pen)==Vector2(8,6),"Obstructed expansion refuses without changing module")
+	if busy_review:_check(resources.wood==pre_wood-10 and resources.stone==pre_stone-2,"Obstruction failure does not charge")
 	# Remove only our own test obstruction via native building destruction; test full 16x16.
 	blocker._destroy(0)
 	await _steps(5)
 	for i in range(1800):
 		if Pen.expansion_refusal(_state,pen,"length").is_empty():break
 		await physics_frame
-	_check(Pen.expand(_state,pen,"length") and Pen.half_for(pen)==Vector2(8,8) and Pen.capacity(pen,0)==cap+6,"Second axis expansion gives 16x16 and 12 base places")
+	if not _check(Pen.expand(_state,pen,"length") and Pen.half_for(pen)==Vector2(8,8) and Pen.capacity(pen,0)==cap+6,"Second axis expansion gives 16x16 and 12 base places"):return
+	if busy_review:
+		_check(resources.wood==pre_wood-20 and resources.stone==pre_stone-4,"Actual busy herd expansion charges each axis exactly once")
+		_check(pen.get_herd().size()==2 and boar in pen.get_herd() and deer in pen.get_herd(),"Both original captured animals remain in same pen")
 	await _shot("m3-full")
 	_check(_state.save_game("user://m3-pen.json"),"Native modular pen save")
 	_unmount();await process_frame;_mount();await process_frame
@@ -227,3 +249,4 @@ func _exercise()->void:
 	if not _check(is_instance_valid(restored),"Restored explicit geometry"):return
 	_check(Pen.half_for(restored)==Vector2(8,8) and restored.pen_review_gate_open and Pen.capacity(restored,0)==cap+6,"Size, gate and capacity survive Continue")
 	_check(restored.get_herd().filter(func(a):return a.livestock_id==uid).size()==1,"No duplicate herd identity after Continue")
+	if busy_review:_check(restored.get_herd().size()==2,"Both actual captured animals survive native reload")
