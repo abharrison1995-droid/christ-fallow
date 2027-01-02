@@ -18,6 +18,7 @@ func _exercise()->void:
 	_place(_leader,home+Vector3.BACK*3)
 	_pc.set_first_person(false)
 	var hud:Control=_state.hud_controller
+	hud.activate_campaign()
 	var opt:bool=Party.roster_link_enabled()
 	await _steps(20)
 	_check(not hud._party_strip_btn.visible,"Empty roster has no strip footprint")
@@ -56,7 +57,9 @@ func _exercise()->void:
 	_click(hud._party_strip_btn);await _steps(8)
 	drawer=hud._drawer_views.get("PARTY")
 	_check(drawer._ids==ids and drawer._rows.has(int(chosen.unit_id)),"Reopen keeps original stable member ordering")
+	hud.close_drawer();await _steps(4)
 	_pc.set_first_person(true);await _steps(8)
+	_check(_pc.is_first_person,"Actual POV switched after closing the modal")
 	_check(hud._party_strip_btn.is_visible_in_tree(),"First person retains compact strip")
 	root.size=Vector2i(1280,720);root.get_node("Preferences").set_value("ui_scale",1.1);await _steps(10)
 	_check(root.get_visible_rect().encloses(hud._party_strip_btn.get_global_rect()),"Compact roster fits 1280x720 large UI")
