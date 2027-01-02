@@ -1,0 +1,728 @@
+=== m3pen-pilot-02 ===
+commit=01af26fc dirty=13
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=3318 ms
+PASS The valley start builds the player nodes (30)
+PASS Dry clear full modular site found
+PASS Native modular pen exists with actual physical fences
+PASS Starter 12m x12m, closed gate
+PASS Closed gate blocks analytic direct route
+PASS Fence blocks analytic direct route
+M3 WALK GATE z=6.43064880371094
+PASS On-foot native movement stops at closed gate
+PASS m3-closed-gate (1600, 900)
+M3 WALK WALL x=6.43098449707031
+PASS On-foot native movement stops at solid fence
+PASS Local gate opens through native authority
+PASS Open gate has precise route clearance
+M3 WALK OPEN z=-5.00776672363281
+PASS Actual on-foot gate traversal enters interior
+PASS Occupied gate refuses close
+PASS Actual native paid tame assigns modular pen
+M3 TAME ARRIVAL local=(0.0, 0.07515, 9.013298)
+M3 MODULAR PEN 15 checks, 2 failures
+ERROR: FAIL Native tamed animal walks through open gate, not a teleport
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_modular_pen_review.gd:117)
+exit: 1
+=== m3pen-pilot-03 ===
+commit=01af26fc dirty=14
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2592 ms
+PASS The valley start builds the player nodes (30)
+PASS Dry clear full modular site found
+PASS Native modular pen exists with actual physical fences
+PASS Starter 12m x12m, closed gate
+PASS Closed gate blocks analytic direct route
+PASS Fence blocks analytic direct route
+M3 WALK GATE z=6.43064880371094
+PASS On-foot native movement stops at closed gate
+PASS m3-closed-gate (1600, 900)
+M3 WALK WALL x=6.43098449707031
+PASS On-foot native movement stops at solid fence
+PASS Local gate opens through native authority
+PASS Open gate has precise route clearance
+M3 WALK OPEN z=-5.00776672363281
+PASS Actual on-foot gate traversal enters interior
+PASS Occupied gate refuses close
+PASS Actual native paid tame assigns modular pen
+M3 TAME NAV direct=true exact=true velocity=(0.0, 0.023804, -3.968)
+M3 TAME ARRIVAL local=(0.0, -0.014511, 5.629158)
+PASS Native tamed animal walks through open gate, not a teleport
+PASS m3-boar-arrival (1600, 900)
+PASS Native trained adult boar available for ride
+PASS Native boar mounted with same identity
+PASS Clear gate can close while mounted player inside
+M3 MOUNT GATE z=5.28849029541016 rider_gap=0.0
+PASS Mounted native movement stops at closed gate without desync
+PASS m3-mounted-closed (1600, 900)
+PASS Mounted chief can open safe entrance
+M3 MOUNT OPEN z=18.7059898376465
+PASS Native mounted gate crossing, same animal and rider
+PASS m3-mounted-open (1600, 900)
+M3 EXPANSION REFUSAL 
+PASS Native pen expands width through paid candidate action
+PASS 16x12 modular expansion, exact materials and capacity
+PASS Expansion preserves actual livestock and pen identity
+PASS m3-expanded (1600, 900)
+PASS Obstructed expansion refuses without changing module
+PASS Native modular pen save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2872 ms
+PASS Native cold Continue modular pen
+PASS Restored explicit geometry
+PASS Size, gate and capacity survive Continue
+PASS No duplicate herd identity after Continue
+M3 MODULAR PEN 34 checks, 0 failures
+exit: 0
+=== m3pen-pilot-04 ===
+commit=be20cbf0 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2624 ms
+PASS The valley start builds the player nodes (30)
+PASS Dry clear full modular site found
+PASS Native modular pen exists with actual physical fences
+PASS Starter 12m x12m, closed gate
+PASS Closed gate blocks analytic direct route
+PASS Fence blocks analytic direct route
+M3 WALK GATE z=6.43064880371094
+PASS On-foot native movement stops at closed gate
+PASS m3-closed-gate (1600, 900)
+M3 WALK WALL x=6.43098449707031
+PASS On-foot native movement stops at solid fence
+PASS Local gate opens through native authority
+PASS Open gate has precise route clearance
+M3 WALK OPEN z=-5.00776672363281
+PASS Actual on-foot gate traversal enters interior
+PASS Occupied gate refuses close
+PASS Actual native paid tame assigns modular pen
+M3 TAME NAV direct=true exact=true velocity=(0.0, 0.023804, -3.968)
+M3 TAME ARRIVAL local=(0.0, -0.014511, 5.629158)
+PASS Native tamed animal walks through open gate, not a teleport
+PASS m3-boar-arrival (1600, 900)
+PASS Native deer paid tame uses same pen
+PASS Native deer walks through opening
+PASS m3-deer-arrival (1600, 900)
+PASS Native trained adult boar available for ride
+PASS Native boar mounted with same identity
+M3 MOUNT GATE z=15.1429977416992 rider_gap=0.0
+PASS m3-mounted-closed (1600, 900)
+M3 MOUNT WALL x=5.28858947753906
+PASS Mounted native movement stops at solid side fence
+PASS Mounted chief can open safe entrance
+M3 MOUNT OPEN z=5.28855133056641
+PASS m3-mounted-open (1600, 900)
+M3 EXPANSION REFUSAL Clear the gate before expansion.
+M3 MODULAR PEN 29 checks, 4 failures
+ERROR: FAIL Clear gate can close while mounted player inside
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_modular_pen_review.gd:161)
+       [2] _steps (res://scripts/tools/verify_player_gathering.gd:1016)
+ERROR: FAIL Mounted native movement stops at closed gate without desync
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_modular_pen_review.gd:165)
+       [2] _walk (res://scripts/tools/verify_modular_pen_review.gd:38)
+       [3] _steps (res://scripts/tools/verify_player_gathering.gd:1016)
+ERROR: FAIL Native mounted gate crossing, same animal and rider
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_modular_pen_review.gd:181)
+       [2] _walk (res://scripts/tools/verify_modular_pen_review.gd:38)
+       [3] _steps (res://scripts/tools/verify_player_gathering.gd:1016)
+ERROR: FAIL Native pen expands width through paid candidate action
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_modular_pen_review.gd:189)
+       [2] _position (res://scripts/tools/verify_modular_pen_review.gd:47)
+       [3] _steps (res://scripts/tools/verify_player_gathering.gd:1016)
+exit: 1
+=== m3pen-pilot-05 ===
+commit=b2d125dc dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2479 ms
+PASS The valley start builds the player nodes (30)
+PASS Dry clear full modular site found
+PASS Native modular pen exists with actual physical fences
+PASS Starter 12m x12m, closed gate
+PASS Closed gate blocks analytic direct route
+PASS Fence blocks analytic direct route
+M3 WALK GATE z=6.43064880371094
+PASS On-foot native movement stops at closed gate
+PASS m3-closed-gate (1600, 900)
+M3 WALK WALL x=6.43098449707031
+PASS On-foot native movement stops at solid fence
+PASS Local gate opens through native authority
+PASS Open gate has precise route clearance
+M3 WALK OPEN z=-5.00776672363281
+PASS Actual on-foot gate traversal enters interior
+PASS Occupied gate refuses close
+PASS Actual native paid tame assigns modular pen
+M3 TAME NAV direct=true exact=true velocity=(0.0, 0.023804, -3.968)
+M3 TAME ARRIVAL local=(0.0, -0.014511, 5.629158)
+PASS Native tamed animal walks through open gate, not a teleport
+PASS m3-boar-arrival (1600, 900)
+PASS Native deer paid tame uses same pen
+PASS Native deer walks through opening
+PASS m3-deer-arrival (1600, 900)
+PASS Both animals continue naturally into the pen and clear gate
+PASS Native trained adult boar available for ride
+PASS Native boar mounted with same identity
+PASS Clear gate can close while mounted player inside
+M3 MOUNT GATE z=5.28919219970703 rider_gap=0.0
+PASS Mounted native movement stops at closed gate without desync
+PASS m3-mounted-closed (1600, 900)
+M3 MOUNT WALL x=5.28858947753906
+PASS Mounted native movement stops at solid side fence
+PASS Mounted chief can open safe entrance
+M3 MOUNT OPEN z=16.3023529052734
+PASS Native mounted gate crossing, same animal and rider
+PASS m3-mounted-open (1600, 900)
+PASS Returned boar has naturally cleared threshold before expansion
+M3 EXPANSION REFUSAL 
+PASS Native pen expands width through paid candidate action
+PASS 16x12 modular expansion, exact materials and capacity
+PASS Expansion preserves actual livestock and pen identity
+PASS m3-expanded (1600, 900)
+PASS Obstructed expansion refuses without changing module
+PASS Second axis expansion gives 16x16 and 12 base places
+PASS m3-full (1600, 900)
+PASS Native modular pen save
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2866 ms
+PASS Native cold Continue modular pen
+PASS Restored explicit geometry
+PASS Size, gate and capacity survive Continue
+PASS No duplicate herd identity after Continue
+M3 MODULAR PEN 42 checks, 0 failures
+exit: 0
+=== m3pen-rollback-off ===
+commit=f37f4948 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2619 ms
+PASS Independent process loaded isolated M3 save
+PASS Explicit module metadata retained
+PASS Saved gate state retained
+PASS Flag alone switches modular shape without migration
+PASS Same two native herd species, no duplicates
+PASS Restored active capacity matches flag
+PASS Native resave keeps optional metadata
+M3 PEN ROLLBACK 7 checks, 0 failures
+exit: 0
+=== m3pen-rollback-on ===
+commit=f37f4948 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2687 ms
+PASS Independent process loaded isolated M3 save
+PASS Explicit module metadata retained
+PASS Saved gate state retained
+PASS Flag alone switches modular shape without migration
+PASS Same two native herd species, no duplicates
+PASS Restored active capacity matches flag
+PASS Native resave keeps optional metadata
+M3 PEN ROLLBACK 7 checks, 0 failures
+exit: 0
+=== m3pen-pilot-06 ===
+commit=5cf7841a dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2614 ms
+PASS The valley start builds the player nodes (30)
+PASS Dry clear full modular site found
+PASS Native modular pen exists with actual physical fences
+PASS Starter 12m x12m, closed gate
+PASS Closed gate blocks analytic direct route
+PASS Fence blocks analytic direct route
+M3 WALK GATE z=6.43064880371094
+PASS On-foot native movement stops at closed gate
+PASS m3-closed-gate (1600, 900)
+M3 WALK WALL x=6.43098449707031
+PASS On-foot native movement stops at solid fence
+PASS Local gate opens through native authority
+PASS Open gate has precise route clearance
+M3 WALK OPEN z=-5.00776672363281
+PASS Actual on-foot gate traversal enters interior
+PASS Occupied gate refuses close
+PASS Actual native paid tame assigns modular pen
+M3 TAME NAV direct=true exact=true velocity=(0.0, 0.023804, -3.968)
+M3 TAME ARRIVAL local=(0.0, -0.014511, 5.629158)
+PASS Native tamed animal walks through open gate, not a teleport
+PASS m3-boar-arrival (1600, 900)
+PASS Native deer paid tame uses same pen
+PASS Native deer walks through opening
+PASS m3-deer-arrival (1600, 900)
+PASS Both animals continue naturally into the pen and clear gate
+PASS Native trained adult boar available for ride
+PASS Native boar mounted with same identity
+PASS Clear gate can close while mounted player inside
+M3 MOUNT GATE z=4.54917907714844 rider_gap=0.0
+PASS Mounted native movement stops at closed gate without desync
+PASS m3-mounted-closed (1600, 900)
+M3 MOUNT WALL x=4.54852294921875
+PASS Mounted native movement stops at solid side fence
+PASS Mounted chief can open safe entrance
+M3 MOUNT OPEN z=16.3023529052734
+PASS Native mounted gate crossing, same animal and rider
+PASS m3-mounted-open (1600, 900)
+M3 MODULAR PEN 30 checks, 1 failures
+ERROR: FAIL Returned boar has naturally cleared threshold before expansion
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_modular_pen_review.gd:193)
+exit: 1
+=== m3pen-pilot-07 ===
+commit=f43141ae dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2618 ms
+PASS The valley start builds the player nodes (30)
+PASS Dry clear full modular site found
+PASS Native modular pen exists with actual physical fences
+PASS Starter 12m x12m, closed gate
+PASS Closed gate blocks analytic direct route
+PASS Fence blocks analytic direct route
+M3 WALK GATE z=6.43064880371094
+PASS On-foot native movement stops at closed gate
+PASS m3-closed-gate (1600, 900)
+M3 WALK WALL x=6.43098449707031
+PASS On-foot native movement stops at solid fence
+PASS Local gate opens through native authority
+PASS Open gate has precise route clearance
+M3 WALK OPEN z=-5.00776672363281
+PASS Actual on-foot gate traversal enters interior
+PASS Occupied gate refuses close
+PASS Actual native paid tame assigns modular pen
+M3 TAME NAV direct=true exact=true velocity=(0.0, 0.023804, -3.968)
+M3 TAME ARRIVAL local=(0.0, -0.014511, 5.629158)
+PASS Native tamed animal walks through open gate, not a teleport
+PASS m3-boar-arrival (1600, 900)
+PASS Native deer paid tame uses same pen
+PASS Native deer walks through opening
+PASS m3-deer-arrival (1600, 900)
+PASS Both animals continue naturally into the pen and clear gate
+PASS Native trained adult boar available for ride
+PASS Native boar mounted with same identity
+PASS Clear gate can close while mounted player inside
+M3 MOUNT GATE z=4.54917907714844 rider_gap=0.0
+PASS Mounted native movement stops at closed gate without desync
+PASS m3-mounted-closed (1600, 900)
+M3 MOUNT WALL x=4.54852294921875
+PASS Mounted native movement stops at solid side fence
+PASS Mounted chief can open safe entrance
+M3 MOUNT OPEN z=16.0872535705566
+PASS Native mounted gate crossing, same animal and rider
+PASS m3-mounted-open (1600, 900)
+M3 RETURN i=0 boar=(0.271545, -0.093246, 15.55826) deer=(0.195328, -0.000366, -0.319557) gate=false direct=true velocity=(-0.069246, 0.049438, -3.967396)
+PASS Returned boar has naturally cleared threshold before expansion
+M3 EXPANSION REFUSAL An actor is too close to the new perimeter.
+M3 MODULAR PEN 31 checks, 1 failures
+ERROR: FAIL Native pen expands width through paid candidate action
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_modular_pen_review.gd:199)
+exit: 1
+=== m3pen-pilot-08 ===
+commit=c1129fd1 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2573 ms
+PASS The valley start builds the player nodes (30)
+PASS Dry clear full modular site found
+PASS Native modular pen exists with actual physical fences
+PASS Starter 12m x12m, closed gate
+PASS Closed gate blocks analytic direct route
+PASS Fence blocks analytic direct route
+M3 WALK GATE z=6.43064880371094
+PASS On-foot native movement stops at closed gate
+PASS m3-closed-gate (1600, 900)
+M3 WALK WALL x=6.43098449707031
+PASS On-foot native movement stops at solid fence
+PASS Local gate opens through native authority
+PASS Open gate has precise route clearance
+M3 WALK OPEN z=-5.00776672363281
+PASS Actual on-foot gate traversal enters interior
+PASS Occupied gate refuses close
+PASS Actual native paid tame assigns modular pen
+M3 TAME NAV direct=true exact=true velocity=(0.0, 0.023804, -3.968)
+M3 TAME ARRIVAL local=(0.0, -0.014511, 5.629158)
+PASS Native tamed animal walks through open gate, not a teleport
+PASS m3-boar-arrival (1600, 900)
+PASS Native deer paid tame uses same pen
+PASS Native deer walks through opening
+PASS m3-deer-arrival (1600, 900)
+PASS Both animals continue naturally into the pen and clear gate
+PASS Native trained adult boar available for ride
+PASS Native boar mounted with same identity
+PASS Clear gate can close while mounted player inside
+M3 MOUNT GATE z=4.54917907714844 rider_gap=0.0
+PASS Mounted native movement stops at closed gate without desync
+PASS m3-mounted-closed (1600, 900)
+M3 MOUNT WALL x=4.54852294921875
+PASS Mounted native movement stops at solid side fence
+PASS Mounted chief can open safe entrance
+M3 MOUNT OPEN z=16.3023529052734
+PASS Native mounted gate crossing, same animal and rider
+PASS m3-mounted-open (1600, 900)
+M3 RETURN i=0 boar=(0.27179, -0.097839, 15.89391) deer=(-0.234482, 0.001938, 0.044952) gate=false direct=true velocity=(-0.067843, 0.049438, -3.96742)
+PASS Returned boar has naturally cleared threshold before expansion
+M3 EXPANSION REFUSAL initial=An actor is too close to the new perimeter. final=An actor is too close to the new perimeter.
+M3 MODULAR PEN 31 checks, 1 failures
+ERROR: FAIL Native pen expands width through paid candidate action
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_modular_pen_review.gd:205)
+exit: 1
+=== m3pen-expansion-01 ===
+commit=41586997 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2619 ms
+PASS The valley start builds the player nodes (30)
+PASS Independent dry expansion site
+PASS Native starter layout
+PASS Two native fixture livestock, unique IDs
+M3 SIZE initial An actor is too close to the new perimeter.
+M3 MODULAR PEN 5 checks, 2 failures
+ERROR: FAIL Paid width expansion with herd resident
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_modular_pen_expansion.gd:31)
+       [2] _steps (res://scripts/tools/verify_player_gathering.gd:1016)
+exit: 1
+=== m3pen-expansion-02 ===
+commit=599b8b97 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2573 ms
+PASS The valley start builds the player nodes (30)
+PASS Independent dry expansion site
+PASS Native starter layout
+PASS Two native fixture livestock, unique IDs
+M3 SIZE initial 
+M3 SIZE actor=@CharacterBody3D@6477 pos=(-2.5, -0.024368, -2.5) dead=false
+M3 SIZE actor=@CharacterBody3D@7092 pos=(0.0, 0.0, 0.0) dead=false
+M3 SIZE actor=@CharacterBody3D@7098 pos=(1.10096, 0.000549, 0.000004) dead=false
+PASS Paid width expansion with herd resident
+PASS Native width/capacity
+PASS Exact width payment
+PASS m3-expanded (1600, 900)
+PASS Obstruction prevents length expansion
+PASS Denied expansion no charge or mutation
+M3 SIZE length 
+PASS Paid second axis with resident herd
+PASS Native full 16x16 capacity
+PASS Exact second payment
+PASS Maximum module refuses
+PASS Maximum refusal no charge
+PASS Open gate before save
+PASS m3-full (1600, 900)
+PASS No extra livestock after expansion
+PASS Native save with full pen
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2708 ms
+PASS Native reload expanded pen
+PASS One restored modular pen
+PASS Size, gate survive reload
+PASS Capacity survives reload
+PASS Exact herd IDs survive reload
+M3 MODULAR PEN 24 checks, 0 failures
+exit: 0
+=== m3-m2-regress-01 ===
+commit=be20cbf0 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2594 ms
+PASS The valley start builds the player nodes (30)
+PASS Native tame and paid food, no free capture
+PASS Native paid pen feeds train captured boar
+PASS Unfitted adult no longer displays free saddle
+PASS Protect two breeding adults
+REFUSAL No compatible boar saddle in shared stock.
+PASS No compatible saddle, no bond despite one deer saddle
+PASS Wrong-species saddle stays in stock
+PASS Food reserve blocks optional cavalry
+PASS Native herd drawer offers local paid saddle order
+PASS m2-herd-order (1600, 900)
+PASS Native Weapon Bench queues paid saddle via drawer
+PASS Paid order debits exact resources, not immediate stock
+PASS Duplicate pending order refused
+SMITH fetching
+SMITH to_bench
+SMITH working
+PASS m2-smith (1600, 900)
+SMITH carrying
+SMITH delivered
+PASS Actual smith work and physical delivery of one saddle
+PASS Eligible warrior temporarily joins party
+PASS Party member cannot double as cavalry
+PASS Party warrior begins native return home
+PASS Returning party duty still reserves rider
+PASS Actual resident walks home and clears party duty
+BOND REFUSAL 
+PASS Native herd drawer lists only eligible rider
+PASS m2-herd-assign (1600, 900)
+PASS Actual eligible warrior bonds trained captured boar via drawer
+PASS One receipt consumed, reciprocal native IDs
+PASS Boar fit never spends or claims deer custody
+PASS Bonded rider cannot enter party
+PASS Bond must release before saddle return
+PASS Fitted animal not eligible surplus with two breeding adults
+PASS Native fitted saddle is visible
+PASS m2-fitted-boar (1600, 900)
+PASS Native retreat duty mounts the fitted boar after completed drill fixture
+PASS m2-mounted (1600, 900)
+PASS Native mounted rider shares animal motion and collider
+PASS Native mounted Follow travels without duplicated movement
+PASS Native mounted save
+PASS Invalid negative stock/string receipt normalized without granting saddle
+PASS Native warm load
+PASS Stable IDs survive
+PASS Mounted receipt and reciprocal bond survive without free stock
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2536 ms
+PASS Native cold Continue of mounted save
+PASS Cold Continue restores same mounted rider, animal and exact saddle receipt
+PASS Native release/dismount retains saddle on animal
+PASS No remote saddle recovery
+PASS Return at actual pen credits exact one saddle
+PASS Repeated return cannot duplicate stock
+PASS Returned saddle can be issued once again
+PASS Unbonded animal retains fitted receipt
+PASS Already fitted boar re-bonds without needing or consuming another saddle
+PASS Native ordinary rider death leaves same fitted boar and no duplicate saddle
+PASS Replacement resident inherits same fitted mount without duplicating saddle
+PASS Native animal death releases rider, loses fitted saddle and cannot credit stock
+PASS Dead mount cannot return a saddle
+M2 BOAR CUSTODY 52 checks, 0 failures
+exit: 0
+=== m3-m1-regress-01 ===
+commit=be20cbf0 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2625 ms
+PASS The valley start builds the player nodes (30)
+PASS Native tame and paid food, no free capture
+PASS Native paid pen feeds train captured deer
+PASS Unfitted adult no longer displays free saddle
+PASS Protect two breeding adults
+REFUSAL No compatible deer saddle in shared stock.
+PASS No saddle, no bond
+PASS Food reserve blocks optional cavalry
+PASS Native herd drawer offers local paid saddle order
+PASS m1-herd-order (1600, 900)
+PASS Native Weapon Bench queues paid saddle via drawer
+PASS Paid order debits exact resources, not immediate stock
+PASS Duplicate pending order refused
+SMITH fetching
+SMITH to_bench
+SMITH working
+PASS m1-smith (1600, 900)
+SMITH carrying
+SMITH delivered
+PASS Actual smith work and physical delivery of one saddle
+PASS Eligible warrior temporarily joins party
+PASS Party member cannot double as cavalry
+PASS Party warrior begins native return home
+PASS Returning party duty still reserves rider
+PASS Actual resident walks home and clears party duty
+BOND REFUSAL 
+PASS Native herd drawer lists only eligible rider
+PASS m1-herd-assign (1600, 900)
+PASS Actual eligible warrior bonds trained captured deer via drawer
+PASS One receipt consumed, reciprocal native IDs
+PASS Bonded rider cannot enter party
+PASS Bond must release before saddle return
+PASS Fitted animal not eligible surplus with two breeding adults
+PASS Native fitted saddle is visible
+PASS m1-fitted-deer (1600, 900)
+PASS Native retreat duty mounts the fitted deer after completed drill fixture
+PASS m1-mounted (1600, 900)
+PASS Native mounted rider shares animal motion and collider
+M1 CROSS TRAVEL start=(115.9205, 140.6038, -90.90553) animal=(114.889, 140.6027, -88.02707) chief=(125.0, 140.5784, -68.0) distance=3.05771708488464 rider_gap=0.0 mounted=true order=0
+PASS Native mounted Follow travels without duplicated movement
+PASS Native mounted save
+PASS Invalid negative stock/string receipt normalized without granting saddle
+PASS Native warm load
+PASS Stable IDs survive
+PASS Mounted receipt and reciprocal bond survive without free stock
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2710 ms
+PASS Native cold Continue of mounted save
+PASS Cold Continue restores same mounted rider, animal and exact saddle receipt
+PASS Native release/dismount retains saddle on animal
+PASS No remote saddle recovery
+PASS Return at actual pen credits exact one saddle
+PASS Repeated return cannot duplicate stock
+PASS Returned saddle can be issued once again
+PASS Unbonded animal retains fitted receipt
+PASS Already fitted deer re-bonds without needing or consuming another saddle
+PASS Native ordinary rider death leaves same fitted deer and no duplicate saddle
+PASS Replacement resident inherits same fitted mount without duplicating saddle
+PASS Native animal death releases rider, loses fitted saddle and cannot credit stock
+PASS Dead mount cannot return a saddle
+M1 DEER CUSTODY 50 checks, 0 failures
+exit: 0
+=== m3-m2-regress-02 ===
+commit=c1129fd1 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2706 ms
+PASS The valley start builds the player nodes (30)
+PASS Native tame and paid food, no free capture
+PASS Native paid pen feeds train captured boar
+PASS Unfitted adult no longer displays free saddle
+PASS Protect two breeding adults
+REFUSAL No compatible boar saddle in shared stock.
+PASS No compatible saddle, no bond despite one deer saddle
+PASS Wrong-species saddle stays in stock
+PASS Food reserve blocks optional cavalry
+PASS Native herd drawer offers local paid saddle order
+PASS m2-herd-order (1600, 900)
+PASS Native Weapon Bench queues paid saddle via drawer
+PASS Paid order debits exact resources, not immediate stock
+PASS Duplicate pending order refused
+SMITH fetching
+SMITH to_bench
+SMITH working
+PASS m2-smith (1600, 900)
+SMITH carrying
+SMITH delivered
+PASS Actual smith work and physical delivery of one saddle
+PASS Eligible warrior temporarily joins party
+PASS Party member cannot double as cavalry
+PASS Party warrior begins native return home
+PASS Returning party duty still reserves rider
+PASS Actual resident walks home and clears party duty
+BOND REFUSAL 
+PASS Native herd drawer lists only eligible rider
+PASS m2-herd-assign (1600, 900)
+PASS Actual eligible warrior bonds trained captured boar via drawer
+PASS One receipt consumed, reciprocal native IDs
+PASS Boar fit never spends or claims deer custody
+PASS Bonded rider cannot enter party
+PASS Bond must release before saddle return
+PASS Fitted animal not eligible surplus with two breeding adults
+PASS Native fitted saddle is visible
+PASS m2-fitted-boar (1600, 900)
+PASS Native retreat duty mounts the fitted boar after completed drill fixture
+PASS m2-mounted (1600, 900)
+PASS Native mounted rider shares animal motion and collider
+PASS Native mounted save
+PASS Invalid negative stock/string receipt normalized without granting saddle
+PASS Native warm load
+PASS Stable IDs survive
+PASS Mounted receipt and reciprocal bond survive without free stock
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2650 ms
+PASS Native cold Continue of mounted save
+PASS Cold Continue restores same mounted rider, animal and exact saddle receipt
+PASS Native release/dismount retains saddle on animal
+PASS No remote saddle recovery
+PASS Return at actual pen credits exact one saddle
+PASS Repeated return cannot duplicate stock
+PASS Returned saddle can be issued once again
+PASS Unbonded animal retains fitted receipt
+PASS Already fitted boar re-bonds without needing or consuming another saddle
+PASS Native ordinary rider death leaves same fitted boar and no duplicate saddle
+PASS Replacement resident inherits same fitted mount without duplicating saddle
+PASS Native animal death releases rider, loses fitted saddle and cannot credit stock
+PASS Dead mount cannot return a saddle
+M2 BOAR CUSTODY 52 checks, 1 failures
+ERROR: FAIL Native mounted Follow travels without duplicated movement
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/tools/verify_player_gathering.gd:1025)
+       [1] _exercise (res://scripts/tools/verify_boar_saddle_review.gd:209)
+exit: 1
+=== m3-m1-regress-02 ===
+commit=c1129fd1 dirty=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2760 ms
+PASS The valley start builds the player nodes (30)
+PASS Native tame and paid food, no free capture
+PASS Native paid pen feeds train captured deer
+PASS Unfitted adult no longer displays free saddle
+PASS Protect two breeding adults
+REFUSAL No compatible deer saddle in shared stock.
+PASS No saddle, no bond
+PASS Food reserve blocks optional cavalry
+PASS Native herd drawer offers local paid saddle order
+PASS m1-herd-order (1600, 900)
+PASS Native Weapon Bench queues paid saddle via drawer
+PASS Paid order debits exact resources, not immediate stock
+PASS Duplicate pending order refused
+SMITH fetching
+SMITH to_bench
+SMITH working
+PASS m1-smith (1600, 900)
+SMITH carrying
+SMITH delivered
+PASS Actual smith work and physical delivery of one saddle
+PASS Eligible warrior temporarily joins party
+PASS Party member cannot double as cavalry
+PASS Party warrior begins native return home
+PASS Returning party duty still reserves rider
+PASS Actual resident walks home and clears party duty
+BOND REFUSAL 
+PASS Native herd drawer lists only eligible rider
+PASS m1-herd-assign (1600, 900)
+PASS Actual eligible warrior bonds trained captured deer via drawer
+PASS One receipt consumed, reciprocal native IDs
+PASS Bonded rider cannot enter party
+PASS Bond must release before saddle return
+PASS Fitted animal not eligible surplus with two breeding adults
+PASS Native fitted saddle is visible
+PASS m1-fitted-deer (1600, 900)
+PASS Native retreat duty mounts the fitted deer after completed drill fixture
+PASS m1-mounted (1600, 900)
+PASS Native mounted rider shares animal motion and collider
+M1 CROSS TRAVEL start=(115.9055, 140.6037, -90.89745) animal=(114.4092, 140.6027, -88.23396) chief=(125.0, 140.5784, -68.0) distance=3.0550000667572 rider_gap=0.0 mounted=true order=0
+PASS Native mounted Follow travels without duplicated movement
+PASS Native mounted save
+PASS Invalid negative stock/string receipt normalized without granting saddle
+PASS Native warm load
+PASS Stable IDs survive
+PASS Mounted receipt and reciprocal bond survive without free stock
+REGIONAL DRESSING models=28 instances=107951 batches=4045 build=2931 ms
+PASS Native cold Continue of mounted save
+PASS Cold Continue restores same mounted rider, animal and exact saddle receipt
+PASS Native release/dismount retains saddle on animal
+PASS No remote saddle recovery
+PASS Return at actual pen credits exact one saddle
+PASS Repeated return cannot duplicate stock
+PASS Returned saddle can be issued once again
+PASS Unbonded animal retains fitted receipt
+PASS Already fitted deer re-bonds without needing or consuming another saddle
+PASS Native ordinary rider death leaves same fitted deer and no duplicate saddle
+PASS Replacement resident inherits same fitted mount without duplicating saddle
+PASS Native animal death releases rider, loses fitted saddle and cannot credit stock
+PASS Dead mount cannot return a saddle
+M1 DEER CUSTODY 50 checks, 0 failures
+exit: 0

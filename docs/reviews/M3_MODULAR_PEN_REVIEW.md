@@ -1,0 +1,24 @@
+# M3 – Modular livestock pens: isolated handoff
+
+**Verdict: CONDITIONAL GO for opt-in native player-owned pen pilot. No default activation or overhaul merge.**
+
+Base M2 `01af26fc80be019cdd1afed103fcf6da32ee76e2`, genuine `overhaul-o0` ancestry verified. Final runtime change `5cf7841af2a2de9cb3e23455900c850d9b7342b4`; test-only successor `599b8b97d74b790fbbcc14342cc7626414b29f95`. Godot 4.8 Forward+ on Little Steve. Explicit `--modular-pen-review`; normal-roster capture. Previous game defaults unchanged. Do not confuse this with integration into overhaul, which remote still reports at `00523c156bde232e680bf77183fc5a41e8b3348e`.
+
+## Candidate
+- Actual per-bay timber perimeters and 2.35m high native static collision, 8m double gate and coarse/precise navigation boundary. Legacy walkable 4.4 x 3.8 appearance replaced only on explicitly new opted-in player pens. Opening is instant/manual; refuses occupied threshold and unsafe opening leaf placement. Pen-only 1.45m conservative mount approach envelope prevents the boar muzzle from protruding through the rails in the tested shot; no changes to legacy mount movement outside review pens.
+- Starter 12x12m, expand width/length to 16x12 / 12x16, then 16x16. Base capacity 6/9/12 plus native perk. Expansion uses trial 10 Wood and 2 Stone per axis; verifies clear terrain, natural objects, other buildings and actors before charging. No economy rebalance. Exact native pen position, stock, training, food, species and mount identities retained. Optional module/gate fields survive save, legacy remains when flag off. Fields & Herds provides local gate/size controls.
+
+## Real qualification receipts
+| Case | Tested SHA | Result |
+|---|---|---|
+| pilot05 (prior no-envelope runtime) | b2d125dc1412aeea3cf957ab38880d19d100f3ad | 42/42: paid deer/boar, walking and riding, native return, mixed herd expansion, obstruction, save/Continue. Screenshot exposed muzzle overlap; hardened approach envelope rather than hide it. |
+| pilot08 (final runtime) | c1129fd10117ef52e73a6102995de00e6a510795 | 30/31: all native movement, paid captures, occupied-gate refusal and boar natural return passed. Expansion refused due actor close to new perimeter, so test ended here. Safety refusal is intended; end-to-end successful busy-site expansion unqualified on hardened runtime. |
+| independent expansion02 | 599b8b97d74b790fbbcc14342cc7626414b29f95 | 24/24: independently selected vacant dry site; two explicitly domesticated native fixture animals, not additional paid captures; width and length charged exactly, obstruction and maximum no charge, full size, capacity, gate state, precise IDs survive native reload. |
+| pre-envelope independent flag-off/on | f37f494867cc71ac61e6ab27855c1be672269586 | 7/7 each: independent cold processes; optional state/identity survive rollback and reactivation. Final runtime envelope gated behind explicit pen storage. |
+| M1/M2 full flags, pen off, before envelope | be20cbf0e847e17440fa22fdf1b78e29cd32824d | 50/50 deer, 52/52 boar. |
+| final runtime legacy rechecks | c1129fd1/41586997 test-only successors | deer 50/50; boar 51/52, one intermittent native mounted Follow traversal assertion (prior complete run passed). No claim of all-green repeated family baseline; no duplicate stock, identities/cold Continue all passed. |
+
+At starter half-width 6m, actual native foot closed gate z6.43065 and wall x6.43098. With gate open, foot crosses to z-5.00777. Mounted final gate z4.54918; side x4.54852; rider gap exactly 0.0. Gate reopened and native mounted exit z16.30235, native boar naturally returned clear threshold, both paid animals remained same pen. Native movement input recorded with explicit fixture start positions (not teleported across fences). Real camera images and silent reel cover movement from pilot08 and size changes from independently tested expansion02; sequence contains deliberate cuts, not a single uninterrupted take. Check raw receipts in M3_PEN_TEST_RECEIPTS.txt; no claim of current main-PC or post-refactor qualification.
+
+## Holds for Big Steve
+- Native manual control and live controller UI usability, all regional terrain/rotated placement, path detours from side/rear, long-duration animal traffic/crowds, rider scale/large and flying mount envelopes, gates opening animation, damage-stage art, jumping/projectiles, performance, economy cost and regional culture art remain to qualify. Do not release for every species or retroactively convert existing pens. Expansion may be legitimately denied if persistent traffic is close; UI should explain exactly which obstacle and retry when safe. No automatic gate opening, no native scheduling redesign. No live balance or separate Gauntlet changes. M1/M2 legacy follow intermittency remains a known recheck, not masked as pass. Conditional GO for integration review, no blanket production rollout.
