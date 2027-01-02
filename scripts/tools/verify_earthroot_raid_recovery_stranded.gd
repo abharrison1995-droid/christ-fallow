@@ -28,7 +28,10 @@ func _run()->void:
 	_check(is_equal_approx(before,float(state.factions[int(r.home)].resources.food)),"Status read cannot credit Food")
 	print("PARTICIPANT REVIEW: ",report)
 	var layer:=CanvasLayer.new();root.add_child(layer);layer.layer=50
-	var label:=Label.new();label.text="REVIEW ONLY / OWNER RECEIPT\n"+report;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.position=Vector2(10,10);label.size=Vector2(900,90);label.add_theme_font_size_override("font_size",18);layer.add_child(label)
+	var panel:=PanelContainer.new();panel.position=Vector2(16,70);panel.custom_minimum_size.x=590
+	var style:=StyleBoxFlat.new();style.bg_color=Color("171411");style.border_color=Color("ba984b");style.set_border_width_all(1);style.set_corner_radius_all(5);style.content_margin_left=14;style.content_margin_right=14;style.content_margin_top=12;style.content_margin_bottom=12
+	panel.add_theme_stylebox_override("panel",style);layer.add_child(panel);panel.size.x=590
+	var label:=Label.new();label.text="REVIEW ONLY / OWNER RECEIPT\n"+report;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.add_theme_font_size_override("font_size",16);panel.add_child(label)
 	var old:Dictionary=r.duplicate(true)
 	await process_frame
 	if DisplayServer.get_name()!="headless":
