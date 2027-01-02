@@ -49,8 +49,13 @@ func _cold_pre(raw:Dictionary)->void:
 	_check(state.save_game() and state.read_campaign_save().has("data"),"Held paired route state still saves")
 	# Enable the reachable second resident, retaining the nearer one as blocked.
 	_check(state.assign_colony_role(far,GameData.Role.HUNTER),"Native assignment of farther reachable alternate")
+	var cleared:=false
 	for tick in 10800:
 		await physics_frame
+		if not cleared and row.phase=="carried":
+			# The fixture blocks the alternate's pickup approach, not the rest of
+			# the settlement. Remove it after native group has physically picked up.
+			nav.unregister_building_obstacle(closure);closure.queue_free();cleared=true
 		if row.phase=="delivered":break
 		if tick%600==0: print("RAW APPROACH tick=",tick," phase=",row.phase," carriers=",row.carriers," party=",row.party)
 	var picks:Array=hunt.events.filter(func(e):return e.kind=="picked_up")
@@ -58,7 +63,7 @@ func _cold_pre(raw:Dictionary)->void:
 	var deposits:Array=hunt.events.filter(func(e):return e.kind=="deposited")
 	_check(row.phase=="delivered" and deposits.size()==1 and deposits[0].payload==original.input and deposits[0].credited==original.input,"Exact original raw payload delivered once")
 	_check(hunt.ledger.claim_deposit(row.id,row.site,fid).is_empty(),"No repeat credit")
-	nav.unregister_building_obstacle(closure);closure.queue_free()
+	if not cleared:nav.unregister_building_obstacle(closure);closure.queue_free()
 	near.set_physics_process(true)
 	_check(state.save_game(),"Native terminal save after actual paired recovery")
 	print("RAW APPROACH CHECKS ",checks," failures=",failures)
