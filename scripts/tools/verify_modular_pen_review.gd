@@ -195,7 +195,13 @@ func _exercise()->void:
 	var pre_wood:float=resources.wood;var pre_stone:float=resources.stone
 	var uid:int=boar.livestock_id
 	var reason:=Pen.expansion_refusal(_state,pen,"width")
-	print("M3 EXPANSION REFUSAL ",reason)
+	var observed_reason:=reason
+	for i in range(1800):
+		if reason.is_empty():break
+		if reason not in ["An actor is too close to the new perimeter.","Clear the gate before expansion."]:break
+		await physics_frame
+		reason=Pen.expansion_refusal(_state,pen,"width")
+	print("M3 EXPANSION REFUSAL initial=",observed_reason," final=",reason)
 	if not _check(Pen.expand(_state,pen,"width"),"Native pen expands width through paid candidate action"):return
 	_check(Pen.half_for(pen)==Vector2(8,6) and Pen.capacity(pen,0)==cap+3 and resources.wood==pre_wood-10 and resources.stone==pre_stone-2,"16x12 modular expansion, exact materials and capacity")
 	_check(boar.livestock_id==uid and boar.pen_position.is_equal_approx(pen.global_position),"Expansion preserves actual livestock and pen identity")
@@ -205,6 +211,9 @@ func _exercise()->void:
 	# Remove only our own test obstruction via native building destruction; test full 16x16.
 	blocker._destroy(0)
 	await _steps(5)
+	for i in range(1800):
+		if Pen.expansion_refusal(_state,pen,"length").is_empty():break
+		await physics_frame
 	_check(Pen.expand(_state,pen,"length") and Pen.half_for(pen)==Vector2(8,8) and Pen.capacity(pen,0)==cap+6,"Second axis expansion gives 16x16 and 12 base places")
 	await _shot("m3-full")
 	_check(_state.save_game("user://m3-pen.json"),"Native modular pen save")
