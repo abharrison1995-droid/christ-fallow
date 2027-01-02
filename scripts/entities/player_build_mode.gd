@@ -43,7 +43,12 @@ static func _rebuild_blueprint_ghost(controller: Node) -> void:
 	var col: Color = GameData.FACTION_COLORS[0]
 	var faction: Dictionary = GameState.factions.get(0, {})
 	var lineage: int = faction.get("primary_lineage", GameData.Lineage.CRAG_BORN)
-	controller._blueprint_ghost = MeshFactory.build_building_mesh(controller.blueprint_type, col, true, 0, lineage)
+	if controller.blueprint_type=="ANIMAL_PEN" and load("res://scripts/core/modular_pen_review.gd").enabled():
+		var pen_review=load("res://scripts/core/modular_pen_review.gd")
+		controller._blueprint_ghost=Node3D.new()
+		pen_review.make_visual(controller._blueprint_ghost,pen_review.half_size(1,1),false,false,false)
+	else:
+		controller._blueprint_ghost = MeshFactory.build_building_mesh(controller.blueprint_type, col, true, 0, lineage)
 	if GameState.world_node != null:
 		GameState.world_node.add_child(controller._blueprint_ghost)
 
@@ -149,7 +154,9 @@ static func blueprint_placement_message(controller: Node) -> String:
 				return "Set the weir where the water meets the bank."
 			Layout.FishWeirSite.FORD:
 				return "Move the weir farther from the ford to keep the crossing clear."
-	var radius := float(info["radius"])
+	var pen_review=load("res://scripts/core/modular_pen_review.gd")
+	var modular:bool=controller.blueprint_type=="ANIMAL_PEN" and pen_review.enabled()
+	var radius := float(pen_review.half_size(1,1).length()) if modular else float(info["radius"])
 	var camp = GameState.shrines.camp
 	if camp.village != null and point.distance_to(camp.point) < radius + 12.0:
 		return "Leave room for the survivors to rebuild."
@@ -174,11 +181,11 @@ static func blueprint_placement_message(controller: Node) -> String:
 	for building in GameState.spatial_index.query_buildings_in_radius(point, radius + MAX_BUILDING_RADIUS + camp_margin):
 		if not is_instance_valid(building) or building.get("is_destroyed") == true:
 			continue
-		var other := float(GameData.BUILDINGS.get(building.building_type, {}).get("radius", 2.0))
+		var other := float(pen_review.radius_for(building)) if pen_review.applies(building) else float(GameData.BUILDINGS.get(building.building_type, {}).get("radius", 2.0))
 		var separation := maxf(2.6, (radius + other) * FOOTPRINT_SHARE)
 		if controller.blueprint_type in LINE_DEFENCES and building.building_type in LINE_DEFENCES:
 			separation = 2.6
-		if is_weir or building.building_type == "RIVER_FISH_WEIR" or "GRAND_ARENA" in [controller.blueprint_type, building.building_type]:
+		if modular or pen_review.applies(building) or is_weir or building.building_type == "RIVER_FISH_WEIR" or "GRAND_ARENA" in [controller.blueprint_type, building.building_type]:
 			separation = radius + other
 		if building.building_type == "CAMPFIRE":
 			separation += camp_margin
@@ -186,7 +193,7 @@ static func blueprint_placement_message(controller: Node) -> String:
 		if flat.length_squared() < separation * separation:
 			return "Too close to an existing building. Move to open ground."
 	if controller.blueprint_type != "OUTPOST" and GameState.world_node != null:
-		var obstruction: String = GameState.world_node.footprint_obstruction(point, radius if controller.blueprint_type == "GRAND_ARENA" else radius * FOOTPRINT_SHARE)
+		var obstruction: String = GameState.world_node.footprint_obstruction(point, radius if modular or controller.blueprint_type == "GRAND_ARENA" else radius * FOOTPRINT_SHARE)
 		if not obstruction.is_empty():
 			return obstruction
 	return ""

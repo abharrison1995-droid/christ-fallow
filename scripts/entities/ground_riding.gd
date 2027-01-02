@@ -2,6 +2,7 @@ extends RefCounted
 ## Live rider bonds, eligibility and saddle transitions.
 
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const PenReview = preload("res://scripts/core/modular_pen_review.gd")
 const Perks = preload("res://scripts/core/perk_system.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const Records = preload("res://scripts/core/mounted_records.gd")
@@ -47,7 +48,7 @@ static func can_offer_bond(animal) -> bool:
 	if cap == 0:
 		return false
 	var pen := pen_for(animal)
-	if pen == null or pen.global_position.distance_to(animal.global_position) > Farming.home_radius(animal.animal_type):
+	if pen == null or not PenReview.contains(pen,animal.global_position,0.0,animal.animal_type):
 		return false
 	return cap < 0 or Records.bond_count(GameState, 0, animal.animal_type) < cap
 

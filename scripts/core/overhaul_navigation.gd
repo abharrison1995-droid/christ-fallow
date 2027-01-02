@@ -127,7 +127,7 @@ func register_building_obstacle(building: Node3D, building_type: String, footpri
 		super(building, building_type, footprint_radius + LARGE_CLEARANCE)
 		return
 	super(building, building_type, footprint_radius)
-	if not is_ready() or not is_instance_valid(building) or building_type in GameData.WALKABLE_BUILDINGS:
+	if not is_ready() or not is_instance_valid(building) or (building_type in GameData.WALKABLE_BUILDINGS and not PenReview.applies(building)):
 		return
 	if building_type == "GRAND_ARENA":
 		_rings[building.get_instance_id()] = building
@@ -249,6 +249,7 @@ func can_traverse(from: Vector3, to: Vector3) -> bool:
 
 ## Both ends may reach into the clearance around a building, where a person could walk.
 func _large_leg_open(from: Vector3, to: Vector3) -> bool:
+	if not has_pen_clearance(from,to):return false
 	var a := _xz(from)
 	var b := _xz(to)
 	var length := a.distance_to(b)
@@ -423,11 +424,13 @@ func _collect() -> void:
 
 
 func _with_gate_clearance(from: Vector3, path: PackedVector3Array) -> PackedVector3Array:
-	if _gates.is_empty():
+	if _gates.is_empty() and _pen_obstacles.is_empty():
 		return path
 	var previous := from
 	var result := PackedVector3Array()
 	for point in path:
+		if not has_pen_clearance(previous,point):
+			return PackedVector3Array()
 		if not has_gate_clearance(previous, point):
 			var detour := _gate_detour(previous, point)
 			if detour.is_empty():

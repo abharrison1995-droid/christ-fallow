@@ -8,6 +8,7 @@ const RECIPE := {"name":"Deer Saddle (review)","costs":{"hide":3,"fiber":2,"wood
 const BOAR_RECIPE := {"name":"Boar Saddle (review)","costs":{"hide":3,"fiber":2,"wood":2},"min_tier":1,"weapon_bench":true,"craft_time":4.5}
 const Data=preload("res://scripts/core/game_data.gd")
 const Farming=preload("res://scripts/core/farming_rules.gd")
+const PenReview=preload("res://scripts/core/modular_pen_review.gd")
 const DEPOTS=["STORAGE_PIT","WEAPON_BENCH","WEAPON_RACK","CRAFTING_PIT"]
 
 static func enabled(species: String = "DEER")->bool:
@@ -62,17 +63,17 @@ static func _safe_pen(state,animal,rider=null)->String:
 		return "Chieftain unavailable."
 	var riding=load("res://scripts/entities/ground_riding.gd")
 	var pen:Node3D=riding.pen_for(animal)
-	if not is_instance_valid(pen) or pen.is_destroyed or pen.hp<=0 or pen._combat_timer>0.0 or animal.global_position.distance_to(pen.global_position)>Farming.PEN_RADIUS or chief.global_position.distance_to(pen.global_position)>Farming.PEN_RADIUS+2.0:
+	if not is_instance_valid(pen) or pen.is_destroyed or pen.hp<=0 or pen._combat_timer>0.0 or not PenReview.contains(pen,animal.global_position) or not PenReview.contains(pen,chief.global_position,2.0):
 		return "Visit the animal at its actual owned pen."
-	if is_instance_valid(rider) and rider.global_position.distance_to(pen.global_position)>Farming.PEN_RADIUS+2.0:
+	if is_instance_valid(rider) and not PenReview.contains(pen,rider.global_position,2.0):
 		return "Bring the eligible rider to this pen."
 	if not _near_depot(state,pen):
 		return "A safe owned equipment depot must be near the pen."
 	var combat=load("res://scripts/core/personal_party_orders.gd")
-	for other in state.spatial_index.query_hostile_candidates_in_radius(pen.global_position,Farming.PEN_RADIUS+5.0,0):
+	for other in state.spatial_index.query_hostile_candidates_in_radius(pen.global_position,PenReview.radius_for(pen)+5.0,0):
 		if combat.valid_hostile(state,chief,other):
 			return "Hostile nearby. Wait until the pen is safe."
-	for other in state.spatial_index.query_wildlife_in_radius(pen.global_position,Farming.PEN_RADIUS+5.0):
+	for other in state.spatial_index.query_wildlife_in_radius(pen.global_position,PenReview.radius_for(pen)+5.0):
 		if combat.valid_hostile(state,chief,other):
 			return "Predator nearby. Wait until the pen is safe."
 	return ""
@@ -84,7 +85,7 @@ static func reserve(state,pen)->float:
 static func available_breeders(pen,animal)->int:
 	var n:=0
 	for other in pen.get_herd():
-		if other!=animal and is_instance_valid(other) and not other.is_dead and other.owner_faction==0 and other.animal_type==animal.animal_type and other.regional_species.is_empty() and other.maturity_remaining<=0.0 and other.bonded_rider_id==0 and other.rider_unit_id==0 and not fitted(other) and other.hp>=other.max_hp*0.75 and other.missed_rations<Farming.MISSED_RATION_LIMIT and other.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS:
+		if other!=animal and is_instance_valid(other) and not other.is_dead and other.owner_faction==0 and other.animal_type==animal.animal_type and other.regional_species.is_empty() and other.maturity_remaining<=0.0 and other.bonded_rider_id==0 and other.rider_unit_id==0 and not fitted(other) and other.hp>=other.max_hp*0.75 and other.missed_rations<Farming.MISSED_RATION_LIMIT and PenReview.contains(pen,other.global_position):
 			n+=1
 	return n
 

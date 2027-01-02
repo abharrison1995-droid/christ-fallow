@@ -6,6 +6,7 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const Gate = preload("res://scripts/core/standing_stone_gate.gd")
+const PenReview = preload("res://scripts/core/modular_pen_review.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const ColonyUpkeep = preload("res://scripts/core/colony_upkeep.gd")
@@ -37,6 +38,10 @@ var faction_id: int = 0:
 			GameState.spatial_index.on_building_faction_changed(self, old_fid, value)
 var is_constructed: bool = false
 var build_progress: float = 0.0
+var pen_review_columns:=0
+var pen_review_rows:=0
+var pen_review_gate_open:=false
+var _pen_restoring:=false
 var build_time: float = 5.0
 var hp: float = 200.0
 var max_hp: float = 200.0
@@ -139,6 +144,10 @@ void fragment() {
 func setup(p_type: String, p_faction_id: int, p_pos: Vector3, p_rot_y: float = 0.0, p_constructed: bool = false) -> void:
 	building_type = p_type
 	faction_id = p_faction_id
+	if not _pen_restoring and PenReview.enabled() and p_type=="ANIMAL_PEN" and p_faction_id==0:
+		pen_review_columns=1
+		pen_review_rows=1
+		pen_review_gate_open=false
 	global_position = GameState.ground_for_overhaul(p_pos)
 	rotation.y = p_rot_y
 	is_constructed = p_constructed
@@ -213,7 +222,11 @@ func _sync_nav_obstacle() -> void:
 
 ## Constructed, intact buildings block pathing; blueprints and rubble do not.
 func _sync_nav_registration() -> void:
-	var should_block: bool = is_constructed and not is_destroyed and is_inside_tree() and not _is_walkable_interior()
+	var should_block: bool = is_constructed and not is_destroyed and is_inside_tree() and (not _is_walkable_interior() or PenReview.applies(self))
+	if should_block and PenReview.applies(self):
+		_obstacle_registered=true
+		GameState.valley_nav.register_building_obstacle(self,building_type,_nav_footprint_radius())
+		return
 	if should_block and not _obstacle_registered:
 		_obstacle_registered = true
 		GameState.valley_nav.register_building_obstacle(self, building_type, _nav_footprint_radius())
@@ -223,6 +236,7 @@ func _sync_nav_registration() -> void:
 
 
 func _nav_footprint_radius() -> float:
+	if PenReview.applies(self):return PenReview.radius_for(self)
 	var info: Dictionary = GameData.BUILDINGS.get(building_type, GameData.BUILDINGS["CAMPFIRE"])
 	if building_type == "PALISADE_WALL":
 		return 2.0
@@ -230,6 +244,9 @@ func _nav_footprint_radius() -> float:
 
 
 func _disable_collision() -> void:
+	if PenReview.applies(self):
+		PenReview.rebuild(self)
+		if is_destroyed and is_instance_valid(_visual_root):_visual_root.show()
 	if _col_shape != null:
 		_col_shape.set_deferred("disabled", true)
 	if _other_pier != null:
@@ -292,7 +309,13 @@ func _rebuild_visual() -> void:
 	# Block the footprint first. A prop placed in its own building's footprint would be
 	# dropped and rebuilt by the neighbour refresh in the frame it was made.
 	_sync_nav_registration()
-	_settlement_props = SettlementProps.mount(self, GameState.get_overhaul_navigation())
+	if PenReview.applies(self):
+		# Old merged perimeter omitted; the actual new modular fence owns visual and physical contact.
+		_visual_root.visible=is_destroyed
+		_settlement_props=null
+		PenReview.rebuild(self)
+	else:
+		_settlement_props = SettlementProps.mount(self, GameState.get_overhaul_navigation())
 	if is_constructed and _visual_root.get_meta("o9_dressing", false) == true and layout.heightfield != null:
 		_add_terrain_foundation(layout.heightfield.height_at, region)
 	_apply_damage_stage()
@@ -562,6 +585,7 @@ func sync_visual_from_state() -> void:
 
 
 func refresh_settlement_props() -> void:
+	if PenReview.applies(self):return
 	if _visual_root == null or not is_constructed or is_destroyed:
 		return
 	_settlement_props = SettlementProps.remount(self, GameState.get_overhaul_navigation(), _settlement_props)
@@ -1078,7 +1102,7 @@ func _feed_and_breed() -> void:
 	var trained_pairs := {}
 	for animal in herd:
 		var species: String = animal.animal_type
-		if animal.rider_unit_id != 0 or animal.global_position.distance_to(global_position) > Farming.home_radius(species):
+		if animal.rider_unit_id != 0 or not PenReview.contains(self,animal.global_position,0.0,species):
 			continue
 		if animal.is_trained_mount(faction_id) and animal.missed_rations < Farming.MISSED_RATION_LIMIT:
 			if animal.deer_saddle_fitted or animal.boar_saddle_fitted:
@@ -1096,7 +1120,7 @@ func _feed_and_breed() -> void:
 	# Rival herds grow only through RivalMounts, in detail and off camera.
 	if building_type == "SKY_ROOST" or faction_id != 0:
 		return
-	var pen_cap: int = Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(faction_id, {}))
+	var pen_cap: int = PenReview.capacity(self,faction_id)
 	if herd.size() >= pen_cap:
 		return
 	# Already-fed adults can breed with trained adults that only need feeding for this pair.
@@ -1140,7 +1164,7 @@ func harvest_surplus_livestock() -> bool:
 	var adults := {}
 	for animal in get_herd():
 		if animal.maturity_remaining <= 0.0 and animal.rider_unit_id == 0 and animal.bonded_rider_id == 0 and not (animal.deer_saddle_fitted or animal.boar_saddle_fitted) \
-				and animal.global_position.distance_to(global_position) <= Farming.PEN_RADIUS:
+				and PenReview.contains(self,animal.global_position):
 			var species: String = animal.animal_type
 			var stock: Array = adults.get(species, [])
 			stock.append(animal)
@@ -1298,7 +1322,12 @@ func recalculate_max_hp(preserve_ratio: bool = true) -> void:
 func restore_snapshot(snapshot: Dictionary) -> void:
 	_clear_crop_reservation()
 	_clear_fishing_reservation()
+	_pen_restoring=true
+	pen_review_columns=int(snapshot.get("pen_review_columns",0))
+	pen_review_rows=int(snapshot.get("pen_review_rows",0))
+	pen_review_gate_open=snapshot.get("pen_review_gate_open",false)==true
 	setup(snapshot["building_type"], int(snapshot["faction_id"]), snapshot["pos"], float(snapshot["rot_y"]), snapshot["is_constructed"])
+	_pen_restoring=false
 	build_progress = clampf(float(snapshot["build_progress"]), 0.0, build_time)
 	hp = clampf(float(snapshot["hp"]), 0.0, max_hp)
 	crop_stage = int(snapshot.get("crop_stage", Farming.CropStage.EMPTY))
@@ -1352,6 +1381,8 @@ func serialize() -> Dictionary:
 		snapshot.merge({"crop_stage": crop_stage, "crop_progress": crop_progress, "crop_work": crop_work, "crop_tended": crop_tended})
 	elif building_type in ["ANIMAL_PEN", "SKY_ROOST"]:
 		snapshot["pen_clock"] = _pen_clock
+		if building_type=="ANIMAL_PEN" and faction_id==0 and pen_review_columns in [1,2] and pen_review_rows in [1,2]:
+			snapshot.merge({"pen_review_columns":pen_review_columns,"pen_review_rows":pen_review_rows,"pen_review_gate_open":pen_review_gate_open})
 		if building_type=="ANIMAL_PEN" and faction_id==0 and review_preferred_breed_species in ["DEER","BOAR"]:
 			snapshot["review_preferred_breed_species"]=review_preferred_breed_species
 	elif building_type == "OUTPOST":

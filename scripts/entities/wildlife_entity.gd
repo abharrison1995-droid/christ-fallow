@@ -1181,7 +1181,7 @@ func _physics_process(delta: float) -> void:
 				velocity.x = desired_vel.x
 				velocity.z = desired_vel.z
 				var next_pos := SolidProps.clearance(global_position + Vector3(desired_vel.x, 0.0, desired_vel.z) * delta, solid_r)
-				if (overhaul.contact_flags(next_pos) & OverhaulMotion.TERRAIN_HAZARDS) == 0:
+				if (overhaul.contact_flags(next_pos) & OverhaulMotion.TERRAIN_HAZARDS) == 0 and overhaul.has_pen_clearance(global_position,next_pos):
 					global_position = overhaul.ground(next_pos)
 					_clamp_to_world_bounds()
 				else:

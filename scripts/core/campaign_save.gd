@@ -851,6 +851,11 @@ static func _unpack_map_exploration(data: Variant) -> Dictionary:
 
 
 static func _unpack_farm_building(building: Dictionary, legacy_clock: bool) -> bool:
+	if building.has("pen_review_columns") or building.has("pen_review_rows") or building.has("pen_review_gate_open"):
+		if building.get("building_type")!="ANIMAL_PEN" or int(building.get("faction_id",-1))!=0 or not _matches(building,{"pen_review_columns":TYPE_INT,"pen_review_rows":TYPE_INT,"pen_review_gate_open":TYPE_BOOL}):return false
+		if int(building.pen_review_columns) not in [1,2] or int(building.pen_review_rows) not in [1,2]:return false
+		building.pen_review_columns=int(building.pen_review_columns)
+		building.pen_review_rows=int(building.pen_review_rows)
 	if not _matches(building, {"crop_stage": TYPE_INT, "crop_progress": TYPE_FLOAT, "crop_work": TYPE_FLOAT,
 		"crop_tended": TYPE_BOOL, "pen_clock": TYPE_FLOAT}, false):
 		return false

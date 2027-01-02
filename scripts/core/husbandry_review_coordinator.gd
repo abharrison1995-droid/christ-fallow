@@ -40,7 +40,7 @@ func _eligible(u:Node)->bool:
 
 func herd_snapshot()->Array:
 	if not is_instance_valid(pen):return []
-	return pen.get_herd().map(func(a):return {"id":int(a.livestock_id),"type":str(a.animal_type),"maturity":float(a.maturity_remaining),"feeds":int(a.training_feeds),"owner":int(a.owner_faction),"pos":str(a.global_position),"inside":a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS,"bonded":int(a.bonded_rider_id),"rider":int(a.rider_unit_id)})
+	return pen.get_herd().map(func(a):return {"id":int(a.livestock_id),"type":str(a.animal_type),"maturity":float(a.maturity_remaining),"feeds":int(a.training_feeds),"owner":int(a.owner_faction),"pos":str(a.global_position),"inside":load("res://scripts/core/modular_pen_review.gd").contains(pen,a.global_position),"bonded":int(a.bonded_rider_id),"rider":int(a.rider_unit_id)})
 
 func note_pen_tick(before:float,herd_before:Array)->void:
 	if not enabled():return
@@ -151,7 +151,7 @@ func mixed_herd_enabled()->bool:
 
 func _can_add_capture()->bool:
 	var herd:Array=pen.get_herd()
-	var capacity:int=Farming.PEN_CAPACITY+Perks.get_pen_extra_capacity(state.factions[0])
+	var capacity:int=load("res://scripts/core/modular_pen_review.gd").capacity(pen,0)
 	if not mixed_herd_enabled():return herd.size()<mini(2,capacity)
 	return herd.size()<capacity and herd.filter(func(a):return a.animal_type==species).size()<2
 
@@ -162,7 +162,7 @@ func breeding_order(candidates:Array)->Array:
 	return ordered
 
 func _healthy_adult(a:Node,kind:String)->bool:
-	return is_instance_valid(a) and a.owner_faction==0 and not a.is_dead and a.animal_type==kind and str(a.regional_species).is_empty() and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and not (a.deer_saddle_fitted or a.boar_saddle_fitted) and float(a.hp)>=float(a.max_hp)*.75 and int(a.missed_rations)<Farming.MISSED_RATION_LIMIT and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS
+	return is_instance_valid(a) and a.owner_faction==0 and not a.is_dead and a.animal_type==kind and str(a.regional_species).is_empty() and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and not (a.deer_saddle_fitted or a.boar_saddle_fitted) and float(a.hp)>=float(a.max_hp)*.75 and int(a.missed_rations)<Farming.MISSED_RATION_LIMIT and load("res://scripts/core/modular_pen_review.gd").contains(pen,a.global_position)
 
 ## Pure preview against the exact native owner, pen and IDs. No changes/credit.
 func surplus_preview()->Dictionary:
@@ -203,7 +203,7 @@ func try_work(u:Node,_delta:float)->bool:
 		if mixed_herd_enabled():
 			if is_instance_valid(surplus_candidate()):request_harvest()
 		else:
-			var adults:Array=pen.get_herd().filter(func(a):return a.animal_type==species and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and not (a.deer_saddle_fitted or a.boar_saddle_fitted) and a.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS)
+			var adults:Array=pen.get_herd().filter(func(a):return a.animal_type==species and a.maturity_remaining<=0.0 and a.rider_unit_id==0 and a.bonded_rider_id==0 and not (a.deer_saddle_fitted or a.boar_saddle_fitted) and load("res://scripts/core/modular_pen_review.gd").contains(pen,a.global_position))
 			if adults.size()>=3:request_harvest()
 	_try_select()
 	if not is_instance_valid(target) or int(u.unit_id)!=handler_id:return false
@@ -211,7 +211,7 @@ func try_work(u:Node,_delta:float)->bool:
 		_event("capture_lost",{"handler":handler_id,"dead":target.is_dead,"hp":float(target.hp),"distance":target.global_position.distance_to(pen.global_position)});_clear_target();return false
 	if target.owner_faction==0:
 		if not target.pen_position.is_equal_approx(pen.global_position):_event("wrong_pen",{"handler":handler_id,"id":target.livestock_id});_clear_target();return false
-		if target.global_position.distance_to(pen.global_position)<=Farming.PEN_RADIUS:
+		if load("res://scripts/core/modular_pen_review.gd").contains(pen,target.global_position):
 			_event("pen_arrival",{"handler":handler_id,"id":int(target.livestock_id),"position":str(target.global_position)})
 			_clear_target();return false
 		u.is_crouching=false
@@ -253,6 +253,6 @@ func release_review_preview()->Array:
 		if a.rider_unit_id!=0:exclusions.append("ridden")
 		if a.bonded_rider_id!=0:exclusions.append("bonded")
 		if a.has_meta("review_hunt_source_token") or a.has_meta("review_capture_target"):exclusions.append("active_custody")
-		if a.global_position.distance_to(pen.global_position)>Farming.PEN_RADIUS:exclusions.append("outside_pen")
+		if not load("res://scripts/core/modular_pen_review.gd").contains(pen,a.global_position):exclusions.append("outside_pen")
 		preview.append({"id":int(a.livestock_id),"species":str(a.animal_type),"exclusions":exclusions,"eligible_before_identity_gate":exclusions.is_empty(),"can_release":false,"hold":"native wild identity/save transition not yet qualified"})
 	return preview

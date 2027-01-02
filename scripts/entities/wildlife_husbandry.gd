@@ -2,6 +2,7 @@ extends RefCounted
 ## Taming, pen assignment and routing, livestock training, and mount readiness.
 
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const PenReview = preload("res://scripts/core/modular_pen_review.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
@@ -188,9 +189,9 @@ static func _sync_livestock_size(animal: CharacterBody3D) -> void:
 static func _nearest_available_pen(animal: CharacterBody3D, faction: int) -> Node:
 	var nearest: Node = null
 	var distance := INF
-	var pen_cap := _home_capacity(animal, faction)
 	for building in GameState.get_faction_buildings(faction, Farming.home_building(animal.animal_type), true):
 		var d := animal.global_position.distance_squared_to((building as Node3D).global_position)
+		var pen_cap:int=_home_capacity(animal,faction) if animal._nests_in_wild else PenReview.capacity(building,faction)
 		if d < distance and building.get_herd().size() < pen_cap:
 			nearest = building
 			distance = d
@@ -275,7 +276,7 @@ static func _livestock_velocity(animal: CharacterBody3D, delta: float) -> Vector
 		return Vector3.ZERO
 	var offset: Vector3 = animal.home_pos - animal.global_position
 	offset.y = 0.0
-	if offset.length() > Farming.PEN_RADIUS:
+	if not PenReview.contains(animal._pen,animal.global_position,0.0,animal.animal_type):
 		var overhaul := GameState.get_overhaul_navigation()
 		if overhaul != null:
 			if animal._overhaul_route == null:
@@ -320,7 +321,7 @@ static func advance_maturity(animal: CharacterBody3D, delta: float) -> void:
 static func heal_at_home(animal: CharacterBody3D, delta: float) -> void:
 	if animal.mount_profile.is_empty() or animal.rider_unit_id != 0 or Flight.is_airborne(animal) \
 			or not is_instance_valid(animal._pen) or animal._pen.is_destroyed or not animal._pen.is_inside_tree() \
-			or animal.global_position.distance_to(animal._pen.global_position) > Farming.home_radius(animal.animal_type):
+			or not PenReview.contains(animal._pen,animal.global_position,0.0,animal.animal_type):
 		return
 	animal.hp = minf(animal.max_hp, animal.hp + animal.max_hp * delta / GameData.DAY_LENGTH_SECONDS)
 	animal.refresh_health_bar()

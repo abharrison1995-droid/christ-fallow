@@ -3,6 +3,7 @@ extends RefCounted
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const PenReview=preload("res://scripts/core/modular_pen_review.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const Upkeep = preload("res://scripts/core/colony_upkeep.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -170,8 +171,8 @@ static func _update_farm_status(drawer: VBoxContainer) -> void:
 			job = "  ·  %s" % CROP_READY[field.crop_stage]
 		lines.append("Crop Field %d  ·  %s%s" % [i + 1, status, job])
 	var pens := GameState.get_faction_buildings(0, "ANIMAL_PEN", true)
-	var pen_cap: int = Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(0, {}))
 	for i in range(pens.size()):
+		var pen_cap:int=PenReview.capacity(pens[i],0)
 		var herd: Array = pens[i].get_herd()
 		var trained := 0
 		for animal in herd:
@@ -200,6 +201,9 @@ static func _update_mount_rows(drawer: VBoxContainer, mounts: Array) -> void:
 	var choices := {}
 	var units := GameState.get_faction_units(0)
 	var bench:Node3D=GameState.nearby_weapon_bench(GameState.commander(1))
+	var pens:Array=GameState.get_faction_buildings(0,"ANIMAL_PEN",true).filter(func(p):return PenReview.applies(p))
+	for pen in pens:
+		signature.append([pen.get_instance_id(),pen.pen_review_columns,pen.pen_review_rows,pen.pen_review_gate_open,PenReview.gate_refusal(GameState,pen)])
 	for species in ["DEER", "BOAR"]:
 		if SaddleReview.enabled(species):
 			signature.append([species,SaddleReview.stock(GameState,species),SaddleReview.order_refusal(GameState,bench,species)])
@@ -218,6 +222,8 @@ static func _update_mount_rows(drawer: VBoxContainer, mounts: Array) -> void:
 		for child in rows.get_children():
 			rows.remove_child(child)
 			child.queue_free()
+		for pen in pens:
+			_add_pen_controls(drawer,rows,pen)
 		for species in ["DEER", "BOAR"]:
 			if SaddleReview.enabled(species):
 				_add_saddle_order(drawer,rows,bench,species)
@@ -298,6 +304,31 @@ static func _add_mount_row(drawer: VBoxContainer, rows: VBoxContainer, animal: N
 			if SaddleReview.return_saddle(GameState,animal):
 				_update_farm_status(drawer))
 		row.add_child(returned)
+
+
+static func _add_pen_controls(drawer:VBoxContainer,rows:VBoxContainer,pen:Node3D)->void:
+	var row:=VBoxContainer.new()
+	rows.add_child(row)
+	var size:=PenReview.half_for(pen)*2.0
+	var label:=Look.label("Pen %dm × %dm • %d/%d livestock"%[int(size.x),int(size.y),pen.get_herd().size(),PenReview.capacity(pen,0)],&"QuietLabel",14)
+	row.add_child(label)
+	var gate:=Button.new()
+	gate.text="Close gate" if pen.pen_review_gate_open else "Open gate"
+	var why:String=PenReview.gate_refusal(GameState,pen)
+	gate.disabled=not why.is_empty();gate.tooltip_text=why
+	drawer.tag(gate,"pen-gate:%d"%pen.get_instance_id())
+	gate.pressed.connect(func():
+		if PenReview.toggle_gate(GameState,pen):_update_farm_status(drawer))
+	row.add_child(gate)
+	var grow:=HBoxContainer.new();row.add_child(grow)
+	for axis in ["width","length"]:
+		var btn:=Button.new();btn.text="Expand %s"%axis
+		btn.tooltip_text="Review cost: 10 Wood + 2 Stone; terrain, building and actor clearance required."
+		btn.disabled=not PenReview.local_refusal(GameState,pen).is_empty() or (pen.pen_review_columns>=2 if axis=="width" else pen.pen_review_rows>=2)
+		drawer.tag(btn,"pen-expand-%s:%d"%[axis,pen.get_instance_id()])
+		btn.pressed.connect(func():
+			if PenReview.expand(GameState,pen,axis):_update_farm_status(drawer))
+		grow.add_child(btn)
 
 
 static func _add_saddle_order(drawer:VBoxContainer,rows:VBoxContainer,bench:Node3D,species:String="DEER") -> void:

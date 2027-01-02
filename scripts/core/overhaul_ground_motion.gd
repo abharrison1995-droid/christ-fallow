@@ -96,7 +96,7 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 		if nav.is_cell_blocked(from_cell) or nav.is_cell_blocked(next_cell):
 			_last_ground_y = NAN
 			return false
-	if not nav._gates.is_empty() and not nav.has_gate_clearance(from, next):
+	if (not nav._gates.is_empty() or not nav._pen_obstacles.is_empty()) and not nav.has_gate_clearance(from, next):
 		_last_ground_y = NAN
 		return false
 	if spatial_index != null:
@@ -193,7 +193,7 @@ func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float
 		if (f2 != 0 and (f2 & ~Terrain.SLOPE) != 0) or (has_blocks and nav.is_cell_blocked(c2)):
 			_last_ground_y = NAN
 			return false
-	if not nav._gates.is_empty() and not nav.has_gate_clearance(from, lead):
+	if (not nav._gates.is_empty() or not nav._pen_obstacles.is_empty()) and not nav.has_gate_clearance(from, lead):
 		_last_ground_y = NAN
 		return false
 	var dest_y: float = nav.ground(next).y
@@ -250,7 +250,7 @@ func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float
 		if (pf != 0 and (pf & ~Terrain.SLOPE) != 0) or (has_blocks and nav.is_cell_blocked(pc)):
 			_last_ground_y = NAN
 			return false
-		if not nav._gates.is_empty() and not nav.has_gate_clearance(from, next):
+		if (not nav._gates.is_empty() or not nav._pen_obstacles.is_empty()) and not nav.has_gate_clearance(from, next):
 			_last_ground_y = NAN
 			return false
 		var p_cleared: Vector3 = spatial_index.resolve_building_clearance(next, radius, BUILDING_CONTACT_MARGIN + radius)

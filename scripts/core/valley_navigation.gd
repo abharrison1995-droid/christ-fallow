@@ -4,10 +4,12 @@ extends RefCounted
 const GroundCells = preload("res://scripts/core/overhaul_walkability.gd")
 const CELL_SIZE := GroundCells.CELL_SIZE
 const Gate = preload("res://scripts/core/standing_stone_gate.gd")
+const PenReview=preload("res://scripts/core/modular_pen_review.gd")
 
 var _block_count: Dictionary = {} # Vector2i -> references from constructed buildings
 var _obstacles: Dictionary = {} # instance ID -> covered cells
 var _gates: Dictionary = {} # instance ID -> gate with two precise piers
+var _pen_obstacles:Dictionary={}
 var revision := 0
 
 
@@ -40,6 +42,7 @@ func clear() -> void:
 	_block_count.clear()
 	_obstacles.clear()
 	_gates.clear()
+	_pen_obstacles.clear()
 
 
 func is_ready() -> bool:
@@ -68,9 +71,14 @@ func find_path(_from_world: Vector3, to_world: Vector3) -> PackedVector3Array:
 
 
 func register_building_obstacle(building: Node3D, building_type: String, footprint_radius: float) -> void:
-	if not _accepts_obstacles() or not is_instance_valid(building) or building_type in GameData.WALKABLE_BUILDINGS:
+	if not _accepts_obstacles() or not is_instance_valid(building) or (building_type in GameData.WALKABLE_BUILDINGS and not PenReview.applies(building)):
 		return
 	var id: int = building.get_instance_id()
+	if PenReview.applies(building):
+		if _obstacles.has(id):unregister_building_obstacle(building)
+		_pen_obstacles[id]=building
+		_block_cells(id,PenReview.nav_cells(self,building))
+		return
 	if building_type == Gate.TYPE and not _blocks_gates():
 		_gates[id] = building
 		revision += 1
@@ -144,6 +152,7 @@ func prune_freed_obstacles() -> void:
 			_release_id(int(id))
 
 func _release_id(id: int) -> void:
+	_pen_obstacles.erase(id)
 	if _gates.erase(id):
 		revision += 1
 		return
@@ -169,7 +178,14 @@ func _clear_buildings() -> void:
 		_gates.clear()
 		revision += 1
 
+func has_pen_clearance(a:Vector3,b:Vector3)->bool:
+	for pen in _pen_obstacles.values():
+		if is_instance_valid(pen) and PenReview.crosses(pen,a,b):return false
+	return true
+
+
 func has_gate_clearance(a: Vector3, b: Vector3) -> bool:
+	if not has_pen_clearance(a,b):return false
 	if _gates.is_empty():
 		return true
 	for gate in _gates.values():
