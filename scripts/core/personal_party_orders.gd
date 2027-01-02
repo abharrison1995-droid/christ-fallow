@@ -61,6 +61,37 @@ static func target_name(target) -> String:
 		n=target.get("animal_name")
 	return str(n) if n!=null else "Hostile"
 
+# One read-only validation for presentation and the native command entry.
+static func move_refusal(state, units: Array, point: Variant) -> String:
+	if units.is_empty() or not units.all(func(u):return ready(state,u)):
+		return "Members unavailable or recovering."
+	var chief=state.get_faction_leader(0)
+	if not is_instance_valid(chief):
+		return "Chieftain unavailable."
+	if not point is Vector3 or not point.is_finite():
+		return "Set a nearby waypoint on the map."
+	if point.distance_to(chief.global_position)>ORDER_RANGE:
+		return "Move closer - orders reach 30 m."
+	if state.valley_nav==null or not state.valley_nav.is_ready():
+		return "Navigation is not ready."
+	if state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(point)):
+		return "Waypoint is blocked."
+	return ""
+
+static func attack_refusal(state, units: Array, target) -> String:
+	if units.is_empty() or not units.all(func(u):return ready(state,u)):
+		return "Members unavailable or recovering."
+	if not units.all(func(u):return u.party_combat_mode=="DEFEND"):
+		return "Switch selected members to Defend."
+	var chief=state.get_faction_leader(0)
+	if not is_instance_valid(chief):
+		return "Chieftain unavailable."
+	if not is_instance_valid(target) or not units.all(func(u):return valid_hostile(state,u,target)):
+		return "Target lost or no longer hostile."
+	if target.global_position.distance_to(chief.global_position)>ORDER_RANGE:
+		return "Target left the 30 m order range."
+	return ""
+
 static func command(state,units:Array,order:String,point:Vector3=Vector3.INF,target:Node3D=null) -> bool:
 	if order not in ["FOLLOW","HOLD","MOVE","ATTACK"] or units.is_empty():
 		return false
@@ -70,10 +101,10 @@ static func command(state,units:Array,order:String,point:Vector3=Vector3.INF,tar
 	var chief=state.get_faction_leader(0)
 	if not is_instance_valid(chief):
 		return false
-	if order=="ATTACK" and (not units.all(func(u):return u.party_combat_mode=="DEFEND" and valid_hostile(state,u,target)) or target.global_position.distance_to(chief.global_position)>ORDER_RANGE):
+	if order=="ATTACK" and not attack_refusal(state,units,target).is_empty():
 		return false
 	if order=="MOVE":
-		if not point.is_finite() or point.distance_to(chief.global_position)>ORDER_RANGE or state.valley_nav==null or not state.valley_nav.is_ready() or state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(point)):
+		if not move_refusal(state,units,point).is_empty():
 			return false
 		point=state.ground_for_overhaul(point)
 	for u in units:

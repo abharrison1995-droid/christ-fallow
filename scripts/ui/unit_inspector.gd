@@ -43,6 +43,7 @@ var _tactic_cancel: Button
 var _tactic_hold: Button
 var _tactic_follow: Button
 var _tactic_move: Button
+var _tactic_move_reason: Label
 var _tactic_attack: Button
 var _tactic_commands: HBoxContainer
 var _tactic_confirm_row: HBoxContainer
@@ -830,9 +831,25 @@ func _tactical_scope() -> Array:
 	return Party.members(GameState) if _tactic_scope.selected==1 else [_inspected_unit]
 
 
+func _interaction_review() -> bool:
+	return "--whole-day-interaction-review" in OS.get_cmdline_user_args()
+
+
+func _selected_tactical_target():
+	var idx:=_tactic_targets.selected-1
+	if idx<0 or idx>=_tactic_candidates.size() or not is_instance_valid(_tactic_candidates[idx]):
+		return null
+	return _tactic_candidates[idx]
+
+
 func _tactical_order(order:String, point:Vector3=Vector3.INF, target:Node3D=null) -> void:
 	if not PartyOrders.command(GameState,_tactical_scope(),order,point,target):
 		_tactic_hint.text="Order unavailable. Check the selected members."
+		if _interaction_review():
+			if order=="MOVE":
+				_tactic_hint.text=PartyOrders.move_refusal(GameState,_tactical_scope(),point)
+			elif order=="ATTACK":
+				_tactic_hint.text=PartyOrders.attack_refusal(GameState,_tactical_scope(),target)
 	else:
 		_tactic_hint.text="Order issued: "+order.capitalize()
 	_cancel_tactical_selection()
@@ -877,8 +894,17 @@ func _build_party_tactics() -> void:
 		if pin is Vector3:
 			_tactical_order("MOVE",pin))
 	_tactic_panel.add_child(_tactic_move)
+	_tactic_move_reason=Look.label("",&"QuietLabel",14)
+	_tactic_move_reason.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_tactic_panel.add_child(_tactic_move_reason)
+	_tactic_move_reason.hide()
 	_tactic_attack=Look.button("Choose hostile target",func():
 		_tactic_candidates=PartyOrders.target_candidates(GameState,_inspected_unit)
+		if _interaction_review():
+			_tactic_candidates=_tactic_candidates.filter(func(t):return PartyOrders.attack_refusal(GameState,_tactical_scope(),t).is_empty())
+			if _tactic_candidates.is_empty():
+				_tactic_hint.text="No suitable hostile targets nearby."
+				return
 		_tactic_targets.clear()
 		_tactic_targets.add_item("Select a target")
 		var chief=GameState.get_faction_leader(0)
@@ -886,8 +912,10 @@ func _build_party_tactics() -> void:
 			_tactic_targets.add_item("%s (%.0f m)"%[PartyOrders.target_name(target),target.global_position.distance_to(chief.global_position)])
 		_tactic_targets.selected=0
 		_tactic_hint.text="Select a hostile, then confirm." if not _tactic_candidates.is_empty() else "No suitable hostile targets nearby."
-		_tactic_commands.hide()
+		if not _interaction_review():
+			_tactic_commands.hide()
 		_tactic_move.hide()
+		_tactic_move_reason.hide()
 		_tactic_attack.hide()
 		_tactic_targets.show()
 		_tactic_confirm_row.show()
@@ -898,17 +926,28 @@ func _build_party_tactics() -> void:
 	_tactic_targets=OptionButton.new()
 	_tactic_targets.fit_to_longest_item=false
 	_tactic_targets.clip_text=true
-	_tactic_targets.item_selected.connect(func(idx):_tactic_confirm.disabled=idx<=0)
+	_tactic_targets.item_selected.connect(func(idx):
+		_tactic_confirm.disabled=idx<=0 or (_interaction_review() and not PartyOrders.attack_refusal(GameState,_tactical_scope(),_selected_tactical_target()).is_empty()))
 	_tactic_panel.add_child(_tactic_targets)
 	_tactic_confirm_row=HBoxContainer.new()
 	_tactic_panel.add_child(_tactic_confirm_row)
 	_tactic_confirm=Look.button("Confirm attack",func():
-		var idx:=_tactic_targets.selected-1
-		if idx>=0 and idx<_tactic_candidates.size() and is_instance_valid(_tactic_candidates[idx]):
-			_tactical_order("ATTACK",Vector3.INF,_tactic_candidates[idx]))
+		var target=_selected_tactical_target()
+		if _interaction_review():
+			var reason:=PartyOrders.attack_refusal(GameState,_tactical_scope(),target)
+			if not reason.is_empty():
+				_tactic_hint.text=reason
+				_tactic_confirm.disabled=true
+				return
+		if is_instance_valid(target):
+			_tactical_order("ATTACK",Vector3.INF,target))
 	_tactic_confirm.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_tactic_confirm_row.add_child(_tactic_confirm)
-	_tactic_cancel=Look.button("Cancel",func():_cancel_tactical_selection())
+	_tactic_cancel=Look.button("Cancel",func():
+		_cancel_tactical_selection()
+		if _interaction_review() and _tactic_attack.is_visible_in_tree() and not _tactic_attack.disabled:
+			_tactic_attack.grab_focus()
+			_scroll.ensure_control_visible(_tactic_attack))
 	_tactic_cancel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_tactic_confirm_row.add_child(_tactic_cancel)
 	_tactic_hint=Look.label("",&"QuietLabel",14)
@@ -957,6 +996,19 @@ func _refresh_party_tactics(u) -> void:
 	var pin: Variant=GameState.hud_controller.get_world_waypoint()
 	_tactic_move.disabled=not ready or not pin is Vector3
 	_tactic_move.tooltip_text="Place a waypoint nearby on the world map."
+	if _interaction_review():
+		var reason:=PartyOrders.move_refusal(GameState,members,pin)
+		_tactic_move.disabled=not reason.is_empty()
+		_tactic_move_reason.text=reason
+		_tactic_move_reason.visible=_tactic_move.visible and not reason.is_empty()
+		_tactic_move.tooltip_text=reason if not reason.is_empty() else "Issue the local move order to the selected members."
+		if _tactic_targets.visible and _tactic_targets.selected>0:
+			var attack_reason:=PartyOrders.attack_refusal(GameState,members,_selected_tactical_target())
+			_tactic_confirm.disabled=not attack_reason.is_empty()
+			if not attack_reason.is_empty():
+				_tactic_hint.text=attack_reason
+			else:
+				_tactic_hint.text="Select a hostile, then confirm."
 	var status:String=str(u.party_tactical_order).capitalize()
 	if u.party_tactical_order=="ATTACK":
 		status+=": "+PartyOrders.target_name(u.party_order_target)

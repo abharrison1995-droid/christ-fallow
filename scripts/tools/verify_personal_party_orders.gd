@@ -80,6 +80,8 @@ func _exercise() -> void:
 	_click(inspector._tactic_cancel)
 	await _steps(5)
 	_check(not inspector._tactic_targets.visible and a.party_tactical_order=="FOLLOW","Cancel target selection does not issue attack")
+	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+		_check(inspector._tactic_attack.has_focus(),"Cancel restores Choose hostile focus")
 	_state.hud_controller._close_inspector()
 	# Refresh accepted threat using the actual native damage handler; no simulation damage authored here.
 	_leader.take_damage(2.0,target,1)
@@ -109,6 +111,17 @@ func _exercise() -> void:
 	await _steps(4)
 	var choice: int=inspector._tactic_candidates.find(target)+1
 	_check(choice>0 and a.party_tactical_order=="HOLD","Hostile appears in chooser, no order before confirmation")
+	if choice>0 and "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+		_check(inspector._tactic_hold.is_visible_in_tree() and inspector._tactic_follow.is_visible_in_tree(),"Hold and Regroup remain reachable during target selection")
+		inspector._tactic_targets.select(choice)
+		inspector._tactic_targets.item_selected.emit(choice)
+		var original_target_pos:Vector3=target.global_position
+		_place(target,_leader.global_position+Vector3.BACK*55)
+		await _steps(8)
+		_check(inspector._tactic_confirm.disabled and inspector._tactic_hint.text.contains("range") and a.party_tactical_order=="HOLD","Target leaving range disables confirmation without issuing order")
+		await _shot("q2-target-left-range")
+		_place(target,original_target_pos)
+		await _steps(8)
 	if choice>0:
 		inspector._tactic_targets.select(choice)
 		inspector._tactic_targets.item_selected.emit(choice)
@@ -148,6 +161,16 @@ func _exercise() -> void:
 	inspector._tactic_scope.item_selected.emit(1)
 	await _steps(5)
 	_check(not inspector._tactic_move.disabled,"Map pin available to the whole party")
+	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+		var far_pin:Vector3=_state.ground_for_overhaul(_leader.global_position+Vector3.BACK*40)
+		_state.hud_controller._world_map.set_waypoint(far_pin)
+		await _steps(8)
+		_check(inspector._tactic_move.disabled and inspector._tactic_move_reason.visible and inspector._tactic_move_reason.text.contains("30 m"),"Far strategic pin explains local order range")
+		_check(not Orders.command(_state,[a,b],"MOVE",far_pin) and _state.hud_controller.get_world_waypoint().distance_to(far_pin)<0.1,"Rejected local order retains strategic waypoint")
+		await _shot("q2-move-too-far")
+		_state.hud_controller._world_map.set_waypoint(move)
+		await _steps(8)
+		_check(not inspector._tactic_move.disabled,"Changing to valid local pin restores command")
 	_click(inspector._tactic_move)
 	await _steps(4)
 	_check(a.party_tactical_order=="MOVE" and b.party_tactical_order=="MOVE","Actual Move to map pin applies group order")
