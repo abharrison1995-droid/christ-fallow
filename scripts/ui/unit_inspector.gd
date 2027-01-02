@@ -186,7 +186,10 @@ func _ready() -> void:
 		if not is_instance_valid(_inspected_unit):
 			return
 		if Party.assigned(_inspected_unit):
-			Party.send_home(GameState,_inspected_unit)
+			if Party.blocked_return(GameState,_inspected_unit):
+				Party.recall(GameState,_inspected_unit)
+			else:
+				Party.send_home(GameState,_inspected_unit)
 		else:
 			Party.invite(GameState,_inspected_unit)
 		update_live_values()
@@ -443,6 +446,8 @@ func update_live_values() -> void:
 		status_col = Color(0.95, 0.72, 0.35)
 	elif Party.assigned(u):
 		status_txt = "Returning to settlement" if u.personal_party_returning else "Following Chieftain"
+		if Party.blocked_return(GameState,u):
+			status_txt="No home available - rebuild or recall"
 		if PartyOrders.enabled() and not u.personal_party_returning and not u.has_meta("story_party_locked"):
 			match u.party_tactical_order:
 				"HOLD": status_txt = "Holding position"
@@ -585,6 +590,11 @@ func update_live_values() -> void:
 			_party_button.text = "Returning home" if u.personal_party_returning else ("Recovering" if u.is_wounded else "Return to settlement")
 			_party_button.disabled = u.personal_party_returning or u.is_wounded or not is_instance_valid(Party.home(GameState,u))
 			_party_button.tooltip_text = "Normal work and role assignment resume after arrival."
+			if Party.blocked_return(GameState,u):
+				var recall_reason:=Party.recall_refusal(GameState,u)
+				_party_button.text="Recall to party" if not u.is_wounded else "Recovering"
+				_party_button.disabled=not recall_reason.is_empty()
+				_party_button.tooltip_text=recall_reason if not recall_reason.is_empty() else "Resume following without replacing this resident."
 		else:
 			var reason := Party.refusal(GameState,u)
 			_party_button.text = "Join personal party"

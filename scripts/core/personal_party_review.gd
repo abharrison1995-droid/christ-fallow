@@ -9,6 +9,39 @@ const Tools = preload("res://scripts/core/worker_tool_review.gd")
 static func enabled() -> bool:
 	return FLAG in OS.get_cmdline_user_args()
 
+static func return_recovery_enabled() -> bool:
+	return enabled() and "--whole-day-party-recovery-review" in OS.get_cmdline_user_args()
+
+static func blocked_return(state,u) -> bool:
+	return return_recovery_enabled() and assigned(u) and u.personal_party_returning and not is_instance_valid(home(state,u))
+
+static func recall_refusal(state,u) -> String:
+	if not blocked_return(state,u):
+		return "Only a blocked home return can be recalled."
+	if not state.game_active or state.is_paused or state.is_world_held() or state.is_custom_battle() or state.is_arena_bout_active():
+		return "Recall unavailable in the current session."
+	if u.has_meta("story_party_locked") or u.is_dead or u.is_wounded or u.is_out_of_commission() or u.is_revolting or u.is_leader or u.is_player_controlled or u.faction_id!=0:
+		return "Member unavailable or protected."
+	if u.is_staggered() or u.npc_mobility_active() or u._npc_melee_swing!=null or u._ranged_aim_remaining>0.0 or u._npc_guard_remaining>0.0 or u._mounted:
+		return "Wait for recovery before recall."
+	var chief:Node=state.get_faction_leader(0)
+	if not is_instance_valid(chief) or (state.active_interior()!=null and state.active_interior().is_active()):
+		return "Recall outside the cave."
+	return ""
+
+static func recall(state,u) -> bool:
+	var reason:=recall_refusal(state,u)
+	if not reason.is_empty():
+		return false
+	# Keep resident identity, order, equipment and duty. Native Follow resumes.
+	u.personal_party_returning=false
+	u.party_tactical_order="FOLLOW"
+	u.party_order_target=null
+	u.party_order_point=Vector3.INF
+	u.clear_combat_target()
+	state.push_log(str(u.unit_name)+" recalled from blocked home return.","info")
+	return true
+
 static func assigned(u) -> bool:
 	return enabled() and is_instance_valid(u) and u.has_meta("personal_party_duty")
 

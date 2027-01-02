@@ -67,6 +67,8 @@ func _sync(u) -> void:
 	if r.is_empty():
 		return
 	var phase:String="Protected story duty" if u.has_meta("story_party_locked") else ("Wounded" if u.is_wounded else ("Returning home" if u.personal_party_returning else str(u.party_tactical_order).capitalize()))
+	if not u.is_wounded and Party.blocked_return(GameState,u):
+		phase="No home available - inspect to recall"
 	if not u.is_wounded and u.hp<=u.max_hp*0.3:
 		phase+=" | Low HP"
 	var mode:String="" if u.has_meta("story_party_locked") or not "--personal-party-orders-review" in OS.get_cmdline_user_args() else " | "+str(u.party_combat_mode).capitalize()
