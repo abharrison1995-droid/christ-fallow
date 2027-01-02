@@ -383,6 +383,10 @@ static func _build_craft_column(drawer, parent: VBoxContainer, groups: Dictionar
 	if smith.enabled():
 		var order_line:=_make_label(parent,smith.status_text(GameState),&"QuietLabel")
 		order_line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var tool_quote:String=preload("res://scripts/core/worker_tool_review.gd").service_quote(GameState)
+		if not tool_quote.is_empty():
+			var tool_line:=_make_label(parent,tool_quote,&"QuietLabel")
+			tool_line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		if smith.pending(GameState):
 			if smith.needs_replacement(GameState):
 				var redirect:=Button.new()

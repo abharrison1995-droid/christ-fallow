@@ -210,3 +210,24 @@ static func summary(state,u)->String:
 	if recovery_enabled() and not r.ready.is_empty() and _receipt_depot(state,_receipt_point(r))==null:
 		status=" | recover at lost depot site"
 	return "Work tool: %d/%d%s"%[r.uses,CAPACITY,status]
+
+## Presentation only: one paid service, no new priority or automatic reissue.
+static func service_quote(state)->String:
+	if not enabled() or "--whole-day-tool-service-clarity-review" not in OS.get_cmdline_user_args():return ""
+	var r:=row(state)
+	if r.is_empty():return ""
+	var u:=_worker(state,r)
+	var name_text:String=str(u.unit_name) if is_instance_valid(u) else "Original worker #%d"%int(r.worker)
+	if not r.ready.is_empty():return name_text+" · Paid tool service awaits physical collection. No second charge."
+	if int(r.service_id)>0:return name_text+" · Paid tool service occupies the smith slot; no new charge."
+	if not worker_eligible(u):return name_text+" · Tool retained; resident currently unavailable. No automatic reissue."
+	var kind:String="review_tool_replace" if r.repaired else "review_tool_repair"
+	var costs:Dictionary=RECIPES[kind].costs
+	var smith=load("res://scripts/core/smith_order_review.gd")
+	var bench:=_bench(state,u.global_position)
+	var note:="Automatic reservation at %d uses or fewer, when a smith is free."%WARNING
+	if int(r.uses)<=WARNING:
+		if smith.pending(state):note="Waiting for current paid smith order."
+		elif not state.can_afford(0,costs):note="Waiting for materials; nothing charged."
+		elif bench==null or not smith.can_commission(state,bench):note="Waiting for a smith and depot; nothing charged."
+	return "%s · %s: %d Wood, %d Stone, %d Fiber. %s"%[name_text,RECIPES[kind].name,int(costs.wood),int(costs.stone),int(costs.fiber),note]

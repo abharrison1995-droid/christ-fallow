@@ -53,6 +53,8 @@ func _exercise()->void:
 		return
 	# Test fixture only: advance condition to two real extraction cycles remaining.
 	r.uses=2
+	var fallback_start:int=Engine.get_physics_frames()
+	var enhanced:bool="--whole-day-tool-service-clarity-review" in OS.get_cmdline_user_args()
 	var prior_cycles:int=int(r.cycles)
 	var prior_uses:int=int(r.uses)
 	for i in 3600:
@@ -72,6 +74,9 @@ func _exercise()->void:
 		if worker._carry_amount<=0:
 			break
 	_check(worker._carry_amount<=0,"Fallback cargo actually delivered before role reassignment")
+	if enhanced:
+		print("EMERGENCY HAND WORK native seconds=",(Engine.get_physics_frames()-fallback_start)/60.0," cycles=",r.cycles," fallback=",r.fallback_cycles)
+		_check("Waiting for a smith and depot" in Tool.service_quote(_state),"Spent tool quote reports no smith/depot and no new fee")
 	var count_before:int=int(r.cycles)
 	var uses_before:int=int(r.uses)
 	worker.set_role_and_class(Data.Role.FORAGER)
@@ -80,6 +85,17 @@ func _exercise()->void:
 	worker.set_role_and_class(Data.Role.LUMBERJACK)
 	var bench:Node3D=fc.spawn_building("WEAPON_BENCH",_state.ground_for_overhaul(center+Vector3.BACK*9))
 	var smith:Node3D=fc.spawn_colonist(_state.ground_for_overhaul(center+Vector3.BACK*5),Data.Lineage.CRAG_BORN,1,Data.Role.BUILDER_CRAFTER)
+	if enhanced:
+		var resources:Dictionary=_state.factions[0].resources
+		var original_fiber:float=float(resources.fiber)
+		# Explicit QA-only depleted-input scenario, not simulated production.
+		resources.fiber=0.0
+		var quote:String=Tool.service_quote(_state)
+		_check("1 Wood, 1 Stone, 1 Fiber" in quote and "Waiting for materials" in quote,"Actual native recipe and shortage visible")
+		await _steps(120)
+		_check(int(r.service_id)==0 and not Smith.pending(_state) and resources.fiber==0.0,"Native no-fiber case never reserves or spends")
+		resources.fiber=original_fiber
+	var service_start:int=Engine.get_physics_frames()
 	var fiber_before:=_stock("fiber")
 	var stone_before:=_stock("stone")
 	var had_paid:=false
@@ -90,6 +106,10 @@ func _exercise()->void:
 		if not had_paid and int(r.service_id)>0:
 			had_paid=true
 			_check(so.recipe=="review_tool_repair" and int(so.target)==int(worker.unit_id) and int(so.tool_serial)==1 and _stock("fiber")==fiber_before-1 and _stock("stone")==stone_before-1,"Auto repair paid once with exact owner/tool identity")
+			if enhanced:
+				var current:Dictionary=_state.factions[0].resources.duplicate(true)
+				_check("Paid tool service occupies the smith slot" in Tool.service_quote(_state),"Actual service currently owns slot")
+				_check(Smith.commission(_state,"hide_wraps",bench)==0 and _state.factions[0].resources==current,"Competing manual craft refused with zero second debit")
 		if not r.ready.is_empty():
 			had_ready=true
 			_check(int(r.uses)==0 and int(r.services)==0,"Delivered repair waits for worker physical collection")
@@ -103,6 +123,7 @@ func _exercise()->void:
 			break
 	if not _check(had_paid and had_ready and int(r.services)==1 and int(r.serial)==1 and r.repaired and int(r.uses)==Tool.REPAIR and int(r.service_id)==0,"One repaired tool physically collected, same serial"):
 		return
+	if enhanced:print("EMERGENCY PAID REPAIR native seconds from resource availability=",(Engine.get_physics_frames()-service_start)/60.0)
 	# Test fixture only: take the same repaired tool near end of its second life.
 	r.uses=1
 	var fiber2:=_stock("fiber")
