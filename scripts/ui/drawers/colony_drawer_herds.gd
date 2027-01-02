@@ -320,6 +320,14 @@ static func _add_pen_controls(drawer:VBoxContainer,rows:VBoxContainer,pen:Node3D
 	gate.pressed.connect(func():
 		if PenReview.toggle_gate(GameState,pen):_update_farm_status(drawer))
 	row.add_child(gate)
+	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+		if not why.is_empty():
+			var gate_reason:=Look.label(why,&"QuietLabel",14)
+			gate_reason.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			row.add_child(gate_reason)
+		for axis in ["width","length"]:
+			_add_pen_expansion_review(drawer,row,pen,axis)
+		return
 	var grow:=HBoxContainer.new();row.add_child(grow)
 	for axis in ["width","length"]:
 		var btn:=Button.new();btn.text="Expand %s"%axis
@@ -329,6 +337,50 @@ static func _add_pen_controls(drawer:VBoxContainer,rows:VBoxContainer,pen:Node3D
 		btn.pressed.connect(func():
 			if PenReview.expand(GameState,pen,axis):_update_farm_status(drawer))
 		grow.add_child(btn)
+
+
+# Explicit preview performs the expensive footprint check only on request.
+# Confirmation always re-reads the native authority; preview never debits resources.
+static func _add_pen_expansion_review(drawer:VBoxContainer,row:VBoxContainer,pen:Node3D,axis:String)->void:
+	var caption:=axis.capitalize()
+	var columns:int=pen.pen_review_columns+(1 if axis=="width" else 0)
+	var rows:int=pen.pen_review_rows+(1 if axis=="length" else 0)
+	var maxed:=columns>2 or rows>2
+	var next_size:=PenReview.half_size(columns,rows)*2.0
+	var quote: String = "%s: %dm x %dm | %d livestock | 10 Wood + 2 Stone" % [caption,int(next_size.x),int(next_size.y),PenReview.capacity(pen,0)+3] if not maxed else "%s: maximum size" % caption
+	var summary:=Look.label(quote,&"QuietLabel",14)
+	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(summary)
+	var status:=Look.label("Maximum enclosure reached." if maxed else "Check current clearance before paying.",&"QuietLabel",14)
+	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	status.name="PenPreview"+caption
+	row.add_child(status)
+	var btn:=Button.new()
+	btn.text="Check "+axis
+	btn.disabled=maxed
+	btn.set_meta("pen_preview_ready",false)
+	drawer.tag(btn,"pen-expand-%s:%d"%[axis,pen.get_instance_id()])
+	btn.pressed.connect(func():
+		if not is_instance_valid(pen):
+			return
+		var refusal:=PenReview.expansion_refusal(GameState,pen,axis)
+		if not refusal.is_empty():
+			status.text=refusal
+			btn.text="Check "+axis
+			btn.set_meta("pen_preview_ready",false)
+			return
+		if not btn.get_meta("pen_preview_ready",false):
+			status.text="Clear at last check. Press Expand to pay."
+			btn.text="Expand "+axis
+			btn.set_meta("pen_preview_ready",true)
+			return
+		if PenReview.expand(GameState,pen,axis):
+			_update_farm_status(drawer)
+		else:
+			status.text="Conditions changed. Check again."
+			btn.text="Check "+axis
+			btn.set_meta("pen_preview_ready",false))
+	row.add_child(btn)
 
 
 static func _add_saddle_order(drawer:VBoxContainer,rows:VBoxContainer,bench:Node3D,species:String="DEER") -> void:

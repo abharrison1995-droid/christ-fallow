@@ -16,6 +16,35 @@ func _site()->Vector3:
 			if not occupied:return pos
 	return Vector3.INF
 
+func _pen_button(pen:Node3D,axis:String)->Button:
+	var drawer:Node=_state.hud_controller._drawer_views.get("COLONY")
+	if not is_instance_valid(drawer):
+		return null
+	for btn in drawer.find_children("*","Button",true,false):
+		if btn.get_meta("drawer_focus","") == "pen-expand-%s:%d"%[axis,pen.get_instance_id()]:
+			return btn
+	return null
+
+func _press_pen(pen:Node3D,axis:String)->bool:
+	var btn:=_pen_button(pen,axis)
+	if not is_instance_valid(btn) or btn.disabled:
+		return false
+	_state.hud_controller._drawer_scroll.ensure_control_visible(btn)
+	await _steps(3)
+	btn=_pen_button(pen,axis)
+	if not is_instance_valid(btn) or btn.disabled:
+		return false
+	_click(btn)
+	await _steps(4)
+	return true
+
+func _pen_status(pen:Node3D,axis:String)->String:
+	var btn:=_pen_button(pen,axis)
+	if not is_instance_valid(btn):
+		return ""
+	var status:=btn.get_parent().get_node_or_null("PenPreview"+axis.capitalize()) as Label
+	return status.text if status!=null else ""
+
 func _exercise()->void:
 	for i in 1800:
 		await process_frame
@@ -47,12 +76,34 @@ func _exercise()->void:
 	for container in [_state.units_container,_state.wildlife_container]:
 		for actor in container.get_children():
 			if actor is Node3D and actor.global_position.distance_to(center)<15:print("M3 SIZE actor=",actor.name," pos=",pen.to_local(actor.global_position)," dead=",actor.get("is_dead"))
-	if not _check(Pen.expand(_state,pen,"width"),"Paid width expansion with herd resident"):return
+	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+		_state.hud_controller._open_colony_section("Fields & Herds")
+		await _steps(12)
+		resources.wood=9
+		_check(await _press_pen(pen,"width") and "10 Wood" in _pen_status(pen,"width") and resources.wood==9,"Preview states insufficient timber without payment")
+		resources.wood=initial_w
+		_check(await _press_pen(pen,"width") and _pen_button(pen,"width").text=="Expand width" and resources.wood==initial_w,"Clear preview still does not pay")
+		await _shot("q4-preview-clear")
+		resources.wood=9
+		_check(await _press_pen(pen,"width") and "10 Wood" in _pen_status(pen,"width") and pen.pen_review_columns==1 and resources.wood==9,"Changed stock rechecked at confirmation; no debit")
+		await _shot("q4-preview-no-wood")
+		resources.wood=initial_w
+		_check(await _press_pen(pen,"width") and await _press_pen(pen,"width"),"Actual preview and confirmation buttons")
+		if not _check(pen.pen_review_columns==2,"Paid width expansion using actual drawer with herd resident"):return
+		_state.hud_controller.close_drawer()
+	else:
+		if not _check(Pen.expand(_state,pen,"width"),"Paid width expansion with herd resident"):return
 	_check(Pen.half_for(pen)==Vector2(8,6) and Pen.capacity(pen,0)==cap+3,"Native width/capacity")
 	_check(resources.wood==initial_w-10 and resources.stone==initial_s-2,"Exact width payment")
 	await _shot("m3-expanded")
 	var blocker:Node3D=fc.spawn_building("STORAGE_PIT",pen.to_global(Vector3(0,0,-10)),0.0,true)
 	_check(not Pen.expand(_state,pen,"length"),"Obstruction prevents length expansion")
+	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+		_state.hud_controller._open_colony_section("Fields & Herds")
+		await _steps(12)
+		_check(await _press_pen(pen,"length") and "overlap" in _pen_status(pen,"length").to_lower(),"Live drawer explains obstruction with no debit")
+		await _shot("q4-preview-blocked")
+		_state.hud_controller.close_drawer()
 	_check(Pen.half_for(pen)==Vector2(8,6) and resources.wood==initial_w-10 and resources.stone==initial_s-2,"Denied expansion no charge or mutation")
 	blocker._destroy(0);await _steps(5)
 	print("M3 SIZE length ",Pen.expansion_refusal(_state,pen,"length"))
