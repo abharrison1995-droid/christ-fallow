@@ -105,6 +105,11 @@ var _raid_banner: Label = null
 var _raid_banner_timer: float = 0.0
 
 var _log_box: RichTextLabel = null
+var _pack_receipt_totals:Dictionary={}
+var _pack_receipt_timer:float=0.0
+var _pack_alert_timer:float=0.0
+var _pack_alert_text:String=""
+var _pack_alert_color:Color=Color.WHITE
 var _squad_bar: PanelContainer = null
 var _vitals_panel: PanelContainer = null
 var _warband_panel: PanelContainer = null
@@ -693,6 +698,13 @@ func _open_colony_section(section_name: String, weapon_bench: Node3D = null, hom
 
 func _process(delta: float) -> void:
 	_sync_modal_focus()
+	if "--whole-day-pack-receipt-review" in OS.get_cmdline_user_args():
+		_pack_alert_timer=maxf(0.0,_pack_alert_timer-delta)
+		if _pack_receipt_timer>0.0:
+			_pack_receipt_timer=maxf(0.0,_pack_receipt_timer-delta)
+			if _pack_receipt_timer<=0.0:
+				_pack_receipt_totals.clear()
+				HUDPanels.sync_event_panel_style(self)
 	if _raid_banner_timer > 0.0:
 		_raid_banner_timer -= delta
 		if _raid_banner_timer <= 0.0:
@@ -936,6 +948,10 @@ func _exit_tree() -> void:
 
 
 func clear_campaign() -> void:
+	_pack_receipt_totals.clear()
+	_pack_receipt_timer=0.0
+	_pack_alert_timer=0.0
+	_pack_alert_text=""
 	close_order_strip()
 	_last_tribe_tab = "COLONY"
 	_free_waypoint_beacon()
@@ -1285,12 +1301,43 @@ func _on_squad_selection_changed(_selected_class: int, _last_order: int, fire_at
 		call_deferred("_refresh_open_drawer")
 
 
+## Only successful ordinary field-mode pickup callers may display these receipts.
+func note_pack_receipt(amounts:Dictionary)->void:
+	if not ("--whole-day-pack-receipt-review" in OS.get_cmdline_user_args()) or not is_instance_valid(_latest_event):return
+	if _pack_alert_timer>0.0 and not _pack_alert_text.is_empty():
+		_latest_event.text=_pack_alert_text
+		_latest_event.tooltip_text=_pack_alert_text
+		_latest_event.modulate=_pack_alert_color
+		_latest_event.self_modulate.a=1.0
+		_pack_receipt_totals.clear()
+		_pack_receipt_timer=0.0
+		HUDPanels.sync_event_panel_style(self)
+		return
+	for key in amounts:
+		_pack_receipt_totals[key]=float(_pack_receipt_totals.get(key,0.0))+float(amounts[key])
+	var labels:PackedStringArray=[]
+	for k in _pack_receipt_totals:
+		labels.append("+%s %s"%[String.num(_pack_receipt_totals[k],1).trim_suffix(".0"),str(k).capitalize()])
+	_latest_event.text="Pack: "+" | ".join(labels)
+	_latest_event.tooltip_text=_latest_event.text
+	_latest_event.modulate=Look.BONE
+	_latest_event.self_modulate.a=1.0
+	_pack_receipt_timer=3.0
+	if is_instance_valid(_prev_event):_prev_event.hide()
+	HUDPanels.sync_event_panel_style(self)
+
 func _on_notification_pushed(message: String, severity: String) -> void:
 	var color := Look.BONE
 	match severity:
 		"success": color = Look.MOSS
 		"warning": color = Look.GOLD
 		"danger": color = Look.DANGER
+	if ("--whole-day-pack-receipt-review" in OS.get_cmdline_user_args()) and severity in ["warning","danger"]:
+		_pack_alert_timer=3.0
+		_pack_alert_text=message
+		_pack_alert_color=color
+		_pack_receipt_totals.clear()
+		_pack_receipt_timer=0.0
 	if is_instance_valid(_prev_event) and not _latest_event.text.is_empty():
 		_prev_event.text = _latest_event.text
 		_prev_event.modulate = _latest_event.modulate
@@ -1307,6 +1354,7 @@ func _on_notification_pushed(message: String, severity: String) -> void:
 	_log_box.newline()
 	if _log_box.get_paragraph_count() > 80:
 		_log_box.remove_paragraph(0)
+	if "--whole-day-pack-receipt-review" in OS.get_cmdline_user_args():HUDPanels.sync_event_panel_style(self)
 
 
 func open_raid_parley(group: Dictionary) -> void:

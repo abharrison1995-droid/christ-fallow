@@ -123,6 +123,8 @@ static func sync_event_panel_style(hud: Control) -> void:
 	# Collapsed, the log is a quiet line over the world; opened, it reads on the limestone card.
 	if hud._event_expanded:
 		hud._event_panel.add_theme_stylebox_override("panel", OchreHud.card_style([16, 10, 14, 12]))
+	elif ("--whole-day-pack-receipt-review" in OS.get_cmdline_user_args()) and hud._pack_receipt_timer>0.0 and is_instance_valid(hud._latest_event) and hud._latest_event.text.begins_with("Pack: "):
+		hud._event_panel.add_theme_stylebox_override("panel",OchreHud.chip_style())
 	else:
 		var quiet := StyleBoxEmpty.new()
 		quiet.content_margin_top = 4

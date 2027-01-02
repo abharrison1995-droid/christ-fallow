@@ -720,6 +720,10 @@ static func try_interact_or_harvest(p) -> void:
 		GameState.hud_controller.open_household_home(home.target)
 
 
+## Presentation only: physical field mode is the already-authoritative Pack destination.
+static func _pack_receipt_active(p)->bool:
+	return ("--whole-day-pack-receipt-review" in OS.get_cmdline_user_args()) and p==GameState.player_controller and GameState.chieftain_inventory.field_mode(GameState,p.leader_unit) and is_instance_valid(GameState.hud_controller)
+
 ## Picks up a loose stick, stone or flint pile through GameState.harvest_player_node(). Only a granted yield counts
 ## toward the guide and the early solo-gathering XP.
 static func collect_pieces(p, sweep: bool) -> bool:
@@ -737,8 +741,9 @@ static func collect_pieces(p, sweep: bool) -> bool:
 	p.leader_unit.play_attack_animation("PICK_UP_BUNDLE", 0.58)
 	if p.is_first_person and is_instance_valid(p._fp_viewmodel):
 		p._fp_viewmodel.trigger_action("PICK_UP_BUNDLE", 0.58)
-	CombatVFX.spawn_damage_popup(p.leader_unit, label, Color("f3d294"), 0.95)
+	if not _pack_receipt_active(p):CombatVFX.spawn_damage_popup(p.leader_unit, label, Color("f3d294"), 0.95)
 	GameState.push_log("Collected %s." % label, "info")
+	if _pack_receipt_active(p):GameState.hud_controller.note_pack_receipt(totals)
 	p._notify_tutorial_progress()
 	return true
 
@@ -755,8 +760,9 @@ static func collect_loose_pickup(p, node: Node3D) -> bool:
 	p._credit_solo_harvest()
 	var label := "+%d %s" % [int(result["amount"]), str(data["label"])]
 	p._play_sfx_3d(str(data["cue"]), node.global_position, 0.08, -4.0)
-	CombatVFX.spawn_damage_popup(leader_unit, label, data["color"], 0.95)
+	if not _pack_receipt_active(p):CombatVFX.spawn_damage_popup(leader_unit, label, data["color"], 0.95)
 	GameState.push_log("%s %s from %s." % [str(data["verb"]), label, str(data["name"])], "info")
+	if _pack_receipt_active(p):GameState.hud_controller.note_pack_receipt({str(result["resource"]):float(result["amount"])})
 	p._notify_tutorial_progress()
 	return true
 
