@@ -218,10 +218,10 @@ func _growth()->void:
 		for u in state.get_faction_units(fid,true):
 			if post_growth_claims[fid].get(str(u.unit_id),[])!=[str(u.home_hut_pos),u.bed_slot_index]:same=false
 		_check(same and night[fid].arrived==night[fid].eligible,"Owner %d after growth stable sleep at actual assigned home %s"%[fid,str(night[fid])])
+	_check(state.save_game(),"Grown fixture native save")
 	growth_results={"history":history,"initial_pop":initial_counts,"initial_capacity":capacity,"family_relocations":moves,"night":night,"checks":checks,"failures":failures}
 	var file:=FileAccess.open(out.path_join("network-growth-results.json"),FileAccess.WRITE)
 	if file!=null:file.store_string(JSON.stringify(growth_results,"\t"))
-	_check(state.save_game(),"Grown fixture native save")
 
 func _postgrowth_sleep()->void:
 	state.bandit_grace_remaining=10000.0
@@ -259,7 +259,7 @@ func _postgrowth_sleep()->void:
 				var d:float=Vector2(u.global_position.x-target.x,u.global_position.z-target.z).length()
 				if u.relax_activity=="RELAX_SLEEP" and d<=Houses.REST_REACH+.15:
 					arrived+=1;arrivals[fid][str(u.unit_id)]=true
-				else:missing.append({"id":u.unit_id,"child":u.is_child,"pos":str(u.global_position),"target":str(target),"distance":d,"activity":u.relax_activity,"morale":u.morale,"hp":u.hp})
+				else:missing.append({"id":u.unit_id,"child":u.is_child,"pos":str(u.global_position),"target":str(target),"distance":d,"activity":u.relax_activity,"morale":u.morale,"hp":u.hp,"home_assigned":not Houses.is_homeless(state,u),"party_duty":u.has_meta("personal_party_duty"),"outpost":str(u.assigned_outpost_id)})
 			if arrived!=eligible.size():ready=false
 			latest[fid]={"arrived":arrived,"eligible":eligible.size(),"missing":missing,"ever_arrived":arrivals[fid].size(),"sec":tick/60}
 		if ready:break

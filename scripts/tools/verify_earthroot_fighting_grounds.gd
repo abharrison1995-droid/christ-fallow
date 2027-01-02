@@ -185,6 +185,11 @@ func _gated(fid:int,tier:String)->void:
 		_mark_path(through,Color("80603b"))
 		var clear:=_shape_span(outside,inside)
 		_check(clear,tier+" actual chieftain collider clears gate centre")
+		if "--whole-day-native-gate-review" in OS.get_cmdline_user_args():
+			var inbound:Dictionary=await _walk_gate_native(outside,inside)
+			var outbound:Dictionary=await _walk_gate_native(inside,outside)
+			_check(inbound.crossed and outbound.crossed,tier+" actual W-input gate crossing in both directions "+str(inbound)+" "+str(outbound))
+			reports.append({"gate_native_walk":str(gate.global_position),"in":inbound,"out":outbound})
 		var pa:Vector3=state.valley_nav.ground(gate.to_global(Vector3(Gate.PIER_OFFSET,0,-2.8)))
 		var pb:Vector3=state.valley_nav.ground(gate.to_global(Vector3(Gate.PIER_OFFSET,0,2.8)))
 		_check(not state.valley_nav.can_traverse(pa,pb) and not _shape_span(pa,pb),tier+" actual stone pier blocks nav and shape")
@@ -230,6 +235,41 @@ func _open_tribe()->void:
 	ground_results.append({"tier":"Tribal camp","routes":routes})
 	await _capture_ground(center,"Tribal camp | open hearth and approach spokes","tribal-overview",24.0)
 	await _capture_ground(center,"Tribal camp | native open fighting area","tribal-close",10.0)
+
+## Initial staging only; actual movement uses existing player W input and physics.
+func _walk_gate_native(start:Vector3,target:Vector3)->Dictionary:
+	var pc:Node=state.player_controller
+	var original:Vector3=native_unit.global_position
+	pc.set_auto_travel(false)
+	pc.set_first_person(false)
+	native_unit.global_position=start
+	native_unit.velocity=Vector3.ZERO
+	state.spatial_index.update_unit(native_unit)
+	var axis:=Vector2(target.x-start.x,target.z-start.z).normalized()
+	var path:=0.0
+	var last:Vector3=start
+	var max_step:=0.0
+	var down:=InputEventKey.new();down.keycode=KEY_W;down.physical_keycode=KEY_W;down.pressed=true
+	var up:=InputEventKey.new();up.keycode=KEY_W;up.physical_keycode=KEY_W;up.pressed=false
+	for i in 4:await physics_frame
+	Input.parse_input_event(down);Input.flush_buffered_events()
+	for i in 240:
+		var heading:Vector3=target-native_unit.global_position
+		pc.cam_yaw=rad_to_deg(atan2(-heading.x,-heading.z))
+		await physics_frame
+		var step:float=last.distance_to(native_unit.global_position)
+		path+=step;max_step=maxf(max_step,step);last=native_unit.global_position
+		if Vector2(heading.x,heading.z).length()<.65:break
+	Input.parse_input_event(up);Input.flush_buffered_events()
+	for i in 10:await physics_frame
+	var end:Vector3=native_unit.global_position
+	var progress:float=Vector2(end.x-start.x,end.z-start.z).dot(axis)
+	var remaining:float=Vector2(end.x-target.x,end.z-target.z).length()
+	var crossed:bool=progress>=4.5 and remaining<=1.5 and max_step<=1.0
+	native_unit.global_position=original
+	native_unit.velocity=Vector3.ZERO
+	state.spatial_index.update_unit(native_unit)
+	return {"crossed":crossed,"progress":progress,"remaining":remaining,"sampled_m":path,"max_step":max_step}
 
 func _route_to_hearth(start:Vector3,center:Vector3)->PackedVector3Array:
 	for i in 8:
