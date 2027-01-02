@@ -50,15 +50,25 @@ func material_load() -> float:
 	return total
 
 
-func can_receive_field(state, actor: Node, key: String, amount: float) -> bool:
+func field_refusal(state, actor: Node, key: String, amount: float) -> String:
 	if not field_mode(state, actor):
-		return true
-	if not material(key) or not _valid_item({"key": key, "amount": amount}) or material_load() + amount > FIELD_CAP + 0.00001:
-		return false
+		return ""
+	if not material(key) or not _valid_item({"key": key, "amount": amount}):
+		return "Cannot carry this material."
+	if material_load() + amount > FIELD_CAP + 0.00001:
+		return "Material limit reached (%s/%d). Deposit at a tribal depot." % [str(snappedf(material_load(), 0.1)), FIELD_CAP]
 	for item: Dictionary in stacks:
 		if item.key == key and item.get("uncredited", false) and item.amount + amount <= STACK:
-			return true
-	return stacks.size() < SLOTS
+			return ""
+	return "" if stacks.size() < SLOTS else "All %d pack slots occupied. Deposit or free a slot." % SLOTS
+
+
+func can_receive_field(state, actor: Node, key: String, amount: float) -> bool:
+	return field_refusal(state, actor, key, amount).is_empty()
+
+
+func field_refusal_message(state, actor: Node, key: String, amount: float, legacy: String) -> String:
+	return field_refusal(state, actor, key, amount) if "--whole-day-interaction-review" in OS.get_cmdline_user_args() else legacy
 
 
 ## Only native ordinary harvest claims call this; authored rewards retain their existing authority.
@@ -67,7 +77,7 @@ func receive_field(state, actor: Node, key: String, amount: float) -> bool:
 		receive(state, actor, key, amount)
 		return true
 	if not can_receive_field(state, actor, key, amount):
-		state.push_log("Pack full. Deposit supplies at a campfire, mound or lodge.", "warning")
+		state.push_log(field_refusal_message(state, actor, key, amount, "Pack full. Deposit supplies at a campfire, mound or lodge."), "warning")
 		return false
 	return _store(key, amount, true)
 static var _gear := {}

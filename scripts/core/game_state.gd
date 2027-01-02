@@ -1725,7 +1725,7 @@ func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) ->
 		return {"ok": false, "reason": "full"}
 	var amount := float(data["yield"]) * float(yields) * DailyCycle.tired_yield(self)
 	if data.hand and amount > 0.0 and not chieftain_inventory.can_receive_field(self, harvester, str(data.resource), amount):
-		push_log("Pack full. Deposit your supplies before collecting more.", "warning")
+		push_log(chieftain_inventory.field_refusal_message(self, harvester, str(data.resource), amount, "Pack full. Deposit your supplies before collecting more."), "warning")
 		return {"ok": false, "reason": "full"}
 	player_resource_nodes[node_id] = {
 		"hits_left": after,

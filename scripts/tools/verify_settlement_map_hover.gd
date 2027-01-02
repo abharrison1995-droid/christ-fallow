@@ -21,9 +21,10 @@ func _verify_scouting_and_save() -> void:
 	_map.focus_camp(0)
 	await _frames(3)
 	var home_info := Intel.live(_game, 0, false)
+	var interaction_review := "--whole-day-interaction-review" in OS.get_cmdline_user_args()
 	_check(_map._camp_card.visible and str(leader.unit_name) in _map._camp_chief_label.text, "Home card identifies actual chieftain")
 	_check(str(home_info.pop) in _map._camp_population_label.text and str(home_info.level) in _map._camp_population_label.text, "Home card shows population and level")
-	_check(str(home_info.stores) in _map._camp_wealth_label.text and "raw stores" in _map._camp_wealth_label.text, "Home wealth explicitly raw resource units")
+	_check(str(home_info.stores) in _map._camp_wealth_label.text and ("Total supplies" if interaction_review else "raw stores") in _map._camp_wealth_label.text, "Home wealth explicitly raw resource units")
 	_check(_map._camp_hitboxes.has(0), "Home marker has a hit target")
 	await _capture("map-hover-home-pinned")
 	_map._clear_camp_card()
@@ -95,8 +96,16 @@ func _verify_scouting_and_save() -> void:
 	await _frames(2)
 	_map.focus_camp(1)
 	await _frames(3)
-	_check("Last seen: Day" in _map._camp_seen_label.text and "%d-%d" % [int(stale.intel.pop), int(stale.intel.pop)+4] in _map._camp_population_label.text, "Stale card displays original estimate, labelled last seen")
+	_check(("Seen: Day" if interaction_review else "Last seen: Day") in _map._camp_seen_label.text and "%d-%d" % [int(stale.intel.pop), int(stale.intel.pop)+4] in _map._camp_population_label.text, "Stale card displays original estimate, labelled last seen")
 	_check(_map._camp_diplomacy_btn.visible, "Pinned rival retains diplomacy access")
+	if interaction_review:
+		_check("Stats: Day %d" % int(stale.intel.day) in _map._camp_seen_label.text and "Total supplies" in _map._camp_wealth_label.text,"Stale values are dated and labelled supplies rather than currency")
+		var prior_text:String=_map._camp_wealth_label.text
+		var previous_food:float=f.resources.food
+		f.resources.food=0.0
+		_map._refresh_camp_card(1)
+		_check(_map._camp_wealth_label.text==prior_text and "Food coverage unknown" in _map._camp_wealth_label.tooltip_text,"Unseen food depletion does not leak through the card")
+		f.resources.food=previous_food
 	if review:
 		var previous_pin: Vector3 = _game.ground_for_overhaul(home + Vector3(25, 0, 25))
 		_map.set_waypoint(previous_pin)
@@ -178,5 +187,5 @@ func _verify_scouting_and_save() -> void:
 	await _frames(3)
 	_map.focus_camp(1)
 	await _frames(3)
-	_check(_map._camp_card.visible and "Last seen: Day" in _map._camp_seen_label.text, "Continued campaign renders stale card")
+	_check(_map._camp_card.visible and ("Seen: Day" if interaction_review else "Last seen: Day") in _map._camp_seen_label.text, "Continued campaign renders stale card")
 	await _capture("map-hover-continue")

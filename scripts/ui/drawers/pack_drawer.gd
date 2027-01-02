@@ -200,6 +200,9 @@ func build_content() -> void:
 			_button(center, "Equip", "equip", _act.bind("equip"), true)
 		else:
 			_text(center, "Crafting material", 16, Iron.ASH).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if physical and Pack.material(key) and "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+			var custody := _text(center, "Field find: credited at deposit." if item.get("uncredited", false) else "Carried stock: no new production credit.", 14, Iron.ASH)
+			custody.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var row := HBoxContainer.new()
 		center.add_child(row)
 		_button(row, "Split", "split", _act.bind("split")).disabled = item.amount <= 1 or pack.stacks.size() == Pack.SLOTS

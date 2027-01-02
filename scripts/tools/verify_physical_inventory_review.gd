@@ -44,6 +44,13 @@ func _exercise() -> void:
 	var before := PlayerGathering.hits_left(_state, "pn:24")
 	_check(before == 0, "Picked-up node was depleted")
 	_check(pack._store("wood", 16.0, true), "Fixture fills remaining capacity")
+	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+		_check("Material limit" in pack.field_refusal_message(_state,_leader,"stone",1.0,"legacy") and pack.stacks.size()<Inventory.SLOTS,"Full material weight reports its own limit")
+		var probe:RefCounted=Inventory.new()
+		for key in Inventory.gear().keys():
+			if probe.stacks.size()>=Inventory.SLOTS:break
+			probe._store(key,1.0)
+		_check(probe.stacks.size()==Inventory.SLOTS and probe.material_load()==0 and "slots occupied" in probe.field_refusal_message(_state,_leader,"stone",1.0,"legacy"),"Separate fixture with all gear slots occupied explains slot limit below material cap")
 	var other := _node("pn:25")
 	_place(_leader, other.global_position)
 	_shoo_ferals(other.global_position)

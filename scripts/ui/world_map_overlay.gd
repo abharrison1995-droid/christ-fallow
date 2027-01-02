@@ -1115,6 +1115,13 @@ func _refresh_camp_card(fid: int) -> void:
 		var stores := "%d-%d" % [int(intel.stores), int(intel.stores) + 24] if approximate else str(int(intel.stores))
 		_camp_population_label.text = "Tribe pop: %s   |   Level: %d" % [population, int(intel.level)]
 		_camp_wealth_label.text = "Wealth (raw stores): %s units" % stores
+	if _interaction_review():
+		_camp_wealth_label.text = _camp_wealth_label.text.replace("Wealth (raw stores)", "Total supplies")
+		_camp_wealth_label.tooltip_text = "Raw faction supplies, not currency or a site balance. Food coverage unknown."
+		if not live and not intel.is_empty():
+			_camp_seen_label.text = "Seen: Day %d | Stats: Day %d" % [int(mark.day), int(intel.day)]
+		elif not live:
+			_camp_seen_label.text = "Seen: Day %d | Stats unknown" % int(mark.day)
 	_camp_diplomacy_btn.set_meta("target_fid", fid)
 	_camp_diplomacy_btn.visible = pinned and fid > 0
 	_camp_route_btn.visible = _interaction_review() and pinned

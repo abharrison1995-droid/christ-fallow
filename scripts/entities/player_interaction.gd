@@ -661,7 +661,7 @@ static func try_interact_or_harvest(p) -> void:
 				var candidate: Dictionary = HARVEST_YIELD_TABLE[nt]
 				var amount: float = float(candidate.amount) * daily_cycle_script.tired_yield(GameState)
 				if not GameState.chieftain_inventory.can_receive_field(GameState, leader_unit, str(candidate.res), amount):
-					GameState.push_log("Pack full. Deposit supplies before gathering.", "warning")
+					GameState.push_log(GameState.chieftain_inventory.field_refusal_message(GameState, leader_unit, str(candidate.res), amount, "Pack full. Deposit supplies before gathering."), "warning")
 					return
 			p._credit_solo_harvest()
 			if nt == "SIGNATURE_DEPOSIT":
