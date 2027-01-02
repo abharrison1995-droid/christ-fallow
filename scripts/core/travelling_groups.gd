@@ -15,6 +15,7 @@ const RivalMounts = preload("res://scripts/core/rival_mounts.gd")
 const DETAIL_ENTER_M := 400.0
 const DETAIL_EXIT_M := 460.0
 const TICK_INTERVAL := 0.25
+const REVIEW_ROUTE_RETRY_SECONDS := 5.0
 const ARRIVAL_TOLERANCE_M := 7.5
 const RAID_ENGAGE_RADIUS_M := 32.0
 const RAID_MAX_DURATION_S := 45.0
@@ -205,6 +206,31 @@ func tick(state: Node, delta: float) -> void:
 	step(state, dt)
 
 
+static func review_route_retry_enabled() -> bool:
+	return "--whole-day-raid-route-review" in OS.get_cmdline_user_args()
+
+
+func _retry_review_route(state: Node, g: Dictionary, nav, dt: float) -> bool:
+	# A held group keeps the existing members, destination and native loot receipt.
+	# No projected arrival and no second request while a path is pending.
+	if not review_route_retry_enabled() or nav == null or not nav.is_ready():
+		return false
+	if int(g.get("route_req_id", -1)) >= 0:
+		g.review_route_hold = false
+		return true
+	g["review_route_retry_left"] = maxf(0.0, float(g.get("review_route_retry_left", 0.0)) - maxf(dt, 0.0))
+	if int(g.get("route_revision", -1)) == int(nav.revision) and float(g.review_route_retry_left) > 0.0:
+		return false
+	g.review_route_hold = false
+	g.review_route_restore_pending = false
+	g.erase("review_route_retry_left")
+	RaidReview.log_event(state, "raid_route_retry", g, {"revision": int(nav.revision)})
+	_route_trade_from_carrier(state, g)
+	if int(g.route_req_id) < 0:
+		RaidReview.log_event(state, "raid_route_proven", g, {"points": g.route.size(), "direct_native": true, "retry": true})
+	return true
+
+
 func step(state: Node, dt: float) -> void:
 	var sources := _detail_sources(state)
 	var nav = state.get_overhaul_navigation()
@@ -219,7 +245,13 @@ func step(state: Node, dt: float) -> void:
 			if g.live_ids.is_empty():
 				if nav!=null and int(g.get("route_req_id",-1))>=0:nav.cancel_path(int(g.route_req_id))
 				_on_group_lost(state,g);_finish(state,g);continue
-			if g.get("review_route_hold",false):continue
+			if g.get("review_route_hold",false):
+				if review_route_retry_enabled() and g.leg == "out" and not g.get("raiding_engaged", false) and (not state.is_hostile(int(g.home_fid), int(g.target_fid)) or state.has_truce(int(g.home_fid), int(g.target_fid))):
+					RaidReview.log_event(state, "raid_empty_turnback", g, {"why": "peace_or_truce_while_held"})
+					_flip_to_return_leg(state, g)
+					continue
+				if not _retry_review_route(state, g, nav, dt):
+					continue
 		if review and g.get("review_route_restore_pending",false):
 			if nav==null or not nav.is_ready():continue
 			var crew:Array=live_members(state,g)
@@ -264,7 +296,10 @@ func step(state: Node, dt: float) -> void:
 					if pts.is_empty() or Vector2(pts[-1].x-raid_dest.x,pts[-1].z-raid_dest.z).length()>ARRIVAL_TOLERANCE_M:
 						RaidReview.log_event(state,"raid_route_blocked",g,{"actual_live":g.live_ids.duplicate()})
 						if g.leg=="out" and _all_live_near_xz(state,g,g.origin_pos,ARRIVAL_TOLERANCE_M):_disband(state,g)
-						else:g.review_route_hold=true;_assign_live_targets(state,g)
+						else:
+							g.review_route_hold=true
+							if review_route_retry_enabled():g["review_route_retry_left"]=REVIEW_ROUTE_RETRY_SECONDS
+							_assign_live_targets(state,g)
 						continue
 					RaidReview.log_event(state,"raid_route_proven",g,{"points":pts.size()})
 				if not pts.is_empty():
@@ -650,6 +685,10 @@ func _flip_to_return_leg(state: Node, g: Dictionary) -> void:
 		nav.cancel_path(int(g["route_req_id"]))
 		g["route_req_id"] = -1
 	if g["kind"] == "trade" or RaidReview.marked(g):
+		if RaidReview.marked(g) and review_route_retry_enabled():
+			g.review_route_hold = false
+			g.review_route_restore_pending = false
+			g.erase("review_route_retry_left")
 		_route_trade_from_carrier(state, g)
 		if RaidReview.marked(g) and int(g.route_req_id)<0:RaidReview.log_event(state,"raid_route_proven",g,{"points":g.route.size(),"direct_native":true})
 		return
@@ -968,6 +1007,7 @@ func serialize() -> Dictionary:
 			g["route_pending"] = int(g["route_req_id"]) >= 0
 		if RaidReview.marked(g):g["review_route_restore_pending"]=int(g.get("route_req_id",-1))>=0 or g.get("review_route_restore_pending",false)
 		g.erase("route_revision")
+		g.erase("review_route_retry_left") # Temporary backoff only; no new save field.
 		g["route_req_id"] = -1
 		out_groups[str(id)] = g
 	return {"next_group_id": next_group_id, "groups": out_groups}
