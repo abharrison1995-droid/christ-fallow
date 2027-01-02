@@ -1004,7 +1004,8 @@ func open_tribe_tab(tab_key: String) -> void:
 
 func toggle_drawer(tab_key: String) -> void:
 	if tab_key=="PARTY" and not preload("res://scripts/core/party_gear_review.gd").enabled():
-		return
+		var party=preload("res://scripts/core/personal_party_review.gd")
+		if not party.roster_link_enabled() or party.members(GameState).is_empty():return
 	if GameState.is_custom_battle():
 		return
 	if tab_key == "TRIBE":
@@ -1151,7 +1152,7 @@ func _get_or_create_drawer(tab: String) -> Control:
 		view.inspect_requested.connect(func(unit: Node):
 			close_drawer()
 			inspect_unit(unit)
-			if tab=="PARTY" and is_instance_valid(unit) and not unit.has_meta("story_party_locked"):
+			if tab=="PARTY" and is_instance_valid(unit) and not unit.has_meta("story_party_locked") and preload("res://scripts/core/party_gear_review.gd").applies(unit):
 				_inspector_panel.open_party_equipment()
 		)
 		_drawer_content.add_child(view)

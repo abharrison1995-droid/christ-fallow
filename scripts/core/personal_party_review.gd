@@ -9,6 +9,9 @@ const Tools = preload("res://scripts/core/worker_tool_review.gd")
 static func enabled() -> bool:
 	return FLAG in OS.get_cmdline_user_args()
 
+static func roster_link_enabled()->bool:
+	return enabled() and "--whole-day-party-roster-review" in OS.get_cmdline_user_args()
+
 static func return_recovery_enabled() -> bool:
 	return enabled() and "--whole-day-party-recovery-review" in OS.get_cmdline_user_args()
 

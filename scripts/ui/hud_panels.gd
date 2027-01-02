@@ -2134,7 +2134,7 @@ static func sync_personal_party_strip(hud:Control) -> void:
 		return
 	var gear=preload("res://scripts/core/party_gear_review.gd")
 	var party=preload("res://scripts/core/personal_party_review.gd")
-	var members:Array=party.members(GameState) if gear.enabled() and not GameState.is_custom_battle() else []
+	var members:Array=party.members(GameState) if (gear.enabled() or party.roster_link_enabled()) and not GameState.is_custom_battle() else []
 	hud._party_strip_btn.visible=not members.is_empty()
 	if members.is_empty():
 		return

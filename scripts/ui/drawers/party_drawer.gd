@@ -67,6 +67,8 @@ func _sync(u) -> void:
 	if r.is_empty():
 		return
 	var phase:String="Protected story duty" if u.has_meta("story_party_locked") else ("Wounded" if u.is_wounded else ("Returning home" if u.personal_party_returning else str(u.party_tactical_order).capitalize()))
+	if Party.roster_link_enabled() and not Gear.enabled() and not u.has_meta("story_party_locked") and not u.is_wounded and not u.personal_party_returning and not "--personal-party-orders-review" in OS.get_cmdline_user_args():
+		phase="Following"
 	if not u.is_wounded and Party.blocked_return(GameState,u):
 		phase="No home available - inspect to recall"
 	if not u.is_wounded and u.hp<=u.max_hp*0.3:
@@ -85,8 +87,12 @@ func _sync(u) -> void:
 		var item_id:String=u.get_equipment_id(field)
 		if not item_id.is_empty() and item_id!="NONE":
 			items.append(str(Data.EQUIPMENT_SLOTS[field].defs.get(item_id,{}).get("name",item_id)))
-	r.details.text="Home: %s\nGear: %s\n%s"%[home_label," | ".join(items),Gear.status(GameState,u)]
-	r.action.text="Inspect member" if u.has_meta("story_party_locked") or u.is_wounded else "Inspect / equip"
+	var gear_status:String=Gear.status(GameState,u)
+	var can_issue:bool=Gear.applies(u) and not u.has_meta("story_party_locked") and not u.is_wounded
+	if Party.roster_link_enabled() and not Gear.enabled():
+		gear_status="Party equipment issue unavailable"
+	r.details.text="Home: %s\nGear: %s\n%s"%[home_label," | ".join(items),gear_status]
+	r.action.text="Inspect member" if (not can_issue and Party.roster_link_enabled()) or u.has_meta("story_party_locked") or u.is_wounded else "Inspect / equip"
 
 func update_live_values() -> void:
 	var members:=Party.members(GameState)
