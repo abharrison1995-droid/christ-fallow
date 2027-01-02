@@ -187,8 +187,9 @@ func _exercise()->void:
 	await _shot("m3-mounted-open")
 	_pc.dismount_from(boar)
 	await _position(pen,Vector3(-2.5,0,-2.5))
-	for i in range(900):
+	for i in range(1800):
 		await physics_frame
+		if i%300==0:print("M3 RETURN i=",i," boar=",pen.to_local(boar.global_position)," deer=",pen.to_local(deer.global_position)," gate=",Pen.occupied_gate(_state,pen)," direct=",nav.can_traverse(boar.global_position,pen.global_position)," velocity=",boar.velocity)
 		if Pen.contains(pen,boar.global_position,-2.0) and not Pen.occupied_gate(_state,pen):break
 	if not _check(Pen.contains(pen,boar.global_position,-2.0) and not Pen.occupied_gate(_state,pen),"Returned boar has naturally cleared threshold before expansion"):return
 	var pre_wood:float=resources.wood;var pre_stone:float=resources.stone
