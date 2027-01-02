@@ -446,13 +446,44 @@ func _clear_pose(ids:Array,fid:int)->void:
 func broken_haul_enabled(row:Dictionary)->bool:
 	return enabled() and "--earthroot-broken-haul-review" in OS.get_cmdline_user_args() and row.type=="BOAR" and int(row.required)==2 and row.phase in ["pickup","carried"]
 
+func raw_approach_review_enabled(row:Dictionary)->bool:
+	return broken_haul_enabled(row) and row.phase=="pickup" and "--whole-day-haul-route-review" in OS.get_cmdline_user_args()
+
+func _raw_approach_proven(row:Dictionary,worker:Node3D)->bool:
+	if not raw_approach_review_enabled(row):return true
+	var nav=state.get_overhaul_navigation()
+	if nav==null or not nav.is_ready():return false
+	if worker.global_position.distance_to(state.factions[int(row.owner)].camp_position)>100.0 or worker.global_position.distance_to(row.position)>55.0:return false
+	var cache:Dictionary=row.get("pickup_route_proof",{})
+	var uid:int=worker.unit_id
+	var prior:Dictionary=cache.get(uid,{})
+	if not prior.is_empty() and int(prior.revision)==int(nav.revision) and (prior.start as Vector3).distance_to(worker.global_position)<.75 and (prior.goal as Vector3).distance_to(row.position)<.25:
+		return bool(prior.ok)
+	# Conservative local proof, not a full detour solver. Both possible paired
+	# handoff positions must be accessible on native ground navigation.
+	var ok:bool=nav.can_traverse(worker.global_position,row.position-Vector3.RIGHT*.55) and nav.can_traverse(worker.global_position,row.position+Vector3.RIGHT*.55)
+	cache[uid]={"revision":int(nav.revision),"start":worker.global_position,"goal":row.position,"ok":ok}
+	row.pickup_route_proof=cache
+	if prior.is_empty() or bool(prior.ok)!=ok:_event("raw_approach_proof",{"id":row.id,"worker":uid,"clear":ok,"revision":int(nav.revision)})
+	return ok
+
+func _raw_proven_ids(row:Dictionary,ids:Array)->Array:
+	if not raw_approach_review_enabled(row):return ids
+	return _units(int(row.owner),ids).filter(func(worker):return _raw_approach_proven(row,worker)).map(func(worker):return int(worker.unit_id))
+
+func _raw_pair_wait(row:Dictionary,waiting:bool)->void:
+	if bool(row.get("raw_route_wait",false))==waiting:return
+	row.raw_route_wait=waiting
+	_event("raw_haul_route_wait" if waiting else "raw_haul_route_ready",{"id":row.id,"owner":row.owner,"required":row.required})
+	if waiting and int(row.owner)==0:state.push_log("Heavy hunt cargo waiting for two reachable carriers.","warning")
+
 func _local_raw_replacement(row:Dictionary,worker:Node3D)->bool:
 	if not broken_haul_enabled(row):return true
 	var nav:Variant=state.get_overhaul_navigation()
 	# Locality is eligibility, not movement proof. The native worker already has
 	# actual pathfinding. An unreachable worker cannot satisfy paired pickup,
 	# and a pending load has zero spendable value.
-	return nav!=null and nav.is_ready() and worker.global_position.distance_to(state.factions[int(row.owner)].camp_position)<=100.0 and worker.global_position.distance_to(row.position)<=55.0
+	return nav!=null and nav.is_ready() and worker.global_position.distance_to(state.factions[int(row.owner)].camp_position)<=100.0 and worker.global_position.distance_to(row.position)<=55.0 and _raw_approach_proven(row,worker)
 
 func _interrupted(row:Dictionary)->bool:
 	if row.carriers.is_empty():return false
@@ -567,7 +598,8 @@ func try_work(u:Node,_delta:float)->bool:
 		if hearth_recovery_enabled():
 			if not is_instance_valid(_local_recovery_hearth(row)):return _hold_raw(u,row,"Rebuild a nearby hearth")
 			_clear_raw_hold(row)
-		var eligible:Array=_eligible_ids(fid,ids)
+		var eligible:Array=_raw_proven_ids(row,_eligible_ids(fid,ids))
+		if raw_approach_review_enabled(row):_raw_pair_wait(row,eligible.size()<int(row.required))
 		if eligible.size()>=int(row.required):
 			var group:Array=eligible.slice(0,int(row.required))
 			if ledger.reserve(id,row.site,fid,group,eligible):row.carriers=group;_event("reserved",{"id":id,"group":group})
@@ -585,6 +617,7 @@ func try_work(u:Node,_delta:float)->bool:
 		if group_units.all(func(member):return member.global_position.distance_to(position)<2.3):
 			if ledger.begin_carry(id,row.site,fid,_eligible_ids(fid,row.carriers)):
 				row.phase="carried"
+				row.erase("pickup_route_proof")
 				if is_instance_valid(row.get("native_visual")):row.native_visual.hide()
 				if is_instance_valid(row.prop):
 					row.prop.show()
@@ -673,10 +706,17 @@ func reconcile()->void:
 		_lean_strips(row)
 		if row.phase=="delivered":continue
 		_interrupted(row)
-		var available:Array=_eligible_ids(row.owner,row.party)
+		var approach:bool=raw_approach_review_enabled(row)
+		if approach and not row.carriers.is_empty() and _raw_proven_ids(row,row.carriers).size()!=row.carriers.size():
+			if ledger.release(row.id,row.site,row.owner):
+				_clear_pose(row.carriers,row.owner);row.carriers=[]
+				_event("raw_haul_reservation_reproved",{"id":row.id,"owner":row.owner})
+		var available:Array=_raw_proven_ids(row,_eligible_ids(row.owner,row.party))
 		if available.size()<int(row.required):
 			var all:Array=state.get_faction_units(row.owner,true).map(func(u):return int(u.unit_id))
-			for worker in _units(row.owner,all):
+			var candidates:Array=_units(row.owner,all)
+			if approach:candidates.sort_custom(func(a,b):return a.global_position.distance_squared_to(row.position)<b.global_position.distance_squared_to(row.position))
+			for worker in candidates:
 				if int(worker.unit_id) in row.party:continue
 				if broken_haul_enabled(row) and not _local_raw_replacement(row,worker):continue
 				row.party.append(int(worker.unit_id));worker.set_meta("hunt_review_member",true)
@@ -684,6 +724,7 @@ func reconcile()->void:
 				if broken_haul_enabled(row):_event("raw_haul_replacement",{"id":row.id,"owner":row.owner,"worker":int(worker.unit_id),"position":str(worker.global_position)})
 				if available.size()>=int(row.required):break
 			party[row.owner]=row.party.duplicate()
+		if approach:_raw_pair_wait(row,available.size()<int(row.required))
 		if row.phase=="ready" and row.get("ready_held",false) and int(row.get("ready_carrier",0)) not in available:
 			_clear_pose(row.party,row.owner);row.ready_carrier=0;row.ready_held=false
 			if is_instance_valid(row.prop):row.prop.global_position=row.position+Vector3.UP*.12
