@@ -117,11 +117,12 @@ func _exercise() -> void:
 		inspector._tactic_targets.item_selected.emit(choice)
 		var original_target_pos:Vector3=target.global_position
 		_place(target,_leader.global_position+Vector3.BACK*55)
-		await _steps(8)
+		# HUD refreshes inspector at 0.35 s; wait a full interval.
+		await _steps(30)
 		_check(inspector._tactic_confirm.disabled and inspector._tactic_hint.text.contains("range") and a.party_tactical_order=="HOLD","Target leaving range disables confirmation without issuing order")
 		await _shot("q2-target-left-range")
 		_place(target,original_target_pos)
-		await _steps(8)
+		await _steps(30)
 	if choice>0:
 		inspector._tactic_targets.select(choice)
 		inspector._tactic_targets.item_selected.emit(choice)
@@ -164,12 +165,12 @@ func _exercise() -> void:
 	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
 		var far_pin:Vector3=_state.ground_for_overhaul(_leader.global_position+Vector3.BACK*40)
 		_state.hud_controller._world_map.set_waypoint(far_pin)
-		await _steps(8)
+		await _steps(30)
 		_check(inspector._tactic_move.disabled and inspector._tactic_move_reason.visible and inspector._tactic_move_reason.text.contains("30 m"),"Far strategic pin explains local order range")
 		_check(not Orders.command(_state,[a,b],"MOVE",far_pin) and _state.hud_controller.get_world_waypoint().distance_to(far_pin)<0.1,"Rejected local order retains strategic waypoint")
 		await _shot("q2-move-too-far")
 		_state.hud_controller._world_map.set_waypoint(move)
-		await _steps(8)
+		await _steps(30)
 		_check(not inspector._tactic_move.disabled,"Changing to valid local pin restores command")
 	_click(inspector._tactic_move)
 	await _steps(4)

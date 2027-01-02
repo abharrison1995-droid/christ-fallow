@@ -852,7 +852,10 @@ func _tactical_order(order:String, point:Vector3=Vector3.INF, target:Node3D=null
 				_tactic_hint.text=PartyOrders.attack_refusal(GameState,_tactical_scope(),target)
 	else:
 		_tactic_hint.text="Order issued: "+order.capitalize()
+	var report_text:=_tactic_hint.text
 	_cancel_tactical_selection()
+	if _interaction_review():
+		_tactic_hint.text=report_text
 	update_live_values()
 
 
@@ -900,11 +903,6 @@ func _build_party_tactics() -> void:
 	_tactic_move_reason.hide()
 	_tactic_attack=Look.button("Choose hostile target",func():
 		_tactic_candidates=PartyOrders.target_candidates(GameState,_inspected_unit)
-		if _interaction_review():
-			_tactic_candidates=_tactic_candidates.filter(func(t):return PartyOrders.attack_refusal(GameState,_tactical_scope(),t).is_empty())
-			if _tactic_candidates.is_empty():
-				_tactic_hint.text="No suitable hostile targets nearby."
-				return
 		_tactic_targets.clear()
 		_tactic_targets.add_item("Select a target")
 		var chief=GameState.get_faction_leader(0)
