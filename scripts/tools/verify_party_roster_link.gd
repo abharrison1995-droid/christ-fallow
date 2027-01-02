@@ -79,5 +79,6 @@ func _exercise()->void:
 		await physics_frame
 		if _ids().is_empty():break
 	await _steps(12)
+	for u in Party.members(_state):print("RETURN HOLD id=",u.unit_id," pos=",u.global_position," home=",u.home_hut_pos," role=",u.role," meta=",u.get_meta("personal_party_duty",null))
 	_check(_ids().is_empty() and not hud._party_strip_btn.visible,"Native home returns empty roster and hide strip")
 	_check(_state.save_game(),"Native party continuity save")
