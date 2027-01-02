@@ -176,10 +176,34 @@ static func occupied_gate(state,pen)->bool:
 			if not pen.pen_review_gate_open and absf(absf(local.x)-HALF_GATE)<0.9 and local.z>half.y-HALF_GATE-0.9 and local.z<half.y+0.9:return true
 	return false
 
+static func clearance_review_enabled()->bool:
+	return enabled() and "--whole-day-pen-clearance-review" in OS.get_cmdline_user_args()
+
+# Preserve the exact existing motion envelope for construction and gate checks.
+static func mounted_clearance(radius:float)->float:
+	return maxf(1.45,radius+0.25)
+
+static func _mounted_perimeter_refusal(state,pen,next_spans:Array,previous_spans:Array)->String:
+	if not clearance_review_enabled():return ""
+	var new_spans:Array=next_spans.filter(func(span):return not span in previous_spans)
+	if new_spans.is_empty() or not is_instance_valid(state.wildlife_container):return ""
+	for animal in state.wildlife_container.get_children():
+		if not animal is Node3D or animal.get("is_dead")==true or not animal.has_method("get_mount_shape") or int(animal.rider_unit_id)<=0:continue
+		var shape:CapsuleShape3D=animal.get_mount_shape()
+		var radius:float=mounted_clearance(shape.radius) if is_instance_valid(shape) else mounted_clearance(0.0)
+		var local:Vector3=pen.to_local(animal.global_position)
+		var point:=Vector2(local.x,local.z)
+		for span in new_spans:
+			if point.distance_to(Geometry2D.get_closest_point_to_segment(point,span[0],span[1]))<radius:
+				return "Mounted animal too close to the new rail. Move clear and retry."
+	return ""
+
 static func gate_refusal(state,pen)->String:
 	var refusal:=local_refusal(state,pen)
 	if not refusal.is_empty():return refusal
 	if occupied_gate(state,pen):return "Gate occupied. Let the rider or animal clear it."
+	var mounted_refusal:=_mounted_perimeter_refusal(state,pen,segments(half_for(pen),not pen.pen_review_gate_open),segments(half_for(pen),pen.pen_review_gate_open))
+	if not mounted_refusal.is_empty():return mounted_refusal
 	return ""
 
 static func toggle_gate(state,pen)->bool:
@@ -199,6 +223,8 @@ static func expansion_refusal(state,pen,axis:String)->String:
 	if cols>2 or rows>2:return "Maximum review enclosure reached."
 	if occupied_gate(state,pen):return "Clear the gate before expansion."
 	var half:=half_size(cols,rows)
+	var mounted_refusal:=_mounted_perimeter_refusal(state,pen,segments(half,pen.pen_review_gate_open),segments(half_for(pen),pen.pen_review_gate_open))
+	if not mounted_refusal.is_empty():return mounted_refusal
 	if not state.can_afford(0,EXPAND_COST):return "Expansion needs 10 Wood and 2 Stone."
 	var nav=state.get_overhaul_navigation()
 	if nav!=null:
