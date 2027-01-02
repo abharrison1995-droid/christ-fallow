@@ -53,7 +53,7 @@ func _exercise()->void:
 	var inspector:Control=hud._inspector_panel
 	_check(inspector._inspected_unit==members[2],"Third member inspected by keyboard")
 	if enabled:
-		_check(inspector._header_close.text=="Back to party" and root.gui_get_focus_owner()==inspector._header_close,"Explicit accessible return control")
+		_check(inspector._header_close.text=="Back" and "Back to personal party" in inspector._header_close.tooltip_text and root.gui_get_focus_owner()==inspector._header_close,"Explicit accessible return control")
 		await _shot("q7-back-to-party")
 		_key(KEY_ENTER);await _steps(8)
 		_check(hud._active_tab=="PARTY" and root.gui_get_focus_owner()==drawer._rows[uid].action,"Back returns exact stable member focus")

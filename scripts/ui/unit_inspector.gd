@@ -831,7 +831,9 @@ func _fit_panel_bounds() -> void:
 
 func set_party_return(uid:int)->void:
 	_party_return_id=uid
-	_header_close.text="Back to party"
+	_header_close.text="Back"
+	_header_close.tooltip_text="Back to personal party [Esc]"
+	_header_close.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	_header_close.grab_focus()
 
 func request_close()->void:
@@ -841,7 +843,10 @@ func request_close()->void:
 
 func close() -> void:
 	_party_return_id=0
-	if is_instance_valid(_header_close):_header_close.text="Close"
+	if is_instance_valid(_header_close):
+		_header_close.text="Close"
+		_header_close.tooltip_text=""
+		_header_close.size_flags_vertical=Control.SIZE_FILL
 	var vp := get_viewport()
 	if vp != null:
 		var focused := vp.gui_get_focus_owner()
