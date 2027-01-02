@@ -315,7 +315,7 @@ func _ready() -> void:
 	_watch.add_child(_patrol)
 	var footer_top := HBoxContainer.new()
 	footer.add_child(footer_top)
-	_controls = Look.label(MAP_CONTROLS, &"", 14)
+	_controls = Look.label(_map_control_hint(), &"", 14)
 	# The hint's colour comes from modulate (verifiers read the DANGER tint), so its own ink is white.
 	_controls.add_theme_color_override("font_color", Color.WHITE)
 	_controls.modulate = Look.UMBER_INK
@@ -938,7 +938,7 @@ func _on_rally_toggled(enabled: bool) -> void:
 	if enabled:
 		_clear_camp_card()
 		_scout_button.set_pressed_no_signal(false)
-	_controls.text = "Click walkable ground to rally the selected squad." if enabled else MAP_CONTROLS
+	_controls.text = "Click walkable ground to rally the selected squad." if enabled else _map_control_hint()
 	_controls.modulate = Look.UMBER_INK
 
 
@@ -950,7 +950,7 @@ func _on_scout_toggled(enabled: bool) -> void:
 	if enabled:
 		_clear_camp_card()
 		_rally_button.set_pressed_no_signal(false)
-	_controls.text = "Click any point to send a scout." if enabled else MAP_CONTROLS
+	_controls.text = "Click any point to send a scout." if enabled else _map_control_hint()
 	_controls.modulate = Look.UMBER_INK
 
 
@@ -1129,6 +1129,10 @@ func _refresh_camp_card(fid: int) -> void:
 	desired.x = clampf(desired.x, 10.0, maxf(10.0, _map_area.size.x - card_size.x - 10.0))
 	desired.y = clampf(desired.y, 10.0, maxf(10.0, _map_area.size.y - card_size.y - 10.0))
 	_camp_card.position = desired
+
+
+func _map_control_hint() -> String:
+	return MAP_CONTROLS.replace("Click to set waypoint", "Ground: waypoint / camp: inspect") if _interaction_review() else MAP_CONTROLS
 
 
 func _interaction_review() -> bool:

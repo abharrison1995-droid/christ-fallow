@@ -38,6 +38,17 @@ func _verify_founding(button: bool) -> void:
 	_check(map.waypoint != null and map.waypoint.distance_to(point) < 0.5, "Map tracks the saved camp")
 	if wayfinding:
 		_check(camp.track_selected and map.camp_waypoint_owned and map.opening_waypoint_overrides_guide() and not state.player_controller.is_auto_travel_active(), "Track camp selects exactly one waypoint without automatic travel")
+		if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+			map.focus_camp(0)
+			map._clear_camp_card()
+			map._handle_left_click(map.world_to_map(state.factions[0].camp_position))
+			await _steps(6)
+			_check(map._pinned_camp_fid == 0 and camp.track_selected and map.camp_waypoint_owned and map.waypoint.distance_to(point) < 0.5, "Inspecting home does not clear the tracked liberation route")
+			_check(map._camp_route_btn.is_visible_in_tree(), "Separate route action is available")
+			map._clear_camp_card()
+			map.center_on_world(point)
+			_click_button(map._camp_track)
+			await _steps(6)
 		_check(map._inside_map(map.world_to_map(chief.global_position), 8.0) and map._inside_map(map.world_to_map(point), 8.0), "Camp map focus keeps chief and destination in view")
 		if DisplayServer.get_name() != "headless":
 			await _dialogue_shot("o4-track-map")
@@ -67,6 +78,19 @@ func _verify_founding(button: bool) -> void:
 		hud = state.hud_controller
 		map = hud._world_map
 		_check(camp.track_selected and map.camp_waypoint_owned and map.waypoint is Vector3 and map.waypoint.distance_to(point) < 0.5, "Cold Continue restores the same actual camp waypoint")
+		if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+			_press(preferences.get_keybind("world_map"))
+			await _steps(8)
+			map.focus_camp(0)
+			await _steps(6)
+			_click_button(map._camp_route_btn)
+			await _steps(6)
+			_check(not camp.track_selected and not map.camp_waypoint_owned and map.waypoint.distance_to(state.factions[0].camp_position) < 0.5, "Explicit camp route replaces the tracked route once")
+			map._clear_camp_card()
+			_click_button(map._camp_track)
+			await _steps(6)
+			_press(KEY_ESCAPE)
+			await _steps(6)
 		_press(preferences.get_keybind("world_map"))
 		await _steps(12)
 		_click_button(map._home_guide)
