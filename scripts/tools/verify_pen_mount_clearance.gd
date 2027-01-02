@@ -1,5 +1,21 @@
 extends "res://scripts/tools/verify_modular_pen_review.gd"
 ## Rotated native pen, actual mounted envelope with staged starting poses.
+func _site()->Vector3:
+	var start:Vector3=_state.valley_layout.camp_position(0)
+	var nav=_state.get_overhaul_navigation()
+	for r in [35.0,45.0,55.0,70.0,85.0,110.0]:
+		for i in 24:
+			var pos:Vector3=_state.ground_for_overhaul(start+Vector3(cos(i*TAU/24.0),0,sin(i*TAU/24.0))*r)
+			if not load("res://scripts/core/overhaul_ground_motion.gd").placement_message(nav,pos,Pen.half_size(2,2).length(),PI/5).is_empty():continue
+			if not _state.world_node.footprint_obstruction(pos,Pen.half_size(2,2).length()).is_empty():continue
+			var occupied:bool=false
+			for container in [_state.units_container,_state.wildlife_container,_state.buildings_container]:
+				for actor in container.get_children():
+					if actor is Node3D and actor.global_position.distance_to(pos)<22.0:occupied=true;break
+				if occupied:break
+			if not occupied:return pos
+	return Vector3.INF
+
 func _mounted_at(pen:Node3D,boar:Node3D,local:Vector3)->void:
 	await _position(pen,local)
 	boar.sync_ridden_transform(_leader,Vector3.ZERO,pen.rotation.y)
@@ -67,7 +83,9 @@ func _exercise()->void:
 	if opt:_check(not Pen.expand(_state,pen,"length") and resources.wood==wood-10 and resources.stone==stone-2,"Unsafe length no second charge")
 	else:_check(pen.pen_review_rows==1,"Unsafe legacy length action not executed")
 	await _mounted_at(pen,boar,Vector3(0,0,0))
-	_check(Pen.expand(_state,pen,"length") and Pen.half_for(pen)==Vector2(8,8),"Native paid length expansion from safe pose")
+	var safe_reason:String=Pen.expansion_refusal(_state,pen,"length")
+	print("M1 SAFE LENGTH reason=",safe_reason," player=",pen.to_local(_leader.global_position)," boar=",pen.to_local(boar.global_position))
+	if not _check(Pen.expand(_state,pen,"length") and Pen.half_for(pen)==Vector2(8,8),"Native paid length expansion from safe pose"):return
 	_check(resources.wood==wood-20 and resources.stone==stone-4,"Exactly one payment each axis")
 	await _mounted_at(pen,boar,Vector3(0,0,6.58))
 	_check(not Pen.occupied_gate(_state,pen),"Near proposed closing rail but outside older gate threshold")
