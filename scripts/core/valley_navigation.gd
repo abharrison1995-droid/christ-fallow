@@ -184,6 +184,12 @@ func has_pen_clearance(a:Vector3,b:Vector3)->bool:
 	return true
 
 
+func has_pen_mount_clearance(a:Vector3,b:Vector3,radius:float)->bool:
+	for pen in _pen_obstacles.values():
+		if is_instance_valid(pen) and PenReview.mounted_blocks(pen,a,b,radius):return false
+	return true
+
+
 func has_gate_clearance(a: Vector3, b: Vector3) -> bool:
 	if not has_pen_clearance(a,b):return false
 	if _gates.is_empty():

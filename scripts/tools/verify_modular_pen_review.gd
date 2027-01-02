@@ -167,7 +167,7 @@ func _exercise()->void:
 	await _walk(KEY_S,140)
 	var mount_gate:float=pen.to_local(_leader.global_position).z
 	print("M3 MOUNT GATE z=",mount_gate," rider_gap=",_leader.global_position.distance_to(boar.global_position))
-	_check(mount_gate<6.0 and mount_gate>3.5 and _leader.global_position.distance_to(boar.global_position)<0.15,"Mounted native movement stops at closed gate without desync")
+	_check(mount_gate<4.62 and mount_gate>3.5 and _leader.global_position.distance_to(boar.global_position)<0.15,"Mounted native movement stops at closed gate without desync")
 	await _shot("m3-mounted-closed")
 	await _position(pen,Vector3(3,0,0))
 	boar.sync_ridden_transform(_leader,Vector3.ZERO,0.0)
@@ -175,7 +175,7 @@ func _exercise()->void:
 	await _walk(KEY_D,140)
 	var mount_wall:float=pen.to_local(_leader.global_position).x
 	print("M3 MOUNT WALL x=",mount_wall)
-	_check(mount_wall<6.0 and mount_wall>3.5 and _leader.global_position.distance_to(boar.global_position)<0.15,"Mounted native movement stops at solid side fence")
+	_check(mount_wall<4.62 and mount_wall>3.5 and _leader.global_position.distance_to(boar.global_position)<0.15,"Mounted native movement stops at solid side fence")
 	await _position(pen,Vector3(0,0,3))
 	boar.sync_ridden_transform(_leader,Vector3.ZERO,0.0)
 	await _steps(5)

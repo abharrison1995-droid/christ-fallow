@@ -175,6 +175,9 @@ func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float
 		return false
 	var next := _clear_solids(body, from + step, radius)
 	var lead := next + step / length * (radius + 0.24)
+	if not nav._pen_obstacles.is_empty() and not nav.has_pen_mount_clearance(from,next,maxf(1.45,radius+0.25)):
+		_last_ground_y=NAN
+		return false
 	var has_blocks := not nav._block_count.is_empty()
 	var c0 := nav.world_to_cell(from)
 	var f0 := nav.terrain_flags(c0)
@@ -379,6 +382,11 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool
 	var step_dt := delta * velocity_scale
 	if not horizontal.is_zero_approx():
 		var destination := from + horizontal * step_dt
+		if not nav._pen_obstacles.is_empty() and body.get("_mounted")==true:
+			var shape:=body.get_node_or_null("CollisionShape3D") as CollisionShape3D
+			var envelope:=maxf(1.45,float(shape.shape.radius)+0.25) if is_instance_valid(shape) and shape.shape is CapsuleShape3D else 1.45
+			if not nav.has_pen_mount_clearance(from,destination,envelope):
+				velocity.x=0.0;velocity.z=0.0;body.velocity=velocity;destination=from
 		touch |= nav.contact_flags(destination, wade) & TERRAIN_HAZARDS
 		var steep := large_mount and climbs_too_steeply(nav, from, horizontal.normalized())
 		if large_mount:

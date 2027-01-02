@@ -67,6 +67,20 @@ static func crosses(pen,from:Vector3,to:Vector3,clearance:=0.12)->bool:
 			if Geometry2D.segment_intersects_segment(a,b,corners[i],corners[(i+1)%4])!=null:return true
 	return false
 
+# Pen-only conservative ground-mount envelope. The legacy upright capsule does not
+# cover the boar muzzle. Allow retreat from a near-wall position, never cross the rail.
+static func mounted_blocks(pen,from:Vector3,to:Vector3,radius:float)->bool:
+	if not applies(pen) or not pen.is_constructed or pen.is_destroyed:return false
+	if crosses(pen,from,to):return true
+	var a3:Vector3=pen.to_local(from);var b3:Vector3=pen.to_local(to)
+	var a:=Vector2(a3.x,a3.z);var b:=Vector2(b3.x,b3.z);var half:=half_for(pen)
+	if absf(a.x)>half.x+radius+2.0 or absf(a.y)>half.y+radius+2.0:return false
+	for span in segments(half,pen.pen_review_gate_open):
+		var d0:=a.distance_to(Geometry2D.get_closest_point_to_segment(a,span[0],span[1]))
+		var d1:=b.distance_to(Geometry2D.get_closest_point_to_segment(b,span[0],span[1]))
+		if d1<radius and d1<d0-0.00001:return true
+	return false
+
 static func nav_cells(nav,pen)->Array[Vector2i]:
 	var cells:Array[Vector2i]=[]
 	var radius:float=radius_for(pen)+float(nav.CELL_SIZE)
