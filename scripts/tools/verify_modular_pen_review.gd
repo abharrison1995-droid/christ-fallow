@@ -147,6 +147,11 @@ func _exercise()->void:
 		if Pen.contains(pen,deer.global_position,-0.35):break
 	if not _check(Pen.contains(pen,deer.global_position,-0.35),"Native deer walks through opening"):return
 	await _shot("m3-deer-arrival")
+	# Let both native animals clear the threshold before testing a closed gate.
+	for i in range(900):
+		await physics_frame
+		if Pen.contains(pen,deer.global_position,-2.0) and Pen.contains(pen,boar.global_position,-2.0):break
+	if not _check(Pen.contains(pen,deer.global_position,-2.0) and Pen.contains(pen,boar.global_position,-2.0),"Both animals continue naturally into the pen and clear gate"):return
 	for i in range(Farming.MOUNT_TRAINING):pen._feed_and_breed()
 	if not _check(boar.can_mount(0),"Native trained adult boar available for ride"):return
 	await _position(pen,pen.to_local(boar.global_position)+Vector3.RIGHT*0.7)
@@ -158,7 +163,7 @@ func _exercise()->void:
 	await _position(pen,Vector3(0,0,3))
 	boar.sync_ridden_transform(_leader,Vector3.ZERO,0.0)
 	await _steps(5)
-	_check(Pen.toggle_gate(_state,pen),"Clear gate can close while mounted player inside")
+	if not _check(Pen.toggle_gate(_state,pen) and not pen.pen_review_gate_open,"Clear gate can close while mounted player inside"):return
 	await _walk(KEY_S,140)
 	var mount_gate:float=pen.to_local(_leader.global_position).z
 	print("M3 MOUNT GATE z=",mount_gate," rider_gap=",_leader.global_position.distance_to(boar.global_position))
@@ -174,14 +179,18 @@ func _exercise()->void:
 	await _position(pen,Vector3(0,0,3))
 	boar.sync_ridden_transform(_leader,Vector3.ZERO,0.0)
 	await _steps(5)
-	_check(Pen.toggle_gate(_state,pen),"Mounted chief can open safe entrance")
+	if not _check(Pen.toggle_gate(_state,pen) and pen.pen_review_gate_open,"Mounted chief can open safe entrance"):return
 	await _walk(KEY_S,130)
 	var mounted_out:float=pen.to_local(_leader.global_position).z
 	print("M3 MOUNT OPEN z=",mounted_out)
 	_check(mounted_out>6.5 and _leader.global_position.distance_to(boar.global_position)<0.15,"Native mounted gate crossing, same animal and rider")
 	await _shot("m3-mounted-open")
 	_pc.dismount_from(boar)
-	await _position(pen,Vector3(0,0,0))
+	await _position(pen,Vector3(-2.5,0,-2.5))
+	for i in range(900):
+		await physics_frame
+		if Pen.contains(pen,boar.global_position,-2.0) and not Pen.occupied_gate(_state,pen):break
+	if not _check(Pen.contains(pen,boar.global_position,-2.0) and not Pen.occupied_gate(_state,pen),"Returned boar has naturally cleared threshold before expansion"):return
 	var pre_wood:float=resources.wood;var pre_stone:float=resources.stone
 	var uid:int=boar.livestock_id
 	var reason:=Pen.expansion_refusal(_state,pen,"width")
