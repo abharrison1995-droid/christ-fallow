@@ -225,7 +225,7 @@ func _hearth(fid:int)->Node3D:
 
 ## Choose a real dry, unobstructed prep point adjacent to the existing hearth
 ## dressing. Do not park a carcass across the roast-spit or social seats.
-func _prep_site(hearth:Node3D)->Vector3:
+func _prep_site(hearth:Node3D,approach:Vector3=Vector3.INF)->Vector3:
 	var props:Variant=hearth.get("_settlement_props")
 	var dressing:Array=props.get_children() if is_instance_valid(props) else []
 	var roast:Vector3=hearth.global_position
@@ -238,12 +238,15 @@ func _prep_site(hearth:Node3D)->Vector3:
 			var pos:Vector3=state.ground_for_overhaul(hearth.global_position+Vector3(cos(angle),0,sin(angle))*radius)
 			if not pos.is_finite() or not state.world_node.footprint_obstruction(pos,1.0).is_empty():continue
 			if state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(pos)):continue
+			if approach.is_finite():
+				var nav=state.get_overhaul_navigation()
+				if nav==null or not nav.can_traverse(approach,pos):continue
 			if dressing.any(func(d):return d is Node3D and d.global_position.distance_to(pos)<float(d.get_meta("dressing_radius",.8))+1.15):continue
 			var score:float=pos.distance_to(roast)+.3*radius
 			if score<best_score:best_score=score;best=pos
 	return best
 
-func _cook_site(hearth:Node3D,raw:Vector3)->Dictionary:
+func _cook_site(hearth:Node3D,raw:Vector3,approach:Vector3=Vector3.INF)->Dictionary:
 	var props:Variant=hearth.get("_settlement_props")
 	var roast:Node3D=props.get_node_or_null("roast_spit") if is_instance_valid(props) else null
 	var focus:Vector3=roast.global_position if is_instance_valid(roast) else hearth.global_position
@@ -254,6 +257,9 @@ func _cook_site(hearth:Node3D,raw:Vector3)->Dictionary:
 			var angle:=TAU*float(i)/16.0
 			var at:Vector3=state.ground_for_overhaul(focus+Vector3(cos(angle),0,sin(angle))*radius)
 			if not at.is_finite() or not state.world_node.footprint_obstruction(at,.45).is_empty() or state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(at)):continue
+			if approach.is_finite():
+				var nav=state.get_overhaul_navigation()
+				if nav==null or not nav.can_traverse(approach,at):continue
 			if dressing.any(func(d):return d is Node3D and d.global_position.distance_to(at)<float(d.get_meta("dressing_radius",.8))+.4):continue
 			var cost:float=at.distance_to(raw)+radius*.35
 			if cost<score:score=cost;best=at
@@ -309,11 +315,46 @@ func _reset_raw_station(row:Dictionary)->void:
 	var strips:Variant=row.get("lean_strips")
 	if is_instance_valid(strips):strips.hide()
 
+func hearth_route_review_enabled()->bool:
+	return hearth_recovery_enabled() and "--whole-day-hearth-route-review" in OS.get_cmdline_user_args()
+
+func _hearth_route_reason(row:Dictionary)->String:
+	return "Clear a reachable hearth route" if hearth_route_review_enabled() and row.get("hearth_route_blocked",false) else "Rebuild a nearby hearth"
+
+func _reachable_hearth(row:Dictionary,fires:Array)->Node3D:
+	var nav=state.get_overhaul_navigation()
+	if nav==null or not nav.is_ready():return null
+	var ids:Array=fires.map(func(f):return f.get_instance_id())
+	ids.sort()
+	var tick:int=Engine.get_physics_frames()
+	var current:Dictionary=row.get("hearth_route_plan",{})
+	var same:bool=not current.is_empty() and current.ids==ids and int(current.revision)==int(nav.revision) and current.phase==row.phase
+	if same:
+		var chosen:Variant=instance_from_id(int(current.get("hearth",0))) if int(current.get("hearth",0))>0 else null
+		if is_instance_valid(chosen) and chosen in fires:return chosen
+		if tick-int(current.tick)<120:return null
+	var local:Array=fires.filter(func(f):return f.global_position.distance_to(row.position)<55.0)
+	local.sort_custom(func(a,b):return a.global_position.distance_squared_to(row.position)<b.global_position.distance_squared_to(row.position))
+	row.hearth_route_blocked=not local.is_empty()
+	var result:Dictionary={"ids":ids,"revision":int(nav.revision),"phase":row.phase,"tick":tick,"hearth":0}
+	for fire:Node3D in local:
+		var prep:Vector3=row.position if row.phase=="station" and fire.global_position.distance_to(row.position)<=9.0 else _prep_site(fire,row.position)
+		if not prep.is_finite():continue
+		var cook:Dictionary=_cook_site(fire,prep,prep)
+		if not (cook.position as Vector3).is_finite():continue
+		result.hearth=fire.get_instance_id();result.prep=prep;result.spit=cook
+		row.hearth_route_plan=result;row.hearth_route_blocked=false
+		_event("raw_hearth_route_proven",{"id":row.id,"owner":row.owner,"hearth":str(fire.global_position),"prep":str(prep),"spit":str(cook.position),"revision":int(nav.revision)})
+		return fire
+	row.hearth_route_plan=result
+	return null
+
 func _local_recovery_hearth(row:Dictionary)->Node3D:
 	var fid:int=row.owner
 	# Same active site only: never hand the original claim to another owner.
 	if state.settlement_registry.site_for_faction(fid)!=str(row.site):return null
 	var fires:Array=state.get_faction_buildings(fid,"CAMPFIRE",true)
+	if hearth_route_review_enabled():return _reachable_hearth(row,fires)
 	var closest:Node3D=null
 	var distance:float=55.0
 	for fire:Node3D in fires:
@@ -330,7 +371,9 @@ func _review_site_cache(row:Dictionary,hearth:Node3D,spit:bool)->Vector3:
 	var changed:bool=cache.is_empty() or int(cache.get("hearth",0))!=hearth.get_instance_id() or int(cache.get("revision",-1))!=revision
 	var invalid:bool=cache.is_empty() or not (cache.get("position",Vector3.INF) as Vector3).is_finite()
 	if changed or (invalid and tick-int(cache.get("tick",0))>=120):
-		var point:Dictionary=_cook_site(hearth,row.position) if spit else {"position":_prep_site(hearth)}
+		var plan:Dictionary=row.get("hearth_route_plan",{})
+		var use_plan:bool=hearth_route_review_enabled() and int(plan.get("hearth",0))==hearth.get_instance_id() and int(plan.get("revision",-2))==revision
+		var point:Dictionary=(plan.spit if spit else {"position":plan.prep}) if use_plan else (_cook_site(hearth,row.position) if spit else {"position":_prep_site(hearth)})
 		cache=point.duplicate();cache.hearth=hearth.get_instance_id();cache.revision=revision;cache.tick=tick
 		row[name]=cache
 		if spit:row.spit_site=point
@@ -346,7 +389,7 @@ func _processing_work(u:Node,row:Dictionary,delta:float)->bool:
 		if not is_instance_valid(hearth):
 			if recovery:
 				_reset_raw_station(row)
-				return _hold_raw(u,row,"Rebuild a nearby hearth")
+				return _hold_raw(u,row,_hearth_route_reason(row))
 			return true
 		if recovery:
 			if hearth.global_position.distance_to(row.position)>9.0:
@@ -596,7 +639,7 @@ func try_work(u:Node,_delta:float)->bool:
 	var ids:Array=party.get(fid,[])
 	if row.phase=="pickup" and row.carriers.is_empty():
 		if hearth_recovery_enabled():
-			if not is_instance_valid(_local_recovery_hearth(row)):return _hold_raw(u,row,"Rebuild a nearby hearth")
+			if not is_instance_valid(_local_recovery_hearth(row)):return _hold_raw(u,row,_hearth_route_reason(row))
 			_clear_raw_hold(row)
 		var eligible:Array=_raw_proven_ids(row,_eligible_ids(fid,ids))
 		if raw_approach_review_enabled(row):_raw_pair_wait(row,eligible.size()<int(row.required))
@@ -640,7 +683,7 @@ func try_work(u:Node,_delta:float)->bool:
 					row.prop.global_position=row.position
 					var litter:Node3D=row.prop.get_node_or_null("CarryLitter")
 					if litter!=null:litter.hide()
-				return _hold_raw(u,row,"Rebuild a nearby hearth")
+				return _hold_raw(u,row,_hearth_route_reason(row))
 			ledger.release(id,row.site,fid);_clear_pose(row.carriers,fid);row.phase="pickup";row.carriers=[];return true
 		var destination:Vector3=store.global_position
 		if processing_enabled():
