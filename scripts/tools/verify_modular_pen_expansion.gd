@@ -1,5 +1,21 @@
 extends "res://scripts/tools/verify_modular_pen_review.gd"
 ## Independent sized pen / herd test, explicit native fixtures for initial occupants only.
+func _site()->Vector3:
+	var start:Vector3=_state.valley_layout.camp_position(0)
+	var nav=_state.get_overhaul_navigation()
+	for r in [35.0,45.0,55.0,70.0,85.0,110.0]:
+		for i in 24:
+			var pos:Vector3=_state.ground_for_overhaul(start+Vector3(cos(i*TAU/24.0),0,sin(i*TAU/24.0))*r)
+			if not load("res://scripts/core/overhaul_ground_motion.gd").placement_message(nav,pos,Pen.half_size(2,2).length(),0.0).is_empty():continue
+			if not _state.world_node.footprint_obstruction(pos,Pen.half_size(2,2).length()).is_empty():continue
+			var occupied:=false
+			for container in [_state.units_container,_state.wildlife_container]:
+				for actor in container.get_children():
+					if actor is Node3D and actor.global_position.distance_to(pos)<18.0:occupied=true;break
+				if occupied:break
+			if not occupied:return pos
+	return Vector3.INF
+
 func _exercise()->void:
 	for i in 1800:
 		await process_frame
@@ -28,6 +44,9 @@ func _exercise()->void:
 	_check(pen.get_herd().size()==2,"Two native fixture livestock, unique IDs")
 	var initial_w:float=resources.wood;var initial_s:float=resources.stone
 	print("M3 SIZE initial ",Pen.expansion_refusal(_state,pen,"width"))
+	for container in [_state.units_container,_state.wildlife_container]:
+		for actor in container.get_children():
+			if actor is Node3D and actor.global_position.distance_to(center)<15:print("M3 SIZE actor=",actor.name," pos=",pen.to_local(actor.global_position)," dead=",actor.get("is_dead"))
 	if not _check(Pen.expand(_state,pen,"width"),"Paid width expansion with herd resident"):return
 	_check(Pen.half_for(pen)==Vector2(8,6) and Pen.capacity(pen,0)==cap+3,"Native width/capacity")
 	_check(resources.wood==initial_w-10 and resources.stone==initial_s-2,"Exact width payment")
