@@ -32,21 +32,25 @@ func _exercise() -> void:
 		invalid.merge(extra,true)
 		check(not mode.valid(invalid) and not await session.launch(invalid), "Reject noncanonical G1 launch " + str(extra))
 	check(not _game.game_active, "Rejected payloads never mount")
-	press(_shell._title, "Gauntlet")
-	await frames(3)
-	press(_shell._page, "Enter the ring")
-	var saw_hold := false
-	for i in range(1800):
+	# Gallery fixture can complete pipeline warmup synchronously. Exercise the real session's
+	# explicitly owned hold before title release, not a synthetic pause variable.
+	_shell._launching = true
+	if not check(await session.launch(mode.setup()), "Native session launched before title release"):
+		return
+	check(_game.gauntlet_launch_hold and _game.is_paused, "Actual native launch hold observed")
+	key(KEY_ESCAPE)
+	key(_prefs.get_keybind("pause"))
+	check(not _game.set_manual_pause(false), "Shared pause authority cannot release owned warmup hold")
+	check(not _game.hud_controller._overlays.is_pause_visible(), "Warmup Escape and Pause cannot open pause overlay")
+	var owner: int = session.generation()
+	session.begin_gauntlet_play(owner-1)
+	check(_game.gauntlet_launch_hold and _game.is_paused, "Stale launch continuation cannot release hold")
+	while _game.is_pipeline_warmup_pending():
 		await process_frame
-		if _game.gauntlet_launch_hold:
-			saw_hold = true
-			key(KEY_ESCAPE)
-			key(_prefs.get_keybind("pause"))
-			check(not _game.set_manual_pause(false), "Shared pause authority cannot release owned warmup hold")
-			check(not _game.hud_controller._overlays.is_pause_visible(), "Warmup Escape and Pause cannot open pause overlay")
-			break
-	check(saw_hold, "Actual native warmup hold observed")
-	await wait_launch()
+	_shell._title.hide()
+	_shell._launching = false
+	session.begin_gauntlet_play(owner)
+	await frames(4)
 	if not check(mode.active(_game) and not _game.gauntlet_launch_hold and not _game.is_paused, "Only mounted launch owner releases hold"):
 		return
 	var hero: Node = _game.get_faction_leader(0)
@@ -105,6 +109,16 @@ func _exercise() -> void:
 	# Loss of controller during live bout must still offer functional Leave/Retry.
 	pc = _game.player_controller
 	pc.process_mode = Node.PROCESS_MODE_DISABLED
+	if not await _result("void"):return
+	if not await _retry():return
+	# Detached and queued controller variants are different from merely disabled input.
+	pc = _game.player_controller
+	pc.get_parent().remove_child(pc)
+	if not await _result("void"):return
+	if not await _retry():return
+	check(not is_instance_valid(pc), "Detached controller disposed with its native session")
+	pc = _game.player_controller
+	pc.queue_free()
 	if not await _result("void"):return
 	if not await _retry():return
 	# A legitimate winner already latched cannot be rewritten by arena removal.

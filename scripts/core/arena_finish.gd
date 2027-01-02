@@ -57,12 +57,15 @@ static func abort_gauntlet(state) -> void:
 		bout.gauntlet_result = "void"
 		bout.verdict = false
 		bout.finish_time = 0.0
-	var pc = state.player_controller
+	bout.show_result = true
+	var pc = bout.get("gauntlet_controller", state.player_controller)
 	if is_instance_valid(pc):
 		if not bout.has("was_fp"):
 			bout.was_fp = pc.is_first_person
-		pc.target_lock.clear(pc)
-		pc.interrupt_leader_attack()
+		# Detached/queued controllers already run their own _exit_tree teardown.
+		if pc.is_inside_tree() and not pc.is_queued_for_deletion():
+			pc.target_lock.clear(pc)
+			pc.interrupt_leader_attack()
 	for actor in [bout.get("gauntlet_hero")] + bout.get("opponent_nodes", []):
 		if not is_instance_valid(actor) or actor.is_queued_for_deletion():
 			continue
@@ -75,7 +78,6 @@ static func abort_gauntlet(state) -> void:
 			if shot.get("is_arena_shot") == true:
 				state.projectiles_container.remove_child(shot)
 				shot.queue_free()
-	bout.show_result = true
 	state.gauntlet_launch_hold = false
 	state.set_manual_pause(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
