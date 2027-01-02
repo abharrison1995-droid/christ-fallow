@@ -167,6 +167,16 @@ func arrive(id: int, site: String, faction: int, living: Array) -> bool:
 	return true
 
 
+## A lost preparation station may return the SAME unprocessed carcass to pickup.
+## Caller must retain its physical location and require an actual new haul.
+func reopen_raw_station(id: int, site: String, faction: int) -> bool:
+	var r := _owned(id, site, faction)
+	if r.is_empty() or r.state != STATION or not r.carriers.is_empty() or r.output != null or r.delivered != null or r.converted:
+		return false
+	r.state = ACQUIRED
+	return true
+
+
 ## Default is identity. An explicit conversion is the caller's approved recipe.
 func process_claim(id: int, site: String, faction: int, conversion: Variant = null) -> bool:
 	var r := _owned(id, site, faction)

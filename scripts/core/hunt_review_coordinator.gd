@@ -286,12 +286,78 @@ func _deposit(row:Dictionary)->bool:
 	if is_instance_valid(row.prop):row.prop.queue_free()
 	return true
 
+func hearth_recovery_enabled()->bool:
+	return processing_enabled() and "--whole-day-hearth-recovery-review" in OS.get_cmdline_user_args()
+
+func _hold_raw(u:Node,row:Dictionary,reason:String)->bool:
+	u.velocity.x=0.0;u.velocity.z=0.0
+	if str(row.get("recovery_hold",""))!=reason:
+		row.recovery_hold=reason
+		_event("raw_recovery_hold",{"id":row.id,"owner":row.owner,"reason":reason})
+		if int(row.owner)==0:state.push_log("Hunt cargo waiting: "+reason,"warning")
+	return true
+
+func _clear_raw_hold(row:Dictionary)->void:
+	if not row.has("recovery_hold"):return
+	_event("raw_recovery_resumed",{"id":row.id,"owner":row.owner,"reason":row.recovery_hold})
+	row.erase("recovery_hold")
+
+func _reset_raw_station(row:Dictionary)->void:
+	for key in ["prep_point","spit_site","prep_cache","spit_cache","station_hearth"]:
+		row.erase(key)
+	row.cook=0;row.cook_time=0.0;row.cook_step=0;row.at_spit=false
+	var strips:Variant=row.get("lean_strips")
+	if is_instance_valid(strips):strips.hide()
+
+func _local_recovery_hearth(row:Dictionary)->Node3D:
+	var fid:int=row.owner
+	# Same active site only: never hand the original claim to another owner.
+	if state.settlement_registry.site_for_faction(fid)!=str(row.site):return null
+	var fires:Array=state.get_faction_buildings(fid,"CAMPFIRE",true)
+	var closest:Node3D=null
+	var distance:float=55.0
+	for fire:Node3D in fires:
+		var d:float=fire.global_position.distance_to(row.position)
+		if d<distance:distance=d;closest=fire
+	return closest
+
+func _review_site_cache(row:Dictionary,hearth:Node3D,spit:bool)->Vector3:
+	var name:String="spit_cache" if spit else "prep_cache"
+	var nav=state.get_overhaul_navigation()
+	var revision:int=int(nav.revision) if nav!=null else -1
+	var tick:int=Engine.get_physics_frames()
+	var cache:Dictionary=row.get(name,{})
+	var changed:bool=cache.is_empty() or int(cache.get("hearth",0))!=hearth.get_instance_id() or int(cache.get("revision",-1))!=revision
+	var invalid:bool=cache.is_empty() or not (cache.get("position",Vector3.INF) as Vector3).is_finite()
+	if changed or (invalid and tick-int(cache.get("tick",0))>=120):
+		var point:Dictionary=_cook_site(hearth,row.position) if spit else {"position":_prep_site(hearth)}
+		cache=point.duplicate();cache.hearth=hearth.get_instance_id();cache.revision=revision;cache.tick=tick
+		row[name]=cache
+		if spit:row.spit_site=point
+		else:row.prep_point=point.position
+	return cache.get("position",Vector3.INF)
+
 func _processing_work(u:Node,row:Dictionary,delta:float)->bool:
 	var fid:int=row.owner;var id:int=row.id
 	var available:Array=_eligible_ids(fid,row.party)
 	if row.phase=="station":
-		var hearth:Node3D=_hearth(fid)
-		if not is_instance_valid(hearth):return true
+		var recovery:bool=hearth_recovery_enabled()
+		var hearth:Node3D=_local_recovery_hearth(row) if recovery else _hearth(fid)
+		if not is_instance_valid(hearth):
+			if recovery:
+				_reset_raw_station(row)
+				return _hold_raw(u,row,"Rebuild a nearby hearth")
+			return true
+		if recovery:
+			if hearth.global_position.distance_to(row.position)>9.0:
+				if not ledger.reopen_raw_station(id,row.site,fid):
+					return _hold_raw(u,row,"Raw claim cannot be moved")
+				_reset_raw_station(row);row.phase="pickup";row.carriers=[]
+				_event("raw_station_reopened",{"id":id,"owner":fid,"position":str(row.position),"hearth":str(hearth.global_position)})
+				_clear_raw_hold(row)
+				return true
+			if int(row.get("station_hearth",0))!=hearth.get_instance_id():
+				_reset_raw_station(row);row.station_hearth=hearth.get_instance_id()
 		if int(row.get("cook",0)) not in available:
 			row.cook=int(available[0]) if not available.is_empty() else 0
 			row.cook_time=0.0;row.cook_step=0
@@ -306,9 +372,14 @@ func _processing_work(u:Node,row:Dictionary,delta:float)->bool:
 		var look:Vector3=at
 		var cooking:bool=int(row.get("cook_step",0))==1
 		if cooking:
-			if not row.has("spit_site"):row.spit_site=_cook_site(hearth,at)
+			if recovery:_review_site_cache(row,hearth,true)
+			elif not row.has("spit_site"):row.spit_site=_cook_site(hearth,at)
 			target=row.spit_site.position;look=row.spit_site.focus
-		if not target.is_finite():return true
+		if recovery:
+			if not target.is_finite() or state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(target)):
+				return _hold_raw(u,row,"Clear a safe preparation or cooking spot")
+			_clear_raw_hold(row)
+		elif not target.is_finite():return true
 		u.is_crouching=false
 		if u.global_position.distance_to(target)>1.20:
 			u._steer_toward(target,u.move_speed*.7,true);return true
@@ -493,6 +564,9 @@ func try_work(u:Node,_delta:float)->bool:
 	var position:Vector3=row.position
 	var ids:Array=party.get(fid,[])
 	if row.phase=="pickup" and row.carriers.is_empty():
+		if hearth_recovery_enabled():
+			if not is_instance_valid(_local_recovery_hearth(row)):return _hold_raw(u,row,"Rebuild a nearby hearth")
+			_clear_raw_hold(row)
 		var eligible:Array=_eligible_ids(fid,ids)
 		if eligible.size()>=int(row.required):
 			var group:Array=eligible.slice(0,int(row.required))
@@ -520,13 +594,29 @@ func try_work(u:Node,_delta:float)->bool:
 				_event("picked_up",{"id":id,"group":row.carriers})
 		return true
 	if row.phase=="carried":
-		var store:Node3D=_hearth(fid) if processing_enabled() else _station(fid)
+		var recovery:bool=hearth_recovery_enabled()
+		var store:Node3D=(_local_recovery_hearth(row) if recovery else _hearth(fid)) if processing_enabled() else _station(fid)
 		if not is_instance_valid(store):
+			if recovery:
+				if not ledger.release(id,row.site,fid):return _hold_raw(u,row,"Raw claim cannot be released")
+				_clear_pose(row.carriers,fid);row.phase="pickup";row.carriers=[]
+				_reset_raw_station(row)
+				var grounded:Vector3=state.ground_for_overhaul(row.position)
+				if grounded.is_finite():row.position=grounded
+				if is_instance_valid(row.prop):
+					row.prop.global_position=row.position
+					var litter:Node3D=row.prop.get_node_or_null("CarryLitter")
+					if litter!=null:litter.hide()
+				return _hold_raw(u,row,"Rebuild a nearby hearth")
 			ledger.release(id,row.site,fid);_clear_pose(row.carriers,fid);row.phase="pickup";row.carriers=[];return true
 		var destination:Vector3=store.global_position
 		if processing_enabled():
-			if not row.has("prep_point"):row.prep_point=_prep_site(store)
-			if not (row.prep_point as Vector3).is_finite():return true
+			if recovery:_review_site_cache(row,store,false)
+			elif not row.has("prep_point"):row.prep_point=_prep_site(store)
+			if not (row.prep_point as Vector3).is_finite():
+				if recovery:return _hold_raw(u,row,"Clear a safe preparation spot")
+				return true
+			if recovery:_clear_raw_hold(row)
 			destination=row.prep_point
 		var toward:Vector3=destination-position;toward.y=0.0
 		var side:=toward.normalized().cross(Vector3.UP) if toward.length()>0.2 else Vector3.RIGHT
