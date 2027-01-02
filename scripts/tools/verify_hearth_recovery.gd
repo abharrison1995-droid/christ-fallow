@@ -11,9 +11,12 @@ func _resume_saved_hunt(raw:Dictionary,mode:String)->void:
 	var at:Vector3=row.position
 	var prop:Node3D=row.prop
 	var fires:Array=state.get_faction_buildings(fid,"CAMPFIRE",true)
-	if not _check(fires.size()==1,"One actual original completed hearth"):return
+	if mode=="cold-missing":
+		if not _check(fires.is_empty(),"Actual held save has no completed hearth"):return
+	else:
+		if not _check(fires.size()==1,"One actual original completed hearth"):return
 	_setup_view()
-	fires[0]._destroy(1)
+	if mode!="cold-missing":fires[0]._destroy(1)
 	for tick in 480:
 		await physics_frame
 		if not row.get("recovery_hold","").is_empty():break
