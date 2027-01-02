@@ -46,22 +46,33 @@ func _resume_saved_hunt(raw:Dictionary,mode:String)->void:
 	await _capture_hunt(at,"Closed pen | original raw cargo held","closed-pen-raw")
 	_check(state.save_game() and state.read_campaign_save().has("data"),"Native held cargo and closed pen save accepted")
 	if mode=="hold":return
+	var far:Node3D=null
 	var far_pos:=Vector3.INF
-	for radius in [near.global_position.distance_to(at)+5.0,near.global_position.distance_to(at)+9.0,near.global_position.distance_to(at)+13.0]:
+	var tries:int=0
+	state.set_manual_pause(true)
+	for radius in [near.global_position.distance_to(at)+5.0,near.global_position.distance_to(at)+9.0,near.global_position.distance_to(at)+13.0,42.0,48.0]:
 		if radius>=54.0:continue
 		for i in 32:
 			var angle:float=TAU*float(i)/32.0
 			var pos:Vector3=state.ground_for_overhaul(at+Vector3(cos(angle),0,sin(angle))*radius)
-			if pos.is_finite() and not Pen.contains(pen,pos,7.0) and state.world_node.footprint_obstruction(pos,3.0).is_empty() and nav.can_traverse(at,pos):
-				far_pos=pos;break
-		if far_pos.is_finite():break
-	if not _check(far_pos.is_finite() and far_pos.distance_to(at)>near.global_position.distance_to(at),"Farther same-site candidate has actual open approach"):return
-	var far:Node3D=fc.spawn_building("CAMPFIRE",far_pos)
+			if not pos.is_finite() or Pen.contains(pen,pos,8.5) or not state.world_node.footprint_obstruction(pos,8.5).is_empty() or not nav.can_traverse(at,pos):continue
+			var candidate:Node3D=fc.spawn_building("CAMPFIRE",pos)
+			tries+=1
+			var prep:Vector3=hunt._prep_site(candidate,at)
+			var cook:Dictionary=hunt._cook_site(candidate,prep,prep) if prep.is_finite() else {"position":Vector3.INF}
+			print("HEARTH FIXTURE preflight candidate=",pos," prep=",prep," cook=",cook.position)
+			if prep.is_finite() and (cook.position as Vector3).is_finite():
+				far=candidate;far_pos=pos;break
+			candidate._destroy(1)
+			if tries>=6:break
+		if is_instance_valid(far) or tries>=6:break
+	state.set_manual_pause(false)
+	if not _check(is_instance_valid(far) and far_pos.distance_to(at)>near.global_position.distance_to(at),"Farther same-site hearth has proven actual prep and spit approach, not just center"):return
 	for tick in 1800:
 		await physics_frame
 		if hunt.events.any(func(e):return e.kind=="raw_station_reopened"):break
 	_check(hunt.events.any(func(e):return e.kind=="raw_hearth_route_proven" and str(e.hearth)==str(far.global_position)) and not pen.pen_review_gate_open,"Route selector deliberately chooses farther usable fire, near gate remains closed")
-	for tick in 7200:
+	for tick in 4200:
 		await physics_frame
 		if row.phase=="delivered":break
 		if tick%600==0:print("HEARTH ROUTE ",tick," ",row.phase," hold=",row.get("recovery_hold",""))
