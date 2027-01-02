@@ -2,6 +2,7 @@ extends RefCounted
 ## Opt-in real actor ground duties for model-city proof. Movement is native;
 ## public-space stocks are an isolated civic ledger, not campaign economy.
 const Data = preload("res://scripts/core/game_data.gd")
+const Eligibility=preload("res://scripts/tools/capital_civic_eligibility.gd")
 var state:Node
 var duties:Dictionary={}
 var records:Array=[]
@@ -30,6 +31,7 @@ func init(game:Node)->void:
 func assign(u:Node,kind:String,points:Array,lease:Node=null)->bool:
 	if not is_instance_valid(u) or u.is_leader or u.is_child or u.is_dead or u.is_wounded or u.has_meta("capital_guard_duty") or u.has_meta("capital_ground_duty") or points.is_empty():
 		return false
+	if not Eligibility.refusal(state,u,kind).is_empty():return false
 	if float(u._carry_amount)>0.0 and kind!="SHELTER":return false
 	if lease!=null and state.activity_registry.reserve(u.unit_id,"CAPITAL_REVIEW_"+kind,lease,5.0,8)<0:return false
 	u.set_meta("capital_ground_duty",self)

@@ -2,6 +2,7 @@ extends RefCounted
 ## Model city civic qualification. Native actors walk from existing positions
 ## to actual stations. Transactions are preview-local; not campaign balance.
 const Duties=preload("res://scripts/tools/capital_ground_duties.gd")
+const Eligibility=preload("res://scripts/tools/capital_civic_eligibility.gd")
 const Data=preload("res://scripts/core/game_data.gd")
 const Capital=preload("res://scripts/tools/capital_layout.gd")
 const Regional=preload("res://scripts/tools/regional_capital_layout.gd")
@@ -36,7 +37,7 @@ static func _art_approach(state:Node,city:Dictionary,file:String,centre:Vector3)
 static func _select_actor(state:Node,candidates:Array,goal:Vector3)->Node:
 	# Prefer the nearby available resident with a direct walkable approach;
 	# reserve one distinct person for each station instead of taking arbitrary IDs.
-	var options:=candidates.duplicate()
+	var options:=candidates.filter(func(u):return Eligibility.refusal(state,u,"CIVIC").is_empty())
 	options.sort_custom(func(a,b):return _actor_cost(state,a,goal)<_actor_cost(state,b,goal))
 	return options[0] if not options.is_empty() else null
 

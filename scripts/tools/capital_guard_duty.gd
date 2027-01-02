@@ -2,6 +2,7 @@ extends RefCounted
 ## Debug-only duty lease. Native walking and attack entry points, authored tower
 ## markers for vertical travel. No default faction, balance or AI modification.
 const Data = preload("res://scripts/core/game_data.gd")
+const Eligibility=preload("res://scripts/tools/capital_civic_eligibility.gd")
 enum Phase {APPROACH,ACCESS,CLIMB,LANDING,POST,RETREAT,DOWN,EXIT_PAD,FALL,RELEASED}
 var phase:=Phase.APPROACH
 var unit:Node3D
@@ -35,6 +36,7 @@ func assign(game:Node,u:Node3D,t:Node3D)->bool:
 		return false
 	if t.has_meta("capital_guard_duty") or u.has_meta("capital_guard_duty"):
 		return false
+	if not Eligibility.refusal(game,u,"GUARD").is_empty():return false
 	if game.activity_registry.reserve(u.unit_id,"GUARD_POST",t,3.0,1)<0:return false
 	state=game
 	unit=u
