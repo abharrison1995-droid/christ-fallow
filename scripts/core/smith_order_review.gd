@@ -24,6 +24,45 @@ static func recipe_for(key:String)->Dictionary:
 static func enabled() -> bool:
 	return FLAG in OS.get_cmdline_user_args()
 
+static func recovery_enabled() -> bool:
+	return enabled() and "--whole-day-custody-review" in OS.get_cmdline_user_args()
+
+static func needs_replacement(state) -> bool:
+	var row:=order(state)
+	return recovery_enabled() and not row.is_empty() and row.phase in ["fetching","to_bench","working","inputs_stranded"] and _station(state,row)==null
+
+static func replacement_refusal(state, bench:Node3D) -> String:
+	if not needs_replacement(state):
+		return "No paid order needs a replacement bench."
+	if not state.game_active or state.is_paused or state.is_world_held() or state.is_custom_battle():
+		return "Replacement unavailable."
+	var chief:Node3D=state.get_faction_leader(0)
+	if not is_instance_valid(bench) or bench.get("faction_id")!=0 or bench.get("building_type")!="WEAPON_BENCH" or not bench.get("is_constructed") or bench.get("is_destroyed") or bench.get("hp")<=0 or bench!=state.nearby_weapon_bench(chief):
+		return "Visit a finished, owned replacement Weapon Bench."
+	return ""
+
+# Paid material/work remains on the original row. The existing stranded input
+# phase is the physical recovery authority; no second order or refund.
+static func _strand_lost_station(state,row:Dictionary,u) -> void:
+	if not recovery_enabled() or not row.phase in ["to_bench","working"] or _station(state,row)!=null:
+		return
+	if is_instance_valid(u):
+		row.last=_point(u.global_position)
+		_carry(u,false)
+	state.activity_registry.release_unit(int(row.worker))
+	row.phase="inputs_stranded"
+
+static func rebind_station(state,bench:Node3D) -> bool:
+	var reason:=replacement_refusal(state,bench)
+	if not reason.is_empty():
+		return false
+	var row:=order(state)
+	_strand_lost_station(state,row,_worker(state,int(row.worker)))
+	row.bench=_point(bench.global_position)
+	state.resources_changed.emit(0)
+	state.push_log("Paid smith order redirected to the replacement bench. No new payment.","info")
+	return true
+
 static func order(state) -> Dictionary:
 	return state.factions.get(0,{}).get(KEY,{})
 
@@ -151,6 +190,8 @@ static func status_text(state) -> String:
 	if row.is_empty():
 		return "Commission a resident crafter, or craft by hand if no smith and depot are available."
 	var n: String=str(recipe_for(row.recipe).name)
+	if needs_replacement(state):
+		return "%s: bench lost. Paid materials retained. Visit a replacement bench." % n
 	var u:=_worker(state,int(row.worker))
 	var name_text:String=str(u.unit_name) if is_instance_valid(u) else "Awaiting smith"
 	var status_label: String = {"fetching":"Collecting reserved materials","to_bench":"Carrying materials to bench","working":"Working at bench","carrying":"Delivering finished item","inputs_stranded":"Materials awaiting recovery","output_stranded":"Finished item awaiting recovery","delivered":"Delivered to tribal stores","cancelled":"Cancelled before pickup"}[row.phase]
@@ -211,8 +252,14 @@ static func try_work(state,u,delta: float, craft_activity: int) -> bool:
 	var row:=order(state)
 	if int(row.worker)!=int(u.unit_id) or not eligible(u):
 		return false
+	_strand_lost_station(state,row,u)
 	var phase:String=row.phase
 	var bench:=_station(state,row)
+	if recovery_enabled() and bench==null and phase in ["fetching","inputs_stranded"]:
+		_carry(u,false)
+		u.velocity.x=0.0
+		u.velocity.z=0.0
+		return true
 	u._active_craft_item=""
 	u._work_activity=craft_activity
 	row.last=_point(u.global_position) if not phase in ["inputs_stranded","output_stranded"] else row.last
@@ -303,6 +350,7 @@ static func reconcile(state) -> void:
 		return
 	var u:=_worker(state,int(row.worker))
 	if not row.phase in TERMINAL:
+		_strand_lost_station(state,row,u)
 		if not eligible(u):
 			if int(row.worker)>0:
 				if is_instance_valid(u):

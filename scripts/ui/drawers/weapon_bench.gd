@@ -384,6 +384,17 @@ static func _build_craft_column(drawer, parent: VBoxContainer, groups: Dictionar
 		var order_line:=_make_label(parent,smith.status_text(GameState),&"QuietLabel")
 		order_line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		if smith.pending(GameState):
+			if smith.needs_replacement(GameState):
+				var redirect:=Button.new()
+				redirect.text="Resume paid order here"
+				var refusal:String=smith.replacement_refusal(GameState,drawer._weapon_bench)
+				redirect.disabled=not refusal.is_empty()
+				redirect.tooltip_text=refusal if not refusal.is_empty() else "Uses the paid materials and progress, not a new order."
+				drawer.tag(redirect,"smith:redirect")
+				redirect.pressed.connect(func():
+					smith.rebind_station(GameState,drawer._weapon_bench)
+					drawer.refresh())
+				parent.add_child(redirect)
 			reason="Order already reserved"
 			if smith.order(GameState).phase=="fetching":
 				var cancel_btn:=Button.new()
