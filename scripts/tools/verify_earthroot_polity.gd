@@ -1,5 +1,6 @@
 extends "res://scripts/tools/verify_earthroot_raid_camps.gd"
 const Polity=preload("res://scripts/core/earthroot_polity_review.gd")
+const Status=preload("res://scripts/core/raid_diplomatic_status_review.gd")
 const Save=preload("res://scripts/core/campaign_save.gd")
 const Loot=preload("res://scripts/core/raid_loot_review.gd")
 var saved_contract:Dictionary={}
@@ -53,13 +54,18 @@ func _run()->void:
 		if mode=="cold":
 			_check(int(native_rec.overlord_id)==a and is_equal_approx(float(native_rec.loyalty),float(raw.vassalage[str(b)].loyalty)),"Exact native vassal relationship and loyalty at load")
 			_check(Polity.office_status(state)=="retained_advisory" and state.is_treaty_ally(a,b),"Original retained office and native treaty after Continue")
+			_check("Local chief retained" in Status.office(state,b) and Status.office(state,0).is_empty(),"Actual retained advisory status, no unrelated player intel")
 			_check(not state.vassalage.is_vassal(b,0),"No accidental player overlord")
 			var response:Dictionary=state.vassalage.resolve_ultimatum(state,b,"GRANT_INDEPENDENCE")
 			_check(response.get("ok",false) and response.outcome=="independent" and not state.vassalage.is_vassal(b) and state.has_truce(a,b),"Native independence transaction and actual truce")
 			_check(Polity.office_status(state)=="suspended" and _identity(a,b)==identities,"Office suspended, same native chiefs, owners and homes")
+			_check("native treaty is no longer active" in Status.office(state,a) and "suspended" in Status.office(state,a),"Native treaty ended, advisory office visibly suspended")
 		else:
 			_check(native_rec.is_empty() and not Polity.active_contract(state,saved_contract) and Polity.office_status(state)=="suspended","Cold independent native site and suspended old office")
 			_check(Polity.revoke(state) and Polity.office_status(state)=="suspended","Advisory vacancy does not revive expired authority")
+			_check("vacant" in Status.office(state,b) and "suspended" in Status.office(state,b),"Cold revoked nomination and inactive treaty explicitly distinguished")
+			_check(Polity.terms_reason(state,a,b)=="existing_review_office","Explicit retirement/revalidation still required, no auto title")
+			print("PARTICIPANT REVIEW: ",Status.office(state,b))
 		_check(state.save_game() and state.read_campaign_save().has("data"),"Native cold re-save and parse")
 	else:
 		var relation:int=state.get_diplomatic_state(a,b)

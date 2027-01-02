@@ -1,5 +1,6 @@
 extends "res://scripts/tools/verify_earthroot_raid_camps.gd"
 const Loot=preload("res://scripts/core/raid_loot_review.gd")
+const Status=preload("res://scripts/core/raid_diplomatic_status_review.gd")
 var record_at_load:Dictionary={}
 var ground_at_load:=false
 func _run()->void:
@@ -20,6 +21,21 @@ func _run()->void:
 	_check(not record_at_load.is_empty() and record_at_load.phase=="held" and record_at_load.recovery.status=="stranded" and int(record_at_load.recovery.drops)==int(expected.recovery.drops) and int(record_at_load.recovery.recoveries)==int(expected.recovery.recoveries) and Loot.vec(record_at_load.position).distance_to(Loot.vec(expected.position))<.001,"Native exact stranded receipt, original position and drop history at load")
 	_check(ground_at_load,"Actual ground prop at saved original held position")
 	var before:float=state.factions[int(r.home)].resources.food
+	var report:String=Status.loot(state,r,int(r.home))
+	var victim:String=Status.loot(state,r,int(r.victim))
+	_check("Stranded" in report and "5 Food, not in stores" in report and "Last receipt position" in report,"Actual stranded receipt shows status, amount and last recorded position")
+	_check("destination unconfirmed" in victim and not "position" in victim and Status.loot(state,r,0).is_empty(),"Victim status limited; unrelated player receives no hidden location")
+	_check(is_equal_approx(before,float(state.factions[int(r.home)].resources.food)),"Status read cannot credit Food")
+	print("PARTICIPANT REVIEW: ",report)
+	var layer:=CanvasLayer.new();root.add_child(layer);layer.layer=50
+	var label:=Label.new();label.text="REVIEW ONLY / OWNER RECEIPT\n"+report;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.position=Vector2(10,10);label.size=Vector2(900,90);label.add_theme_font_size_override("font_size",18);layer.add_child(label)
+	var old:Dictionary=r.duplicate(true)
+	await process_frame
+	if DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		_check(root.get_texture().get_image().save_png(out.path_join("stranded-owner-status.png"))==OK,"Rendered participant-only status board")
+	_check(r==old,"Display leaves the persisted receipt intact")
+	layer.queue_free()
 	var other:float=state.daily_report._ensure_faction(int(r.home)).non_prod_in.food
 	_check(not Loot.recover(state,{},r,null,null) and not Loot.deliver(state,{},r,null) and is_equal_approx(before,float(state.factions[int(r.home)].resources.food)),"Wrong/no replacement cannot recover or deliver")
 	await _steps(240)
