@@ -1,0 +1,26 @@
+batch,remote_branch,sha,selected_passing_assertions,native_route_passes,findings,report
+Q1,little-steve/whole-day-q1-interaction,f99d7570fae7e0c8be632cc37b3f4bf65c5f008f,374,0,F01,Q1_MAP.md
+Q2,little-steve/whole-day-q2-party-controls,47c04578922448b287bd9aefef7a3ab0d0144319,165,0,F18/F19,Q2_PARTY.md
+Q3,little-steve/whole-day-q3-settlement-feedback,a83c739d5b82ffc0bd7fd3b4b9fb57815038ff01,213,0,F20/F32,Q3_FEEDBACK.md
+Q4,little-steve/whole-day-q4-pen-controls,51c353c3ec486382caa0cc66a609c249691ac39e,60,0,F21,Q4_PEN.md
+S1,little-steve/whole-day-s1-smith-recovery,997e37350308ed8933acf8ffb9faadf5204e3297,129,0,F03,S1_SMITH_RECOVERY.md
+S2,little-steve/whole-day-s2-tool-recovery,cc7d076ba475337827a76c2468026a8a855742e1,86,0,F04,S2_TOOL_RECOVERY.md
+P1,little-steve/whole-day-p1-party-return,75ba90c42a7d5eda17da509f807997389d186337,128,0,F10,P1_RETURN.md
+P2,little-steve/whole-day-p2-civic-eligibility,88fa967c6666eacbdb8736295272da7c67bcccd3,42,0,F11,P2_CIVIC_ELIGIBILITY.md
+R1,little-steve/whole-day-r1-raid-routes,15fe91c5a771b25e215374a095a671eb21c231e8,161,0,F02,R1_RAID_ROUTES.md
+E1,little-steve/whole-day-e1-hearth-recovery,2b0e1b46d79eb7a7466e00161143b3beed1d974d,80,0,F08,E1_HEARTH_RECOVERY.md
+E2,little-steve/whole-day-e2-haul-approaches,bcec720b99003a43c3ca12713aab3dc37346297e,50,0,F09,E2_HAUL_APPROACH.md
+E3,little-steve/whole-day-e3-hearth-approaches,a50ac653e680530457c4ee2f2959d2ffdbb1b4a1,53,0,F09 adjunct,E3_HEARTH_APPROACH.md
+M1,little-steve/whole-day-m1-pen-clearance,6f5e244eab68afe64cc04db6f3110360c30bfa27,56,0,F15,M1_PEN_CLEARANCE.md
+M2,little-steve/whole-day-m2-busy-pen,7b60a81b02bd7b982feff3a5eaa37f2382b8b19b,47,0,F13,M2_BUSY_PEN.md
+S3,little-steve/whole-day-s3-pen-repair,32062113f9afe27337b75574d6b6c31745ddb44e,110,0,F25,S3_PEN_REPAIR.md
+S4,little-steve/whole-day-s4-craft-quotes,2024fe09a0e4a7d8f23320f493f5a8fd9c26644d,89,0,F23,S4_CRAFT_QUOTES.md
+Q5,little-steve/whole-day-q5-party-roster,bbaa6891ec9160f7940675b90f106389448f0e38,140,0,F39,Q5_PARTY_ROSTER.md
+Q6,little-steve/whole-day-q6-gather-conflict,1fb030e042eaa45bc3fc555d30879a1acc37a93e,0,4,"F31, four full native route passes",Q6_GATHER_CONFLICT.md
+E4,little-steve/whole-day-e4-ration-clarity,343d31ba4cb688818b8b7b17d23909f6d0023240,63,0,F26/F37,E4_RATION_CLARITY.md
+Q7,little-steve/whole-day-q7-accessible-return,a3ed1ad3fa0183972b039b08d98c1c50bc66f137,83,0,F34,Q7_ACCESSIBLE_RETURN.md
+Q8,little-steve/whole-day-q8-consent-input,b7746ce2406c49c3c64a93bc4242ee5ee2f96757,28,0,F35,Q8_CONSENT_INPUT.md
+H1,little-steve/whole-day-h1-native-journeys,e813c819331fe55e807e666d5c255854dfd8b69d,58,0,F27/F28,H1_NATIVE_JOURNEYS.md
+R2,little-steve/whole-day-r2-raid-status,61b258fda3fed36238fb870e1140ba52ebc71b34,72,0,F29/F30,R2_RAID_STATUS.md
+S5,little-steve/whole-day-s5-tool-service-clarity,752ac7b9bc01ec89c744783cd5df9b96237b4f7b,50,0,F05/F22/F36,S5_TOOL_SERVICE_CLARITY.md
+Q9,little-steve/whole-day-q9-pack-receipts,9237286cbacf901b555dadb74c756a23c5708eda,79,0,F33,Q9_PACK_RECEIPTS.md
