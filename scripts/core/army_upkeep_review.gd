@@ -1,6 +1,7 @@
 extends RefCounted
 ## One-family, opt-in army readiness ledger. Shadow wear only: never changes combat stats.
 const Data=preload("res://scripts/core/game_data.gd")
+const Pen=preload("res://scripts/core/modular_pen_review.gd")
 const KEY="army_upkeep_review"
 const FLAG="--army-upkeep-review"
 const CAPACITY=100
@@ -115,12 +116,37 @@ static func repair_gear(state,u)->bool:
 	state.resources_changed.emit(0)
 	return true
 
+static func pen_repair_review_enabled()->bool:
+	return enabled() and Pen.enabled() and "--whole-day-pen-repair-review" in OS.get_cmdline_user_args()
+
+static func _pen_repair_distance(state,b,actor:Node3D)->float:
+	var nav=state.get_overhaul_navigation()
+	if nav==null or not nav.is_ready():return INF
+	var local:Vector3=b.to_local(actor.global_position)
+	var from:=Vector2(local.x,local.z)
+	var best:float=INF
+	# Repair an actual rail within arm's reach from its current side. Do not
+	# require stepping into the solid fence's deliberately coarse nav cells.
+	for span in Pen.segments(Pen.half_for(b),b.pen_review_gate_open):
+		var edge:Vector2=Geometry2D.get_closest_point_to_segment(from,span[0],span[1])
+		var offset:Vector2=from-edge
+		if offset.length()<=.30 or offset.length()>2.0:continue
+		var approach:Vector2=edge+offset.normalized()*minf(.45,offset.length())
+		var point:Vector3=state.ground_for_overhaul(b.to_global(Vector3(edge.x,0,edge.y)))
+		var reach:Vector3=state.ground_for_overhaul(b.to_global(Vector3(approach.x,0,approach.y)))
+		if not point.is_finite() or not reach.is_finite() or not nav.has_pen_clearance(actor.global_position,reach):continue
+		var d:float=actor.global_position.distance_to(point)
+		if d<=2.0:best=minf(best,d)
+	return best
+
 static func building_quote(state,b,actor:Node3D)->Dictionary:
 	if not _can_player(state,actor) or not is_instance_valid(b) or b.faction_id!=0 or not b.is_constructed or b.is_destroyed or b.hp<=0 or b.hp>=b.max_hp or b._combat_timer>0.0 or b.has_meta("liberated_site") or b.is_persistent_ruin:
 		return {}
 	var original:Dictionary=Data.BUILDINGS.get(b.building_type,{})
-	if original.is_empty() or b.global_position.distance_to(actor.global_position)>float(original.radius)+2.0:
-		return {}
+	if original.is_empty():return {}
+	var pen_repair:bool=pen_repair_review_enabled() and Pen.applies(b)
+	var distance:float=_pen_repair_distance(state,b,actor) if pen_repair else b.global_position.distance_to(actor.global_position)
+	if not is_finite(distance) or (not pen_repair and distance>float(original.radius)+2.0):return {}
 	var amount:=minf(float(b.max_hp-b.hp),float(b.max_hp)*0.25)
 	var costs:Dictionary={}
 	# Candidate maintenance price: proportion of original fictional material cost.
@@ -129,7 +155,12 @@ static func building_quote(state,b,actor:Node3D)->Dictionary:
 			costs[key]=maxi(1,ceili(float(original.costs[key])*amount/float(b.max_hp)*0.4))
 	if costs.is_empty():
 		return {}
-	return {"amount":amount,"costs":costs,"can_pay":state.can_afford(0,costs)}
+	var result:Dictionary={"amount":amount,"costs":costs,"can_pay":state.can_afford(0,costs)}
+	if pen_repair:
+		var half:Vector2=Pen.half_for(b)
+		result.edge_distance=distance
+		result.label="%s %dx%d m"%[original.name,int(half.x*2),int(half.y*2)]
+	return result
 
 static func nearby_repair(state)->Node3D:
 	var actor:Node3D=state.commander(1)
@@ -138,8 +169,9 @@ static func nearby_repair(state)->Node3D:
 	var best:Node3D=null
 	var nearest:=INF
 	for b in state.get_faction_buildings(0,"",true):
-		if not building_quote(state,b,actor).is_empty():
-			var d:float=actor.global_position.distance_to(b.global_position)
+		var q:Dictionary=building_quote(state,b,actor)
+		if not q.is_empty():
+			var d:float=float(q.get("edge_distance",actor.global_position.distance_to(b.global_position)))
 			if d<nearest:
 				best=b
 				nearest=d

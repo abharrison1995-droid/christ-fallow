@@ -303,7 +303,7 @@ func build_content() -> void:
 			var cost_parts:=PackedStringArray()
 			for k in quote.costs:
 				cost_parts.append("%d %s"%[quote.costs[k],Data.resource_label(k)])
-			var repair_btn:=Look.button("Repair %s (+%d HP) • %s"%[Data.BUILDINGS[damaged.building_type].name,quote.amount,", ".join(cost_parts)],func():
+			var repair_btn:=Look.button("Repair %s (+%d HP) • %s"%[str(quote.get("label",Data.BUILDINGS[damaged.building_type].name)),quote.amount,", ".join(cost_parts)],func():
 				upkeep.repair_building(GameState,damaged)
 				refresh())
 			repair_btn.disabled=not quote.can_pay
