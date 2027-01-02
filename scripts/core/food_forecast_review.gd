@@ -27,7 +27,7 @@ static func pen_feed_estimate(pen)->float:
 static func summary(state,fid:int)->String:
 	var s:=snapshot(state,fid)
 	if s.is_empty():return "Food information unavailable."
-	return "Tribal stores: %.1f Food (credited only).\nMidnight estimate: %.1f (people & militia %.1f, trained mounts %.1f).\nPen feed, breeding and captive upkeep are separate. Carried food and supper poses are not paid rations."%[s.stored,s.daily,s.people,s.mounts]
+	return "Tribal stores: %.1f Food (credited only).\nMidnight estimate: %.1f (people & militia %.1f, trained mounts %.1f).\nPen feed, breeding and captive upkeep are separate. Food in transit is not stored. Evening gatherings do not prove rations were paid."%[s.stored,s.daily,s.people,s.mounts]
 
 static func pen_summary(state,pen)->String:
 	var label:="Next regular feed estimate %.1f; breeding extra."%pen_feed_estimate(pen)

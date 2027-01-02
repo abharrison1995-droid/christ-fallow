@@ -34,7 +34,7 @@ func _exercise()->void:
 	_check(is_equal_approx(Forecast.pen_feed_estimate(pen),Farming.FEED_COST),"Next regular feed excludes already-fed fitted mount")
 	var before:float=resources.food
 	var text:String=Forecast.summary(_state,0)
-	_check("credited only" in text and "not paid rations" in text and "breeding" in text,"Explicit credited stock versus atmosphere")
+	_check("credited only" in text and "do not prove rations were paid" in text and "breeding" in text,"Explicit credited stock versus atmosphere")
 	_check(("Optional riding reserve" in Forecast.pen_summary(_state,pen))==(Saddle.enabled("DEER") or Saddle.enabled("BOAR")),"Optional reserve appears only with relevant pilot")
 	_check(resources.food==before,"All forecast reads leave exact stock unchanged")
 	var hud:Control=_state.hud_controller;hud.activate_campaign()
