@@ -16,8 +16,8 @@ func _watch_group(_max_ticks:int)->void:
 	var closure:=Node3D.new()
 	board.add_child(closure)
 	closure.global_position=g.target_pos
-	nav.register_building_obstacle(closure,"STORAGE_PIT",70.0)
 	var revision:int=nav.revision
+	nav.register_building_obstacle(closure,"PALISADE_WALL",70.0)
 	for tick in 600:
 		await physics_frame
 		if nav.revision!=revision and nav.idle():break
