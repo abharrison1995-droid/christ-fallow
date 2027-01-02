@@ -394,7 +394,7 @@ func _run() -> void:
 	_event("route_finished", {"unreached": errors.duplicate()})
 	# Observe the remaining budget without issuing inputs. Do not attribute this
 	# idle tail to active route or travel time.
-	if errors.is_empty():
+	if errors.is_empty() and "--route-only" not in OS.get_cmdline_user_args():
 		for observation_second in range(limit_minutes * 60 + 30):
 			if not _in_budget():
 				break
