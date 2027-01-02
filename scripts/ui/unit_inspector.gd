@@ -1,5 +1,9 @@
 extends PanelContainer
 
+signal party_return_requested(unit_id:int)
+var _party_return_id:int=0
+var _header_close:Button
+
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
@@ -107,10 +111,10 @@ func _ready() -> void:
 	_insp_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hdr.add_child(_insp_title)
 
-	var x_btn := Button.new()
-	x_btn.text = "Close"
-	x_btn.pressed.connect(close)
-	_hdr.add_child(x_btn)
+	_header_close=Button.new()
+	_header_close.text="Close"
+	_header_close.pressed.connect(request_close)
+	_hdr.add_child(_header_close)
 
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -364,6 +368,8 @@ func inspect_unit(u: Node) -> void:
 	if u == null or not is_instance_valid(u):
 		return
 	_inspected_unit = u
+	_party_return_id=0
+	_header_close.text="Close"
 	_party_gear_open=false
 	if is_instance_valid(_tactic_targets):
 		_cancel_tactical_selection()
@@ -377,7 +383,9 @@ func inspect_unit(u: Node) -> void:
 
 func update_live_values() -> void:
 	if _inspected_unit == null or not is_instance_valid(_inspected_unit) or _inspected_unit.get("is_dead"):
+		var return_id:int=_party_return_id if visible and is_instance_valid(_inspected_unit) and _inspected_unit.get("is_dead") else 0
 		close()
+		if return_id>0:party_return_requested.emit.call_deferred(return_id)
 		return
 	var u: Node = _inspected_unit
 	_transfer.visible = GameState.can_transfer_warrior(u)
@@ -821,7 +829,19 @@ func _fit_panel_bounds() -> void:
 		offset_bottom = next_bottom
 
 
+func set_party_return(uid:int)->void:
+	_party_return_id=uid
+	_header_close.text="Back to party"
+	_header_close.grab_focus()
+
+func request_close()->void:
+	if _party_return_id>0:
+		party_return_requested.emit(_party_return_id)
+	else:close()
+
 func close() -> void:
+	_party_return_id=0
+	if is_instance_valid(_header_close):_header_close.text="Close"
 	var vp := get_viewport()
 	if vp != null:
 		var focused := vp.gui_get_focus_owner()

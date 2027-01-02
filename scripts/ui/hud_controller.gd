@@ -194,6 +194,7 @@ func _ready() -> void:
 	HUDPanels.build_melee_aim_reticle(self)
 	_inspector_panel = Inspector.new()
 	add_child(_inspector_panel)
+	_inspector_panel.party_return_requested.connect(_return_to_party_roster)
 	_world_map = WorldMap.new()
 	add_child(_world_map)
 	_world_map.close_requested.connect(_close_world_map_with_sfx)
@@ -202,6 +203,7 @@ func _ready() -> void:
 	_world_map.waypoint_changed.connect(_on_world_waypoint_changed)
 	_world_map.diplomacy_requested.connect(_on_world_map_diplomacy_requested)
 	_world_map.auto_travel_toggled.connect(_on_world_map_auto_travel_toggled)
+	_world_map.radar_range_requested.connect(_on_radar_range_pressed)
 	if Preferences != null and Preferences.has_signal("changed"):
 		Preferences.changed.connect(_on_preferences_changed)
 	_overlays.cover_requested.connect(func():
@@ -325,7 +327,7 @@ func _input(event: InputEvent) -> void:
 				_overlays.quick_load_campaign()
 				get_viewport().set_input_as_handled()
 				return
-			if key == Preferences.get_keybind("command_drawer") and not key_event.shift_pressed:
+			if key == Preferences.get_keybind("command_drawer") and not key_event.shift_pressed and not (key==KEY_TAB and "--whole-day-accessible-return-review" in OS.get_cmdline_user_args()):
 				_world_map.close()
 				toggle_tribe_menu()
 				get_viewport().set_input_as_handled()
@@ -353,7 +355,7 @@ func _input(event: InputEvent) -> void:
 		elif is_instance_valid(_stockpile_popover) and _stockpile_popover.visible:
 			close_stockpile_popover()
 		elif _inspector_panel.visible:
-			_close_inspector()
+			_inspector_panel.request_close()
 		elif not GameState.is_custom_battle() and is_instance_valid(GameState.player_controller) and GameState.player_controller.is_spectating_arena:
 			GameState.player_controller.set_arena_spectate(false)
 		else:
@@ -1154,11 +1156,30 @@ func _get_or_create_drawer(tab: String) -> Control:
 			inspect_unit(unit)
 			if tab=="PARTY" and is_instance_valid(unit) and not unit.has_meta("story_party_locked") and preload("res://scripts/core/party_gear_review.gd").applies(unit):
 				_inspector_panel.open_party_equipment()
+			if tab=="PARTY" and is_instance_valid(unit) and "--whole-day-accessible-return-review" in OS.get_cmdline_user_args():
+				_inspector_panel.set_party_return(int(unit.unit_id))
 		)
 		_drawer_content.add_child(view)
 		_drawer_views[tab] = view
 	return view
 
+
+func _return_to_party_roster(uid:int)->void:
+	_close_inspector()
+	if not GameState.game_active or GameState.is_custom_battle() or _overlays.blocks_world_input() or _world_map.visible or GameState.is_paused:return
+	if preload("res://scripts/core/personal_party_review.gd").members(GameState).is_empty():return
+	if _active_tab!="PARTY":toggle_drawer("PARTY")
+	call_deferred("_focus_party_member",uid)
+
+func _focus_party_member(uid:int)->void:
+	if _active_tab!="PARTY" or not _drawer_panel.visible:return
+	var view:Control=_drawer_views.get("PARTY")
+	if not is_instance_valid(view):return
+	var row:Dictionary=view._rows.get(uid,{})
+	if not row.is_empty() and is_instance_valid(row.action) and row.action.is_visible_in_tree():
+		row.action.grab_focus()
+		_drawer_scroll.ensure_control_visible.call_deferred(row.action)
+	else:_drawer_close.grab_focus()
 
 func _close_inspector() -> void:
 	_inspector_panel.close()

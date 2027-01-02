@@ -6,6 +6,8 @@ signal scout_requested(destination: Vector3)
 signal waypoint_changed(point: Variant)
 signal diplomacy_requested(faction_id: int)
 signal auto_travel_toggled(enabled: bool)
+signal radar_range_requested
+var _map_radar_range:Button
 
 const SettlementIntel = preload("res://scripts/core/settlement_map_intel.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
@@ -321,6 +323,13 @@ func _ready() -> void:
 	_controls.modulate = Look.UMBER_INK
 	_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer_top.add_child(_controls)
+	if "--whole-day-accessible-return-review" in OS.get_cmdline_user_args():
+		_controls.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		_map_radar_range=Look.button("Radar range",func():
+			radar_range_requested.emit()
+			_sync_map_radar_range())
+		_map_radar_range.tooltip_text="Change minimap radar distance; does not zoom or change your route."
+		footer_top.add_child(_map_radar_range)
 	_legend_toggle = Button.new()
 	_legend_toggle.text = "Legend ▼"
 	_legend_toggle.toggle_mode = true
@@ -547,7 +556,13 @@ func _send_patrol() -> void:
 	_refresh_watch()
 
 
+func _sync_map_radar_range()->void:
+	if not is_instance_valid(_map_radar_range):return
+	_map_radar_range.visible=not GameState.is_custom_battle()
+	_map_radar_range.text="Radar %.0f m"%float(Preferences.get_value("radar_range_m"))
+
 func open() -> void:
+	_sync_map_radar_range()
 	_refresh_watch()
 	_dragging = false
 	_fog_key.visible = GameState.map_exploration.enabled
