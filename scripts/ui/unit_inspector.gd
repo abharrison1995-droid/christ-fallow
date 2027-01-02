@@ -869,7 +869,11 @@ func _build_party_tactics() -> void:
 	_tactic_scope=OptionButton.new()
 	_tactic_scope.add_item("This companion")
 	_tactic_scope.add_item("Entire party")
-	_tactic_scope.item_selected.connect(func(_idx): _cancel_tactical_selection(); update_live_values())
+	_tactic_scope.item_selected.connect(func(_idx):
+		_cancel_tactical_selection()
+		if _interaction_review():
+			_tactic_hint.text=""
+		update_live_values())
 	_tactic_panel.add_child(_tactic_scope)
 	_tactic_mode=OptionButton.new()
 	_tactic_mode.add_item("Pacifist - stay alongside")

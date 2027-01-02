@@ -163,6 +163,8 @@ func _exercise() -> void:
 	await _steps(5)
 	_check(not inspector._tactic_move.disabled,"Map pin available to the whole party")
 	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+		_check(inspector._tactic_hint.text.is_empty(),"Changing scope clears stale prior order feedback")
+	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
 		var far_pin:Vector3=_state.ground_for_overhaul(_leader.global_position+Vector3.BACK*40)
 		_state.hud_controller._world_map.set_waypoint(far_pin)
 		await _steps(30)
