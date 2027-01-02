@@ -325,8 +325,14 @@ static func _add_pen_controls(drawer:VBoxContainer,rows:VBoxContainer,pen:Node3D
 			var gate_reason:=Look.label(why,&"QuietLabel",14)
 			gate_reason.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 			row.add_child(gate_reason)
+		var review_columns:=HBoxContainer.new()
+		review_columns.add_theme_constant_override("separation",18)
+		row.add_child(review_columns)
 		for axis in ["width","length"]:
-			_add_pen_expansion_review(drawer,row,pen,axis)
+			var axis_card:=VBoxContainer.new()
+			axis_card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			review_columns.add_child(axis_card)
+			_add_pen_expansion_review(drawer,axis_card,pen,axis)
 		return
 	var grow:=HBoxContainer.new();row.add_child(grow)
 	for axis in ["width","length"]:
@@ -352,6 +358,7 @@ static func _add_pen_expansion_review(drawer:VBoxContainer,row:VBoxContainer,pen
 	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(summary)
 	var status:=Look.label("Maximum enclosure reached." if maxed else "Check current clearance before paying.",&"QuietLabel",14)
+	status.custom_minimum_size.y=40
 	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	status.name="PenPreview"+caption
 	row.add_child(status)

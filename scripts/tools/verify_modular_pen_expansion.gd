@@ -80,14 +80,18 @@ func _exercise()->void:
 		_state.hud_controller._open_colony_section("Fields & Herds")
 		await _steps(12)
 		resources.wood=9
+		_state.resources_changed.emit(0)
 		_check(await _press_pen(pen,"width") and "10 Wood" in _pen_status(pen,"width") and resources.wood==9,"Preview states insufficient timber without payment")
 		resources.wood=initial_w
+		_state.resources_changed.emit(0)
 		_check(await _press_pen(pen,"width") and _pen_button(pen,"width").text=="Expand width" and resources.wood==initial_w,"Clear preview still does not pay")
 		await _shot("q4-preview-clear")
 		resources.wood=9
+		_state.resources_changed.emit(0)
 		_check(await _press_pen(pen,"width") and "10 Wood" in _pen_status(pen,"width") and pen.pen_review_columns==1 and resources.wood==9,"Changed stock rechecked at confirmation; no debit")
 		await _shot("q4-preview-no-wood")
 		resources.wood=initial_w
+		_state.resources_changed.emit(0)
 		_check(await _press_pen(pen,"width") and await _press_pen(pen,"width"),"Actual preview and confirmation buttons")
 		if not _check(pen.pen_review_columns==2,"Paid width expansion using actual drawer with herd resident"):return
 		_state.hud_controller.close_drawer()
@@ -107,7 +111,19 @@ func _exercise()->void:
 	_check(Pen.half_for(pen)==Vector2(8,6) and resources.wood==initial_w-10 and resources.stone==initial_s-2,"Denied expansion no charge or mutation")
 	blocker._destroy(0);await _steps(5)
 	print("M3 SIZE length ",Pen.expansion_refusal(_state,pen,"length"))
-	if not _check(Pen.expand(_state,pen,"length"),"Paid second axis with resident herd"):return
+	if "--whole-day-interaction-review" in OS.get_cmdline_user_args():
+		root.size=Vector2i(1280,720)
+		root.get_node("Preferences").set_value("ui_scale",1.1)
+		_state.hud_controller._open_colony_section("Fields & Herds")
+		await _steps(16)
+		_check(await _press_pen(pen,"length") and _pen_button(pen,"length").text=="Expand length","Recovered obstruction permits explicit length preview")
+		_check(root.get_visible_rect().encloses(_pen_button(pen,"length").get_global_rect()),"Length confirmation fits 1280x720 large UI")
+		await _shot("q4-preview-large")
+		_check(await _press_pen(pen,"length"),"Actual length confirmation button")
+		if not _check(pen.pen_review_rows==2,"Paid second axis using actual drawer"):return
+		_state.hud_controller.close_drawer()
+	else:
+		if not _check(Pen.expand(_state,pen,"length"),"Paid second axis with resident herd"):return
 	_check(Pen.half_for(pen)==Vector2(8,8) and Pen.capacity(pen,0)==cap+6,"Native full 16x16 capacity")
 	_check(resources.wood==initial_w-20 and resources.stone==initial_s-4,"Exact second payment")
 	_check(not Pen.expand(_state,pen,"length"),"Maximum module refuses")
