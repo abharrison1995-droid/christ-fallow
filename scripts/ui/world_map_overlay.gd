@@ -139,6 +139,7 @@ var _camp_population_label: Label
 var _camp_wealth_label: Label
 var _camp_dismiss: Button
 var _camp_diplomacy_btn: Button
+var _camp_route_btn: Button
 var _labels: Array[Rect2] = []
 
 
@@ -374,6 +375,10 @@ func _build_camp_card() -> void:
 	_camp_wealth_label.tooltip_text = "Sum of raw faction resource units; not currency or site wealth. Excludes Faith and finished goods."
 	_camp_diplomacy_btn = Look.button("Open in Diplomacy", _on_open_diplomacy_pressed, &"PrimaryButton")
 	vb.add_child(_camp_diplomacy_btn)
+	_camp_route_btn = Look.button("Set route", _on_camp_route_pressed)
+	_camp_route_btn.tooltip_text = "Replace the current waypoint with this disclosed settlement."
+	_camp_route_btn.hide()
+	vb.add_child(_camp_route_btn)
 	# Hover is passive: only the pinned card consumes clicks.
 	for c in [vb, hdr, _camp_title_label, _camp_state_label, _camp_seen_label, _camp_strength_label, _camp_chief_label, _camp_population_label, _camp_wealth_label]:
 		c.mouse_filter = MOUSE_FILTER_IGNORE
@@ -1012,6 +1017,8 @@ func _handle_left_click(pos: Vector2) -> void:
 		_pinned_camp_fid = clicked_camp
 		_hovered_camp_fid = clicked_camp
 		_refresh_camp_card(clicked_camp)
+		if _interaction_review():
+			return
 	elif _pinned_camp_fid >= 0:
 		_pinned_camp_fid = -1
 		if _hovered_camp_fid < 0:
@@ -1110,6 +1117,7 @@ func _refresh_camp_card(fid: int) -> void:
 		_camp_wealth_label.text = "Wealth (raw stores): %s units" % stores
 	_camp_diplomacy_btn.set_meta("target_fid", fid)
 	_camp_diplomacy_btn.visible = pinned and fid > 0
+	_camp_route_btn.visible = _interaction_review() and pinned
 	_camp_dismiss.visible = pinned
 	_camp_card.mouse_filter = MOUSE_FILTER_STOP if pinned else MOUSE_FILTER_IGNORE
 	_camp_card.show()
@@ -1121,6 +1129,19 @@ func _refresh_camp_card(fid: int) -> void:
 	desired.x = clampf(desired.x, 10.0, maxf(10.0, _map_area.size.x - card_size.x - 10.0))
 	desired.y = clampf(desired.y, 10.0, maxf(10.0, _map_area.size.y - card_size.y - 10.0))
 	_camp_card.position = desired
+
+
+func _interaction_review() -> bool:
+	return "--whole-day-interaction-review" in OS.get_cmdline_user_args()
+
+
+func _on_camp_route_pressed() -> void:
+	if not _interaction_review() or _pinned_camp_fid < 0 or not _camp_card.visible:
+		return
+	# Resolve only disclosed current/last-known coordinates. Never read hidden live state.
+	var mark := SettlementIntel.marker(GameState, _pinned_camp_fid)
+	if not mark.is_empty():
+		set_waypoint(mark.pos)
 
 
 func _on_open_diplomacy_pressed() -> void:
