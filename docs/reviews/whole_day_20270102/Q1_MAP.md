@@ -61,4 +61,3 @@ PASS Home clears only the camp waypoint
 PASS Home does not erase a manually selected waypoint
 PASS Home choice saves without fabricated route
 PASS Liberated camp cannot restore an obsolete hostile waypoint
-
