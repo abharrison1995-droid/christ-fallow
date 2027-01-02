@@ -78,7 +78,9 @@ func _exercise()->void:
 	for tick in 1800:
 		await physics_frame
 		if _ids().is_empty():break
-	await _steps(12)
+	_check(_ids().is_empty(),"Native party returned within bounded travel time")
+	# HUD refreshes every 0.35 seconds independently of physics.
+	await create_timer(0.8).timeout
 	for u in Party.members(_state):print("RETURN HOLD id=",u.unit_id," pos=",u.global_position," home=",u.home_hut_pos," role=",u.role," meta=",u.get_meta("personal_party_duty",null))
 	_check(_ids().is_empty() and not hud._party_strip_btn.visible,"Native home returns empty roster and hide strip")
 	_check(_state.save_game(),"Native party continuity save")
