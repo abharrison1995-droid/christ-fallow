@@ -696,6 +696,8 @@ func _show_results(title: String, reason: String, color: Color) -> void:
 
 
 func toggle_pause() -> void:
+	if GameState.gauntlet_launch_hold:
+		return
 	if _conquest_panel.visible or (_recruit_panel != null and _recruit_panel.visible) or GameState.campaign_finished or _settings != null or _confirmation != null:
 		return
 	close_daily_report()

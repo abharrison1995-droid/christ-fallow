@@ -48,6 +48,39 @@ static func begin(state, won: bool, fighters: Array) -> void:
 				shot.queue_free()
 
 
+static func abort_gauntlet(state) -> void:
+	var bout: Dictionary = state.arena_bout
+	if bout.get("show_result", false):
+		return
+	# Keep first settled result if the arena/controller disappears during its fall. Otherwise void.
+	if not bout.has("gauntlet_result"):
+		bout.gauntlet_result = "void"
+		bout.verdict = false
+		bout.finish_time = 0.0
+	var pc = state.player_controller
+	if is_instance_valid(pc):
+		if not bout.has("was_fp"):
+			bout.was_fp = pc.is_first_person
+		pc.target_lock.clear(pc)
+		pc.interrupt_leader_attack()
+	for actor in [bout.get("gauntlet_hero")] + bout.get("opponent_nodes", []):
+		if not is_instance_valid(actor) or actor.is_queued_for_deletion():
+			continue
+		actor.set_meta("arena_finished", true)
+		if actor.is_inside_tree() and actor.has_method("clear_combat_target"):
+			actor.clear_combat_target()
+		actor.velocity = Vector3.ZERO
+	if is_instance_valid(state.projectiles_container):
+		for shot in state.projectiles_container.get_children():
+			if shot.get("is_arena_shot") == true:
+				state.projectiles_container.remove_child(shot)
+				shot.queue_free()
+	bout.show_result = true
+	state.gauntlet_launch_hold = false
+	state.set_manual_pause(true)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 static func tick(state, delta: float) -> void:
 	var bout: Dictionary = state.arena_bout
 	var pc = state.player_controller
@@ -82,9 +115,7 @@ static func tick(state, delta: float) -> void:
 		pc.sync_mouse_capture()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if state.is_custom_battle():
-		if bout.get("card", {}).get("gauntlet", false):
-			state.custom_battle.gauntlet_result = bout.get("gauntlet_result", "void")
-		else:
+		if not bout.get("card", {}).get("gauntlet", false):
 			state.custom_battle.sandbox_result = 0 if bout.verdict else 1
 	else:
 		var panel := Result.new()

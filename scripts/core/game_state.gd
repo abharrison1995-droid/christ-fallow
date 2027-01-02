@@ -516,7 +516,16 @@ func is_custom_battle() -> bool:
 
 
 ## Mounts a custom battle in the campaign scene that the caller has already added (CustomBattleSession).
+func is_gauntlet_review() -> bool:
+	return is_custom_battle() and "--gauntlet-review" in OS.get_cmdline_user_args() and custom_battle.get("gauntlet_mode") == "ochre_ring_g1"
+
+
+var gauntlet_launch_hold := false
+
+
 func start_custom_battle(setup: Dictionary) -> bool:
+	if setup.has("gauntlet_mode") and not load("res://scripts/core/gauntlet_review.gd").valid_record(setup):
+		return false
 	if game_active:
 		push_log("Return to the title before starting a custom battle.", "warning")
 		return false
@@ -595,12 +604,16 @@ func action_allowed(actor: Node) -> bool:
 
 
 func rally_for_slot(slot: int, destination: Vector3) -> String:
+	if is_gauntlet_review():
+		return "No warband in the ring."
 	if not action_allowed(commander(slot)) or spectating_battle():
 		return "Commander unavailable."
 	return combat_command_system.for_slot(slot).issue_rally(destination)
 
 
 func order_for_slot(slot: int, order: int) -> bool:
+	if is_gauntlet_review():
+		return false
 	var actor := commander(slot)
 	if not is_instance_valid(actor) or not game_active or campaign_finished or not GameData.SQUAD_ORDER_NAMES.has(order) or spectating_battle():
 		return false
@@ -636,6 +649,8 @@ func actor_place(controller: Node, screen_pos: Vector2) -> void:
 
 
 func actor_attack(controller: Node, intent: String, aim: Vector2 = Vector2.INF) -> void:
+	if is_gauntlet_review() and (gauntlet_launch_hold or arena_bout.has("verdict") or intent in ["throw", "held_shot_press", "held_shot_release"]):
+		return
 	if not action_allowed(controller.leader_unit) or spectating_battle():
 		return
 	match intent:
@@ -1430,6 +1445,8 @@ func skip_awakening_guide() -> void:
 
 
 func set_manual_pause(paused: bool) -> bool:
+	if gauntlet_launch_hold and not paused:
+		return false
 	if not game_active or campaign_finished or not _conquest_pending_factions.is_empty():
 		return false
 	is_paused = paused
@@ -2740,6 +2757,7 @@ func is_chieftain_trial_active() -> bool:
 
 
 func end_campaign() -> void:
+	gauntlet_launch_hold = false
 	if has_meta("earthroot_raid_loot"):load("res://scripts/core/raid_loot_review.gd").clear(self)
 	if has_meta("earthroot_polity_review"):remove_meta("earthroot_polity_review")
 	if has_meta("earthroot_husbandry_review"):

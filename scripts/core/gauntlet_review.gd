@@ -19,9 +19,19 @@ static func setup() -> Dictionary:
 		"sandbox": {"kit": kit(), "mount": "NONE", "foes": [{"type": "HUMAN", "level": 1, "kit": kit()}]}}
 
 static func valid(candidate: Dictionary) -> bool:
-	return enabled() and candidate.get("gauntlet_mode") == MODE and candidate.get("seed") == SEED \
-		and candidate.get("sandbox") == setup().sandbox and candidate.get("gauntlet_attempt", 0) is int \
-		and candidate.gauntlet_attempt >= 1 and candidate.get("lineage", GameData.Lineage.CRAG_BORN) == GameData.Lineage.CRAG_BORN
+	# Only the initial entry card is a valid public launch request. Retry state belongs to the session.
+	return enabled() and candidate == setup()
+
+static func valid_record(candidate: Dictionary) -> bool:
+	if not enabled() or candidate.get("gauntlet_mode") != MODE or candidate.get("seed") != SEED or candidate.get("sandbox") != setup().sandbox:
+		return false
+	for field in candidate:
+		if not field in ["gauntlet_mode", "seed", "sandbox", "gauntlet_attempt", "player", "cpu", "cap", "spectate"]:
+			return false
+	var empty_army := {"chieftain_tier": 0, "counts": {}, "units": 0}
+	return candidate.get("gauntlet_attempt", 0) is int and candidate.gauntlet_attempt >= 1 \
+		and candidate.get("player") == empty_army and candidate.get("cpu") == empty_army and candidate.get("spectate") == false \
+		and candidate.get("cap") is int and candidate.cap == Points.DEFAULT_CAP
 
 static func active(state) -> bool:
 	return enabled() and state.is_custom_battle() and state.custom_battle.get("gauntlet_mode") == MODE

@@ -541,6 +541,8 @@ func _arm_event(side: int, pressed: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if GameState.gauntlet_launch_hold:
+		return
 	if gallery != null:
 		if gallery.input(self, event):
 			get_viewport().set_input_as_handled()
@@ -2060,6 +2062,8 @@ func _has_ammo(spear: bool) -> bool:
 
 
 func _spawn_throw(origin: Vector3, target: Vector3, damage: float, speed: float, kind: String, tier := 1) -> bool:
+	if GameState.is_gauntlet_review():
+		return false
 	var spear := kind == "JAVELIN"
 	if not _has_ammo(spear):
 		return false
@@ -2090,6 +2094,8 @@ func can_throw_javelin() -> bool:
 
 
 func _try_throw_javelin() -> void:
+	if GameState.is_gauntlet_review():
+		return
 	if held_shot.active() or _javelin_cd > 0.0 or _javelin_time > 0.0 or not _can_use_melee() or GameState.projectiles_container == null:
 		return
 	if _dash_timer > 0.0 or _chieftain_combat.guarding or _chieftain_combat.windup or _chieftain_combat.active():

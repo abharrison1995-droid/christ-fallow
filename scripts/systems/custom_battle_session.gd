@@ -27,6 +27,11 @@ var _raid_refresh := 0.0
 var _battle: Node
 var _banner: CanvasLayer
 var _returning := false
+var _gauntlet_attempt := 1
+var _gauntlet_fp := false
+var _gauntlet_retry := false
+var _generation := 0
+var _preparing := false
 
 
 func _ready() -> void:
@@ -60,20 +65,34 @@ static func default_setup(setup: Dictionary = {}) -> Dictionary:
 
 
 func launch(setup: Dictionary = {}) -> bool:
-	if is_instance_valid(_battle) or _returning or GameState.game_active:
+	if is_instance_valid(_battle) or _returning or _preparing or GameState.game_active:
 		return false
 	if setup.has("gauntlet_mode") and not Gauntlet.valid(setup):
 		return false
 	if setup.has("sandbox") and not Sandbox.valid(setup.sandbox):
 		return false
-	var battle_setup := default_setup(setup)
+	var marked := setup.has("gauntlet_mode")
+	var battle_setup := default_setup(Gauntlet.setup() if marked else setup)
+	if marked:
+		battle_setup.gauntlet_attempt = _gauntlet_attempt if _gauntlet_retry else 1
+	else:
+		_gauntlet_attempt = 1
+		_gauntlet_fp = false
+	_gauntlet_retry = false
 	for side in ["player", "cpu"]:
 		var cost := BattlePoints.army_cost(battle_setup[side])
 		if cost < 0 or cost > battle_setup.cap:
 			return false
+	_preparing = true
+	_generation += 1
+	var generation := _generation
 	GameState.begin_campaign_preparation()
 	while GameState.campaign_preparation_pending():
 		await get_tree().process_frame
+		if generation != _generation or not is_inside_tree():
+			_preparing = false
+			return false
+	_preparing = false
 	_battle = Battlefield.instantiate()
 	add_child(_battle)
 	if not GameState.start_custom_battle(battle_setup):
@@ -88,7 +107,13 @@ func launch(setup: Dictionary = {}) -> bool:
 		if fighters.size() != 1 or rivals.size() != 1 or not is_instance_valid(rivals[0]):
 			_dispose()
 			return false
+		GameState.gauntlet_launch_hold = true
 		GameState.set_manual_pause(true)
+		_gauntlet_attempt = battle_setup.gauntlet_attempt
+		if _gauntlet_attempt == 1 and is_instance_valid(GameState.player_controller):
+			_gauntlet_fp = GameState.player_controller.is_first_person
+		GameState.arena_bout.gauntlet_controller = GameState.player_controller
+		GameState.arena_bout.gauntlet_hero = GameState.get_faction_leader(0)
 	_setup = battle_setup.duplicate(true)
 	for fid in [0, 1]:
 		for unit in GameState.get_faction_units(fid):
@@ -97,14 +122,18 @@ func launch(setup: Dictionary = {}) -> bool:
 	return true
 
 
-func begin_gauntlet_play() -> void:
-	if not is_mounted() or not Gauntlet.active(GameState) or not _setup.has("gauntlet_mode"):
+func generation() -> int:
+	return _generation
+
+
+func begin_gauntlet_play(expected_generation: int) -> void:
+	if expected_generation != _generation or not is_mounted() or not Gauntlet.active(GameState) or not _setup.has("gauntlet_mode") or not GameState.gauntlet_launch_hold:
 		return
+	GameState.gauntlet_launch_hold = false
 	GameState.set_manual_pause(false)
 	var pc = GameState.player_controller
 	if is_instance_valid(pc):
-		if _setup.has("gauntlet_fp"):
-			pc.set_first_person(bool(_setup.gauntlet_fp))
+		pc.set_first_person(_gauntlet_fp)
 		pc.sync_mouse_capture()
 
 
@@ -117,11 +146,21 @@ func return_to_title() -> void:
 
 func _finish_return() -> void:
 	_dispose()
+	_gauntlet_attempt = 1
+	_gauntlet_retry = false
+	_gauntlet_fp = false
 	_returning = false
 	title_restored.emit()
 
 
 func _dispose() -> void:
+	_generation += 1
+	# Detached nodes were owned by this disposable bout, not campaign data.
+	if _setup.has("gauntlet_mode"):
+		var bout: Dictionary = GameState.arena_bout
+		for actor in [bout.get("gauntlet_hero"), bout.get("gauntlet_controller"), bout.get("arena")] + bout.get("opponent_nodes", []):
+			if is_instance_valid(actor) and not actor.is_queued_for_deletion() and actor.get_parent() == null:
+				actor.queue_free()
 	_setup = {}
 	_casualties.clear()
 	results = {}
@@ -129,8 +168,10 @@ func _dispose() -> void:
 		remove_child(_banner)
 		_banner.queue_free()
 	_banner = null
-	remove_child(_battle)
-	_battle.queue_free()
+	if is_instance_valid(_battle):
+		if _battle.get_parent() == self:
+			remove_child(_battle)
+		_battle.queue_free()
 	_battle = null
 	GameState.end_campaign()
 
@@ -144,11 +185,25 @@ func _physics_process(delta: float) -> void:
 	if not is_mounted() or _returning or _banner != null or not GameState.is_custom_battle():
 		return
 	if Gauntlet.active(GameState):
-		if not GameState.custom_battle.has("gauntlet_result"):
+		var bout: Dictionary = GameState.arena_bout
+		if GameState.gauntlet_launch_hold:
 			return
-		var result: String = GameState.custom_battle.gauntlet_result
-		results = {"gauntlet_result": result, "attempt": _setup.gauntlet_attempt}
-		_setup.gauntlet_fp = bool(GameState.arena_bout.get("was_fp", GameState.player_controller.is_first_person))
+		if not bout.is_empty() and not bout.get("show_result", false):
+			Arena.poll_gauntlet_lifecycle(GameState,bout)
+		# Only the arena's latched terminal transition may publish a result; never launch data.
+		if not bout.get("show_result", false):
+			if bout.is_empty():
+				return_to_title()
+			return
+		var result: String = bout.get("gauntlet_result", "void")
+		if not result in ["win", "loss", "draw", "void"]:
+			result = "void"
+		results = {"gauntlet_result": result, "attempt": _gauntlet_attempt}
+		var pc = GameState.player_controller
+		if bout.has("was_fp"):
+			_gauntlet_fp = bool(bout.was_fp)
+		elif is_instance_valid(pc):
+			_gauntlet_fp = pc.is_first_person
 		GameState.set_manual_pause(true)
 		_battle.process_mode = Node.PROCESS_MODE_DISABLED
 		if is_instance_valid(GameState.hud_controller):
@@ -306,7 +361,9 @@ func _restart(rematch: bool) -> void:
 func _finish_restart(rematch: bool) -> void:
 	var setup := _setup.duplicate(true)
 	if setup.has("gauntlet_mode"):
-		setup.gauntlet_attempt += 1
+		_gauntlet_attempt += 1
+		_gauntlet_retry = true
+		setup = Gauntlet.setup()
 	_dispose()
 	_returning = false
 	if rematch:

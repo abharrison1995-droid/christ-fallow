@@ -474,6 +474,8 @@ func _build_rally_marker() -> void:
 
 
 func toggle_fire_at_will() -> void:
+	if GameState.is_gauntlet_review():
+		return
 	if slot == 2 and GameState.commander(slot) == null:
 		return
 	global_fire_at_will = not global_fire_at_will
@@ -486,6 +488,8 @@ func toggle_fire_at_will() -> void:
 
 
 func toggle_warhorn() -> void:
+	if GameState.is_gauntlet_review():
+		return
 	if slot != 1:
 		return
 	GameState.warhorn_active = not GameState.warhorn_active

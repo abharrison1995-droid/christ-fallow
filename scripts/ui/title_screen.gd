@@ -536,11 +536,18 @@ func _begin_custom_battle(setup: Dictionary = {}) -> void:
 		_show_main_menu()
 		_status.text = "The ring could not be prepared. Choose Gauntlet to retry." if setup.has("gauntlet_mode") else "The battlefield could not be prepared. Choose Custom Battle to retry."
 		return
+	var generation: int = _battle_session.generation()
 	while GameState.is_pipeline_warmup_pending():
 		await get_tree().process_frame
+		if generation != _battle_session.generation() or not _battle_session.is_mounted():
+			_launching = false
+			return
+	if generation != _battle_session.generation() or not _battle_session.is_mounted():
+		_launching = false
+		return
 	_title.hide()
 	_launching = false
-	_battle_session.begin_gauntlet_play()
+	_battle_session.begin_gauntlet_play(generation)
 
 
 func _return_to_title() -> void:

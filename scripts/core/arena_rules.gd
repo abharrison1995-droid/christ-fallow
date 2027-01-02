@@ -425,7 +425,7 @@ static func start_sandbox(state, arena, config: Dictionary) -> bool:
 	var card: Dictionary = trial.card(config)
 	var gauntlet = load("res://scripts/core/gauntlet_review.gd")
 	if gauntlet.active(state):
-		if not gauntlet.valid(state.custom_battle) or config != state.custom_battle.sandbox:
+		if not gauntlet.valid_record(state.custom_battle) or config != state.custom_battle.sandbox:
 			return false
 		card.name = "The Ochre Ring — Ash"
 		card.gauntlet = true
@@ -687,10 +687,10 @@ static func tick_bout(game_state, delta: float) -> void:
 		return
 
 	var bout: Dictionary = game_state.arena_bout
-	if get_arena_building(game_state) == null:
-		if bout.get("card", {}).get("gauntlet", false):
-			game_state.custom_battle.gauntlet_result = "void"
+	if bout.get("card", {}).get("gauntlet", false):
+		if not poll_gauntlet_lifecycle(game_state,bout):
 			return
+	if get_arena_building(game_state) == null:
 		forfeit_bout(game_state)
 		return
 	if bout.has("verdict"):
@@ -745,8 +745,8 @@ static func tick_bout(game_state, delta: float) -> void:
 
 	if bout.get("card", {}).get("gauntlet", false):
 		# A missing or deleted actor is not a win. Soft physical knockdown is not a KO.
-		if fighters.size() != 1 or opp_nodes.size() != 1 or not is_instance_valid(opp_nodes[0]) or not opp_nodes[0].is_inside_tree() or opp_nodes[0].is_queued_for_deletion():
-			game_state.custom_battle.gauntlet_result = "void"
+		if fighters.size() != 1 or opp_nodes.size() != 1:
+			Finish.abort_gauntlet(game_state)
 			return
 		var result: String = load("res://scripts/core/gauntlet_review.gd").verdict(active_combatants == 0, living_opponents == 0)
 		if not result.is_empty():
@@ -755,6 +755,35 @@ static func tick_bout(game_state, delta: float) -> void:
 		return
 	if living_opponents <= 0 or active_combatants <= 0:
 		Finish.begin(game_state, living_opponents <= 0, fighters)
+
+
+static func poll_gauntlet_lifecycle(state,bout:Dictionary)->bool:
+	if _gauntlet_participants_valid(state,bout):
+		return true
+	Finish.abort_gauntlet(state)
+	return false
+
+
+static func _gauntlet_participants_valid(state, bout: Dictionary) -> bool:
+	if get_arena_building(state) == null:
+		return false
+	var hero = bout.get("gauntlet_hero")
+	var pc = bout.get("gauntlet_controller")
+	var opponents: Array = bout.get("opponent_nodes", [])
+	if opponents.size() != 1 or not is_instance_valid(state.units_container):
+		return false
+	var rival = opponents[0]
+	for actor in [hero, rival, pc]:
+		if not is_instance_valid(actor) or not actor.is_inside_tree() or actor.is_queued_for_deletion():
+			return false
+	if pc != state.player_controller or pc.leader_unit != hero or pc.process_mode == Node.PROCESS_MODE_DISABLED or not pc.can_process():
+		return false
+	if hero.get_parent() != state.units_container or rival.get_parent() != state.units_container or bout.combatant_ids != [hero.unit_id] or not hero.is_player_controlled or not is_opponent(rival):
+		return false
+	# Native KO removes arena eligibility and sets recovery; a mere cleared flag is not a loss.
+	if not bout.has("verdict") and not is_combatant(hero) and not (hero.hp <= 0 or hero.is_dead or hero.is_wounded or _get_unit_recovery(hero) > 0.0):
+		return false
+	return true
 
 
 static func _clear_references_to_opponents(game_state, opp_nodes: Array) -> void:
@@ -773,6 +802,9 @@ static func forfeit_bout(game_state) -> void:
 	if game_state == null or not game_state.is_arena_bout_active():
 		return
 	var bout: Dictionary = game_state.arena_bout
+	if bout.get("card", {}).get("gauntlet", false):
+		Finish.abort_gauntlet(game_state)
+		return
 	resolve_bout(game_state, bout.get("verdict", false), not bout.has("verdict"))
 
 
@@ -825,9 +857,7 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 	if sandbox:
 		load(SANDBOX_PATH).restore(game_state, card.loan)
 		if game_state.is_custom_battle():
-			if card.get("gauntlet", false):
-				game_state.custom_battle.gauntlet_result = bout.get("gauntlet_result", "loss" if forfeited else "void")
-			else:
+			if not card.get("gauntlet", false):
 				game_state.custom_battle["sandbox_result"] = 0 if player_won else 1
 	var tier_data: Dictionary = BOUT_TIERS.get(tier_id, {}) if card.is_empty() else card
 	if is_instance_valid(bout.arena) and bout.arena.is_inside_tree():

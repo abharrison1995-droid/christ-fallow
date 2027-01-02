@@ -292,6 +292,8 @@ func _hide_button_popup(control: Node) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if GameState.gauntlet_launch_hold:
+		return
 	if not GameState.game_active or not event is InputEventKey or not event.pressed:
 		return
 	var key_event := event as InputEventKey
@@ -919,6 +921,11 @@ func _sync_leader_action_hint() -> void:
 func activate_campaign() -> void:
 	_radar_range_btn.visible = not GameState.is_custom_battle()
 	_set_hud_visible(true)
+	if GameState.is_gauntlet_review():
+		_minimap_panel.hide()
+		_order_strip_btn.hide()
+		_fire_btn.hide()
+		_warhorn_btn.hide()
 	_update_top_bar()
 	_update_squad_bar()
 	var command := GameState.combat_command_system

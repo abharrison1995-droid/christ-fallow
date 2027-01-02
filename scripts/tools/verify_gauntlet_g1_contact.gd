@@ -34,9 +34,10 @@ func _exercise() -> void:
 	intervals.sort()
 	print("G1 LOCAL FRAME MS baseline=",baseline," median=",intervals[60]," p95=",intervals[113])
 	var site: Vector3 = _game.arena_bout.arena_pos
-	for fp in [true, false]:
-		var tag := "FP" if fp else "TP"
-		for distance in [4.0, 0.74]:
+	# All deliberate misses precede any accepted hit so transient hit feedback cannot contaminate them.
+	for distance in [4.0, 0.74]:
+		for fp in [true, false]:
+			var tag := "FP" if fp else "TP"
 			var desired_hit: bool = distance < 1.0
 			Harness.arm(self, false)
 			pc.reset_cooldowns()
@@ -102,6 +103,7 @@ func _exercise() -> void:
 				await physics_frame
 			check((dmg > 0.0 and count == 1) if desired_hit else (is_equal_approx(dmg, 0.0) and count == 0), tag + (" native physical registered contact once" if desired_hit else " matched deliberate miss no damage"))
 			check(not combat.solid.any_active(), tag + " releases arm authority")
+			check(is_equal_approx(hp0-rival.hp,dmg) and combat.solid.hit_count==count, tag + " receiver HP and hit count unchanged through release settlement")
 	_shell._battle_session.return_to_title()
 	await frames(10)
 	check(not _game.game_active and not FileAccess.file_exists(_game.CAMPAIGN_SAVE_PATH), "Contact session leaves clean isolated campaign slot")

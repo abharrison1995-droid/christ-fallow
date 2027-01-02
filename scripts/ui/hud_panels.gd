@@ -1909,6 +1909,8 @@ static func sync_leader_action_hint(hud: Control) -> void:
 		hud._javelin_label.text = "Recover a spear"
 	elif GameState.ammo.stones == 0 and not javelin and is_instance_valid(pc.leader_unit) and pc.leader_unit.projectile_type != "ARROW":
 		hud._javelin_label.text = "Gather loose stones"
+	if GameState.is_gauntlet_review():
+		hud._javelin_label.text = "[LMB / RMB] Hold fists + mouse"
 	hud._mobility_label.visible = mount_name.is_empty() and is_instance_valid(pc.leader_unit) and not pc.leader_unit.is_out_of_commission()
 	if hud._mobility_label.visible:
 		var roll_cd: float = pc._dash_cd
