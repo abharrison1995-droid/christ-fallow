@@ -336,8 +336,13 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 
 			var cbtn := Button.new()
 			cbtn.text = "Craft · %s" % " ".join(r_parts)
+			var quote_fc:Node=GameState.faction_controllers.get(0)
+			var quote_route:String=""
+			if is_instance_valid(quote_fc) and quote_fc.craft_quote_review_enabled():
+				quote_route=quote_fc.craft_delivery_route(item_key)
+				cbtn.text="Queue at pit - %s"%(" ".join(r_parts))
 			cbtn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			cbtn.disabled = cur_tier < min_tier or not has_pit
+			cbtn.disabled = cur_tier < min_tier or not has_pit or quote_route=="unavailable"
 			cbtn.tooltip_text = ", ".join(recipe_cost)
 			var wid: String = rec.get("weapon_id", "")
 			if WeaponGeometry.PARTS.has(wid):
@@ -350,7 +355,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 				cbtn.release_focus()
 				var fc = GameState.faction_controllers.get(0)
 				if fc != null:
-					fc.queue_craft(item_key)
+					fc.queue_craft(item_key,null,quote_route)
 					refresh()
 			)
 			tag(cbtn, "craft:" + item_key)

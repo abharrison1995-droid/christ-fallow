@@ -143,7 +143,31 @@ func handle_player_leader_death(dead_leader: Node) -> void:
 	GameState.push_log("Your Leader fell! %s rises by Tribal Succession to lead the colony." % successor.unit_name, "warning")
 
 
-func queue_craft(item_key: String, weapon_bench: Node3D = null) -> bool:
+static func craft_quote_review_enabled()->bool:
+	return "--whole-day-craft-quote-review" in OS.get_cmdline_user_args()
+
+# Read-only delivery route; native queue_craft remains the payment authority.
+func craft_delivery_route(item_key:String,weapon_bench:Node3D=null)->String:
+	var saddle=preload("res://scripts/core/deer_saddle_review.gd")
+	if item_key in [saddle.KEY,saddle.BOAR_KEY]:return "saddle" if is_instance_valid(weapon_bench) and faction_id==0 else "unavailable"
+	if not GameState.factions.has(faction_id):return "unavailable"
+	var recipe:Dictionary=GameData.CRAFT_RECIPES.get(item_key,{})
+	if recipe.is_empty():return "unavailable"
+	if not is_instance_valid(weapon_bench):
+		return "pit" if GameState.has_building(faction_id,"CRAFTING_PIT",true) else "unavailable"
+	if faction_id!=0 or recipe.get("weapon_bench")!=true or weapon_bench!=GameState.nearby_weapon_bench(GameState.get_faction_leader(0)):return "unavailable"
+	var smith=preload("res://scripts/core/smith_order_review.gd")
+	if smith.enabled() and not GameState.is_custom_battle() and not GameState.is_world_held():
+		if smith.pending(GameState):return "reserved"
+		if smith.can_commission(GameState,weapon_bench):return "smith"
+	return "hand"
+
+func queue_craft(item_key: String, weapon_bench: Node3D = null, expected_route:String="") -> bool:
+	# Never silently turn a displayed commission into instant hand crafting.
+	# Legacy callers without a displayed quote retain their native behavior.
+	if craft_quote_review_enabled() and not expected_route.is_empty() and craft_delivery_route(item_key,weapon_bench)!=expected_route:
+		if faction_id==0:GameState.push_log("Craft route changed. Review the updated action before paying.","warning")
+		return false
 	var saddle=preload("res://scripts/core/deer_saddle_review.gd")
 	if item_key in [saddle.KEY,saddle.BOAR_KEY]:
 		if faction_id!=0:

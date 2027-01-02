@@ -412,14 +412,26 @@ static func _build_craft_column(drawer, parent: VBoxContainer, groups: Dictionar
 	craft.text = "CRAFT WEAPON" if sel_rec.has("weapon_id") else "CRAFT GEAR"
 	if smith.enabled() and (smith.pending(GameState) or smith.can_commission(GameState,drawer._weapon_bench)):
 		craft.text = "ORDER RESERVED" if smith.pending(GameState) else "COMMISSION SMITH"
+	var fc:Node=GameState.faction_controllers.get(0)
+	var quote_route:String=""
+	if is_instance_valid(fc) and fc.craft_quote_review_enabled():
+		quote_route=fc.craft_delivery_route(selected,drawer._weapon_bench)
+		if quote_route=="hand":
+			craft.text="HAND CRAFT NOW"
+			craft.tooltip_text="Pay materials now; item immediately enters settlement equipment stock."
+		elif quote_route=="smith":
+			craft.text="COMMISSION SMITH"
+			craft.tooltip_text="Pay materials now; a resident smith must physically deliver the result."
+		elif quote_route=="reserved":craft.text="ORDER RESERVED"
+		else:craft.text="CRAFT UNAVAILABLE"
 	craft.theme_type_variation = &"PrimaryButton"
 	craft.custom_minimum_size.y = 44
 	craft.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	craft.size_flags_stretch_ratio = 1.45
-	craft.disabled = not reason.is_empty()
+	craft.disabled = not reason.is_empty() or quote_route in ["reserved","unavailable"]
 	craft.pressed.connect(func():
-		if is_instance_valid(drawer._weapon_bench):
-			GameState.faction_controllers[0].queue_craft(selected, drawer._weapon_bench)
+		if is_instance_valid(drawer._weapon_bench) and is_instance_valid(fc):
+			fc.queue_craft(selected,drawer._weapon_bench,quote_route)
 		drawer.refresh()
 	)
 	drawer.tag(craft, "craft:" + selected)
